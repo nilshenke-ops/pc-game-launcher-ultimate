@@ -1021,6 +1021,9 @@ public static class RpcApi
             var warning = await s.CloudSync.TestWakeAsync(account, r.access);
             return (object)new { r.state, r.message, r.users, warning };
         });
+        // Other devices of the home network, woken by this PC (the list itself lives on the device that uses it).
+        rpc.Register("wol.send", async ctx => { var mac = ctx.Str("mac", 20); var addr = ctx.OptStr("addr", 15); var port = ctx.Int("port", 9, 1, 65535); var count = ctx.Int("count", 5, 1, 20); return new { sent = await Task.Run(() => WakeService.Send(mac, addr, port, count)) }; });
+        rpc.Register("wol.ping", async ctx => new { ms = await WakeService.PingAsync(ctx.Str("ip", 15), ctx.Params.TryGetProperty("ports", out var ps) && ps.ValueKind == System.Text.Json.JsonValueKind.Array ? ps.EnumerateArray().Where(x => x.TryGetInt32(out var n) && n is > 0 and < 65536).Select(x => x.GetInt32()).Take(8).ToArray() : Array.Empty<int>()) });
         rpc.Register("wol.fix", _ => { var error = s.Platform.RequestWakeFix(); if (error != null) throw new RpcException("unavailable", error); return new { started = true }; });
         rpc.Register("wol.join", async ctx => new { id = await s.CloudSync.AskWakeAsync(ctx.Str("account", 30)) });
         rpc.Register("wol.approve", async ctx =>

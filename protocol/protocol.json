@@ -384,6 +384,8 @@
     "inventory.get": "view",
     "wol.info": "view",
     "wol.setup": "manage",
+    "wol.send": "launch",
+    "wol.ping": "launch",
     "wol.fix": "manage",
     "wol.join": "manage",
     "wol.approve": "admin",

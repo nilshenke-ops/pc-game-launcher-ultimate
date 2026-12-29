@@ -11,6 +11,7 @@ import { session } from "./design-account";
 import { openBlob, sealBlob } from "./cloud-seal";
 import { cloudCall as plainCall, cloudSyncStatus, pullNow } from "./cloud-sync";
 import { t } from "./i18n";
+import { canWakePc, lookAround, mainDevice, mainIsOn, wakeDevices } from "./lan-wake";
 
 export interface WakeConfig { host: string; port: number; fbUser: string; fbPass: string; mac: string }
 export interface WakeHostInfo { known: boolean; active?: boolean; name?: string; iface?: string; ip?: string }
@@ -184,6 +185,7 @@ function watch(sentAt: number) {
     if (n % 2 === 0) void pullNow().catch(() => undefined);
     const synced = cloudSyncStatus().pcSyncedAt;
     if (synced && synced > sentAt) { publish({ phase: "connecting" }); client.reconnectNow(); return; }
+    if (canWakePc()) { await lookAround(); if (mainIsOn() && state.phase === "sent") { publish({ phase: "booting" }); client.reconnectNow(); } if (!state.configured) return; }
     try { const info = await wakeHostInfo(); if (info.active && state.phase === "sent") publish({ phase: "booting" }); } catch { /* the next round tries again */ }
   }, POLL_MS);
 }
@@ -193,8 +195,11 @@ export async function sendWake(): Promise<void> {
   if (state.phase === "sending" || (state.sentAt && Date.now() - state.sentAt < 20_000)) return;
   publish({ phase: "sending", error: null });
   try {
-    if (!state.access) await loadAccess();
-    await cloudCall("wake", { open: await openKey(state.access?.wrap) });
+    // At home the phone does it itself – no cloud, no router. Outside (not in the Wi-Fi) the FRITZ!Box takes over where it is set up.
+    let direct = false;
+    if (canWakePc()) try { await wakeDevices([mainDevice()!]); direct = true; } catch (e) { if (!state.configured && !(await loadAccess())?.wrap) throw e; }
+    if (!direct && !state.access) await loadAccess();
+    if (!direct) await cloudCall("wake", { open: await openKey(state.access?.wrap) });
     const sentAt = Date.now();
     publish({ phase: "sent", sentAt });
     watch(sentAt);
@@ -214,6 +219,19 @@ export async function runWakeTest(how: "shutdown" | "hibernate"): Promise<void> 
   } catch (e) { publish({ phase: "failed", error: (e as Error).message }); }
 }
 
+/** The start by voice or chat: does it when allowed, otherwise says the next step. */
+export async function wakeByVoice(): Promise<string> {
+  if (canWakePc()) { await sendWake(); return state.phase === "failed" ? state.error ?? t("Das hat nicht geklappt.") : t("Startsignal gesendet. In ein bis zwei Minuten sollte dein PC da sein."); }
+  if (!accountNow()) return t("Dafür musst du mit deinem Cloud-Konto angemeldet sein.");
+  const a = await loadAccess(); if (!a) return state.accessError ?? t("Die Cloud antwortet gerade nicht.");
+  if (a.state === "none") {
+    if (a.shared.length === 1) { try { await sharedWake(a.shared[0]); return t("Startsignal gesendet: {n} von {u}.", { n: a.shared[0].name, u: a.shared[0].owner }); } catch (e) { return (e as Error).message; } }
+    return t("„PC einschalten“ ist noch nicht eingerichtet. Das geht unter Steuerung → PC-Steuerung in einem Schritt.");
+  }
+  if (a.state !== "ok") return t("Dieses Gerät darf den PC noch nicht einschalten. Frag die Freigabe unter Steuerung → PC-Steuerung an.");
+  await sendWake(); return state.phase === "failed" ? state.error ?? t("Das hat nicht geklappt.") : t("Startsignal gesendet. In ein bis zwei Minuten sollte dein PC da sein.");
+}
+
 /** The PC is back (seen by the page): the start is over. */
 export function wakeDone() { if (state.phase !== "idle" && state.phase !== "testing") { stopWatch(); publish({ phase: "idle", sentAt: null, error: null }); } }
 export function wakeReset() { stopWatch(); publish({ phase: "idle", sentAt: null, error: null }); }
@@ -225,8 +243,9 @@ export function wakeLabel(s: WakeState, online: boolean, signedIn: boolean): { k
   if (s.phase === "sending" || s.phase === "sent") return { key: "sent", text: t("PC wird gestartet") };
   if (s.phase === "booting") return { key: "booting", text: t("PC startet gerade") };
   if (s.phase === "connecting") return { key: "connecting", text: t("Verbindung wird hergestellt") };
+  if (canWakePc()) return s.phase === "failed" ? { key: "unreachable", text: t("PC nicht erreichbar") } : { key: "off", text: t("PC ausgeschaltet") };
   if (!signedIn) return { key: "unavailable", text: t("Nicht angemeldet") };
-  if (!s.access) return { key: "unavailable", text: s.accessError ? t("Cloud nicht erreichbar") : t("Wird geprüft …") };
+  if (!s.access) return { key: "unavailable", text: s.accessError ? (/falsch/i.test(s.accessError) ? t("Anmeldung abgelaufen") : t("Cloud nicht erreichbar")) : t("Wird geprüft …") };
   if (s.access.state === "blocked" || s.access.state === "wait") return { key: "unavailable", text: s.access.state === "wait" ? t("Wartet auf Freigabe") : t("Dieses Gerät ist nicht freigegeben") };
   if (!s.configured) return { key: "unavailable", text: t("Noch nicht eingerichtet") };
   if (s.phase === "failed") return { key: "unreachable", text: t("PC nicht erreichbar") };

@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.282.0 – 2026-12-29
+
+### Neu
+- Neue Seite „Geräte wecken“ (Steuerung): PC, Laptop, Fernseher oder NAS direkt im WLAN einschalten, ohne Cloud, ohne Konto und ohne FRITZ!Box-Einrichtung. Dein PC trägt sich selbst ein. Mit Suche, Gruppen („Alle wecken“), Favoriten und Anzeige an/aus. Die Liste bleibt auf dem Gerät und gilt nur für dein Konto.
+- Nexus-App für Android 1.1.0: Sie sendet das Wecksignal selbst und kann Symbole zum Einschalten auf den Startbildschirm legen. Im Browser geht das nicht, weil Browser keine Wecksignale senden dürfen.
+- PC einschalten: Der Knopf ist jetzt auch auf der Startseite und in der Statuszeile, sobald der PC offline ist.
+- PC einschalten: JARVIS versteht „Mach den PC an“ oder „Weck meinen Computer“, auch wenn der PC aus ist.
+- PC einschalten: Fragt ein neues Gerät an oder startet jemand deinen PC, bekommst du eine Meldung auf deinen erlaubten Geräten (wenn Benachrichtigungen dort eingeschaltet sind).
+
+### Verbessert
+- PC einschalten: Stimmt das gespeicherte Cloud-Passwort nicht mehr, steht dort jetzt „Neu anmelden“ statt „Cloud nicht erreichbar“.
+- PC einschalten: Die Prüfung sagt jetzt auch, ob der Begleiter mit Windows startet und ob Windows nach dem Einschalten auf PIN oder Kennwort wartet.
+
 ## 3.281.0 – 2026-12-29
 
 ### Neu

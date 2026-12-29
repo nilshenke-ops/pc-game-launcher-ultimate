@@ -67,6 +67,12 @@ test("PC einschalten: einrichten, nur freigegebene Geräte, Einladung für ein a
     await phone.card.getByRole("button", { name: "Erlauben" }).click(); await expect(phone.card.getByText(/möchte den PC einschalten dürfen/)).toHaveCount(0);
     await tablet.page.reload(); await expect(tablet.card.getByRole("button", { name: "PC einschalten", exact: true })).toBeVisible({ timeout: 30_000 });
 
+    // ---- the button is also where "offline" is said, and JARVIS knows the order – only on allowed devices
+    await tablet.page.goto(`${HOSTED_SITE}/#/`); await expect(tablet.page.locator("main").getByRole("button", { name: "PC einschalten", exact: true }).first()).toBeVisible({ timeout: 30_000 }); await tablet.page.screenshot({ path: test.info().outputPath("home.png") });
+    const tv = await person(browser, "nils", 1, "Pixel 7", "#/"); await tv.page.waitForTimeout(2500); await expect(tv.page.getByRole("button", { name: "PC einschalten", exact: true })).toHaveCount(0);
+    await tv.page.goto(`${HOSTED_SITE}/#/assistant`); await tv.page.getByRole("textbox").first().fill("Mach den PC an"); await tv.page.keyboard.press("Enter"); await expect(tv.page.getByText(/Dieses Gerät darf den PC noch nicht einschalten/).first()).toBeVisible({ timeout: 15_000 }); expect(box.woke).toBe(0); await tv.ctx.close();
+    await tablet.page.goto(`${HOSTED_SITE}/#/control`);
+
     // ---- another account: only by invitation, and only on/off
     await phone.card.getByRole("button", { name: "Zugriff" }).click(); await dlg.getByLabel("Kontoname").fill("Anna"); await dlg.getByRole("button", { name: "Einladen" }).click();
     const link = String(await dlg.getByText(/#\/control\?pc=/).textContent()).match(/#\/control\?pc=[\w.-]+/)![0]; await phone.page.screenshot({ path: test.info().outputPath("people.png") }); await dlg.getByRole("button", { name: "Fertig" }).click();
@@ -87,6 +93,42 @@ test("PC einschalten: einrichten, nur freigegebene Geräte, Einladung für ein a
     expect(errors).toEqual([]);
     for (const p of [phone, tablet, anna]) await p.ctx.close();
   } finally { globalThis.fetch = real; }
+});
+
+test("Wecken ohne Cloud: in der Nexus-App direkt ins WLAN – Liste, Gruppen, Status, falsches Cloud-Passwort stört nicht; im Browser ehrlich erklärt", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const open = async (app: boolean, ua: string) => {
+    const ctx = await browser.newContext({ ...devices["Pixel 7"], userAgent: ua, locale: "de-DE" });
+    await ctx.addInitScript(([access, withApp]) => {
+      localStorage.setItem("pgl.access", access as string); if (!localStorage.getItem("pgl.designAccount")) localStorage.setItem("pgl.designAccount", JSON.stringify({ user: "nils", auth: "ab".repeat(32), enc: btoa("x".repeat(32)), cloud: true, savedAt: 1 }));
+      // the address the PC told this phone the last time it was on
+      if (!localStorage.getItem("pgl.cache.wol.info")) localStorage.setItem("pgl.cache.wol.info", JSON.stringify({ at: 1, data: { adapters: [{ name: "LAN", kind: "ethernet", mac: "AA:BB:CC:DD:EE:01", up: true, ip: "192.168.178.40" }], suggestedMac: "AA:BB:CC:DD:EE:01", windows: true, checkedAt: "", checks: [] } }));
+      if (!withApp) return;
+      const w = window as unknown as { sent: Record<string, unknown>[]; on: Set<string>; NexusLan: { onmessage: ((e: { data: string }) => void) | null; postMessage(s: string): void } }; w.sent = []; w.on = new Set();
+      w.NexusLan = { onmessage: null, postMessage(s) { const q = JSON.parse(s) as { id: number; do: string; ip?: string }; if (q.do !== "ping") w.sent.push(q); setTimeout(() => w.NexusLan.onmessage?.({ data: JSON.stringify(q.do === "ping" ? { id: q.id, ok: true, ms: w.on.has(q.ip!) ? 7 : -1 } : { id: q.id, ok: true }) }), 20); } };
+    }, [ACCESS_HASH, app] as const);
+    const page = await ctx.newPage(); await page.routeWebSocket(/\/api\/link\//, (ws) => ws.close());
+    await page.route(/\/api\/(sync|account)\//, (r) => r.fulfill({ status: 401, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, contentType: "application/json", body: JSON.stringify({ ok: false, error: "unauthorized", message: "Benutzername oder Passwort falsch." }) }));
+    await page.goto(`${HOSTED_SITE}/#/wake`); return { page, ctx };
+  };
+  const ANDROID = devices["Pixel 7"].userAgent, sent = (p: typeof page) => p.evaluate(() => (window as unknown as { sent: { do: string; mac?: string; macs?: string; count: number }[] }).sent);
+  const { page, ctx } = await open(true, ANDROID);
+  const row = (n: string) => page.locator(".lan-row", { hasText: n }), dlg = page.getByRole("dialog");
+  await expect(row("PC")).toContainText("Aus", { timeout: 30_000 });                                     // there by itself, without typing
+  await row("PC").getByRole("button", { name: /einschalten/ }).click(); await expect(row("PC")).toContainText("Wird eingeschaltet"); expect(await sent(page)).toMatchObject([{ do: "wake", mac: "AA:BB:CC:DD:EE:01", count: 5 }]);
+  await page.evaluate(() => (window as unknown as { on: Set<string> }).on.add("192.168.178.40")); await expect(row("PC")).toContainText("An · 7 ms", { timeout: 12_000 });
+  for (const [n, m] of [["Fernseher", "a483e75d104c"], ["Konsole", "A4-83-E7-5D-10-4D"]]) { await page.getByRole("button", { name: "Gerät", exact: true }).click(); await dlg.getByLabel("Name").fill(n); await dlg.getByLabel("MAC-Adresse").fill(m); await dlg.getByLabel("Gruppe").fill("Wohnzimmer"); if (n === "Konsole") await page.screenshot({ path: test.info().outputPath("lan-edit.png") }); await dlg.getByRole("button", { name: "Speichern" }).click(); await expect(dlg).toBeHidden(); }
+  await page.getByRole("region", { name: "Wohnzimmer" }).getByRole("button", { name: "Alle wecken" }).click(); await expect.poll(async () => (await sent(page)).map((x) => x.mac)).toEqual(["AA:BB:CC:DD:EE:01", "A4:83:E7:5D:10:4C", "A4:83:E7:5D:10:4D"]);
+  await page.getByRole("button", { name: "Gerät", exact: true }).click(); await dlg.getByLabel("MAC-Adresse").fill("A4:83:E7:5D:10:4C"); await dlg.getByRole("button", { name: "Speichern" }).click(); await expect(dlg.getByText(/gibt es schon/)).toBeVisible(); await dlg.getByRole("button", { name: "Schließen" }).first().click();
+  await page.screenshot({ path: test.info().outputPath("lan-list.png") });
+  await row("Fernseher").locator(".lan-main").click(); await dlg.getByRole("button", { name: "Symbol für „Wohnzimmer“" }).click(); expect((await sent(page)).at(-1)).toMatchObject({ do: "pin", macs: "A4:83:E7:5D:10:4C,A4:83:E7:5D:10:4D" });
+  // the PC control: the wrong cloud password does not stand in the way
+  await page.goto(`${HOSTED_SITE}/#/control`); const card = page.locator(".wake-card"); await expect(card.getByRole("button", { name: "PC einschalten", exact: true })).toBeVisible(); await expect(card.getByText(/falsch/)).toHaveCount(0); await card.getByRole("button", { name: "PC einschalten", exact: true }).click(); await expect(card.getByText("PC wird gestartet").or(card.getByText("PC startet gerade"))).toBeVisible();
+  // another account on the same phone does not see the list
+  await page.evaluate(() => { localStorage.setItem("pgl.designAccount", JSON.stringify({ user: "anna", auth: "cd".repeat(32), enc: btoa("y".repeat(32)), cloud: true, savedAt: 1 })); localStorage.setItem("pgl.cache.wol.info", "null"); }); await page.goto(`${HOSTED_SITE}/#/wake`); await page.reload(); await expect(page.getByText("Noch kein Gerät")).toBeVisible({ timeout: 30_000 }); await expect(page.getByText("Fernseher", { exact: true })).toHaveCount(0);
+  await ctx.close();
+  const web = await open(false, ANDROID); await expect(web.page.getByRole("link", { name: "Nexus-App laden" })).toBeVisible({ timeout: 30_000 }); await expect(web.page.locator(".lan-power").first()).toBeDisabled();
+  await web.page.goto(`${HOSTED_SITE}/#/control`); await expect(web.page.locator(".wake-card").getByRole("link", { name: "Neu anmelden" })).toBeVisible({ timeout: 20_000 }); await web.page.screenshot({ path: test.info().outputPath("lan-web.png") }); await web.ctx.close();
 });
 
 test("Begleiter: wol.info liefert die Netzwerkadapter mit MAC-Adresse und ehrliche Prüfungen (ohne Windows: „unbekannt“, nie „geht“)", async () => {

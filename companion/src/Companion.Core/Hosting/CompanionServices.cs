@@ -237,6 +237,7 @@ public sealed class CompanionServices : IAsyncDisposable
             Device = new PairedDevice { Id = "cloud", Name = "Cloud-Konto" },
             Permissions = new HashSet<string> { Security.Permissions.View, Security.Permissions.Launch, Security.Permissions.Manage },
         };
+        Wake.Autostart = () => platform.Autostart.Supported ? platform.Autostart.IsEnabled() : null;
         CloudSync = new CloudSyncService(paths, platform.Secrets, (m, p) => Rpc.InvokeInternalAsync(m, cloudSession, p), () => Settings.Get().PcName ?? Environment.MachineName, Rpc);
         // What the account owner set up once (memory folder and rules, AI keys) is applied here with the PC's own rights – no second set-up at the PC.
         CloudSync.AccountSettings = (accMethod, acc) =>

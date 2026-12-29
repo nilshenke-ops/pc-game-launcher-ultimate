@@ -7,7 +7,24 @@ nur am Gerät selbst prüfen (Abschnitt 2 und 5). Die Software sendet das Signal
 
 ---
 
-## 1. So funktioniert es
+## 0. Der einfachste Weg: zu Hause ohne Cloud
+
+Mit der **Nexus-App für Android** (ab 1.1.0) sendet das Handy das Wecksignal selbst ins WLAN. Kein Konto, keine Cloud, keine FRITZ!Box-Einrichtung:
+
+1. Nexus-App laden (Seite „Geräte wecken“ → „Nexus-App laden“) und einmal mit dem laufenden PC verbinden. Der PC trägt sich dabei selbst ein.
+   Ohne Verbindung geht es auch: **+ Gerät**, Name und MAC-Adresse eintragen.
+2. PC ausschalten, **Steuerung → Geräte wecken → Einschaltknopf** tippen.
+
+Dort gibt es auch Gruppen („Alle wecken“), an/aus je Gerät und Symbole für den Startbildschirm. Die Liste liegt nur auf dem Handy, getrennt je Konto. Das Handy muss im selben WLAN sein.
+Wer im selben WLAN ist, könnte den PC technisch auch mit einer anderen Weck-App starten – das ist bei Wake-on-LAN immer so. Die Freigaben aus Abschnitt 1 gelten für das Einschalten von unterwegs.
+
+**Browser und iPhone:** Webseiten dürfen keine Wecksignale senden, und fürs iPhone gibt es keine Nexus-App. Dort hilft der Weg über die FRITZ!Box (Abschnitt 1).
+
+Am PC müssen in jedem Fall die Einstellungen aus Abschnitt 3 stimmen.
+
+---
+
+## 1. Von unterwegs: So funktioniert es
 
 ```
 Handy/iPad ──(HTTPS, dein Konto)──▶ Cloud-Dienst ──(HTTPS, MyFRITZ!)──▶ FRITZ!Box ──(LAN-Kabel, Magic Packet)──▶ Laptop
@@ -29,7 +46,7 @@ Angemeldet zu sein reicht nicht. Der Cloud-Dienst prüft bei **jedem** Startsign
 - **Andere Konten:** PC-Steuerung → PC einschalten → **Zugriff** → Kontoname eintragen → „Einladen“ → Link schicken. Der Link gilt 7 Tage und nur für dieses Konto. Es kann den PC
   einschalten und sieht an/aus – keine Spiele, Daten, Adressen oder die FRITZ!Box.
 - **Entziehen** wirkt sofort. Abmelden nimmt dem Gerät das Recht ebenfalls. Nach einem neuen Passwort müssen die anderen Geräte neu erlaubt werden.
-- „Zuletzt eingeschaltet“ zeigt, wer den PC wann gestartet hat.
+- „Zuletzt eingeschaltet“ zeigt, wer den PC wann gestartet hat. Sind Benachrichtigungen an, melden sich Anfragen und Starts auch auf deinen erlaubten Geräten.
 
 **Wo der FRITZ!Box-Zugang liegt:** verschlüsselt in der Cloud. Den Schlüssel dafür kennt der Dienst nicht; er liegt dort nur mit deinem Konto-Schlüssel verschlossen und wird nur an
 erlaubte Geräte gegeben. Im Moment des Startsignals schickt das Gerät ihn mit, der Dienst öffnet den Zugang, sendet den einen Befehl und vergisst beides. Eingeladene bekommen den

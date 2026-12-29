@@ -37,6 +37,7 @@ import { CloudEmptyHint } from "../components/cloud-sync-card";
 const BingoWidget = lazy(() => import("../components/bingo-board").then((m) => ({ default: m.BingoWidget })));
 import { CUSTOM_WIDGET } from "../lib/prefs-core";
 
+const WakeQuick = lazy(() => import("../components/wake-quick"));
 function StatusWidget() {
   const { state, updatedAt } = useAppState();
   const conn = useConn();
@@ -57,6 +58,7 @@ function StatusWidget() {
         {client.credentials && <div className="small" role="status">{t("Dieses Gerät ist schon mit {pc} gekoppelt – du musst nicht neu koppeln. Der PC ist nur gerade nicht erreichbar: ist er an, und läuft auf diesem Gerät Tailscale (VPN-Schalter an)? Sobald er erreichbar ist, bist du automatisch wieder drin.", { pc: client.credentials.pcName || t("deinem PC") })}</div>}
         {lanHome && <div className="small muted">{t("Im WLAN läuft die App direkt vom PC unter {u} – diese Website (https) darf den PC dort nicht erreichen.", { u: lanHome.replace(/^http:\/\//, "") })}</div>}
         <div className="row">
+          <Suspense fallback={null}><WakeQuick /></Suspense>
           {lanHome && <a href={`${lanHome}/#/`} className="btn primary sm">{t("Zur PC-App (WLAN)")}</a>}
           <Link to="/connect" className={`btn sm ${lanHome ? "" : "primary"}`}>{t("PC verbinden")}</Link><Link to="/settings?s=design" className="btn sm">{t("Design & Layout anpassen")}</Link>
         </div>
@@ -72,6 +74,7 @@ function StatusWidget() {
             <div className="eyebrow">{t("Dein Gaming-PC")}</div>
             <h2 style={{ fontSize: "1.4rem" }}>{t("Warte auf deinen PC …")}</h2>
             <div className="small muted">{t("Sobald der PC an ist und der Begleiter läuft, verbindet sich die App von selbst.")}</div>
+            <div className="row" style={{ marginTop: 8 }}><Suspense fallback={null}><WakeQuick /></Suspense></div>
           </div>
           <span className="badge"><span className="dot error" />{t("Offline")}</span>
         </div>

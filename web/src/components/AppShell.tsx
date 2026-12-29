@@ -1,5 +1,5 @@
 import { PrivacyButton } from "./privacy";
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, lazy } from "react";
 import { recentTap } from "../lib/last-tap";
 import { AccountButton } from "./account-button";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -299,6 +299,7 @@ function OutboxDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+const WakeQuick = lazy(() => import("./wake-quick"));
 const MAX_BAR = 4;
 
 /** Phone bar: up to four own entries + "Mehr". "Verbinden" only while no PC is paired (afterwards the dot at the top shows the state). Long press = edit. */
@@ -345,6 +346,7 @@ function StatusStrip({ preview, waiting, home, hidePreview, onShowOutbox }: { pr
         <ChevronDown size={16} className={open ? "ss-chev open" : "ss-chev"} aria-hidden />
       </button>
       <span className="ss-actions">
+        {(cloudWait || (offline && !relayDown) || (preview && !home)) && <Suspense fallback={null}><WakeQuick /></Suspense>}
         {preview && !hidePreview && lanHome && <a href={`${lanHome}/#/`} className="btn primary sm"><MonitorSmartphone size={15} />{t("Zur PC-App (WLAN)")}</a>}
         {preview && !hidePreview && !lanHome && !cloudWait && !cloudSeek && <NavLink to="/connect" className="btn primary sm"><MonitorSmartphone size={15} />{t("PC verbinden")}</NavLink>}
         {offline && !relayDown && !cloudWait && <Button size="sm" onClick={() => client.reconnectNow()}>{t("Jetzt verbinden")}</Button>}

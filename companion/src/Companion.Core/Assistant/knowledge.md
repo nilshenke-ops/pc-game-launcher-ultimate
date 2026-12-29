@@ -795,10 +795,15 @@ Challenges im Chat: „Erstelle fünf mittelschwere Minecraft-Challenges“, „
 ## KI-Design-Editor
 JARVIS: „Mach mein Dashboard etwas heller“, „Cyberpunk-Stil“, „Minecraft-Theme mit grünen Akzenten“, „dunkles Design mit lila Neon-Akzenten“, „Schaltflächen größer für mein iPad“, „minimalistischer“, „runder“, „mehr Abstand“, „keine Schatten“. Erst Vorschau, dann „Übernehmen“ oder „Verwerfen“; „Letzte Designänderung rückgängig“, „Ursprüngliches Design wiederherstellen“. Auch unter Einstellungen → Design. Themes: Neon, Minimal Dark, Cyberpunk, Minecraft, Purple Gaming, Blue Gaming, Schwarz-Weiß, Light Mode u. a.
 
+## Geräte wecken ohne Cloud
+Seite: /wake
+Stichworte: wecken ohne cloud ohne konto wlan heimnetz wake on lan app mac adresse gruppe laptop nas fernseher symbol startbildschirm
+Steuerung → Geräte wecken: schaltet PC, Laptop, Fernseher oder NAS direkt im WLAN ein, ohne Cloud, Konto oder FRITZ!Box-Einrichtung. Das Signal sendet die Nexus-App für Android (ab 1.1.0), weil Browser das nicht dürfen; im Browser steht dort „Nexus-App laden“. Dein PC trägt sich selbst ein, sobald er einmal verbunden war; andere Geräte über „+ Gerät“ mit Name und MAC-Adresse. Mit IP-Adresse siehst du an/aus, mit Gruppe gibt es „Alle wecken“, im Gerät „Symbol auf den Startbildschirm“. Das Handy muss im selben WLAN sein. Fürs iPhone und für unterwegs: „PC einschalten“ über die FRITZ!Box.
+
 ## PC einschalten (Wake-on-LAN)
 Seite: /control
 Stichworte: wake on lan wol pc einschalten starten aufwecken hochfahren fritzbox myfritz magic packet freigeben gerät erlauben konto einladen
-Steuerung → PC-Steuerung → „PC einschalten“ startet den ausgeschalteten PC von überall über die FRITZ!Box. Einrichten, solange der PC läuft und per LAN-Kabel an der FRITZ!Box hängt: „Jetzt einrichten“ → FRITZ!Box-Kennwort → „Automatisch einrichten“, dann „Windows einstellen“ (am PC mit „Ja“ bestätigen) und am Handy „Herunterfahren und wecken“ testen. Nur erlaubte Geräte dürfen starten, angemeldet sein reicht nicht: Ein neues Gerät tippt „Freigabe anfragen“, du tippst auf einem erlaubten Gerät oder am PC „Erlauben“. Andere Konten: „Zugriff“ → Kontoname → „Einladen“ → Link schicken; sie können nur starten und an/aus sehen. „Entziehen“ wirkt sofort. Es braucht LAN-Kabel und Netzteil; ob der PC aus dem ausgeschalteten Zustand aufwacht, entscheidet sein BIOS – sonst den Ruhezustand nutzen.
+Steuerung → PC-Steuerung → „PC einschalten“ startet den ausgeschalteten PC von überall über die FRITZ!Box. Einrichten, solange der PC läuft und per LAN-Kabel an der FRITZ!Box hängt: „Jetzt einrichten“ → FRITZ!Box-Kennwort → „Automatisch einrichten“, dann „Windows einstellen“ (am PC mit „Ja“ bestätigen) und am Handy „Herunterfahren und wecken“ testen. Nur erlaubte Geräte dürfen starten, angemeldet sein reicht nicht: Ein neues Gerät tippt „Freigabe anfragen“, du tippst auf einem erlaubten Gerät oder am PC „Erlauben“. Andere Konten: „Zugriff“ → Kontoname → „Einladen“ → Link schicken; sie können nur starten und an/aus sehen. „Entziehen“ wirkt sofort. Den Knopf gibt es auch auf der Startseite, und JARVIS versteht „Mach den PC an“. Es braucht LAN-Kabel und Netzteil; ob der PC aus dem ausgeschalteten Zustand aufwacht, entscheidet sein BIOS – sonst den Ruhezustand nutzen.
 
 ## PC-Steuerung und Leistungsanalyse
 Seite: /control

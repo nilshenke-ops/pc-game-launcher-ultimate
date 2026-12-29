@@ -105,7 +105,7 @@ export async function handleSync(request, env, action, cors, deps) {
   if (action.startsWith("notify")) return handleNotify(env, action, user, hash, body, cors, { json, fail }, deps.fetcher);
   if (action.startsWith("wake")) {
     const checkKey = (key) => (KEY_RX.test(key) ? deps.checkAccountKey(env, user, key, request.headers.get("cf-connecting-ip") ?? "unknown", cors) : fail("invalid-params", "Ungültiger Schlüssel.", 400, cors));
-    return handleWake(env, action, user, row.device, body, cors, { json, fail, checkKey }, deps.fetcher);
+    return handleWake(env, action, user, { device: row.device, token: hash }, body, cors, { json, fail, checkKey }, deps.fetcher);
   }
 
   if (action === "revoke") {

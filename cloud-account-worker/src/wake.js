@@ -24,6 +24,8 @@
 // Security of the way out: only two fixed SOAP actions on one path, only to a MyFRITZ address (never an IP or a private host), only HTTPS with a
 // valid certificate, rate-limited per PC. The FRITZ!Box password is never logged and never returned to anyone.
 
+import { ensureNotifySchema, getKeys, sendPush } from "./push.js";
+
 const HOST_RX = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.myfritz\.(net|link)$/;
 const MAC_RX = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
 const FB_USER_RX = /^[^\s:"<>&]{1,64}$/;
@@ -151,6 +153,7 @@ function schema(env) {
       "CREATE TABLE IF NOT EXISTS wake_shares (id TEXT PRIMARY KEY, owner TEXT NOT NULL, user TEXT NOT NULL, state TEXT NOT NULL, wrap TEXT NOT NULL, at INTEGER NOT NULL, used_at INTEGER, UNIQUE (owner, user))",
       "CREATE INDEX IF NOT EXISTS wake_shares_user ON wake_shares (user)",
       "CREATE TABLE IF NOT EXISTS wake_tickets (hash TEXT PRIMARY KEY, user TEXT NOT NULL, device TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL)",
+      "CREATE TABLE IF NOT EXISTS wake_push (hash TEXT PRIMARY KEY, user TEXT NOT NULL, token TEXT NOT NULL)",
       "CREATE TABLE IF NOT EXISTS wake_events (user TEXT NOT NULL, at INTEGER NOT NULL, who TEXT NOT NULL)",
     ].map((q) => env.DB.prepare(q))).catch((e) => { ready.delete(env.DB); throw e; });
     ready.set(env.DB, p);
@@ -163,7 +166,7 @@ export async function deleteWakeData(env, user) {
   await schema(env);
   await env.DB.batch([
     "DELETE FROM wake_pcs WHERE user = ?1", "DELETE FROM wake_devices WHERE user = ?1", "DELETE FROM wake_shares WHERE owner = ?1 OR user = ?1",
-    "DELETE FROM wake_tickets WHERE user = ?1", "DELETE FROM wake_events WHERE user = ?1",
+    "DELETE FROM wake_tickets WHERE user = ?1", "DELETE FROM wake_events WHERE user = ?1", "DELETE FROM wake_push WHERE user = ?1",
   ].map((q) => env.DB.prepare(q).bind(user)));
 }
 
@@ -199,7 +202,7 @@ export async function openBox(open, box) {
 // ------------------------------------------------------------------ the calls
 
 /** Called from sync.js after the device token was accepted. device: the name of that token; checkKey(key) -> null | error answer. */
-export async function handleWake(env, action, user, device, body, cors, { json, fail, checkKey }, fetcher = fetch) {
+export async function handleWake(env, action, user, { device, token }, body, cors, { json, fail, checkKey }, fetcher = fetch) {
   await schema(env);
   const now = Date.now(), db = env.DB;
   const ok = (o = {}) => json({ ok: true, ...o }, 200, cors);
@@ -228,6 +231,8 @@ export async function handleWake(env, action, user, device, body, cors, { json, 
       invites: (shared.results ?? []).filter((r) => r.state !== "ok" && now - r.at < INVITE_MS).map((r) => ({ id: r.id, owner: r.owner })),
     };
     if (!allowed) return ok(out);
+    // Which push address belongs to this allowed device (see tell()).
+    if ((await q("SELECT token FROM wake_push WHERE hash = ?1", me.hash).first())?.token !== token) await q("INSERT INTO wake_push (hash, user, token) VALUES (?1, ?2, ?3) ON CONFLICT (hash) DO UPDATE SET user = ?2, token = ?3", me.hash, user, token).run();
     const devices = await q("SELECT id, kind, name, state, at, used_at AS usedAt, hash FROM wake_devices WHERE user = ?1 ORDER BY at", user).all();
     const shares = await q("SELECT id, user, state, at, used_at AS usedAt FROM wake_shares WHERE owner = ?1 ORDER BY at", user).all();
     const log = await q("SELECT at, who FROM wake_events WHERE user = ?1 ORDER BY at DESC LIMIT 10", user).all();
@@ -279,6 +284,7 @@ export async function handleWake(env, action, user, device, body, cors, { json, 
     if ((n?.n ?? 0) >= MAX_DEVICES) return no("limit", "Zu viele Geräte – bitte zuerst eins entfernen.", 429);
     const id = newId();
     await q("INSERT OR IGNORE INTO wake_devices (id, user, hash, kind, name, state, at) VALUES (?1, ?2, ?3, ?4, ?5, 'wait', ?6)", id, user, me.hash, body?.pc === true ? "pc" : "device", label(body?.name, me.device), now).run();
+    await tell(user, "Neues Gerät möchte den PC einschalten", `„${label(body?.name, me.device)}“ fragt an. Erlaube es nur, wenn das dein Gerät ist.`);
     return ok({ id, state: "wait" });
   }
 
@@ -371,9 +377,20 @@ export async function handleWake(env, action, user, device, body, cors, { json, 
     await q("DELETE FROM wake_events WHERE user = ?1 AND at = ?2", owner, now).run();
     return no(r.code, r.message, 422);
   }
+  await tell(owner, "Dein PC wird eingeschaltet", `Ausgelöst von: ${who}`);
   // "sent" means: the FRITZ!Box accepted the order and sent the wake packet. Whether the PC starts is not known here.
   return ok({ sent: true, at: new Date(now).toISOString() });
 
+  /** A notification on the allowed devices of the owner that have notifications switched on – never on the one that is asking right now. */
+  async function tell(to, title, text) {
+    try {
+      await ensureNotifySchema(env);
+      const rows = (await q("SELECT p.sub FROM push_devices p JOIN wake_push w ON w.token = p.hash JOIN wake_devices d ON d.hash = w.hash WHERE d.user = ?1 AND d.state = 'ok' AND p.user = ?1 AND p.hash <> ?2 LIMIT 10", to, token).all()).results ?? [];
+      if (!rows.length) return;
+      const keys = await getKeys(env);
+      await Promise.race([Promise.all(rows.map((r) => sendPush(JSON.parse(r.sub), { title, body: text, tag: "nexus-wake", link: "/control" }, keys, fetcher))), new Promise((r) => setTimeout(r, 3000))]);
+    } catch { /* a missed notification never stops the start */ }
+  }
   function allow(hash, kind, name) {
     return q("INSERT INTO wake_devices (id, user, hash, kind, name, state, at) VALUES (?1, ?2, ?3, ?4, ?5, 'ok', ?6) ON CONFLICT (hash) DO UPDATE SET user = ?2, kind = ?4, name = ?5, state = 'ok'", newId(), user, hash, kind, name, now);
   }

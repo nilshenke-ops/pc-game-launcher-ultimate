@@ -1512,3 +1512,18 @@ html[data-isl-anim] .isl-host .isl2-card, html[data-isl-anim] .isl-host .isl2-ca
 .wake-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .wake-row small { display: block; color: var(--muted); font-size: .8rem; }
 .wake-num { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; border-radius: 50%; background: rgba(var(--primary-rgb), .2); font-size: .8rem; }
+.lan-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.lan-head h2 { font-size: 1rem; margin: 0; }
+.lan-row { display: flex; align-items: stretch; gap: 8px; }
+.lan-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px; background: rgba(var(--surface-rgb), .55); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lan-main > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.lan-main small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .84rem; }
+.lan-main small i { width: 8px; height: 8px; border-radius: 50%; background: #7a8aa5; flex: none; }
+.lan-main small.s-on i { background: var(--success, #34d399); } .lan-main small.s-wake i { background: var(--primary); } .lan-main small.s-unknown i { background: transparent; border: 1.5px solid var(--muted); }
+.lan-dot { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #fff; font-weight: 700; flex: none; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.lan-dot.big { width: 54px; height: 54px; font-size: 1.3rem; margin-bottom: 2px; }
+.lan-power { width: 60px; border: 1px solid var(--border); border-radius: 16px; background: rgba(var(--primary-rgb), .22); color: var(--text); display: grid; place-items: center; cursor: pointer; flex: none; }
+.lan-power:active:not(:disabled) { transform: scale(.95); } .lan-power:disabled { opacity: .45; cursor: default; }
+.lan-search { position: relative; display: block; } .lan-search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--muted); } .lan-search .input { padding-left: 42px; }
+.lan-color { width: 40px; height: 40px; min-height: 0; padding: 0; flex: none; border-radius: 50%; border: 3px solid transparent; cursor: pointer; } .lan-color.on { border-color: var(--text); }
+.lan-empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 36px 16px; border: 1px dashed var(--border-strong); border-radius: 20px; } .lan-empty p { max-width: 42ch; margin: 0 0 6px; }

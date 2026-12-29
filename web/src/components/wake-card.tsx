@@ -1,12 +1,13 @@
 // "PC einschalten" in the PC control: the state in one line, the start button, the set-up in one step, and who may do it. Nothing here pretends:
 // "sent" is shown as "PC wird gestartet", "connected" only when the PC really answers. What is visible is what the cloud lets this device see.
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Check, CircleHelp, Copy, Laptop, Power, Settings2, ShieldCheck, Smartphone, UserPlus, Wand2, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { client } from "../lib/rpc";
 import { useConn, useRpc, toast } from "../lib/hooks";
 import { session } from "../lib/design-account";
+import { canWakePc } from "../lib/lan-wake";
 import { relTime } from "../lib/format";
 import { Banner as PlainBanner, Button, Card, confirmDialog, Field, Modal } from "./ui";
 import {
@@ -46,6 +47,7 @@ export function WakeCard() {
 
   const label = wakeLabel(w, online, signedIn), waiting = a?.devices.filter((d) => d.state === "wait") ?? [];
   const starting = w.phase !== "idle" && w.phase !== "failed", step = w.phase === "sent" || w.phase === "sending" ? 1 : w.phase === "booting" ? 2 : w.phase === "connecting" ? 3 : 0;
+  const direct = canWakePc(), stale = !!w.accessError && /falsch/i.test(w.accessError);
   const closeInvite = () => { params.delete("pc"); setParams(params, { replace: true }); };
 
   return (
@@ -66,9 +68,9 @@ export function WakeCard() {
           </ol>
         )}
         {w.phase === "testing" && <p className="tiny muted" style={{ margin: 0 }}>{t("Sobald der PC aus ist, wird er automatisch geweckt. Lass diese Seite offen.")}</p>}
-        {w.phase === "sent" && <p className="tiny muted" style={{ margin: 0 }}>{t("Die FRITZ!Box hat das Wecksignal gesendet. Ob der PC wirklich startet, zeigt sich in den nächsten ein bis zwei Minuten.")}</p>}
+        {w.phase === "sent" && <p className="tiny muted" style={{ margin: 0 }}>{t("Das Wecksignal ist raus. Ob der PC wirklich startet, zeigt sich in den nächsten ein bis zwei Minuten.")}</p>}
         {w.phase === "failed" && w.error && <Banner kind="warn">{w.error}</Banner>}
-        {w.accessError && !a && signedIn && <Banner kind="warn" actions={<Button size="sm" onClick={() => void loadAccess()}>{t("Nochmal versuchen")}</Button>}>{w.accessError}</Banner>}
+        {w.accessError && !a && signedIn && !direct && <Banner kind="warn" actions={stale ? <Link className="btn sm primary" to="/profile">{t("Neu anmelden")}</Link> : <Button size="sm" onClick={() => void loadAccess()}>{t("Nochmal versuchen")}</Button>}>{stale ? t("Dein Cloud-Passwort wurde geändert oder stimmt auf diesem Gerät nicht mehr. Melde dich einmal neu an – oder wecke den PC ohne Cloud im WLAN.") : w.accessError}</Banner>}
 
         {waiting.map((d) => (
           <Banner key={d.id} kind="info" title={t("„{n}“ möchte den PC einschalten dürfen", { n: d.name })} actions={<><Button size="sm" variant="primary" busy={busy === d.id} onClick={() => run(d.id, () => approveDevice(d.id), t("Freigegeben"))}>{t("Erlauben")}</Button><Button size="sm" variant="ghost" onClick={() => run(d.id, () => dropDevice(d.id))}>{t("Ablehnen")}</Button></>}>
@@ -76,8 +78,8 @@ export function WakeCard() {
           </Banner>
         ))}
 
-        {!signedIn && <p className="small muted" style={{ margin: 0 }}>{t("Melde dich mit deinem Cloud-Konto an. Danach entscheidest du, welche Geräte den PC starten dürfen.")}</p>}
-        {(a?.state === "blocked" || a?.state === "wait") && (
+        {!signedIn && !direct && <p className="small muted" style={{ margin: 0 }}>{t("Melde dich mit deinem Cloud-Konto an. Danach entscheidest du, welche Geräte den PC starten dürfen. Im WLAN geht es auch ganz ohne Konto.")}</p>}
+        {!direct && (a?.state === "blocked" || a?.state === "wait") && (
           <>
             <p className="small muted" style={{ margin: 0 }}>{a.state === "wait" ? t("Öffne diese Seite auf einem Gerät, das schon freigegeben ist, oder am PC – und tippe dort auf „Erlauben“.") : t("Angemeldet zu sein reicht nicht: Dein Konto lässt nur Geräte den PC einschalten, die du freigegeben hast.")}</p>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -87,9 +89,15 @@ export function WakeCard() {
             </div>
           </>
         )}
-        {a?.state === "none" && <p className="small muted" style={{ margin: 0 }}>{online ? t("Der PC läuft – jetzt lässt es sich in einem Schritt einrichten. Du brauchst nur das Kennwort deiner FRITZ!Box.") : t("Am schnellsten geht es, wenn der PC läuft: Dann richtet er sich selbst ein.")}</p>}
+        {!direct && a?.state === "none" && <p className="small muted" style={{ margin: 0 }}>{online ? t("Der PC läuft – jetzt lässt es sich in einem Schritt einrichten. Du brauchst nur das Kennwort deiner FRITZ!Box.") : t("Am schnellsten geht es, wenn der PC läuft: Dann richtet er sich selbst ein.")}</p>}
 
-        {signedIn && a && (a.state === "none" || a.state === "ok") && (!online || a.state === "none") && (
+        {direct && !online && (
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <Button variant="primary" className={`wake-btn ${starting ? "busy" : ""}`} icon={<Power size={17} />} disabled={starting} onClick={() => void sendWake()}>{starting ? t("Wird gestartet …") : w.phase === "failed" ? t("Nochmal versuchen") : t("PC einschalten")}</Button>
+            {w.phase === "failed" && <Button variant="ghost" onClick={wakeReset}>{t("Schließen")}</Button>}
+          </div>
+        )}
+        {!direct && signedIn && a && (a.state === "none" || a.state === "ok") && (!online || a.state === "none") && (
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             {a.state === "ok"
               ? <Button variant="primary" className={`wake-btn ${starting ? "busy" : ""}`} icon={<Power size={17} />} disabled={starting} onClick={() => void sendWake()}>{starting ? t("Wird gestartet …") : w.phase === "failed" ? t("Nochmal versuchen") : t("PC einschalten")}</Button>
@@ -99,6 +107,7 @@ export function WakeCard() {
         )}
         {online && a?.state === "ok" && !starting && <p className="small muted" style={{ margin: 0 }}>{t("Eingerichtet. Ist der PC aus, erscheint hier „PC einschalten“.")}</p>}
         {a?.state === "ok" && <div className="row" style={{ gap: 8, flexWrap: "wrap" }}><Button size="sm" variant="ghost" icon={<ShieldCheck size={15} />} onClick={() => setOpen("access")}>{t("Zugriff")}</Button><Button size="sm" variant="ghost" icon={<Settings2 size={15} />} onClick={() => setOpen("setup")}>{t("Einrichten")}</Button></div>}
+        <Link className="small" to="/wake">{direct ? t("Alle Geräte im Heimnetz wecken") : t("Ohne Cloud im WLAN wecken")} →</Link>
         {a?.shared.map((p) => <SharedRow key={p.id} pc={p} />)}
       </div>
       {open === "setup" && <WakeSetup onClose={() => setOpen(null)} online={online} local={local} access={a} />}
@@ -194,7 +203,7 @@ function WakeSetup({ onClose, online, local, access }: { onClose: () => void; on
             <>
               <p className="small muted" style={{ margin: 0 }}>{t("Gib das Kennwort ein, mit dem du die FRITZ!Box öffnest (steht oft unten auf dem Gerät). Der PC legt dort einen eigenen kleinen Zugang an. Dein Kennwort wird nicht gespeichert.")}</p>
               <form className="stack-sm" onSubmit={(e) => { e.preventDefault(); if (pass) void auto(); }}>
-                {need.user && <Field label={t("FRITZ!Box-Benutzer")}><input className="input" value={user} onChange={(e) => setUser(e.target.value)} list="wake-users" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="off" /><datalist id="wake-users">{need.users?.map((u) => <option key={u} value={u} />)}</datalist></Field>}
+                {need.user && <Field label={t("FRITZ!Box-Benutzer")}><input className="input" value={user} onChange={(e) => setUser(e.target.value)} list="wake-users" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="off" /></Field>}<datalist id="wake-users">{need.users?.map((u) => <option key={u} value={u} />)}</datalist>
                 <Field label={t("FRITZ!Box-Kennwort")}><input className="input" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="off" /></Field>
                 {need.email && <Field label={t("E-Mail-Adresse für MyFRITZ!")}><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>}
                 <Button type="submit" variant="primary" icon={<Wand2 size={16} />} busy={busy === "auto"} disabled={!pass || (need.email && !email)}>{t("Automatisch einrichten")}</Button>

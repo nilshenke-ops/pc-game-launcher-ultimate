@@ -159,4 +159,12 @@ describe("PC einschalten: nur freigegebene Geräte und Konten", () => {
     expect((await again("wakeinfo", { open, dev: "12".repeat(32) })).status).toBe(403); expect((await (await (await w.account("eve", 7)).device("iPhone"))("wake", { open })).ok).toBe(false);
     await phone("wakeleave"); expect(w.env.DB.dump("wake_devices")).toBe("[]"); expect((await again("wakeinfo", { open })).status).toBe(403);
   });
+  it("Anfragen und fremdes Einschalten melden sich auf den erlaubten Geräten – nicht auf dem anfragenden und nicht auf unerlaubten", async () => {
+    const w = await world(), { acc, phone, open } = await setUp(w), tv = await acc.device("TV"), ipad = await acc.device("iPad"), sent: string[] = [];
+    const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]), u = (b: ArrayBuffer | Uint8Array) => Buffer.from(b as Uint8Array).toString("base64url"), p256dh = u(await crypto.subtle.exportKey("raw", pair.publicKey));
+    vi.stubGlobal("fetch", (async (url: string, i: RequestInit) => { if (String(url).includes("push.apple")) { sent.push(String(url).split("/").pop()!); return new Response("", { status: 201 }); } return w.fb.fetcher(url, i); }) as typeof fetch);
+    for (const [d, n] of [[phone, "phone"], [tv, "tv"], [ipad, "ipad"]] as const) { expect((await d("notifyset", { sub: { endpoint: `https://web.push.apple.com/${n}`, p256dh, auth: u(new Uint8Array(16)) }, rules: [], tz: "Europe/Berlin" })).ok).toBe(true); await d("wakestatus"); }
+    const { id } = await ipad("wakeask"); expect(sent).toEqual(["phone"]); await phone("wakeapprove", { id }); await ipad("wakestatus"); sent.length = 0;
+    await ipad("wake", { open }); expect(sent).toEqual(["phone"]);
+  });
 });

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("./lan-wake", () => ({ adoptPc: () => undefined }));
+
 describe("startAccountAutoApply", () => {
   it("hängt sich an Anmeldung, online und Kontowechsel und räumt wieder auf", async () => {
     const handlers: string[] = [];
