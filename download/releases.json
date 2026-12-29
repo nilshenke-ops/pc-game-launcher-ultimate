@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.288.2",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.2/PCGameLauncherCompanion.exe",
+    "size": 197277922,
+    "sha256": "43d848d6fbd225ea41de6fdf769fc690855366531d7aa7fd6948b61211508be5",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.288.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.2/PCGameLauncherCompanion-3.288.2-win-x64.zip",
+      "size": 171847432,
+      "sha256": "99a65a163a3654543320e5df7d1df8835851f10ed1fbada2ae5ae77323a9cecf"
+    },
+    "notes": "Der Nexus Gaming Hub braucht weniger Arbeitsspeicher: Seiten und Spiele werden erst geladen, wenn du sie öffnest.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Der Nexus Gaming Hub braucht weniger Arbeitsspeicher: Seiten und Spiele werden erst geladen, wenn du sie öffnest."
+      ],
+      "behoben": []
+    },
+    "signature": "HrNKIQ+OEr9SevsebaMLGpn/ubczVuP4bb7+KemMeT3YB+CYDdRTSdQHwTDBay0GymvtuzImdh48eiaR31xHVQ=="
+  },
+  {
     "version": "3.288.0",
     "date": "2026-12-29",
     "channel": "stable",
@@ -1417,32 +1441,5 @@
       ]
     },
     "signature": "uEpb06MWhROyA6JZju3IFCqexuIwQr6z51sdfTjbz3N1vIIuNL6HV1+Y45v4oWhSh6Y8cRkboM+CH4Nc1PzqWw=="
-  },
-  {
-    "version": "3.237.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.237.0/PCGameLauncherCompanion.exe",
-    "size": 144136924,
-    "sha256": "e305c4d69ec54abfd72a6899b8ddda7185303c18c68573b7f70fc80fe7e09bd6",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.237.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.237.0/PCGameLauncherCompanion-3.237.0-win-x64.zip",
-      "size": 138407416,
-      "sha256": "9252a2e4f10895340531f83a4b4fe12a49fb60229981622c445318da6ae6bc79"
-    },
-    "notes": "**Nullpegel:** Sechste Wettkampfkarte „Zeche“: eine Kokerei mit glühenden Ofentüren, Gebläsehalle mit laufenden Schwungrädern, Förderturm, Güterwagen auf Gleisen und einer begehbaren Bandbrücke · **Nullpegel:** Die Zeche läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“ · **Nullpegel:** Dunstiger Industriehimmel, drehende Seilscheiben und Dampf über den Dächern der Zeche",
-    "changes": {
-      "neu": [
-        "**Nullpegel:** Sechste Wettkampfkarte „Zeche“: eine Kokerei mit glühenden Ofentüren, Gebläsehalle mit laufenden Schwungrädern, Förderturm, Güterwagen auf Gleisen und einer begehbaren Bandbrücke",
-        "**Nullpegel:** Die Zeche läuft in allen Modi, auch „Zu zweit“ und „Rückeroberung“"
-      ],
-      "verbessert": [
-        "**Nullpegel:** Dunstiger Industriehimmel, drehende Seilscheiben und Dampf über den Dächern der Zeche"
-      ],
-      "behoben": []
-    },
-    "signature": "aGSDS1Uc4MdRqT3lx/OoNxBbmeuObpgzuYw4oZQ7NYZQPp0X1455KFZ6s319yrurcJOe/jgcAojNpkRQzDAflA=="
   }
 ]

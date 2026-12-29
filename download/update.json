@@ -1,30 +1,24 @@
 {
-  "version": "3.288.0",
+  "version": "3.288.2",
   "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.0/PCGameLauncherCompanion.exe",
-  "size": 197276898,
-  "sha256": "76a857eb10560b03cd7a87f1f65f3606c610d27dc84cd72fbd0551e3dd4355cb",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.2/PCGameLauncherCompanion.exe",
+  "size": 197277922,
+  "sha256": "43d848d6fbd225ea41de6fdf769fc690855366531d7aa7fd6948b61211508be5",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.288.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.0/PCGameLauncherCompanion-3.288.0-win-x64.zip",
-    "size": 171845042,
-    "sha256": "50d4ae5e057bae9b9373445bd06f1a6a00783ef98b8138a15b6dba98970f394f"
+    "fileName": "PCGameLauncherCompanion-3.288.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.2/PCGameLauncherCompanion-3.288.2-win-x64.zip",
+    "size": 171847432,
+    "sha256": "99a65a163a3654543320e5df7d1df8835851f10ed1fbada2ae5ae77323a9cecf"
   },
-  "notes": "ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus. · Aufträge gibt es direkt an den Läden, nicht mehr links im Bild. Sieben Arten mit ein bis drei Sternen. Je schwerer, desto besser der Lohn: Marken, Kleidung, Essen oder Gegenstände. · Gesundheit: Tiefe Stürze und zu langes Tauchen kosten etwas, Essen und Schlafen füllen sie auf.",
+  "notes": "Der Nexus Gaming Hub braucht weniger Arbeitsspeicher: Seiten und Spiele werden erst geladen, wenn du sie öffnest.",
   "changes": {
-    "neu": [
-      "ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus.",
-      "Aufträge gibt es direkt an den Läden, nicht mehr links im Bild. Sieben Arten mit ein bis drei Sternen. Je schwerer, desto besser der Lohn: Marken, Kleidung, Essen oder Gegenstände.",
-      "Gesundheit: Tiefe Stürze und zu langes Tauchen kosten etwas, Essen und Schlafen füllen sie auf.",
-      "Schlafen im Hotel oder im Crewhaus: Es stehen immer so viele Betten da, wie Leute an Bord sind. Schlafen alle, beginnt der neue Tag mit neuer Arbeit und neuer Ware.",
-      "Blumenladen, Schneiderei und Werkstatt haben jeden Tag ein anderes Stück im Fenster."
-    ],
+    "neu": [],
     "verbessert": [
-      "Einige Jobs an Bord sind schwerer: Bullaugen, Fracht, Gläser, Kohle und Rohre."
+      "Der Nexus Gaming Hub braucht weniger Arbeitsspeicher: Seiten und Spiele werden erst geladen, wenn du sie öffnest."
     ],
     "behoben": []
   },
-  "signature": "7apopa6vWYRGm7N3CHm+ysidSkxYeakkPgiBK/mlYpBaoLq7soS0lWIL2uoLzOd4aw2DB12/4frtPWZ6mhX6yw=="
+  "signature": "HrNKIQ+OEr9SevsebaMLGpn/ubczVuP4bb7+KemMeT3YB+CYDdRTSdQHwTDBay0GymvtuzImdh48eiaR31xHVQ=="
 }
