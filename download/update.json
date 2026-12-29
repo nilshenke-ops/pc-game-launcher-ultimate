@@ -1,32 +1,30 @@
 {
-  "version": "3.287.0",
+  "version": "3.288.0",
   "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.287.0/PCGameLauncherCompanion.exe",
-  "size": 197200610,
-  "sha256": "309f15e46c75b94ebc86504c0c5619fa962c36d5e82d7caf45e072047de16d74",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.0/PCGameLauncherCompanion.exe",
+  "size": 197276898,
+  "sha256": "76a857eb10560b03cd7a87f1f65f3606c610d27dc84cd72fbd0551e3dd4355cb",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.287.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.287.0/PCGameLauncherCompanion-3.287.0-win-x64.zip",
-    "size": 171809531,
-    "sha256": "5bd8e2db1652923c3d5d935a6ae5eafb717be4ff15a00d211763e9b62df50e0a"
+    "fileName": "PCGameLauncherCompanion-3.288.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.0/PCGameLauncherCompanion-3.288.0-win-x64.zip",
+    "size": 171845042,
+    "sha256": "50d4ae5e057bae9b9373445bd06f1a6a00783ef98b8138a15b6dba98970f394f"
   },
-  "notes": "Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt. · Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar. · Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.",
+  "notes": "ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus. · Aufträge gibt es direkt an den Läden, nicht mehr links im Bild. Sieben Arten mit ein bis drei Sternen. Je schwerer, desto besser der Lohn: Marken, Kleidung, Essen oder Gegenstände. · Gesundheit: Tiefe Stürze und zu langes Tauchen kosten etwas, Essen und Schlafen füllen sie auf.",
   "changes": {
     "neu": [
-      "Performance: Ganz oben steht, welche Programme am meisten CPU, GPU, RAM und Internet verbrauchen. Der Internet-Wert je Programm ist geschätzt, weil Windows den genauen nur mit Administratorrechten herausgibt.",
-      "Laufende Downloads: Lädt der PC etwas herunter, steht das auf jeder Seite oben, mit Fortschritt und Restzeit beim aktuellen Tempo. Gelesen werden Steam, Epic, Xbox und Microsoft Store und der Browser. Bei EA, Ubisoft, GOG und Battle.net ist nur das Tempo erkennbar.",
-      "Deinstallieren zeigt vorher, wie viel Platz frei wird und wie viel danach auf dem Laufwerk frei ist.",
-      "Freunde finden: alle angemeldeten Personen suchen, Anfragen schicken und annehmen. Wer nicht gefunden werden will, schaltet „In der Suche zu finden“ aus.",
-      "Freunden einen eigenen Namen geben, den nur du siehst."
+      "ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus.",
+      "Aufträge gibt es direkt an den Läden, nicht mehr links im Bild. Sieben Arten mit ein bis drei Sternen. Je schwerer, desto besser der Lohn: Marken, Kleidung, Essen oder Gegenstände.",
+      "Gesundheit: Tiefe Stürze und zu langes Tauchen kosten etwas, Essen und Schlafen füllen sie auf.",
+      "Schlafen im Hotel oder im Crewhaus: Es stehen immer so viele Betten da, wie Leute an Bord sind. Schlafen alle, beginnt der neue Tag mit neuer Arbeit und neuer Ware.",
+      "Blumenladen, Schneiderei und Werkstatt haben jeden Tag ein anderes Stück im Fenster."
     ],
     "verbessert": [
-      "Der Benutzername ist dein Name für andere, bis du ihn änderst. Kein Name kommt doppelt vor.",
-      "Die Cloud arbeitet im Hintergrund weniger: Bei direkter Verbindung zum PC fragt das Gerät nur noch alle drei Minuten nach statt alle zehn Sekunden, und der PC bekommt meist nur noch „nichts Neues“ zurück.",
-      "„Angemeldete Geräte“ zeigt ohne Cloud den letzten bekannten Stand."
+      "Einige Jobs an Bord sind schwerer: Bullaugen, Fracht, Gläser, Kohle und Rohre."
     ],
     "behoben": []
   },
-  "signature": "JuFAuFI1i6XOpLlFYZDUX12optZxVC62rGP7R5kBx0Lk+0arVTA22ZxvCA7qYQQPewKWNYoQUS3P22ObJi6a0g=="
+  "signature": "7apopa6vWYRGm7N3CHm+ysidSkxYeakkPgiBK/mlYpBaoLq7soS0lWIL2uoLzOd4aw2DB12/4frtPWZ6mhX6yw=="
 }

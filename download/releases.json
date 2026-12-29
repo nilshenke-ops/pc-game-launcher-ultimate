@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.288.0",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.0/PCGameLauncherCompanion.exe",
+    "size": 197276898,
+    "sha256": "76a857eb10560b03cd7a87f1f65f3606c610d27dc84cd72fbd0551e3dd4355cb",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.288.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.0/PCGameLauncherCompanion-3.288.0-win-x64.zip",
+      "size": 171845042,
+      "sha256": "50d4ae5e057bae9b9373445bd06f1a6a00783ef98b8138a15b6dba98970f394f"
+    },
+    "notes": "ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus. · Aufträge gibt es direkt an den Läden, nicht mehr links im Bild. Sieben Arten mit ein bis drei Sternen. Je schwerer, desto besser der Lohn: Marken, Kleidung, Essen oder Gegenstände. · Gesundheit: Tiefe Stürze und zu langes Tauchen kosten etwas, Essen und Schlafen füllen sie auf.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus.",
+        "Aufträge gibt es direkt an den Läden, nicht mehr links im Bild. Sieben Arten mit ein bis drei Sternen. Je schwerer, desto besser der Lohn: Marken, Kleidung, Essen oder Gegenstände.",
+        "Gesundheit: Tiefe Stürze und zu langes Tauchen kosten etwas, Essen und Schlafen füllen sie auf.",
+        "Schlafen im Hotel oder im Crewhaus: Es stehen immer so viele Betten da, wie Leute an Bord sind. Schlafen alle, beginnt der neue Tag mit neuer Arbeit und neuer Ware.",
+        "Blumenladen, Schneiderei und Werkstatt haben jeden Tag ein anderes Stück im Fenster."
+      ],
+      "verbessert": [
+        "Einige Jobs an Bord sind schwerer: Bullaugen, Fracht, Gläser, Kohle und Rohre."
+      ],
+      "behoben": []
+    },
+    "signature": "7apopa6vWYRGm7N3CHm+ysidSkxYeakkPgiBK/mlYpBaoLq7soS0lWIL2uoLzOd4aw2DB12/4frtPWZ6mhX6yw=="
+  },
+  {
     "version": "3.287.0",
     "date": "2026-12-29",
     "channel": "stable",
@@ -1414,32 +1444,5 @@
       "behoben": []
     },
     "signature": "aGSDS1Uc4MdRqT3lx/OoNxBbmeuObpgzuYw4oZQ7NYZQPp0X1455KFZ6s319yrurcJOe/jgcAojNpkRQzDAflA=="
-  },
-  {
-    "version": "3.236.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.236.0/PCGameLauncherCompanion.exe",
-    "size": 144125595,
-    "sha256": "5aed465acb04e3648b3a8768eeefb1f48d9c92b75e8e83a86316257c715c6079",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.236.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.236.0/PCGameLauncherCompanion-3.236.0-win-x64.zip",
-      "size": 138396452,
-      "sha256": "c0564976f3706fccb60d67d2502004325523208bee0a6c543c9e852e858ff5fd"
-    },
-    "notes": "**Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern · **Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale · **Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze",
-    "changes": {
-      "neu": [
-        "**Gezeitenwerk:** Neues 3D-Fabrikspiel direkt auf der Website. Bohre Erz, verbinde Maschinen mit Förderbändern und Stromkabeln und baue eine Fabrik auf einem Mond, auf dem Ebbe und Flut alles verändern",
-        "**Gezeitenwerk:** Sieben Landschaften, sieben Wetterarten, sieben Tierarten, fünf Leuchttürme und eine Geschichte mit großem Finale",
-        "**Gezeitenwerk:** Wattwagen, Züge, Kähne, Seilbahn und Lastendrachen, Baupläne, Fotomodus und zehn Speicherplätze",
-        "**Gezeitenwerk:** Kampagne, friedlicher Modus und freies Bauen, auf Deutsch und Englisch, mit Maus und Tastatur oder Touch-Knöpfen"
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "2bm/UvAXL4KwDdrgef4XiZHr3ntl9jp9SntudLPF1wDidqugLbIuGj9gIlm9J8BGOR6xmsaoMbpOLoU+enr/Xg=="
   }
 ]
