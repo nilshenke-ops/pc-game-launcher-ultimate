@@ -1,4 +1,4 @@
-Free source material used for the models, textures and the sky of the game "Nullpegel"
+Free source material used for the models, textures, sounds, voices and the sky of the game "Nullpegel"
 =====================================================================================
 
 1) Poly Haven – https://polyhaven.com – licence: CC0 1.0 (public domain dedication)
@@ -11,6 +11,22 @@ Free source material used for the models, textures and the sky of the game "Null
    Bodies and skeletons of the characters and the first-person arms. Clothing colours and equipment were changed.
    Used avatars: Police_Male_02, Police_Male_04, Military_Male_03, Military_Female_02, Fire_Male_07, Wood_Male_01,
    Male_Adult_04, Male_Adult_05, Male_Adult_18, Male_Adult_20.
+
+3) Sound recordings in snd/ – all CC0 1.0 (public domain dedication), cut, filtered and mixed by tools/nullpegel/sounds.py
+   The Free Firearm Sound Library (Ben Jaszczak et al.)   https://opengameart.org/content/the-free-firearm-sound-library
+   Fantozzi's Footsteps (Fantozzi)                        https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+   Metal footsteps on concrete (Thimras)                  https://opengameart.org/content/metal-footsteps-on-concrete
+   Water Splash and sand footsteps (Peludo)               https://opengameart.org/content/water-splash-and-sand-footsteps
+   100 CC0 metal and wood SFX (rubberduck)                https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+   75 CC0 breaking / falling / hit sfx (rubberduck)       https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+   2 Gun Reloads (StarNinjas)                             https://opengameart.org/content/2-gun-reloads
+   Gun reload sounds (SpringySpringo)                     https://opengameart.org/content/gun-reload-sounds
+   Gun Reload Sound Effects (BMacZero)                    https://opengameart.org/content/gun-reload-sound-effects
+   Equipment clicks III (LFA)                             https://opengameart.org/content/equipment-clicks-iii
+   Handgun and shotgun reload sounds (zer0_sol)           https://opengameart.org/content/handgun-reload-sound-effect
+
+4) Radio voices in voice/ – spoken beforehand with Piper by tools/nullpegel/voice.py
+   Voices: Thorsten (Thorsten-Voice dataset, CC0), Joe (CC0), Kristin (LibriVox recordings, public domain).
 
 All other models (most weapons, gadgets, houses) and all paint patterns were made for this project.
 
