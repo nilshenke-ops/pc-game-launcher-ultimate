@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.285.0 – 2026-12-29
+## 3.286.0 – 2026-12-29
 
 ### Neu
 - „Angemeldete Geräte“: Einstellungen → Verbindung & Geräte, Cloud & Sync und die Seite „Geräte“ zeigen, wie viele Geräte dein Konto benutzen, welche es sind, wo sie sind und wann sie zuletzt da waren, zum Beispiel „Pixel 10 in Scharnebeck“. Modell und Browser erkennt die Seite selbst. Nur dein Konto sieht die Liste.
