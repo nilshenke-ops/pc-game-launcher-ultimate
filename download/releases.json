@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.282.1",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.1/PCGameLauncherCompanion.exe",
+    "size": 190569698,
+    "sha256": "80d36c40430f423955ad731caeee891e7f504ce0186269bb42da0c354a330b55",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.282.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.282.1/PCGameLauncherCompanion-3.282.1-win-x64.zip",
+      "size": 165873788,
+      "sha256": "e19166a6c62a5987892ec0c727fe5065014cb14705cf8ba42fcd5f109a71e5e0"
+    },
+    "notes": "Geräte wecken: Das Fenster zum Hinzufügen und Bearbeiten ist neu gestaltet. Eigene Zeichnungen für PC, Laptop, Konsole, Fernseher und NAS, klare Blöcke, und die Doppelpunkte der MAC-Adresse setzen sich beim Tippen von selbst. · Geräte wecken: Die Liste ist ruhiger. Der Bildschirm eines Geräts leuchtet, wenn es an ist, und ist dunkel, wenn es aus ist. · Statuszeile: Statt mehrerer Knöpfe steht dort nur noch der passende, „PC einschalten“ oder „PC verbinden“.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Geräte wecken: Das Fenster zum Hinzufügen und Bearbeiten ist neu gestaltet. Eigene Zeichnungen für PC, Laptop, Konsole, Fernseher und NAS, klare Blöcke, und die Doppelpunkte der MAC-Adresse setzen sich beim Tippen von selbst.",
+        "Geräte wecken: Die Liste ist ruhiger. Der Bildschirm eines Geräts leuchtet, wenn es an ist, und ist dunkel, wenn es aus ist.",
+        "Statuszeile: Statt mehrerer Knöpfe steht dort nur noch der passende, „PC einschalten“ oder „PC verbinden“."
+      ],
+      "behoben": []
+    },
+    "signature": "wX+bXIO201JrtwcjfhtkkrpaR5YmRw5WkGJoeKKXeOpQK6UgEVSI5QoMb3h8gzJh3B69Kyp0D0gEJUk1qNTieQ=="
+  },
+  {
     "version": "3.282.0",
     "date": "2026-12-29",
     "channel": "stable",
@@ -1401,33 +1427,5 @@
       "behoben": []
     },
     "signature": "zU/jmuFGNopkV6Su4oE/ypDjPa/3wKvM4AI6SKOPy4xWsx5vPX16L3EJfITMt4yE5Xq09U1/isAQ5lb0NTsiyQ=="
-  },
-  {
-    "version": "3.232.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion.exe",
-    "size": 142947687,
-    "sha256": "cafaa4c768412f4bff1934296d84288050eb9669ca64fb46e79d6bd6fe9820f6",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.232.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.232.0/PCGameLauncherCompanion-3.232.0-win-x64.zip",
-      "size": 137218406,
-      "sha256": "e843d5fba851a89550651f27d9e9ab1f5ebb04d290f28fafb5869ff09b6a954f"
-    },
-    "notes": "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr. · **Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Poker:** Tisch, eigene Karten und Knöpfe passen jetzt zusammen auf den Bildschirm, auf Handy (hoch und quer), iPad und PC. Vorher musste man bei jedem Zug scrollen. Auf dem Handy sind die Sitze kleiner und verdecken die Karten in der Mitte nicht mehr.",
-        "**Alle Online-Minispiele:** Sobald alle da sind, schrumpft das Raumfeld auf eine schmale Zeile mit Code, Namen, Einladen und Verlassen. So bleibt mehr Platz fürs Spiel."
-      ],
-      "behoben": [
-        "**Flaggen-Quiz online:** Der Startknopf ragte auf dem Handy über den Rand.",
-        "**Online-Minispiele im Handy-Querformat:** Ton- und Vollbildknopf lagen auf dem Raumfeld."
-      ]
-    },
-    "signature": "Dvbp2cfeYexIFfT3OJg9irwfuQw/A2GPc7si+kND8bz5/uHZxDgNtCgnoRHIE/duigU1sDzf5j33fP4jt6FM9w=="
   }
 ]
