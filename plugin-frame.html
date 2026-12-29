@@ -4,8 +4,10 @@
 // cannot reach the app, its storage or the PC. It receives the prepared widget document once from the parent window.
 addEventListener("message", function load(e) {
   if (e.source !== parent || !e.data || e.data.pgl !== 1 || e.data.type !== "load" || typeof e.data.html !== "string") return;
-  removeEventListener("message", load);
+  removeEventListener("message", load); clearInterval(again);
   document.open(); document.write(e.data.html); document.close();
 });
-parent.postMessage({ pgl: 1, type: "ready" }, "*");
+// Said again until the document is there: a busy page may not be listening yet the first time.
+const ready = () => parent.postMessage({ pgl: 1, type: "ready" }, "*"), again = setInterval(ready, 500);
+ready();
 </script></body></html>

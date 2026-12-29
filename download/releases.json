@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.290.1",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.290.1/PCGameLauncherCompanion.exe",
+    "size": 197315810,
+    "sha256": "31c77ac55bc5ead7926c4f1b4615522df53dd0839bc2996a3e2ae2d234168dec",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.290.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.290.1/PCGameLauncherCompanion-3.290.1-win-x64.zip",
+      "size": 171869619,
+      "sha256": "9fdf2681d29e954c50932faf5332366b6333923a98867727187646c3855b4464"
+    },
+    "notes": "",
+    "changes": {
+      "neu": [],
+      "verbessert": [],
+      "behoben": [
+        "Die Neuerungen aus 3.289.0 und 3.290.0 kommen jetzt auch als Update beim Windows-Programm an."
+      ]
+    },
+    "signature": "kElw0lydCwVzfwh53yrpQoa5lk/1An7aoJUv1xZYWLw9PvV9O/byMgNYO0q1Uyn6f3nGwi44b1YVkL/kfJyyaQ=="
+  },
+  {
     "version": "3.288.2",
     "date": "2026-12-29",
     "channel": "stable",
@@ -1411,35 +1435,5 @@
       "behoben": []
     },
     "signature": "xg82SAAMEqHajbx9bSmXzOJyJHPlmlkE5een9B3/M38pnRtYPcgriw8PJcva/OJkpDO4dociBzcoEBxCxU6qNA=="
-  },
-  {
-    "version": "3.238.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.238.0/PCGameLauncherCompanion.exe",
-    "size": 144137430,
-    "sha256": "f93d68db81fa34a6ccd627a509d4f5816b57e61eb5af80817abeec24eb7f8cea",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.238.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.238.0/PCGameLauncherCompanion-3.238.0-win-x64.zip",
-      "size": 138407940,
-      "sha256": "5930a72039e530fcb675e03e9a9d994d570c086f7df11363e5969858ebcc36ca"
-    },
-    "notes": "**Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert · **Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr",
-    "changes": {
-      "neu": [
-        "**Gezeitenwerk:** Menüs und Fenster lassen sich jetzt ganz mit dem Gamepad bedienen: Stick oder Steuerkreuz wählt, A drückt, B geht zurück, LB und RB wechseln den Reiter, der rechte Stick blättert"
-      ],
-      "verbessert": [
-        "**Gezeitenwerk:** Die Stufen in den Salzterrassen haben weichere Kanten und zeigen aus der Ferne keine Zacken mehr"
-      ],
-      "behoben": [
-        "**Gezeitenwerk:** Hinter einem Deich mit Schöpfwerk ist der Meeresboden jetzt auch zu sehen und trocken, wenn draußen Flut ist. Vorher lag dort weiter die Meeresoberfläche",
-        "**Gezeitenwerk:** Ein frisch eingedeichtes Becken ist nur noch bis zur normalen Fluthöhe gefüllt, nicht bis zur Deichkrone",
-        "**Gezeitenwerk:** Ein Gamepad wird auch erkannt, wenn es nicht als erstes Gerät angemeldet ist"
-      ]
-    },
-    "signature": "uEpb06MWhROyA6JZju3IFCqexuIwQr6z51sdfTjbz3N1vIIuNL6HV1+Y45v4oWhSh6Y8cRkboM+CH4Nc1PzqWw=="
   }
 ]

@@ -1,24 +1,24 @@
 {
-  "version": "3.288.2",
+  "version": "3.290.1",
   "date": "2026-12-29",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.2/PCGameLauncherCompanion.exe",
-  "size": 197277922,
-  "sha256": "43d848d6fbd225ea41de6fdf769fc690855366531d7aa7fd6948b61211508be5",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.290.1/PCGameLauncherCompanion.exe",
+  "size": 197315810,
+  "sha256": "31c77ac55bc5ead7926c4f1b4615522df53dd0839bc2996a3e2ae2d234168dec",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.288.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.288.2/PCGameLauncherCompanion-3.288.2-win-x64.zip",
-    "size": 171847432,
-    "sha256": "99a65a163a3654543320e5df7d1df8835851f10ed1fbada2ae5ae77323a9cecf"
+    "fileName": "PCGameLauncherCompanion-3.290.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.290.1/PCGameLauncherCompanion-3.290.1-win-x64.zip",
+    "size": 171869619,
+    "sha256": "9fdf2681d29e954c50932faf5332366b6333923a98867727187646c3855b4464"
   },
-  "notes": "Der Nexus Gaming Hub braucht weniger Arbeitsspeicher: Seiten und Spiele werden erst geladen, wenn du sie öffnest.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "Der Nexus Gaming Hub braucht weniger Arbeitsspeicher: Seiten und Spiele werden erst geladen, wenn du sie öffnest."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "Die Neuerungen aus 3.289.0 und 3.290.0 kommen jetzt auch als Update beim Windows-Programm an."
+    ]
   },
-  "signature": "HrNKIQ+OEr9SevsebaMLGpn/ubczVuP4bb7+KemMeT3YB+CYDdRTSdQHwTDBay0GymvtuzImdh48eiaR31xHVQ=="
+  "signature": "kElw0lydCwVzfwh53yrpQoa5lk/1An7aoJUv1xZYWLw9PvV9O/byMgNYO0q1Uyn6f3nGwi44b1YVkL/kfJyyaQ=="
 }
