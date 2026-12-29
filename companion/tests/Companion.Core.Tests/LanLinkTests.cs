@@ -12,7 +12,7 @@ using Xunit;
 namespace Pgl.Core.Tests;
 
 /// <summary>PC and phone with the same account find each other in the Wi-Fi without the cloud (LanLink) – against a phone rebuilt here, over real sockets.</summary>
-[Collection("lanlink")]
+[Collection(RealTime.Name)]
 public class LanLinkTests
 {
     static readonly string Enc = Convert.ToBase64String(Enumerable.Range(1, 32).Select(i => (byte)i).ToArray()), Other = Convert.ToBase64String(new byte[32]);
