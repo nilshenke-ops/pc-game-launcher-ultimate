@@ -19,6 +19,8 @@ public sealed class WakeService
 
     readonly object _lock = new();
     Info? _cache;
+    /// <summary>The box of the home network (replaced in tests).</summary>
+    public FritzBox Fritz { get; init; } = new();
 
     public Info Get(bool fresh = false)
     {
@@ -68,7 +70,7 @@ public sealed class WakeService
             ? new("ethernet", false, "Kein LAN-Anschluss (Ethernet) gefunden.", "Wake-on-LAN aus dem ausgeschalteten Zustand geht nur über ein LAN-Kabel, nicht über WLAN.")
             : wired.Any(a => a.up)
                 ? new("ethernet", true, $"LAN-Kabel verbunden ({wired.First(a => a.up).name}).", null)
-                : new("ethernet", false, "LAN-Anschluss vorhanden, aber kein Kabel verbunden.", "Den Laptop per LAN-Kabel mit der FRITZ!Box verbinden – über WLAN lässt er sich ausgeschaltet nicht wecken."));
+                : new("ethernet", false, "LAN-Anschluss vorhanden, aber kein Kabel verbunden.", "Den PC per LAN-Kabel mit der FRITZ!Box verbinden – über WLAN lässt er sich ausgeschaltet nicht wecken."));
 
         // What Windows says about the adapter: is waking by magic packet switched on?
         var pm = Run("powershell", "-NoProfile -NonInteractive -Command \"Get-NetAdapterPowerManagement | Where-Object { $_.WakeOnMagicPacket -ne 'Unsupported' -or $true } | Select-Object Name, WakeOnMagicPacket | ConvertTo-Json -Compress\"");

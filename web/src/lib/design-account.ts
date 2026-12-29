@@ -13,7 +13,7 @@ import { getPrefs, keepDeviceMotion, onPrefsChange, replacePrefs, sanitizePrefs,
 import { reloadRoom } from "./room";
 import { migrateHomePlace } from "./weather";
 import { defaultPrefs } from "./prefs-core";
-import { forgetCloudCopy } from "./cloud-sync";
+import { forgetCloudCopy, leaveCloudCopy, revokeToken } from "./cloud-sync";
 import { t } from "./i18n";
 import { hasAccessCode, moveSecret, passwordState, rememberPassword, revealPassword, setCode } from "./account-secret";
 import { loadedLocalAi, localAi, whenLocalAiReady } from "./local-ai";
@@ -175,6 +175,7 @@ export async function signIn(userIn: string, password: string) {
     try {
       const remote = await cloudLoad(user, k.auth);         // wrong name/key ends here
       const data = remote ? await decryptDesign(k.enc, remote.blob) : null; // a wrong key ends here as well
+      if (session() && session()!.user !== user) await leaveCloudCopy();
       if (data) applyData(data, true, user);                     // nothing of the account before stays on this device
       rememberPassword(user, password);
       store({ user, auth: k.auth, enc: k.enc, savedAt: Date.now(), cloud: true });
@@ -222,6 +223,7 @@ export async function switchAccount(userIn: string) {
   if (target.cloud) {
     const remote = await cloudLoad(user, target.auth);        // wrong name/key or no connection ends here – nothing changed
     const data = remote ? await decryptDesign(target.enc, remote.blob) : null;
+    await leaveCloudCopy();
     if (data) applyData(data, true, user); else clearAccountData();
     store({ user, auth: target.auth, enc: target.enc, savedAt: Date.now(), cloud: true });
     await adoptKeys(data?.keys);
@@ -288,7 +290,7 @@ export const signOut = async () => {
   if (s && (cloudAccountConfigured() || client.status.auth === "ok")) {
     try { await Promise.race([flushPending(), new Promise((r) => window.setTimeout(r, 2500))]); } catch { /* the account keeps what was saved before */ }
   }
-  if (s?.cloud) cloudSignOut();
+  if (s?.cloud) { await import("./wake").then((m) => m.wakeLeave()).catch(() => undefined); await revokeToken(); cloudSignOut(); }
   store(null);
   if (s) forget(s.user);
   // Back to the standard look and the standard home: design, layout, tiles and the saved lists of the account are removed from this device.
@@ -378,6 +380,7 @@ export async function changeCredentials(o: { currentPassword?: string; newUser?:
     const check = await deriveKeys(oldUser, o.currentPassword);
     if (check.auth !== s.auth) throw new Error(t("Das aktuelle Passwort stimmt nicht."));
   }
+  const wake = await import("./wake"), wakeAccess = await wake.wakeKeys().catch(() => ({ open: null, shares: [] }));   // "PC einschalten" stays set up
   const nk = await deriveKeys(newUser, newPassword);
   await whenLocalAiReady();
   const keys = exportKeyBundle();
@@ -391,6 +394,7 @@ export async function changeCredentials(o: { currentPassword?: string; newUser?:
   setPendingBlob(null);
   await adoptKeys(keys);
   if (newUser !== oldUser) wipeLocalAi(oldUser);
+  await wake.wakeRewrap(wakeAccess).catch(() => { /* it can be set up again */ });
   notifyAccount();
   void import("./cloud-sync").then((m) => { m.setAutoLink(true); return m.linkPcNow(true); }).catch(() => { /* the next round tries again */ });
 }

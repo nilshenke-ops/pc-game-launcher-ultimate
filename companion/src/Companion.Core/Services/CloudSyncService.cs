@@ -16,6 +16,8 @@ public sealed class CloudSyncFile
     public string? User { get; set; }
     public string? TokenProtected { get; set; }
     public string? EncProtected { get; set; }
+    /// <summary>What this PC proves itself with for "PC einschalten" (see wake.js).</summary>
+    public string? WakeDeviceProtected { get; set; }
     public DateTime? LinkedAt { get; set; }
     /// <summary>Per item the SHA-256 of the JSON last stored in the cloud – unchanged items are not sent again.</summary>
     public Dictionary<string, string> Pushed { get; set; } = new();
@@ -192,6 +194,47 @@ public sealed class CloudSyncService : IDisposable
         _hub.Changed("cloud");
         return Status();
     }
+
+    // ------------------------------------------------------------------ "PC einschalten": the set-up goes to the account sealed, with an own random key
+
+    async Task<JsonElement> WakeAsync(string account, string action, Func<byte[], Dictionary<string, object?>> body)
+    {
+        var f = _store.Snapshot();
+        if (!Linked) throw new RpcException("not-linked", "Der PC ist noch mit keinem Cloud-Konto verbunden. Bitte zuerst am PC anmelden (Profil).");
+        if (!string.Equals(f.User, account.Trim(), StringComparison.OrdinalIgnoreCase)) throw new RpcException("other-account", "Der PC gehört zu einem anderen Konto. Umstellen geht nur am PC selbst: Profil → „PC mit diesem Konto verbinden“.");
+        var token = _secrets.Unprotect(f.TokenProtected!); var enc = _secrets.Unprotect(f.EncProtected!);
+        if (token == null || enc == null) throw new RpcException("not-linked", "Bitte den PC noch einmal mit deinem Konto verbinden (Profil).");
+        var b = body(Convert.FromBase64String(enc)); b["user"] = f.User; b["token"] = token; b["dev"] = WakeDevice();
+        try { return await PostAsync(f.Api!, action, b); }
+        catch (CloudAuthException) { throw new RpcException("not-linked", "Bitte den PC noch einmal mit deinem Konto verbinden (Profil)."); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { throw new RpcException("cloud-unreachable", "Die Cloud ist gerade nicht erreichbar – bitte noch einmal versuchen."); }
+    }
+
+    string WakeDevice()
+    {
+        if (_store.Snapshot().WakeDeviceProtected is { } p && _secrets.Unprotect(p) is { } have) return have;
+        var s = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+        _store.Update(f => f.WakeDeviceProtected = _secrets.Protect(s));
+        return s;
+    }
+
+    /// <summary>Fails early when the PC belongs to another account – before anything is changed at the FRITZ!Box.</summary>
+    public Task CheckWakeAsync(string account) => WakeAsync(account, "wakestatus", _ => new());
+    /// <summary>Stores the access sealed. The ticket names the device that asked for the set-up; it and this PC are allowed from then on.</summary>
+    public Task StoreWakeAsync(string account, string ticket, object access) => WakeAsync(account, "wakesetup", enc =>
+    {
+        var open = RandomNumberGenerator.GetBytes(32);
+        return new() { ["ticket"] = ticket, ["name"] = _pcName(), ["box"] = Seal(open, JsonSerializer.Serialize(access, Json.Options)), ["wrap"] = Seal(enc, Convert.ToBase64String(open)) };
+    });
+    /// <summary>Asks the cloud to look at the PC through the FRITZ!Box – the same way a start signal takes. Null = works, otherwise what is missing.</summary>
+    public async Task<string?> TestWakeAsync(string account, FritzBox.Access a)
+    {
+        try { await WakeAsync(account, "waketest", _ => new() { ["host"] = a.host, ["port"] = a.port, ["fbUser"] = a.fbUser, ["fbPass"] = a.fbPass, ["mac"] = a.mac }); return null; }
+        catch (RpcException e) { return e.Message; }
+    }
+    /// <summary>This PC asks to be one of the allowed devices (so new devices can be allowed at the PC). Returns the id to approve.</summary>
+    public async Task<string?> AskWakeAsync(string account) => (await WakeAsync(account, "wakeask", _ => new() { ["pc"] = true, ["name"] = _pcName() })).TryGetProperty("id", out var i) ? i.GetString() : null;
+    public Task ApproveWakeAsync(string account, string id) => WakeAsync(account, "wakeapprove", _ => new() { ["id"] = id });
 
     /// <summary>One round: take over changes from other devices, then send what changed on this PC. Never runs twice at the same time.</summary>
     public async Task<bool> SyncAsync(bool force = false)

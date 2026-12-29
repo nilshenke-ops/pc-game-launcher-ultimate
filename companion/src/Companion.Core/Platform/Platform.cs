@@ -58,6 +58,8 @@ public interface IPlatform
     IControllers Controllers => NullControllers.Instance;
     /// <summary>Windows firewall and network category – can a phone in the home network reach the companion? (Windows only.)</summary>
     INetworkAccess NetworkAccess => NullNetworkAccess.Instance;
+    /// <summary>Starts the Windows settings for waking by network with administrator rights (Windows asks first). Null when started, otherwise why not.</summary>
+    string? RequestWakeFix() => "Nur am Windows-PC möglich.";
     /// <summary>System-wide key and mouse-button remapping (Windows companion only).</summary>
     IInputHook InputHook => NullInputHook.Instance;
     /// <summary>Frames of running games for the FPS measurement (Intel PresentMon in the Windows companion).</summary>

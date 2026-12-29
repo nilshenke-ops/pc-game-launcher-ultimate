@@ -13,7 +13,7 @@ namespace Pgl.Core.Services;
 public sealed class PowerService(IPowerControl power, IHub hub, NotificationCenter notes, Func<DateTime>? clock = null)
 {
     public sealed record Planned(string Action, DateTime At, string By);
-    static readonly string[] Actions = { "lock", "sleep", "restart", "shutdown", "cancel" };
+    static readonly string[] Actions = { "lock", "sleep", "hibernate", "restart", "shutdown", "cancel" };
     readonly Func<DateTime> _now = clock ?? (() => DateTime.UtcNow);
     Planned? _planned;
     readonly object _lock = new();
@@ -46,7 +46,7 @@ public sealed class PowerService(IPowerControl power, IHub hub, NotificationCent
         }
         var title = action switch
         {
-            "lock" => $"PC gesperrt von {by}", "sleep" => $"Energiesparmodus von {by}",
+            "lock" => $"PC gesperrt von {by}", "sleep" => $"Energiesparmodus von {by}", "hibernate" => $"Ruhezustand von {by}",
             "restart" => delaySeconds > 0 ? $"Neustart in {delaySeconds} s – angefordert von {by}" : $"Neustart angefordert von {by}",
             "shutdown" => delaySeconds > 0 ? $"Herunterfahren in {delaySeconds} s – angefordert von {by}" : $"Herunterfahren angefordert von {by}",
             _ => $"Neustart/Herunterfahren abgebrochen von {by}",

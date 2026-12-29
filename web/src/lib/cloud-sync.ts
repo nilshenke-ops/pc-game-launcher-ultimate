@@ -92,6 +92,16 @@ export async function cloudCall(action: string, body: Record<string, unknown>): 
 // ------------------------------------------------------------------ pulling: the cloud copy becomes the device's copy
 
 let pulling = false;
+/** Signed out: the cloud forgets this device (and with it what it was allowed to do). Best effort, never holds up the sign-out. */
+export async function revokeToken(): Promise<void> {
+  const rec = tokenRec(); if (!rec) return;
+  await Promise.race([post(rec.api, "revoke", { user: rec.user, token: rec.token }).catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
+}
+/** Another account comes onto this device: waiting changes go out to their own account, then nothing of it stays visible or gets sent to the next one. */
+export async function leaveCloudCopy() {
+  await Promise.race([flushOps().catch(() => false), new Promise((r) => setTimeout(r, 2500))]);
+  writeJson(OPS_KEY, null); writeJson(NOAUTO_KEY, null); clearCaches(); bumpCache(); setStatus({ pending: 0, pcSyncedAt: null, pcName: null, upToDate: false });
+}
 /** Signed out: the device's copy of the cloud data (games, tiles, state …), the token and waiting changes go – nothing of the account stays visible here. */
 export function forgetCloudCopy() {
   forgetToken(); writeJson(OPS_KEY, null); writeJson(NOAUTO_KEY, null);
@@ -227,7 +237,8 @@ export async function linkPcNow(force = false): Promise<"linked" | "already" | "
   try {
     const st = await client.call<{ linked: boolean; user: string | null; api: string | null }>("cloud.status");
     if (st.linked && st.user === s.user && st.api === s.api) return "already";
-    if (!admin && st.linked && st.user?.toLowerCase() !== s.user.toLowerCase()) return "skipped";   // moving a linked PC to another account needs admin
+    // The PC belongs to another account: signing in here never moves it by itself – only the button "PC mit diesem Konto verbinden" does (needs admin).
+    if (st.linked && st.user?.toLowerCase() !== s.user.toLowerCase() && (!force || !admin)) return "skipped";
     const params: Record<string, unknown> = { api: s.api, user: s.user };
     if (local) { params.auth = s.auth; params.enc = s.enc; }
     else {
@@ -328,7 +339,8 @@ export async function diagnoseCloud(): Promise<CheckLine[]> {
   type PcSt = { linked: boolean; user: string | null; lastPushAt: string | null; lastError: string | null; state: string };
   let st = await client.call<PcSt>("cloud.status").catch(() => null);
   if (!st) { add(false, t("Der PC kennt die Cloud-Funktion nicht – bitte den Begleiter am PC aktualisieren.")); return out; }
-  if (!st.linked || st.user !== s.user) {
+  if (st.linked && st.user?.toLowerCase() !== s.user.toLowerCase()) { add(false, t("Der PC gehört zum Konto „{u}“. Soll er zu deinem Konto wechseln, tippe am PC auf „PC mit diesem Konto verbinden“.", { u: st.user ?? "?" })); return out; }
+  if (!st.linked) {
     setAutoLink(true);
     const r = await linkPcNow(true);
     add(r === "linked" || r === "already", r === "linked" ? t("Der PC wurde jetzt mit dem Konto verbunden.") : t("Der PC konnte nicht mit dem Konto verbunden werden ({r}).", { r }));

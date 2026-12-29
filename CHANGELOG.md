@@ -4,6 +4,22 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.281.0 – 2026-12-29
+
+### Neu
+- PC einschalten: Einrichtung in einem Schritt. FRITZ!Box-Kennwort eingeben, den Rest macht der PC: Er findet die FRITZ!Box, legt dort einen eigenen eingeschränkten Zugang an und prüft, ob alles klappt. Dein Kennwort wird nicht gespeichert.
+- PC einschalten: „Windows einstellen“ stellt Netzwerkkarte, Schnellstart und Ruhezustand passend ein. Windows fragt vorher nach.
+- PC einschalten: „Herunterfahren und wecken“ macht den echten Test vom Handy oder Tablet aus.
+- PC einschalten: Nur Geräte, die du erlaubt hast, können den PC starten. Angemeldet zu sein reicht nicht mehr. Neue Geräte fragen an, du erlaubst sie auf einem anderen Gerät oder am PC.
+- PC einschalten: Andere Konten per Link einladen. Sie können den PC starten und sehen, ob er an ist, sonst nichts. Entziehen wirkt sofort, und du siehst, wer den PC zuletzt gestartet hat.
+
+### Behoben
+- Beim Kontowechsel auf einem Gerät blieben gemerkte PC-Daten des vorherigen Kontos sichtbar. Sie werden jetzt entfernt.
+- Meldete sich am PC ein anderes Konto an, wurde der PC ungefragt auf dieses Konto umgestellt. Das geht jetzt nur noch über „PC mit diesem Konto verbinden“.
+
+### Hinweis
+- Automatisch einrichten, „Windows einstellen“ und der Test brauchen den neuen Windows-Begleiter. Ob ein PC sich ausgeschaltet wecken lässt, entscheidet sein BIOS.
+
 ## 3.280.0 – 2026-12-28
 
 ### Neu

@@ -16,7 +16,7 @@ vi.mock("./cloud-account", () => ({
   cloudLoad: async (user: string, key: string) => { const a = cloud.get(user); if (!a || a.key !== key) throw new Error("falsch"); return { blob: a.blob, updatedAt: "" }; },
   cloudSave: async (user: string, key: string, blob: string) => { cloud.set(user, { key, blob }); },
 }));
-vi.mock("./cloud-sync", () => ({ forgetCloudCopy: () => undefined }));
+vi.mock("./cloud-sync", () => ({ forgetCloudCopy: () => undefined, leaveCloudCopy: async () => undefined, revokeToken: async () => undefined }));
 vi.mock("./local-ai", () => ({ loadedLocalAi: () => null, whenLocalAiReady: async () => undefined, localAi: async () => ({ rescopeLocalAi: async () => undefined, wipeLocalAi: () => undefined, importKeyBundle: async () => undefined }) }));
 
 import { createProfile, saveNow, signIn, signOut, switchAccount } from "./design-account";
