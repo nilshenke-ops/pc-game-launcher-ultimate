@@ -13,14 +13,14 @@ public class FritzBoxTests
 {
     sealed class Box : IDisposable
     {
-        readonly HttpListener _l = new();
+        HttpListener _l = new();
         public int Port { get; }
         public Dictionary<string, string> Users { get; } = new() { ["fritz1234"] = "geheim-9" };
         public bool MyFritz = true, Remote, OnlyRw, KnowsPc = true; public string Name = "abc123def.myfritz.net", CertState = "valid"; public int Https = 443, NeedsSecondFactor;
         public List<string> Actions { get; } = new(); public List<string> Bodies { get; } = new(); public string Right = "";
         public Box()
         {
-            for (var i = 0; ; i++) { Port = Random.Shared.Next(20000, 60000); _l.Prefixes.Clear(); _l.Prefixes.Add($"http://127.0.0.1:{Port}/"); try { _l.Start(); break; } catch (HttpListenerException) when (i < 20) { } }
+            for (var i = 0; ; i++) { Port = Random.Shared.Next(20000, 60000); _l = new(); /* on Windows a listener is gone for good after a failed start (port taken) */ _l.Prefixes.Add($"http://127.0.0.1:{Port}/"); try { _l.Start(); break; } catch (HttpListenerException) when (i < 20) { } }
             _ = Task.Run(async () => { while (_l.IsListening) { try { Answer(await _l.GetContextAsync()); } catch { /* ended */ } } });
         }
         static string Md5(string s) => Convert.ToHexString(MD5.HashData(Encoding.UTF8.GetBytes(s))).ToLowerInvariant();
