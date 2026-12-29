@@ -5,7 +5,6 @@ import "./kahoot-join.css";
 import { t } from "../lib/i18n";
 import { validPin } from "../lib/kahoot-bots";
 import { PageHead, Card } from "../components/ui";
-import { KahootBotsPanel } from "./KahootBots";
 
 /** Kahoot game PIN → the official kahoot.it join page with the PIN filled in; the bot form sits right below on this page. */
 export const kahootUrl = (pin: string) => `https://kahoot.it/?pin=${encodeURIComponent(pin)}&refer_method=link`;
@@ -28,7 +27,6 @@ export default function KahootJoin() {
           </div>}
           <p className="muted" style={{ marginTop: 10 }}>{t("Die PIN steht beim Spielleiter auf dem Bildschirm (meist 6–7 Ziffern). Gespielt wird auf kahoot.it.")}</p>
         </Card>
-        <KahootBotsPanel embedded />
       </div>
       {playing && createPortal(
         <div className="khj-play" role="dialog" aria-label={t("Kahoot")}>

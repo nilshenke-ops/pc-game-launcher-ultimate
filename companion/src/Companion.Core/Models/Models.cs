@@ -306,6 +306,8 @@ public sealed class PairedDevice
 
 public sealed class DevicesFile
 {
+    /// <summary>The right to switch the PC off was handed to the phones paired before it became a normal right.</summary>
+    public bool PowerGiven { get; set; }
     public List<PairedDevice> Devices { get; set; } = new();
     /// <summary>Per-device UI preferences (theme, layouts) as opaque JSON.</summary>
     public Dictionary<string, string> UiPrefs { get; set; } = new();

@@ -1,8 +1,9 @@
 // The home screen of the designs: greeting, PC status, "Deine Spiele", "Zuletzt verwendet", performance – everything from the
 // real data of the PC (library, history, live load). Each design has its own composition (see data-home / homeVariant).
+import { usePhones } from "../lib/phones";
 import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, Clock, Gamepad2, LayoutDashboard, Monitor, MoreHorizontal, Pause, Play, Plus, Rocket, SkipBack, SkipForward, Zap } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock, Gamepad2, LayoutDashboard, Monitor, MoreHorizontal, Pause, Play, Plus, Rocket, SkipBack, SkipForward, Zap, Smartphone } from "lucide-react";
 import { t } from "../lib/i18n";
 import { client, readJson, writeJson } from "../lib/rpc";
 import { toast, useCan, useConn, useEvent, useLiveSubscription, useRpc } from "../lib/hooks";
@@ -194,19 +195,20 @@ export function HomeShowcase({ onEdit }: { onEdit: () => void }) {
     </div>
   );
 
+  const phones = usePhones();
   const statusCard = (
-    <Link to="/diagnostics" className={`hs-status ${view.tone}${online ? " is-online" : ""}`} aria-label={t("Verbindungsstatus: {s}", { s: t(view.label) })}>
-      <div className="hs-ring" aria-hidden><span><Monitor size={40} /></span></div>
+    <Link to={phones ? phones.to : "/diagnostics"} className={`hs-status ${phones && !phones.ok ? "warn" : view.tone}${online ? " is-online" : ""}`} aria-label={t("Verbindungsstatus: {s}", { s: t(view.label) })}>
+      <div className="hs-ring" aria-hidden><span>{phones ? <Smartphone size={40} /> : <Monitor size={40} />}</span></div>
       <div className="hs-status-body">
-        <b className="hs-status-title">{online ? t("PC verbunden") : t(view.short)}</b>
-        <span className="hs-status-sub"><i className={`dot ${view.tone}`} />{online ? t("Alles bereit!") : t(view.label)}</span>
+        <b className="hs-status-title">{phones ? phones.title : online ? t("PC verbunden") : t(view.short)}</b>
+        <span className="hs-status-sub"><i className={`dot ${phones && !phones.ok ? "warn" : view.tone}`} />{phones ? phones.text : online ? t("Alles bereit!") : t(view.label)}</span>
       </div>
     </Link>
   );
 
   const stats = variant === "stats" && (
     <div className="hs-stats">
-      <div className="hs-stat"><Rocket size={30} /><b>{online ? t("Bereit!") : t("Nicht verbunden")}</b><span><i className={`dot ${view.tone}`} />{online ? t("PC ist verbunden") : t(view.short)}</span></div>
+      <div className="hs-stat"><Rocket size={30} /><b>{online ? t("Bereit!") : t("Nicht verbunden")}</b><span><i className={`dot ${view.tone}`} />{phones ? phones.title : online ? t("PC ist verbunden") : t(view.short)}</span></div>
       <div className="hs-stat"><Gamepad2 size={30} /><b>{state?.counts.games ?? (items && items.length ? items.filter((i) => i.kind === "game").length : "–")}</b><span>{t("Spiele verfügbar")}</span></div>
       <div className="hs-stat"><Clock size={30} /><b>{hours != null ? `${hours.toLocaleString()} h` : "–"}</b><span>{hours != null ? t("Gesamt-Spielzeit") : t("Noch keine Spielzeit erfasst")}</span></div>
     </div>

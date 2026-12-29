@@ -5,12 +5,12 @@ import {
   Activity, ArrowDown, ArrowUp, Bell, Check, Clock, Eye, EyeOff, Gamepad2, Headphones, LayoutDashboard, Minus, Music, Plus, RotateCcw,
   Grid3x3, LayoutGrid, ListTodo, Rocket, Timer, Smartphone, Square, Star, StickyNote, Swords, Wifi, Zap,
   Puzzle, Shapes, CalendarDays, CircleUser,
-  Coffee, Dices, Gamepad, Hash, Hourglass, Tag, Target, Trophy,
+  Coffee, Dices, Gamepad, Hash, Hourglass, Tag,
   AudioWaveform, Power, History, PartyPopper, Vote, Images, Hammer, Music2, Flag, Camera, HardDrive, BarChart3,
 } from "lucide-react";
 import { Visualizer } from "../components/visualizer";
 import { PowerPanel } from "../components/power-panel";
-import { BreakWidget, ControllerWidget, CounterWidget, DealsWidget, GoalsWidget, LevelWidget, PingWidget, RandomGameWidget, TodayWidget } from "../components/game-widgets";
+import { BreakWidget, ControllerWidget, CounterWidget, DealsWidget, PingWidget, RandomGameWidget, TodayWidget } from "../components/game-widgets";
 import { client, HOSTED, lanPc } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { useConn, useConnectingSoon, useEvent, useLiveSubscription, useMediaQuery, useRpc } from "../lib/hooks";
@@ -302,8 +302,6 @@ export const META: Record<BuiltinWidgetId, { icon: React.ReactNode; title: () =>
   break: { icon: <Coffee size={18} />, title: () => t("Pausen-Erinnerung"), render: () => <BreakWidget /> },
   today: { icon: <Hourglass size={18} />, title: () => t("Spielzeit heute"), render: () => <TodayWidget />, link: "/history" },
   ping: { icon: <Wifi size={18} />, title: () => t("Ping"), render: () => <PingWidget />, link: "/network" },
-  goals: { icon: <Target size={18} />, title: () => t("Aktive Ziele"), render: () => <GoalsWidget />, link: "/quests" },
-  level: { icon: <Trophy size={18} />, title: () => t("Level & XP"), render: () => <LevelWidget />, link: "/trophies" },
   deals: { icon: <Tag size={18} />, title: () => t("Deals"), render: () => <DealsWidget />, link: "/deals" },
   controller: { icon: <Gamepad size={18} />, title: () => t("Controller-Akku"), render: () => <ControllerWidget />, link: "/peripherals" },
   random: { icon: <Dices size={18} />, title: () => t("Zufallsspiel"), render: () => <RandomGameWidget /> },

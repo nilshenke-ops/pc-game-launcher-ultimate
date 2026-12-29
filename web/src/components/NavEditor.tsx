@@ -7,8 +7,8 @@ import { Button, Card, Segmented } from "./ui";
 /** Order and visibility of the sections, and the four shortcuts of the phone bar. Stored with the design (synced to the PC). */
 export function NavEditor() {
   const prefs = usePrefs();
-  const all = navItems();
-  const shown = arrangeNav(all, { ...prefs.nav, hidden: [] });
+  const all = navItems(), menu = all.filter((i) => !i.sub);
+  const shown = arrangeNav(menu, { ...prefs.nav, hidden: [] });
   const groups = [...new Set(shown.map((i) => i.group))];
   const setNav = (fn: (n: typeof prefs.nav) => typeof prefs.nav) => setPrefs((p) => ({ ...p, nav: fn(p.nav) }));
   const move = (path: string, d: number) => setNav((n) => {

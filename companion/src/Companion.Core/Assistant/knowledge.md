@@ -60,25 +60,20 @@ Seite: /games
 Stichworte: ansicht holo hologramm karussell liste raster kacheln bibliothek spiele ansicht wechseln viele spiele
 Oben bei den Spielen: „Raster“, „Liste“ oder „Holo“. Holo zeigt das gewählte Spiel groß in der Mitte mit Spielzeit und letztem Start (nur was der PC erfasst hat); weiter mit Pfeiltasten, Wischen, Mausrad, Schieberegler oder Tipp auf ein Nachbarspiel; Tipp auf die Mitte oder „Spielen“ startet. Die Ansicht bleibt gespeichert. Bei sehr vielen Spielen lädt Raster/Liste beim Scrollen nach.
 
-## Gamer-Pass bearbeiten
-Seite: /trophies
-Stichworte: gamer-pass gamerpass karte profilkarte avatar bild titel rahmen hintergrund abzeichen badges lieblingsspiele farbe reihenfolge exportieren bild speichern
-Im Trophäenraum: Name, Titel, Symbol oder eigenes Bild, Rahmen (Neon, Gold, Holo, Pixel), Hintergrund, Farbe, bis zu 3 Lieblingsspiele, bis zu 4 Abzeichen aus freigeschalteten Erfolgen, Bereiche ein-/ausblenden und umsortieren. Vorschau sofort, „Rückgängig“, „Zurücksetzen“, „Als Bild speichern“. Bleibt auf dem Gerät (und im Konto); nichts wird veröffentlicht.
+## Meine Spiele
+Seite: /meine-spiele
+Stichworte: meine spiele absaufen gezeitenwerk nullpegel minispiele aim trainer kahoot browserspiele
+Alle Spiele, die direkt hier laufen, auf einer Seite: ABSAUFEN!, Gezeitenwerk, Nullpegel, die Minispiele, der Aim-Trainer und Kahoot.
 
-## Dashboard (wenn der Gaming-Raum die Startseite ist)
+## Spiel deinstallieren
+Seite: /games
+Stichworte: deinstallieren entfernen löschen spiel uninstall platz
+Bibliothek → beim Spiel auf „Bearbeiten“ → „Deinstallieren“. Am PC öffnet sich Steam oder das Deinstallationsprogramm und fragt dort noch einmal nach. „Nur aus der Liste nehmen“ entfernt den Eintrag und lässt das Spiel installiert.
+
+## Dashboard
 Seite: /dashboard
-Stichworte: dashboard übersicht widgets startseite zurück home
-Das Dashboard mit allen Widgets. Ist der Gaming-Raum als Startseite gewählt, erreichst du es über den Knopf „Dashboard“ im Raum. Zurück zum Dashboard als Startseite: Gaming-Raum → „Raum bearbeiten“ → „Als Startseite verwenden“ ausschalten.
-
-## Gaming-Raum
-Seite: /room
-Stichworte: gaming raum zimmer room startseite 2.5d deko dekoration poster regal lampe licht stil variante pc controller lautsprecher
-Ein gezeichneter Raum: PC → Spiele, Poster (Lieblingsspiel) → Bibliothek, Regal → Backlog, Pokal → Trophäenraum, Lampe → Design, Lautsprecher → Soundboard, Controller → Deck. „Raum bearbeiten“: Varianten (bis 6), Stil (weitere werden im Fortschrittsbaum freigeschaltet), Lichtfarbe, Objekte ein-/ausblenden, Deko aus deinen Sammelstücken platzieren und verschieben (ziehen oder Pfeiltasten). „Als Startseite verwenden“ zeigt den Raum statt des Dashboards; das Dashboard bleibt über den Knopf „Dashboard“ erreichbar. Funktioniert ohne PC.
-
-## Sammlung, Belohnungskisten, Fortschrittsbaum
-Seite: /trophies?tab=collection
-Stichworte: sammelstücke sammlung belohnung kiste lootbox fortschrittsbaum freischalten deko regal seltenheit
-Im Trophäenraum unter „Sammlung & Fortschritt“. Fortschrittsbaum mit den Zweigen Level, Trophäen und Spielzeit (nur aus deinen echten Daten) – jeder Knoten gibt ein Sammelstück oder einen Raum-Stil. Pro erreichtem Level ab Level 2 eine Belohnungskiste: vorher siehst du alles, was drin sein kann, jedes gleich wahrscheinlich, nie doppelt, kein Echtgeld, keine Vorteile, kein Zeitdruck. Sammelstücke kannst du ins Regal stellen, verschieben und herausnehmen oder im Gaming-Raum als Deko nutzen. Sie sind getrennt von den echten Erfolgen.
+Stichworte: dashboard startseite widgets übersicht
+Das Dashboard mit allen Widgets ist die Startseite.
 
 ## Musik-Visualizer und HUD-Layouts
 Seite: /overlay-settings
@@ -98,7 +93,7 @@ Eine private Lobby mit Freunden gibt es noch nicht – dafür braucht es einen e
 ## PC sperren, Energiesparen, Neustart, Herunterfahren
 Seite: /monitor
 Stichworte: herunterfahren ausschalten neustart neu starten sperren energiesparen ruhezustand standby pc aus shutdown restart lock sleep handy fernbedienung abbrechen
-Vom Handy: Home → „Anpassen“ → Widget „PC-Energie“, oder PC Monitor → „Energie“, oder eine Deck-Taste („PC sperren / ausschalten“). „Sperren“ geht sofort für jedes Gerät, das Spiele starten darf. Energiesparen, Neustart und Herunterfahren fragen vorher; Neustart/Herunterfahren wahlweise sofort oder in 30 s bis 10 min – bis dahin auf jedem Gerät mit „Abbrechen“ zu stoppen. Dafür muss der PC das Recht einmal erlauben: am PC → Geräte → dein Handy → „PC ausschalten“ ankreuzen → Speichern. Geht nur, wenn der PC verbunden ist (wird nie für später gespeichert). Nur mit dem Windows-Begleiter.
+Vom Handy: Home → „Anpassen“ → Widget „PC-Energie“, oder PC Monitor → „Energie“, oder eine Deck-Taste („PC sperren / ausschalten“). „Sperren“ geht sofort für jedes Gerät, das Spiele starten darf. Energiesparen, Neustart und Herunterfahren fragen vorher; Neustart/Herunterfahren wahlweise sofort oder in 30 s bis 10 min – bis dahin auf jedem Gerät mit „Abbrechen“ zu stoppen. Gekoppelte Handys dürfen das von selbst; wegnehmen kann man es am PC → Geräte → dein Handy → „PC ausschalten“. Geht nur, wenn der PC verbunden ist (wird nie für später gespeichert). Nur mit dem Windows-Begleiter.
 
 ## Hardware-Inventar
 Seite: /inventory
@@ -194,11 +189,6 @@ Am PC Fenster anordnen und „Aus offenen Fenstern“ tippen: die Position der g
 Seite: /peripherals
 Stichworte: controller gamepad xbox test tasten stick drift vibration akku rgb beleuchtung openrgb farbe profil led
 Controller: Xbox- und XInput-kompatible Controller mit Akku-Stand, Live-Test (Tasten, Sticks, Trigger – zeigt Stick-Drift) und Vibrationstest. PlayStation/Switch nur über Steam Input oder DS4Windows. RGB: über das kostenlose OpenRGB (dort „SDK Server“ → „Start Server“). Eine Farbe für alle Geräte oder einzeln, OpenRGB-Profile laden – auch als Bausteine „RGB-Farbe setzen“ und „RGB-Profil laden“ in Quick Actions. Verbindung nur zu diesem PC oder einem Gerät im Heimnetz.
-
-## Trophäenraum & Gamer-Pass
-Seite: /trophies
-Stichworte: trophäen trophäenraum erfolge gamer-pass profilkarte karte level xp teilen bild gold silber bronze
-Die Erfolge aus GameQuest als Trophäen in drei Regalen: Gold (100 XP und mehr), Silber (50 XP), Bronze (25 XP); freigeschaltete mit Datum, gesperrte mit Fortschritt. Der Gamer-Pass ist eine Karte mit Level, XP-Balken, Stunden, Spielen, längster Serie, Trophäen und meistgespieltem Spiel – Name und Symbol frei wählbar (bleiben auf dem Gerät), „Als Bild speichern“ oder „Teilen“. Alles aus eigenen Daten; ohne PC wird der zuletzt geladene Stand gezeigt.
 
 ## Stimmenwechsler für Discord
 Seite: /voice-changer
@@ -523,16 +513,6 @@ Seite: /skizze
 Stichworte: skizze zeichnen malen whiteboard strategie stift marker radierer bild speichern png
 Menü Mehr → Dashboard → Skizzenblock. Zeichenfläche mit Stift (mit Druckstärke bei Grafiktablett-Stiften), Marker und Radierer, Farben, Stärke, Raster, helles oder dunkles Papier, Rückgängig/Wiederholen (Strg+Z / Strg+Umschalt+Z) und „Als Bild speichern“ (PNG). Die Skizze bleibt im Browser auf diesem Gerät gespeichert. Läuft ohne PC.
 
-## Gewohnheiten
-Seite: /gewohnheiten
-Stichworte: gewohnheiten habit tracker serie streak ziele täglich abhaken rekord verlauf
-Menü Mehr → Dashboard → Gewohnheiten. Eigene tägliche Ziele mit Emoji und Farbe anlegen, heute abhaken (auch die letzten 7 Tage nachtragen), Serie, Rekord und Quote der letzten 30 Tage sehen, dazu ein Verlauf über 17 Wochen. Der Ring oben zeigt, wie viele heute erledigt sind. Bleibt auf diesem Gerät, läuft ohne PC.
-
-## Farbstudio
-Seite: /farben
-Stichworte: farben farbwähler color picker hex rgb hsl palette kontrast wcag barrierefreiheit kopieren
-Menü Mehr → Dashboard → Farbstudio. Farbe wählen oder als HEX eingeben, als HEX/RGB/HSL kopieren, mit Reglern für Farbton, Sättigung und Helligkeit anpassen; Paletten (Analog, Komplementär, Triade, Abstufungen; Klick kopiert, Doppelklick übernimmt); Kontrast-Prüfung nach WCAG (AA, AAA, AA groß) mit Vorschau; Farben merken. Läuft ohne PC.
-
 ## Was spiele ich? (Zeit-Finder, Challenges, Bingo)
 Seite: /play
 Stichworte: zeit finder wie viel zeit habe ich minuten was soll ich spielen vorschlag zufall challenge herausforderung generator bingo karte reihe spalte diagonale teilen link bild ki ai automatisch aufgaben vorschlagen generieren
@@ -616,11 +596,6 @@ Ping, Jitter und Paketverlust zu Router, Internet (Cloudflare 1.1.1.1, Google 8.
 Seite: /history
 Stichworte: verlauf spielzeit statistik sitzungen gespielt startfehler statistik-karte bild teilen zusammenfassung jahresrückblick
 Erkannte Spielsitzungen mit Dauer, optional CPU/RAM/GPU-Mittelwerte, Starts und Startfehler. Abschaltbar; „Verlauf löschen“ löscht alles. Bleibt auf dem PC. „Statistik-Karte“: gestaltete Zusammenfassung für 7 Tage, Monat, Jahr oder alles (Spielzeit, Sitzungen, meistgespielte Spiele, längste Sitzung, Auslastung falls gemessen, Vergleich mit dem vorherigen Zeitraum, Level/Erfolge), Hoch- oder Querformat, Inhalte wählbar; speichern als Bild (PNG) oder Daten (CSV/JSON). Wird nur auf dem Gerät erstellt, nie veröffentlicht; fehlende Werte werden weggelassen.
-
-## GameQuest
-Seite: /quests
-Stichworte: quest ziele xp level erfolge achievements match sieg niederlage statistik
-Eigene Ziele (Spielzeit, Sitzungen, Siege, Matches; täglich, wöchentlich, einmalig; ein Spiel oder alle) mit XP und Level, 8 Spiel-Erfolge plus 9 Launcher-Erfolge (eigenes Profil, Gerät gekoppelt, 3 Automatisierungen, 3 Quick Actions, 10 Sounds, eigenes Widget, Profil-Theme, 1 und 5 Spiele im Backlog durchgespielt; abschaltbar unter „Erfolge“, gezählt nur beim Öffnen der Seite), Match-Tagebuch mit Siegquote. Spielzeit und Sitzungen kommen automatisch aus der Spielerkennung, Siege und Matches nur aus eigenen Einträgen – die App liest keine Statistiken aus Spielen. XP: täglich 20, wöchentlich 60, einmalig 100 pro erreichtem Ziel. Level L braucht insgesamt 50·L·(L−1) XP.
 
 ## Deal Radar
 Seite: /deals

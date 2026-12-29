@@ -384,7 +384,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Obs.ReplaySaved += path => { Notifications.Push("obs-replay", Severity.Success, "Replay gespeichert", path, "/captures"); Captures.RememberObsFile(path); };
         Plugins.RunSteps = (steps, by) => Runner.RunAsync(steps, by);
         GameModePrograms.Report = (key, title, text) => Notifications.Push("gamemode:" + key, Severity.Info, title, text, "/profiles");
-        Quests.Reached = (title, text) => Notifications.Push("quest:" + title, Severity.Success, title, text, "/quests");
+        Quests.Reached = (title, text) => Notifications.Push("quest:" + title, Severity.Success, title, text, "/insights");
         Deals.TargetReached = (title, text) => Notifications.Push("deal:" + title, Severity.Success, title, text, "/deals");
         Plugins.Notify = (title, text) => Notifications.Push("plugin:" + title, Severity.Warning, title, text, "/plugins");
 
@@ -900,7 +900,8 @@ public sealed class CompanionServices : IAsyncDisposable
         catch (Exception ex)
         {
             Log.Warn("obs", ex.Message);
-            if (on) Notifications.Push("obs-replay-buffer", Severity.Warning, "Replay-Puffer nicht gestartet", ex.Message, "/overlay-settings");
+            // OBS simply not running is no fault worth a pop-up; a refusal by a running OBS is.
+            if (on && System.Diagnostics.Process.GetProcessesByName("obs64").Length > 0) Notifications.Push("obs-replay-buffer", Severity.Warning, "Replay-Puffer nicht gestartet", ex.Message, "/overlay-settings");
         }
     }
 

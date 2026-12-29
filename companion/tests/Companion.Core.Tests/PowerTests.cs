@@ -21,8 +21,8 @@ public class PowerTests
         await using var _ = s;
         var admin = await Fixtures.Admin(s);
         var (viewer, _, _) = await Fixtures.PairedDevice(s, admin, new[] { "view" });
-        var (phone, phoneId, _) = await Fixtures.PairedDevice(s, admin); // default rights of a new phone
-        Assert.DoesNotContain("power", Security.Permissions.Default);
+        var (phone, phoneId, _) = await Fixtures.PairedDevice(s, admin, new[] { "view", "launch", "soundboard", "manage" }); // the right was taken away
+        Assert.Contains("power", Security.Permissions.Default); // a new phone may switch the PC off
 
         Assert.Equal("forbidden", await viewer.Error("power.lock"));
         Assert.True((await phone.Ok("power.lock")).GetBoolean());

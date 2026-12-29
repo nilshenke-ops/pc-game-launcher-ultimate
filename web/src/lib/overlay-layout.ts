@@ -6,7 +6,7 @@ export interface OverlayWidgetPlace { id: string; visible: boolean; x: number; y
 export interface OverlayLayout { opacity: number; widgets: OverlayWidgetPlace[] }
 
 /** Built-in overlay widgets: the website's own functions. Plugin widgets ("plugin:…") come on top. */
-export const OVERLAY_BUILTINS = ["system", "capture", "quick", "soundboard", "deck", "media", "timer", "clock", "notes", "next", "favorites", "recent", "audio", "playing", "profile", "session", "notifications", "counter", "break", "today", "ping", "goals", "level", "deals", "controller", "random", "visualizer", "bingo"] as const;
+export const OVERLAY_BUILTINS = ["system", "capture", "quick", "soundboard", "deck", "media", "timer", "clock", "notes", "next", "favorites", "recent", "audio", "playing", "profile", "session", "notifications", "counter", "break", "today", "ping", "deals", "controller", "random", "visualizer", "bingo"] as const;
 export type OverlayBuiltin = (typeof OVERLAY_BUILTINS)[number];
 
 export function overlayBuiltinTitle(id: OverlayBuiltin): string {
@@ -15,7 +15,7 @@ export function overlayBuiltinTitle(id: OverlayBuiltin): string {
     recent: t("Zuletzt gestartet"), audio: t("Audio"), playing: t("Laufende Sounds"), profile: t("Gaming-Profil"), session: t("Aktuelle Spielesitzung"),
     notifications: t("Benachrichtigungen"), deck: t("Mini-Deck"), media: t("Medien & Lautstärke"), timer: t("Stoppuhr & Countdown"),
     clock: t("Uhr & Datum"), notes: t("Notizen"), next: t("Als Nächstes spielen"),
-    counter: t("Zähler"), break: t("Pausen-Erinnerung"), today: t("Spielzeit heute"), ping: t("Ping"), goals: t("Aktive Ziele"), level: t("Level & XP"),
+    counter: t("Zähler"), break: t("Pausen-Erinnerung"), today: t("Spielzeit heute"), ping: t("Ping"),
     deals: t("Deals"), controller: t("Controller-Akku"), random: t("Zufallsspiel"), visualizer: t("Musik-Visualizer"), bingo: t("Bingo"),
   } as Record<OverlayBuiltin, string>)[id];
 }

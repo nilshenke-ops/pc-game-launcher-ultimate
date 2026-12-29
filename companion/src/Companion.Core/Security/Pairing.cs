@@ -8,11 +8,11 @@ namespace Pgl.Core.Security;
 
 public static class Permissions
 {
-    /// <summary>Power = put the PC to sleep, restart or shut it down from a device (locking only needs Launch). Not given by default.</summary>
+    /// <summary>Power = put the PC to sleep, restart or shut it down from a device (locking only needs Launch). Given by default: these are the owner's own devices, each one approved at the PC. It can be taken away per device.</summary>
     /// <summary>Screen = see the PC screen (remote desktop), Remote = also control it with touch/keys. Neither is given by default.</summary>
     public const string View = "view", Launch = "launch", Soundboard = "soundboard", Manage = "manage", Power = "power", Admin = "admin", Local = "local", Screen = "screen", Remote = "remote";
     public static readonly string[] Grantable = { View, Launch, Soundboard, Manage, Power, Screen, Remote, Admin };
-    public static readonly string[] Default = { View, Launch, Soundboard, Manage };
+    public static readonly string[] Default = { View, Launch, Soundboard, Manage, Power };
     public static readonly string[] LocalAdmin = { View, Launch, Soundboard, Manage, Power, Screen, Remote, Admin, Local };
 }
 
@@ -31,6 +31,8 @@ public sealed class DeviceStore
     {
         _store = new JsonStore<DevicesFile>(paths.File("devices.json"));
         _secrets = secrets;
+        // Phones paired before 3.284 got everyday rights without "power"; they get it once. A right taken away later stays away, and devices that may only look stay as they are.
+        if (!_store.Get(f => f.PowerGiven)) _store.Update(f => { foreach (var d in f.Devices) if (d.Permissions.Contains(Permissions.Manage) && !d.Permissions.Contains(Permissions.Power)) d.Permissions.Add(Permissions.Power); f.PowerGiven = true; });
     }
 
     /// <summary>At most this many paired devices (phones, tablets, browsers) per PC.</summary>
