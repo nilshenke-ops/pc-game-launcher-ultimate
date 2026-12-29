@@ -69,6 +69,6 @@ public class LanLinkTests
         using var dir = new TempDir(); await using var s = Fixtures.Services(dir); Assert.True(s.CloudSync.RememberLan("nils", Enc, false)); Assert.False(s.CloudSync.RememberLan("anna", Other, false)); Assert.Equal("nils", s.CloudSync.LanAccount()!.Value.user);
         Assert.True(s.CloudSync.RememberLan("nils", Other, false)); Assert.Equal(Other, s.CloudSync.LanAccount()!.Value.enc);                      // same person, new password
         Assert.True(s.CloudSync.RememberLan("anna", Enc, true)); Assert.Equal("anna", s.CloudSync.LanAccount()!.Value.user); Assert.Throws<RpcException>(() => s.CloudSync.RememberLan("a", "x", true));
-        await using var link = Link(s.Rpc); link.Apply(Enc); using var phone = new Phone(Enc); Assert.True(await phone.Hear(3000)); Assert.True(await phone.Answer()); link.Apply(null); Assert.Null(await phone.Read()); while (await phone.Hear(50)) { } Assert.False(await phone.Hear(700));
+        await using var link = Link(s.Rpc); link.Apply(Enc); using var phone = new Phone(Enc); Assert.True(await phone.Hear(3000)); Assert.True(await phone.Answer()); link.Apply(null); Assert.Null(await phone.Read()); for (var i = 0; i < 20 && await phone.Hear(600); i++) { } /* what was already on its way */ Assert.False(await phone.Hear(900));
     }
 }
