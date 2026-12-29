@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.290.0 – 2026-12-29
+
+### Neu
+- ABSAUFEN!: Die Hafenstadt hat viele verschiedene Häuser – Fachwerk, Speicher mit Kran, Erker, Türme und Holzschindeln. Dazu kommen Sternwarte, Windmühle, Bootshaus, Räucherei, Schneckenhaus, Gewächshaus und Ausguck.
+- ABSAUFEN!: Bootswagen fahren durch die Straßen, und Leute gehen spazieren.
+
+### Verbessert
+- ABSAUFEN!: Lichterketten, Ladenschilder, Fahrräder, Blumenkübel und richtige Rückseiten an den Häusern.
+
+### Behoben
+- ABSAUFEN!: Laternen verdecken an der Hafenstraße keine Ladennamen mehr.
+
 ## 3.289.0 – 2026-12-29
 
 ### Neu
