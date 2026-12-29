@@ -56,7 +56,7 @@ export function buildWerft(): MapDef {
   for (let i = 0; i < 4; i++) k.box(19.4 + i * 0.95, 56 - i, 26.6 - i * 0.95, 57 - i, -2.2, D + 0.2, "metal", "bow"); // the pointed bow, drawn as one piece
   k.box(20.4, 67.6, 25.6, 71.6, D + 0.2, D + 3, "metal", "deckhouse").box(22, 68.6, 24, 70.6, D + 3, D + 5.2, "metal", "funnel");
   k.box(21.8, 58, 24.2, 60, 0, 1.6, "metal", "engine").crate(19.3, 69.6, 20.9, 71.2, 1.2).cask(25.6, 63.4);
-  k.crate(6, 56, 8, 58).cask(10, 68).cask(11, 68).crate(4, 74, 6, 76).crate(17, 65, 18.4, 66.4, 1.2, -3).crate(28.6, 57, 30, 58.4, 1.2, -3).box(8.4, 80, 10.6, 81.4, 0, 1.15, "metal", "coil");
+  k.crate(6, 56, 8, 58).cask(10, 68).cask(11, 68).crate(4, 74, 6, 76).crate(6, 74, 8, 76).crate(8, 66, 10, 68).crate(17, 65, 18.4, 66.4, 1.2, -3).crate(28.6, 57, 30, 58.4, 1.2, -3).box(8.4, 80, 10.6, 81.4, 0, 1.15, "metal", "coil");
 
   // ---------- boiler alley, pipe shop ----------
   k.crate(38, 60, 40, 62).box(39.8, 52, 45.2, 52.9, 4, 4.8, "metal", "pipes").box(37.8, 64.4, 47.2, 65.3, 4.4, 5.2, "metal", "pipes").box(39.8, 76, 45.2, 76.9, 4, 4.8, "metal", "pipes").cask(44, 72);
@@ -70,7 +70,7 @@ export function buildWerft(): MapDef {
   for (const z of [19.4, 30.2]) for (const x of [55.9, 78.1]) post(x, z, z < 25 ? 11 : 11, 0.34); k.box(55.4, 23.9, 78.6, 25.7, 11, 13, "metal", "gantry"); for (const x of [55.9, 78.1]) k.box(x - 0.34, 19, x + 0.34, 30.6, 10.4, 11, "metal", "girder");
 
   // ---------- channel and attackers' yard ----------
-  k.cask(75, 56, -0.5).crate(71, 74, 72.4, 75.4, 1.2, -0.5); k.crate(24, 90, 26, 92).crate(58, 90, 60, 92); box(34, 97.4, 40, 100, 2.6); box(46, 97.4, 52, 100, 2.6);
+  k.cask(75, 56, -0.5).crate(71, 74, 72.4, 75.4, 1.2, -0.5); k.crate(24, 90, 26, 92).crate(58, 90, 60, 92); box(33, 93, 39, 95.6, 2.6); box(46, 93, 52, 95.6, 2.6);
 
   // ---------- everything else is built over: the largest block that fits comes first ----------
   cover(grid, "#%", (x0, z0, x1, z1, n, small) => k.box(x0, z0, x1, z1, -0.3, small ? 3.6 : [4.6, 5.6, 6.6][n % 3], n % 3 === 1 && !small ? "brick" : "concrete", small ? "block3" : `block${n % 3}`));
@@ -82,7 +82,7 @@ export function buildWerft(): MapDef {
 
   return {
     id: "werft", name: "Werft", style: "solids", w, d, cells, solids: k.s, openings: k.open, parts: k.parts, loose: k.loose, aim: { x: 42, z: 84 },
-    spawns: [pts(36, 7, 5, 3), pts(34, 96, 5, 4)],
+    spawns: [pts(36, 7, 5, 3), pts(34, 98, 5, 4)],
     sites: [{ id: "A", rect: { x0: 10, z0: 17, x1: 23, z1: 29 }, center: { x: 16.5, z: 24.5 }, y: 0 }, { id: "B", rect: { x0: 60, z0: 17, x1: 74, z1: 29 }, center: { x: 67, z: 23 }, y: 0 }],
     zones: [
       { name: "Galerie", en: "Gallery", rect: { x0: 4, z0: 12, x1: 7, z1: 28 }, y0: 2.4, inside: true }, { name: "Dockboden", en: "Dock floor", rect: { x0: 13, z0: 50, x1: 34, z1: 74 }, y1: -1 },
