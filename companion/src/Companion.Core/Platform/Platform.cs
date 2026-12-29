@@ -318,6 +318,8 @@ public interface ILauncher
     string? ValidateExecutable(string path);
     string? ExtractIcon(string path);
     /// <summary>Opens an http/https address in the default browser (the caller has checked the address). Null = done, else why not.</summary>
+    /// <summary>Opens the program's own uninstaller (Steam, or the entry in "Apps &amp; Features"); it asks at the PC before anything is removed.</summary>
+    LaunchResult Uninstall(LibraryItem item) => new(false, "Deinstallieren geht nur im Windows-Begleiter.", "unsupported");
     string? OpenUrl(string url) => "Links am PC öffnen geht nur im Windows-Begleiter.";
 }
 

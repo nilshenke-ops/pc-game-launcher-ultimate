@@ -26,15 +26,15 @@ function Cover({ g }: { g: Game }) {
 /** The big games at the top of "Meine Spiele": part of this website, so they need neither the PC program nor a download. */
 export function OwnBrowserGame({ search }: { search: string }) {
   const games: Game[] = [
+    { id: "absaufen", name: "ABSAUFEN!", cover: absaufen, clip: absaufenClip, words: "absaufen koop coop 3d kasino casino dampfer taucher schiff browser",
+      text: t("Ein Kasinodampfer sinkt, und ihr teilt euch eine Kasse. 3D-Koop für 1 bis 6 Leute mit 19 verrückten Tischen."),
+      hint: t("Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus. Auf Handy und iPad im Querformat, mit den Fingern oder einem Controller.") },
     { id: "gezeitenwerk", name: "Gezeitenwerk", cover: gezeitenwerk, words: "gezeitenwerk fabrik factory bauen automatisieren satisfactory bänder 3d erkunden leuchtturm mond gezeiten browser",
       text: t("Gestrandet auf einem Mond, dessen Meer alle paar Minuten kommt und geht. Baue eine Fabrik, repariere fünf Leuchttürme und hole eine verlorene Flotte heim."),
       hint: t("Läuft direkt im Browser und speichert auf diesem Gerät. Am besten am Computer mit Tastatur und Maus oder mit einem Controller.") },
     { id: "nullpegel", name: "Nullpegel", cover: nullpegel, words: "nullpegel shooter fps taktik 5v5 fünf gegen fünf bots online 3d resonator browser",
       text: t("Taktischer 5-gegen-5-Shooter an der Küste: Resonator anbringen oder abschalten. Allein gegen Bots oder online mit bis zu 8 Leuten."),
       hint: t("Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus, auf Handy und iPad mit Touch-Knöpfen.") },
-    { id: "absaufen", name: "ABSAUFEN!", cover: absaufen, clip: absaufenClip, words: "absaufen koop coop 3d kasino casino dampfer taucher schiff browser",
-      text: t("Ein Kasinodampfer sinkt, und ihr teilt euch eine Kasse. 3D-Koop für 1 bis 6 Leute mit 19 verrückten Tischen."),
-      hint: t("Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus. Auf Handy und iPad im Querformat, mit den Fingern oder einem Controller.") },
   ].filter((g) => matchGame(search, [g.name, g.words]));
   return <>{games.map((g) => (
     <article key={g.id} className={`obg ${g.id}`} data-testid={`own-${g.id}`}>

@@ -4,7 +4,7 @@
 import { useRef, type ReactNode } from "react";
 import { useGlidePill } from "./glide-pill";
 import { Link, useLocation } from "react-router-dom";
-import { AudioLines, ChevronDown, ChevronRight, Clock, Gamepad2, Home, LayoutGrid, LayoutList, Music, Settings, Star, type LucideIcon } from "lucide-react";
+import { AudioLines, ChevronDown, ChevronRight, Gamepad2, Home, Joystick, LayoutGrid, LayoutList, Music, Settings, type LucideIcon } from "lucide-react";
 import { t } from "../lib/i18n";
 import { homeVariant, usePrefs } from "../lib/prefs";
 import type { NavItem } from "../lib/nav";
@@ -16,21 +16,14 @@ type Entry = { to: string; key: string; icon: LucideIcon; label: string; end?: b
 const ENTRIES: Entry[] = [
   { to: "/", key: "home", icon: Home, label: "Home", end: true },
   { to: "/games", key: "games", icon: Gamepad2, label: "Spiele" },
+  { to: "/meine-spiele", key: "own", icon: Joystick, label: "Meine Spiele" },
   { to: "/programs", key: "apps", icon: LayoutGrid, label: "Apps" },
   { to: "/soundboard", key: "sound", icon: Music, label: "Soundboard" },
-  { to: "/games?filter=fav", key: "fav", icon: Star, label: "Favoriten" },
-  { to: "/history", key: "recent", icon: Clock, label: "Zuletzt verwendet" },
   { to: "/assistant", key: "jarvis", icon: AudioLines, label: "JARVIS" },
   { to: "/settings", key: "settings", icon: Settings, label: "Einstellungen" },
 ];
-/** Which entries each design shows (as in its mock-up). */
-const SHOWN: Record<Variant, string[]> = {
-  glass: ["home", "games", "apps", "sound", "fav", "recent", "jarvis", "settings"],
-  controller: ["home", "apps", "sound", "fav", "jarvis", "settings"],
-  stats: ["home", "games", "apps", "sound", "fav", "jarvis", "settings"],
-  chrome: ["home", "games", "apps", "sound", "fav", "recent", "jarvis", "settings"],
-  chromelight: ["home", "games", "apps", "sound", "fav", "recent", "jarvis", "settings"],
-};
+/** The few things one needs every day; the rest is behind "Mehr", in big groups. */
+const SHOWN = ["home", "games", "own", "apps", "sound", "jarvis", "settings"];
 
 /** The logo of each design (own drawings). */
 export function BrandMark({ variant }: { variant: Variant }) {
@@ -57,9 +50,8 @@ export function MockNav({ status, onSheet, moreOpen = false }: { items?: NavItem
   const loc = useLocation();
   const userName = useUserName() || t("Gamer");
   const iconOnly = variant === "controller";
-  const fav = loc.pathname === "/games" && new URLSearchParams(loc.search).get("filter") === "fav";
-  const active = (e: Entry) => e.key === "fav" ? fav : e.key === "jarvis" ? loc.pathname === "/assistant" || loc.pathname === "/jarvis" : e.key === "games" ? loc.pathname.startsWith("/games") && !fav : e.end ? loc.pathname === e.to : loc.pathname.startsWith(e.to);
-  const list = SHOWN[variant].map((k) => ENTRIES.find((e) => e.key === k)!);
+  const active = (e: Entry) => e.key === "jarvis" ? loc.pathname === "/assistant" || loc.pathname === "/jarvis" : e.key === "games" ? loc.pathname.startsWith("/games") : e.end ? loc.pathname === e.to : loc.pathname.startsWith(e.to);
+  const list = SHOWN.map((k) => ENTRIES.find((e) => e.key === k)!);
   const named = variant === "glass" || variant === "stats";
   const listRef = useRef<HTMLElement>(null), pillRef = useRef<HTMLSpanElement>(null);
   useGlidePill(listRef, pillRef, ".mn-link.active", [loc.pathname, loc.search, moreOpen, variant]);

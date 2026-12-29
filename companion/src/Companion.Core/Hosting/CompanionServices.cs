@@ -900,7 +900,8 @@ public sealed class CompanionServices : IAsyncDisposable
         catch (Exception ex)
         {
             Log.Warn("obs", ex.Message);
-            if (on) Notifications.Push("obs-replay-buffer", Severity.Warning, "Replay-Puffer nicht gestartet", ex.Message, "/overlay-settings");
+            // OBS simply not running is no fault worth a pop-up; a refusal by a running OBS is.
+            if (on && System.Diagnostics.Process.GetProcessesByName("obs64").Length > 0) Notifications.Push("obs-replay-buffer", Severity.Warning, "Replay-Puffer nicht gestartet", ex.Message, "/overlay-settings");
         }
     }
 

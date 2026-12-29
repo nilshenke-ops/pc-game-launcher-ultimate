@@ -28,6 +28,7 @@ import { CONFIRM_METHODS, needsConfirm, outbox, useOutbox } from "../lib/outbox"
 import { startOutboxSync, syncMessage, syncOutbox } from "../lib/outbox-sync";
 import { MemoryHint } from "./memory-hint";
 import { startPendingSync } from "../lib/pending-sounds";
+import { usePhones } from "../lib/phones";
 import { runOrders } from "../lib/queued-orders";
 
 // The search (Ctrl+K) with the journal and the settings index is loaded the first time it is opened.
@@ -37,13 +38,13 @@ const CommandPalette = lazyRetry(() => import("./CommandPalette").then((m) => ({
 function SideStatus({ preview, name, version }: { preview: boolean; name?: string; version?: string }) {
   const conn = useConn();
   const view = connView(conn, { demo: client.demo, hasCredentials: !!client.credentials });
-  const ready = view.key === "connected";
+  const ready = view.key === "connected", phones = usePhones();
   return (
-    <NavLink to="/diagnostics" className={`side-status ${ready ? "ok" : view.tone}`} aria-label={t("Verbindungsstatus: {s}", { s: t(view.label) })}>
+    <NavLink to={phones ? phones.to : "/diagnostics"} className={`side-status ${phones && !phones.ok ? "warn" : ready ? "ok" : view.tone}`} aria-label={t("Verbindungsstatus: {s}", { s: t(view.label) })}>
       <span className="side-status-ic"><Monitor size={18} /></span>
       <span className="side-status-txt">
-        <b>{ready ? t("PC verbunden") : preview ? t("Kein PC verbunden") : t(view.short)}</b>
-        <small>{ready ? t("Bereit zum Starten") : name ? `${name}${version ? ` · v${version}` : ""}` : t(view.label)}</small>
+        <b>{phones ? phones.title : ready ? t("PC verbunden") : preview ? t("Kein PC verbunden") : t(view.short)}</b>
+        <small>{phones ? phones.text : ready ? t("Bereit zum Starten") : name ? `${name}${version ? ` · v${version}` : ""}` : t(view.label)}</small>
       </span>
     </NavLink>
   );
@@ -53,11 +54,12 @@ function ConnPill() {
   const conn = useConn();
   const nav = useNavigate();
   const view = connView(conn, { demo: client.demo, hasCredentials: !!client.credentials });
-  const kind = view.tone;
+  const phones = usePhones();
+  const kind = phones && !phones.ok ? "warn" : view.tone;
   // Signed in: how (local/relay) and the measured ping; otherwise the real state in short words.
-  const label = view.key === "connected" ? `${conn.hello?.transport === "relay" ? t("Über Relay") : t("Lokal")}${conn.latencyMs != null ? ` · ${conn.latencyMs} ms` : ""}` : t(view.short);
+  const label = phones ? phones.title : view.key === "connected" ? `${conn.hello?.transport === "relay" ? t("Über Relay") : t("Lokal")}${conn.latencyMs != null ? ` · ${conn.latencyMs} ms` : ""}` : t(view.short);
   return (
-    <button className="conn-pill" onClick={() => nav("/diagnostics")} title={[t(view.label), conn.lastError].filter(Boolean).join(" – ")} aria-label={t("Verbindungsstatus: {s}", { s: t(view.label) })}>
+    <button className="conn-pill" onClick={() => nav(phones ? phones.to : "/diagnostics")} title={[t(view.label), conn.lastError].filter(Boolean).join(" – ")} aria-label={t("Verbindungsstatus: {s}", { s: t(view.label) })}>
       <span className={`dot ${kind} ${conn.phase === "connecting" ? "pulse" : ""}`} />
       <span className="label">{label}</span>
       {view.key === "connected" && <Wifi size={16} className="conn-wifi" aria-hidden />}

@@ -208,7 +208,8 @@ export default function Soundboard() {
               const live = now.playing.find((p) => p.soundId === s.id);
               return (
                 <button key={s.id} className={`pad ${playingIds.has(s.id) ? "playing" : ""} ${online && missing.has(s.id) ? "missing" : ""}`} style={{ ["--pad" as string]: s.color ?? COLORS[i % COLORS.length], ["--dur" as string]: `${(live?.durationMs ?? 2000) / 1000}s` }} onClick={() => play(s)} aria-label={t("{n} abspielen", { n: s.name })}>
-                  <b>{s.icon && <span className="pad-icon" aria-hidden>{s.icon} </span>}{s.name}</b>
+                  <span className="pad-key" aria-hidden>{s.icon ? <span className="pad-icon">{s.icon}</span> : <span className="pad-letter">{(s.name.trim()[0] ?? "♪").toUpperCase()}</span>}</span>
+                  <b>{s.name}</b>
                   <span className="pad-meta">{s.favorite && <Star size={12} fill="currentColor" color="#fde047" />}{missing.has(s.id) ? <b className="pad-missing">{t("Datei fehlt")}</b> : <>{s.categories[0] ?? s.format.toUpperCase()}{s.volume !== 100 ? ` · ${s.volume}%` : ""}{s.loop ? " · ↻" : ""}</>}</span>
                   {canManage && <span className="pad-edit btn ghost icon sm" role="button" tabIndex={0} aria-label={t("Bearbeiten")} onClick={(e) => { e.stopPropagation(); setEditing(s); }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); setEditing(s); } }}><Pencil size={13} /></span>}
                 </button>
