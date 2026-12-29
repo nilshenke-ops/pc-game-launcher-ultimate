@@ -106,7 +106,7 @@ export const IslandPanel = memo(function IslandPanel({ mood, floating, onClose }
   const cview = connView(conn, { hasCredentials: !!client.credentials });
   const wake = useWake();
   const waking = wake.phase === "sending" || wake.phase === "sent" || wake.phase === "booting" || wake.phase === "connecting";
-  const pcLine = online ? (conn.via === "cloud" ? t("über die Cloud") : t("PC bereit")) : waking ? wakeLabel(wake, false, true).text : cview.label;
+  const pcLine = online ? (conn.via === "cloud" ? t("über die Cloud") : conn.via === "lan" ? t("direkt im WLAN") : t("PC bereit")) : waking ? wakeLabel(wake, false, true).text : cview.label;
   const [copied, setCopied] = useState(false);
   const pcControls = usePcControls(online);
   const sensors = usePcSensors(online);

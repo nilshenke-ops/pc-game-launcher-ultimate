@@ -5,12 +5,12 @@ import {
   Activity, ArrowDown, ArrowUp, Bell, Check, Clock, Eye, EyeOff, Gamepad2, Headphones, LayoutDashboard, Minus, Music, Plus, RotateCcw,
   Grid3x3, LayoutGrid, ListTodo, Rocket, Timer, Smartphone, Square, Star, StickyNote, Swords, Wifi, Zap,
   Puzzle, Shapes, CalendarDays, CircleUser,
-  Coffee, Dices, Gamepad, Hash, Hourglass, Tag, Target, Trophy,
+  Coffee, Dices, Gamepad, Hash, Hourglass, Tag,
   AudioWaveform, Power, History, PartyPopper, Vote, Images, Hammer, Music2, Flag, Camera, HardDrive, BarChart3,
 } from "lucide-react";
 import { Visualizer } from "../components/visualizer";
 import { PowerPanel } from "../components/power-panel";
-import { BreakWidget, ControllerWidget, CounterWidget, DealsWidget, GoalsWidget, LevelWidget, PingWidget, RandomGameWidget, TodayWidget } from "../components/game-widgets";
+import { BreakWidget, ControllerWidget, CounterWidget, DealsWidget, PingWidget, RandomGameWidget, TodayWidget } from "../components/game-widgets";
 import { client, HOSTED, lanPc } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { useConn, useConnectingSoon, useEvent, useLiveSubscription, useMediaQuery, useRpc } from "../lib/hooks";
@@ -34,6 +34,7 @@ import { HomePages } from "../components/home-pages";
 import { HomeShowcase } from "../components/home-showcase";
 import { CloudEmptyHint } from "../components/cloud-sync-card";
 // Loaded only when the widget is shown (the task catalog is not needed on every start).
+const WakeWidget = lazy(() => import("../components/wake-widget"));
 const BingoWidget = lazy(() => import("../components/bingo-board").then((m) => ({ default: m.BingoWidget })));
 import { CUSTOM_WIDGET } from "../lib/prefs-core";
 
@@ -301,8 +302,6 @@ export const META: Record<BuiltinWidgetId, { icon: React.ReactNode; title: () =>
   break: { icon: <Coffee size={18} />, title: () => t("Pausen-Erinnerung"), render: () => <BreakWidget /> },
   today: { icon: <Hourglass size={18} />, title: () => t("Spielzeit heute"), render: () => <TodayWidget />, link: "/history" },
   ping: { icon: <Wifi size={18} />, title: () => t("Ping"), render: () => <PingWidget />, link: "/network" },
-  goals: { icon: <Target size={18} />, title: () => t("Aktive Ziele"), render: () => <GoalsWidget />, link: "/quests" },
-  level: { icon: <Trophy size={18} />, title: () => t("Level & XP"), render: () => <LevelWidget />, link: "/trophies" },
   deals: { icon: <Tag size={18} />, title: () => t("Deals"), render: () => <DealsWidget />, link: "/deals" },
   controller: { icon: <Gamepad size={18} />, title: () => t("Controller-Akku"), render: () => <ControllerWidget />, link: "/peripherals" },
   random: { icon: <Dices size={18} />, title: () => t("Zufallsspiel"), render: () => <RandomGameWidget /> },
@@ -318,6 +317,7 @@ export const META: Record<BuiltinWidgetId, { icon: React.ReactNode; title: () =>
   dice: { icon: <Dices size={18} />, title: () => t("Würfel & Münze"), render: () => <DiceWidget /> },
   captures: { icon: <Camera size={18} />, title: () => t("Letzte Aufnahmen"), render: () => <CapturesWidget />, link: "/captures" },
   storage: { icon: <HardDrive size={18} />, title: () => t("Speicherplatz"), render: () => <StorageWidget />, link: "/storage" },
+  wake: { icon: <Power size={18} />, title: () => t("Geräte wecken"), render: () => <Suspense fallback={<span className="small muted">…</span>}><WakeWidget /></Suspense>, link: "/wake" },
   bingo: { icon: <Grid3x3 size={18} />, title: () => t("Bingo"), render: () => <Suspense fallback={<span className="small muted">…</span>}><BingoWidget /></Suspense>, link: "/play?tab=bingo" },
   topplayed: { icon: <BarChart3 size={18} />, title: () => t("Meistgespielt (7 Tage)"), render: () => <TopPlayedWidget />, link: "/history" },
 };

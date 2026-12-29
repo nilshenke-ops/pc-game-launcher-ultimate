@@ -117,6 +117,41 @@ sealed class WindowsLauncher : ILauncher
         catch (Win32Exception e) { return "Der Browser lässt sich nicht öffnen: " + e.Message; }
     }
 
+    public LaunchResult Uninstall(LibraryItem item)
+    {
+        void Open(string uri) => Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true })?.Dispose();
+        try
+        {
+            if (item.Source == LaunchSource.Steam) { Open($"steam://uninstall/{item.Target}"); return new LaunchResult(true, "Steam fragt am PC, ob das Spiel deinstalliert werden soll."); }
+            if (item.Source is LaunchSource.Exe or LaunchSource.Epic && UninstallMatch.Find(InstalledPrograms(), item) is { } e && UninstallMatch.Split(e.Command) is { } cmd && (File.Exists(cmd.exe) || !cmd.exe.Contains('\\')))
+            {
+                Process.Start(new ProcessStartInfo(cmd.exe, cmd.args) { UseShellExecute = true })?.Dispose();
+                return new LaunchResult(true, $"Das Deinstallationsprogramm von „{e.Name}“ ist am PC offen. Bitte dort bestätigen.");
+            }
+            Open("ms-settings:appsfeatures");
+            return new LaunchResult(true, "Am PC sind die installierten Apps offen. Suche dort das Spiel und wähle „Deinstallieren“.");
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return new LaunchResult(false, "Am PC abgebrochen.", "cancelled"); }
+        catch (Win32Exception ex) { return new LaunchResult(false, "Das Deinstallationsprogramm lässt sich nicht öffnen: " + ex.Message, "uninstall-failed"); }
+    }
+
+    static List<UninstallEntry> InstalledPrograms()
+    {
+        var list = new List<UninstallEntry>();
+        foreach (var hive in new[] { Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryHive.CurrentUser })
+            foreach (var view in new[] { Microsoft.Win32.RegistryView.Registry64, Microsoft.Win32.RegistryView.Registry32 })
+            {
+                using var root = Microsoft.Win32.RegistryKey.OpenBaseKey(hive, view);
+                using var all = root.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall");
+                foreach (var name in all?.GetSubKeyNames() ?? Array.Empty<string>())
+                {
+                    using var k = all!.OpenSubKey(name);
+                    if (k?.GetValue("DisplayName") is string n && k.GetValue("UninstallString") is string u && !list.Any(x => x.Name == n && x.Command == u)) list.Add(new UninstallEntry(n, k.GetValue("InstallLocation") as string, k.GetValue("DisplayIcon") as string, u));
+                }
+            }
+        return list;
+    }
+
     public LaunchResult Launch(LibraryItem item)
     {
         try

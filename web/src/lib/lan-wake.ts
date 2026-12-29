@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from "react";
 import { client, readJson, writeJson } from "./rpc";
 import { t } from "./i18n";
+import { askApp, inApp } from "./nexus-app";
 
 export interface LanDevice { id: string; name: string; mac: string; /** wake address, empty = the whole network */ addr: string; /** for "is it on?", empty = unknown */ ip: string; port: number; group: string; fav: boolean; /** kind of device, otherwise guessed from the name */ icon?: string; /** the gaming PC of this app */ main?: boolean }
 export interface LanSettings { count: number; confirm: boolean; refresh: number; ports: number[] }
@@ -27,10 +28,15 @@ function load(): Box {
   if (!b && u && m[""]?.devices.length) { b = m[""]; delete m[""]; m[u] = b; writeJson(KEY, m); }
   box = b ? { devices: b.devices ?? [], settings: { ...DEFAULTS, ...b.settings }, gone: b.gone ?? [] } : EMPTY; live.clear(); return box;
 }
-function save(b: Partial<Box>) { box = { ...load(), ...b }; writeJson(KEY, { ...all(), [who()]: box }); tell(); }
+function save(b: Partial<Box>) { box = { ...load(), ...b }; writeJson(KEY, { ...all(), [who()]: box }); tell(); syncWidgets(); }
+/** The widgets on the phone's home screen show the same list (of the account signed in right now). */
+export function syncWidgets() { if (inApp()) void askApp({ do: "devices", count: load().settings.count, ports: load().settings.ports, list: [...load().devices].sort((a, b) => Number(!!b.main) - Number(!!a.main) || Number(b.fav) - Number(a.fav)).map((d) => ({ id: d.id, name: d.name, mac: d.mac, addr: d.addr, ip: d.ip, port: d.port, kind: kindOf(d) })) }); }
+export type DeviceKind = "pc" | "laptop" | "console" | "tv" | "nas";
+/** "Wohnzimmer-TV" gets the television without choosing anything. */
+export const kindOf = (d: { name: string; icon?: string }): DeviceKind => (["pc", "laptop", "console", "tv", "nas"].includes(d.icon ?? "") ? d.icon as DeviceKind : /laptop|notebook|macbook|victus|surface/i.test(d.name) ? "laptop" : /konsole|console|xbox|playstation|ps[45]|switch|steam ?deck/i.test(d.name) ? "console" : /\btv\b|fernseh|beamer|shield/i.test(d.name) ? "tv" : /nas|server|synology|qnap|plex/i.test(d.name) ? "nas" : "pc");
 /** on: ms = answered, -1 = no answer; wake: when the signal was sent. Never saved. */
 const live = new Map<string, { ms?: number; wake?: number }>();
-if (typeof window !== "undefined") window.addEventListener("pgl-account", () => { load(); tell(); });
+if (typeof window !== "undefined") { window.addEventListener("pgl-account", () => { load(); tell(); syncWidgets(); }); setTimeout(syncWidgets, 1500); }
 export function useLan() { useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => ver); return { ...load(), live, via: transport() }; }
 
 export const lanDevices = () => load().devices;
@@ -53,17 +59,9 @@ export function adoptPc(name: string, a: { mac: string; ip?: string | null } | u
 
 // ------------------------------------------------------------------ who sends it
 
-interface AppPort { postMessage(s: string): void; onmessage: ((e: { data: string }) => void) | null }
-declare global { interface Window { NexusLan?: AppPort } }
-interface Answer { id: number; ok: boolean; error?: string | null; ms?: number }
-const wait = new Map<number, (a: Answer) => void>(); let next = 1;
 /** app = this phone sends it itself; pc = the connected PC does; old = our app, but without this function yet; null = a browser. */
-export function transport(): "app" | "pc" | "old" | null { return window.NexusLan ? "app" : client.status.phase === "online" && client.status.auth === "ok" ? "pc" : (window as { JarvisApp?: unknown }).JarvisApp ? "old" : null; }
-function app(q: Record<string, unknown>): Promise<Answer> {
-  const port = window.NexusLan!, id = next++;
-  port.onmessage = (e) => { try { const a = JSON.parse(e.data) as Answer; wait.get(a.id)?.(a); wait.delete(a.id); } catch { /* not ours */ } };
-  return new Promise((ok) => { wait.set(id, ok); port.postMessage(JSON.stringify({ ...q, id })); setTimeout(() => { if (wait.delete(id)) ok({ id, ok: false, error: "send" }); }, 15_000); });
-}
+export function transport(): "app" | "pc" | "old" | null { return inApp() ? "app" : client.status.phase === "online" && client.status.auth === "ok" ? "pc" : (window as { JarvisApp?: unknown }).JarvisApp ? "old" : null; }
+const app = askApp;
 const why = (e?: string | null) => (e === "no-wifi" ? t("Dafür muss das Handy im selben WLAN sein wie der PC.") : t("Das Startsignal konnte nicht gesendet werden."));
 
 /** Sends the signal to one or more devices. Throws with a plain sentence when it did not go out. */
@@ -89,6 +87,8 @@ export async function lookAround(): Promise<void> {
 }
 /** Puts an icon on the home screen of the phone (only in the app). */
 export async function pinIcon(name: string, list: LanDevice[]): Promise<boolean> { return (await app({ do: "pin", name, color: "#2b3050", key: list.map((d) => d.id).join("-").slice(0, 60), macs: list.map((d) => d.mac).join(","), addrs: list.map((d) => d.addr).join(","), port: list[0].port, count: load().settings.count })).ok; }
+/** Puts a widget on the home screen of the phone: one device, or the list. */
+export const pinWidget = async (id?: string) => (await app({ do: "widget", device: id ?? "" })).ok;
 /** Did the gaming PC answer the last time it was asked? */
 export const mainIsOn = () => (live.get(mainDevice()?.id ?? "")?.ms ?? -1) >= 0;
 /** The gaming PC can be woken from here right now, without the cloud. */

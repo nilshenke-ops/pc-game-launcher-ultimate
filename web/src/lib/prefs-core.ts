@@ -149,10 +149,10 @@ export const DEFAULT_THEME: Theme = {
 // ------------------------------------------------------------------ dashboard layouts
 
 export type BuiltinWidgetId = "status" | "session" | "profile" | "quick" | "favorites" | "recent" | "system" | "audio" | "playing" | "notifications" | "download" | "devices" | "shortcuts" | "clock" | "notes" | "next" | "start" | "media" | "timer" | "deck" | "calendar" | "activity"
-  | "counter" | "break" | "today" | "ping" | "goals" | "level" | "deals" | "controller" | "random" | "visualizer" | "power"
-  | "memory" | "night" | "poll" | "photo" | "projects" | "track" | "challenges" | "dice" | "captures" | "storage" | "topplayed" | "bingo";
+  | "counter" | "break" | "today" | "ping" | "deals" | "controller" | "random" | "visualizer" | "power"
+  | "memory" | "night" | "poll" | "photo" | "projects" | "track" | "challenges" | "dice" | "captures" | "storage" | "topplayed" | "bingo" | "wake";
 /** Widgets that are useful without a connected PC (shown on the home screen while offline). */
-export const OFFLINE_WIDGETS = new Set<string>(["status", "shortcuts", "clock", "notes", "next", "start", "download", "timer", "deck", "calendar", "activity", "counter", "break", "today", "goals", "level", "deals", "random", "visualizer", "memory", "night", "poll", "photo", "projects", "track", "challenges", "dice", "captures", "storage", "topplayed", "bingo"]);
+export const OFFLINE_WIDGETS = new Set<string>(["status", "wake", "shortcuts", "clock", "notes", "next", "start", "download", "timer", "deck", "calendar", "activity", "counter", "break", "today", "deals", "random", "visualizer", "memory", "night", "poll", "photo", "projects", "track", "challenges", "dice", "captures", "storage", "topplayed", "bingo"]);
 /** Built-in widget, a plugin widget "plugin:<plugin-id>:<widget-id>" or an own widget from the editor "custom:cw_…". */
 export type WidgetId = BuiltinWidgetId | `plugin:${string}` | `custom:${string}`;
 export const PLUGIN_WIDGET = /^plugin:[a-z0-9.-]{3,64}:[a-z0-9-]{1,32}$/;
@@ -196,8 +196,6 @@ export const ALL_WIDGETS: { id: BuiltinWidgetId; label: string; sizes: WidgetSiz
   { id: "break", label: "Pausen-Erinnerung", sizes: ["s", "m"] },
   { id: "today", label: "Spielzeit heute", sizes: ["s", "m"] },
   { id: "ping", label: "Ping", sizes: ["s", "m"] },
-  { id: "goals", label: "Aktive Ziele", sizes: ["s", "m", "l"] },
-  { id: "level", label: "Level & XP", sizes: ["s", "m"] },
   { id: "deals", label: "Deals", sizes: ["s", "m", "l"] },
   { id: "controller", label: "Controller-Akku", sizes: ["s", "m"] },
   { id: "random", label: "Zufallsspiel", sizes: ["s", "m"] },
@@ -215,6 +213,7 @@ export const ALL_WIDGETS: { id: BuiltinWidgetId; label: string; sizes: WidgetSiz
   { id: "storage", label: "Speicherplatz", sizes: ["s", "m"] },
   { id: "topplayed", label: "Meistgespielt (7 Tage)", sizes: ["s", "m"] },
   { id: "bingo", label: "Bingo", sizes: ["m", "l"] },
+  { id: "wake", label: "Geräte wecken", sizes: ["s", "m", "l"] },
 ];
 
 export const DEFAULT_LAYOUT: Layout = {
@@ -222,6 +221,7 @@ export const DEFAULT_LAYOUT: Layout = {
   name: "Standard",
   widgets: [
     { id: "status", visible: true, size: "m" },
+    { id: "wake", visible: true, size: "m" },
     { id: "shortcuts", visible: false, size: "m" },
     { id: "start", visible: false, size: "m" },
     { id: "next", visible: true, size: "m" },
@@ -345,6 +345,8 @@ export function sanitizePrefs(input: unknown): Prefs {
         for (const id of ["next", "shortcuts"] as BuiltinWidgetId[]) if (!seen.has(id)) { seen.add(id); widgets.splice(Math.min(1, widgets.length), 0, { id, visible: true, size: "m" }); }
         // Layouts from before 2.14.0 show "Mein Status" and "Termine" once (hidden by the user, they stay hidden).
         for (const [id, size] of [["calendar", "m"], ["activity", "s"]] as [BuiltinWidgetId, WidgetSize][]) if (!seen.has(id)) { seen.add(id); widgets.splice(Math.min(3, widgets.length), 0, { id, visible: true, size }); }
+        // 3.283.0: "Geräte wecken" is shown once in layouts that do not know it yet.
+        if (!seen.has("wake")) { seen.add("wake"); widgets.splice(Math.min(1, widgets.length), 0, { id: "wake", visible: true, size: "m" }); }
         for (const w of ALL_WIDGETS) if (!seen.has(w.id)) widgets.push({ id: w.id, visible: false, size: w.sizes[0] });
         // 2.99.0: the standard layout loses "Schnellstart" and "Erste Schritte" once (own layouts and later choices stay).
         if (l.id === "default" && p.homeTidied !== true) for (const w of widgets) if (w.id === "shortcuts" || w.id === "start") w.visible = false;

@@ -249,6 +249,10 @@ function EditItem({ item, onClose }: { item: LibraryItem; onClose: () => void })
     await client.call("library.remove", { id: item.id }).catch((e) => toast(e.message, "error"));
     onClose();
   };
+  const uninstall = async () => {
+    if (!(await confirmDialog(t("„{n}“ deinstallieren?", { n: item.name }), t("Am PC öffnet sich Steam oder das Deinstallationsprogramm. Entfernt wird erst, wenn du dort bestätigst."), { danger: true, ok: t("Deinstallieren") }))) return;
+    await client.call<{ message: string }>("library.uninstall", { id: item.id }).then((r) => { toast(t(r.message), "success"); onClose(); }).catch((e) => toast(e.message, "error"));
+  };
   // Asks the PC to look up the real cover (Steam / Microsoft Store, exact title only).
   const findCover = async () => {
     setBusy(true);
@@ -273,7 +277,8 @@ function EditItem({ item, onClose }: { item: LibraryItem; onClose: () => void })
 
   return (
     <Modal title={t("„{n}“ bearbeiten", { n: item.name })} onClose={onClose} wide footer={<>
-      <Button variant="danger" icon={<Trash2 size={16} />} onClick={remove} style={{ marginRight: "auto" }}>{t("Entfernen")}</Button>
+      <Button variant="danger" icon={<Trash2 size={16} />} onClick={() => void uninstall()}>{t("Deinstallieren")}</Button>
+      <Button variant="ghost" onClick={remove} style={{ marginRight: "auto" }}>{t("Nur aus der Liste nehmen")}</Button>
       <Button onClick={onClose}>{t("Abbrechen")}</Button>
       <Button variant="primary" busy={busy} onClick={save}>{t("Speichern")}</Button>
     </>}>

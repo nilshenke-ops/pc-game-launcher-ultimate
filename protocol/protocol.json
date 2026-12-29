@@ -41,6 +41,7 @@
     "library.update": "manage",
     "library.updateTarget": "local",
     "library.remove": "manage",
+    "library.uninstall": "manage",
     "library.launch": "launch",
     "library.close": "launch",
 
@@ -383,6 +384,9 @@
     "obs.muteToggle": "launch",
     "inventory.get": "view",
     "wol.info": "view",
+    "settings.reach": "manage",
+    "account.here": "admin",
+    "lan.status": "view",
     "wol.setup": "manage",
     "wol.send": "launch",
     "wol.ping": "launch",

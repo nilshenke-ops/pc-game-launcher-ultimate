@@ -59,7 +59,7 @@ public sealed class WakeService
         }
         return ok;
     }
-    static IEnumerable<(System.Net.IPAddress ip, System.Net.IPAddress mask)> Ipv4() => NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+    internal static IEnumerable<(System.Net.IPAddress ip, System.Net.IPAddress mask)> Ipv4() => NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
         .SelectMany(n => { try { return n.GetIPProperties().UnicastAddresses.Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork).Select(a => (a.Address, a.IPv4Mask)).ToList(); } catch { return new List<(System.Net.IPAddress, System.Net.IPAddress)>(); } });
     /// <summary>Milliseconds until a device of the home network answered, or -1. A refused connection is an answer too.</summary>
     public static async Task<int> PingAsync(string ip, int[] ports)

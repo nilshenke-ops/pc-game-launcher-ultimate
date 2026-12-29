@@ -61,7 +61,7 @@ final class Lan {
         } catch (Exception e) { return null; }
     }
 
-    private static List<Network> homeNetworks(ConnectivityManager cm) {
+    static List<Network> homeNetworks(ConnectivityManager cm) {
         List<Network> out = new ArrayList<>();
         for (Network n : cm.getAllNetworks()) {
             NetworkCapabilities c = cm.getNetworkCapabilities(n);

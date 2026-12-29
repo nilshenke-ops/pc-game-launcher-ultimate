@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.283.0 – 2026-12-29
+## 3.285.0 – 2026-12-29
 
 ### Neu
 - ABSAUFEN!: Der Hafen ist jetzt eine Stadt mit mehreren Straßen, Park, Markt und Uhrturm. 13 neue Häuser mit eigener Fassade und eingerichteten Räumen zum Betreten: Bäckerei, Eisdiele, Fischbude, Nudelküche, Blumenladen, Post, Schneiderei, Hotel, Sporthalle, Musikladen, Spielzeugladen, Werkstatt und das Crewhaus.
@@ -15,6 +15,36 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Verbessert
 - Einige Jobs an Bord sind schwerer: Bullaugen, Fracht, Gläser, Kohle und Rohre.
+
+## 3.284.0 – 2026-12-29
+
+### Neu
+- Meine Spiele: ABSAUFEN!, Gezeitenwerk, Nullpegel, Minispiele, Aim-Trainer und Kahoot liegen jetzt zusammen auf einer Seite.
+- Spiele deinstallieren: in der Bibliothek auf „Bearbeiten“ und dann „Deinstallieren“. Am PC öffnet sich Steam oder das Deinstallationsprogramm und fragt noch einmal nach.
+- Soundboard mit neuem Aussehen: runde Knöpfe, deren Rand beim Abspielen mitläuft.
+
+### Verbessert
+- Viel weniger Menüpunkte: Ähnliches liegt in großen Gruppen wie „PC & System“, „Rund ums Spielen“ und „Ton & Musik“.
+- Energiesparen, Neustart und Herunterfahren gehen von jedem gekoppelten Handy mit normalen Rechten, ohne extra Freigabe am PC.
+- Am PC zeigt die Startseite, ob ein Handy verbunden ist, statt „PC verbunden“.
+- Entfernt: Erfolge, GameQuest, Trophäenraum, Gaming-Raum, Gewohnheiten, Farbstudio und Kahoot-Bots. Gespeicherte Daten bleiben erhalten.
+
+### Behoben
+- Keine Meldung mehr über den Replay-Puffer, wenn OBS gar nicht läuft.
+
+## 3.283.0 – 2026-12-29
+
+### Neu
+- PC und Handy verbinden sich im WLAN von selbst, wenn beide mit demselben Konto angemeldet sind: ohne Cloud, Code oder Portfreigabe. Auf dem Handy braucht es dafür die Nexus-App ab 1.2.0, weil Webseiten nicht im WLAN suchen dürfen.
+- Widgets für den Android-Startbildschirm: ein Gerät oder eine Liste, mit Status und Einschaltknopf. Hinzufügen in der App unter „Geräte wecken“ oder über die Widget-Auswahl von Android.
+- Startseite: Widget „Geräte wecken“ mit Status und Einschaltknopf.
+
+### Verbessert
+- Einstellungen → Verbindung & Geräte: „Im WLAN erreichbar“ und „Unterwegs über die Cloud erreichbar“ lassen sich auch vom Handy und ohne Verbindung umschalten. Die Änderung wartet auf dem Gerät und geht an den PC, sobald er da ist.
+- Einstellungen → Cloud & Sync zeigt den Zustand der Synchronisierung direkt an und bietet bei falschem Passwort „Neu anmelden“ an.
+
+### Behoben
+- Ohne Verbindung zum PC blieb die Seite nach einem Tipp auf „Cloud & Sync“ oder einen anderen Bereich stehen.
 
 ## 3.282.1 – 2026-12-29
 

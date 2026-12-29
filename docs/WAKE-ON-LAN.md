@@ -18,6 +18,8 @@ Mit der **Nexus-App für Android** (ab 1.1.0) sendet das Handy das Wecksignal se
 Dort gibt es auch Gruppen („Alle wecken“), an/aus je Gerät und Symbole für den Startbildschirm. Die Liste liegt nur auf dem Handy, getrennt je Konto. Das Handy muss im selben WLAN sein.
 Wer im selben WLAN ist, könnte den PC technisch auch mit einer anderen Weck-App starten – das ist bei Wake-on-LAN immer so. Die Freigaben aus Abschnitt 1 gelten für das Einschalten von unterwegs.
 
+**Widgets (Nexus-App ab 1.2.0):** Gerät antippen → „Widget auf den Startbildschirm“, oder Einstellungen (Zahnrad) → „Widget mit allen Geräten hinzufügen“. Der Status wird nach einem Tipp mehrmals und sonst etwa alle 30 Minuten geprüft; die Uhrzeit der letzten Prüfung steht dabei.
+
 **Browser und iPhone:** Webseiten dürfen keine Wecksignale senden, und fürs iPhone gibt es keine Nexus-App. Dort hilft der Weg über die FRITZ!Box (Abschnitt 1).
 
 Am PC müssen in jedem Fall die Einstellungen aus Abschnitt 3 stimmen.

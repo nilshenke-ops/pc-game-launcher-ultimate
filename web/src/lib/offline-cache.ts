@@ -60,6 +60,20 @@ export function readCache<T>(method: string, params?: string): { at: number; dat
   try { const v = localStorage.getItem(key(method, params)); return v ? JSON.parse(v) : null; } catch { return null; }
 }
 
+const shown = new Map<string, { raw: string; value: { at: number; data: unknown } }>();
+/** The same copy for drawing: as long as it does not change it is the SAME object. A new object on every drawing makes effects that depend on it
+ *  run forever – the page then stands still while the address already changes. */
+export function shownCache<T>(method: string, params?: string): { at: number; data: T } | null {
+  if (!CACHED_METHODS.has(method)) return null;
+  const k = key(method, params);
+  try {
+    const raw = localStorage.getItem(k); if (!raw) { shown.delete(k); return null; }
+    const have = shown.get(k); if (have?.raw === raw) return have.value as { at: number; data: T };
+    const value = JSON.parse(raw) as { at: number; data: T }; if (!value) return null;
+    shown.set(k, { raw, value }); return value;
+  } catch { return null; }
+}
+
 export function clearCaches() {
   try { for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) localStorage.removeItem(k); } catch { /* blocked */ }
 }

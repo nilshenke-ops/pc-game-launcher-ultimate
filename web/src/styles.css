@@ -446,20 +446,26 @@ button.list-item:focus-visible { outline: 2px solid var(--primary); outline-offs
 .prog-card .thumb { width: 46px; height: 46px; }
 
 /* ------------------------------------------------------------------ soundboard */
-.pads { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); }
+.pads { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(30%, 132px), 1fr)); }
+/* a round button with the sound's sign; its colour is a lamp under the rim that runs around while it plays */
 .pad {
-  --pad: var(--primary);
-  position: relative; aspect-ratio: 1.15; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--pad) 40%, transparent);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--pad) 26%, rgb(var(--surface-rgb))), rgba(var(--surface-rgb), 0.92));
-  color: var(--text); font: inherit; cursor: pointer; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; text-align: left;
-  box-shadow: var(--shadow); transition: transform 0.1s var(--ease), box-shadow 0.2s; user-select: none; -webkit-user-select: none; touch-action: manipulation; overflow: hidden;
+  --pad: var(--primary); --run: 0%;
+  position: relative; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation; min-width: 0;
 }
-@media (hover: hover) { .pad:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--pad) 70%, transparent), 0 10px 30px -10px color-mix(in srgb, var(--pad) 70%, transparent); } }
-.pad b { font-size: 0.95rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pad .pad-meta { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--muted); }
-.pad .pad-edit { position: absolute; top: 6px; right: 6px; opacity: 0.6; }
-.pad.playing { box-shadow: 0 0 0 2px var(--pad), 0 0 30px -4px var(--pad); }
-.pad.playing::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; background: var(--pad); animation: progress var(--dur, 2s) linear forwards; }
+.pad-key { position: relative; width: min(100%, 112px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 36% 26%, color-mix(in srgb, var(--pad) 34%, rgb(var(--surface-rgb))), rgb(var(--surface-rgb)) 74%); box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--pad) 55%, transparent), inset 0 -10px 18px rgba(0, 0, 0, 0.28), 0 8px 18px -8px rgba(0, 0, 0, 0.55); transition: transform 0.12s var(--ease), box-shadow 0.2s; }
+.pad-key .pad-icon { font-size: 2.3rem; line-height: 1; } .pad-key .pad-letter { font-size: 1.9rem; font-weight: 800; color: color-mix(in srgb, var(--pad) 60%, var(--text)); }
+@media (hover: hover) { .pad:hover .pad-key { transform: translateY(-3px); box-shadow: inset 0 0 0 6px var(--pad), inset 0 -10px 18px rgba(0, 0, 0, 0.28), 0 14px 26px -10px color-mix(in srgb, var(--pad) 60%, transparent); } }
+.pad:active .pad-key { transform: scale(0.94); }
+.pad:focus-visible { outline: none; } .pad:focus-visible .pad-key { outline: 3px solid var(--text); outline-offset: 3px; }
+.pad > b { font-size: 0.9rem; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pad .pad-meta { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.72rem; color: var(--muted); max-width: 100%; margin-top: -5px; }
+.pad .pad-edit { position: absolute; top: 0; right: 0; opacity: 0.7; border-radius: 50%; background: rgb(var(--surface-rgb)); }
+@property --run { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@keyframes pad-run { to { --run: 100%; } }
+.pad.playing { animation: pad-run var(--dur, 2s) linear forwards; }
+.pad.playing .pad-key { box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.28), 0 0 30px -2px var(--pad); }
+.pad.playing .pad-key::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--pad) var(--run), color-mix(in srgb, var(--pad) 22%, transparent) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
 .nowplaying { position: sticky; top: calc(var(--topbar-h) + 10px); z-index: 10; background: color-mix(in srgb, var(--bg) 35%, rgb(var(--surface-rgb))); }
 @media (max-width: 1023px) { .nowplaying { top: calc(var(--topbar-h) + env(safe-area-inset-top) + 8px); } }
 
@@ -753,7 +759,7 @@ html.desktop-widget-mode .app-bg { display: none; }
 .run-log { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .run-log li { padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--success); }
 .run-log li.fail { border-left-color: var(--danger); }
-.pad.missing { opacity: 0.55; border-style: dashed; }
+.pad.missing { opacity: 0.55; } .pad.missing .pad-key { outline: 2px dashed var(--danger); outline-offset: 3px; }
 .pad-missing { color: var(--danger); font-weight: 700; }
 
 /* GameQuest & Deal Radar */
@@ -3074,7 +3080,7 @@ select.input option, select.input optgroup { background-color: var(--surface-2);
 .card { transition: transform 0.22s var(--ease), box-shadow 0.3s var(--ease), border-color 0.25s var(--ease); }
 @media (hover: hover) {
   .card:hover { transform: translateY(-2px); box-shadow: 0 20px 46px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(var(--primary-rgb), 0.16); }
-  .qa-tile:hover, .game-card:hover, .pad:hover { transform: translateY(-4px) scale(1.01); }
+  .qa-tile:hover, .game-card:hover { transform: translateY(-4px) scale(1.01); }
   .nav-link:hover { transform: translateX(2px); }
   .chip:not(:disabled):hover { transform: translateY(-1px); }
   .badge.ok { animation: m-breathe 3.6s ease-in-out 3; }
@@ -3086,7 +3092,7 @@ select.input option, select.input optgroup { background-color: var(--surface-2);
 @media (hover: hover) { .btn:not(:disabled):hover { box-shadow: 0 10px 26px -16px rgba(var(--primary-rgb), 0.8); } }
 
 /* Soft glow on things that are alive: live badges, playing pads, the JARVIS orb. */
-.pad.playing, .pill.live { animation: m-soft-glow 3.2s ease-in-out infinite; }
+.pill.live { animation: m-soft-glow 3.2s ease-in-out infinite; }
 .conn-pill.ok { animation: m-soft-glow 3.2s ease-in-out 2; } /* connected: glows twice, then rests (no endless repaint) */
 .state-icon { animation: m-pop-in 0.4s var(--ease) both, m-soft-glow 4.4s ease-in-out 0.4s 2; }
 .meter > i { background-size: 220% 100%; }
@@ -3664,3 +3670,9 @@ select.input { text-overflow: ellipsis; }
 .fl-auto { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
 .fl-auto input { margin-top: 3px; }
 .fl-auto span { display: flex; flex-direction: column; gap: 2px; }
+
+/* pages of the big groups: tiles */
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.hub-tile { display: flex; flex-direction: column; gap: 12px; min-height: 112px; padding: 16px; border-radius: 20px; border: 1px solid var(--border); background: rgba(var(--surface-rgb), 0.62); color: inherit; text-decoration: none; justify-content: space-between; transition: transform .15s; }
+.hub-tile:hover { transform: translateY(-2px); } .hub-tile:active { transform: scale(.98); } .hub-tile b { overflow-wrap: break-word; hyphens: auto; line-height: 1.25; font-size: 0.95rem; } .hub-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: rgba(var(--surface-rgb), 0.7); }
+@media (prefers-reduced-motion: reduce) { .hub-tile { transition: none; } }

@@ -59,7 +59,7 @@ describe("protocol", () => {
 describe("prefs", () => {
   it("shows the 2.14 widgets once in older layouts, but keeps them hidden after the user hid them", () => {
     const old = sanitizePrefs({ layouts: [{ id: "a", name: "A", widgets: [{ id: "status", visible: true, size: "m" }, { id: "next", visible: true, size: "m" }, { id: "shortcuts", visible: true, size: "m" }] }] });
-    expect(old.layouts[0].widgets.slice(0, 5).map((w) => w.id)).toEqual(["status", "next", "shortcuts", "activity", "calendar"]);
+    expect(old.layouts[0].widgets.slice(0, 6).map((w) => w.id)).toEqual(["status", "wake", "next", "shortcuts", "activity", "calendar"]);
     expect(old.layouts[0].widgets.find((w) => w.id === "activity")!.visible).toBe(true);
     expect(old.layouts[0].widgets.find((w) => w.id === "calendar")!.visible).toBe(true);
     const hidden = sanitizePrefs(old);
@@ -143,7 +143,7 @@ describe("navigation", () => {
   it("old dashboard layouts get the new home widgets once, own choices stay", () => {
     const old = sanitizePrefs({ layouts: [{ id: "l", name: "L", widgets: [{ id: "status", visible: true, size: "m" }, { id: "system", visible: true, size: "l" }] }] });
     const ids = old.layouts[0].widgets.filter((w) => w.visible).map((w) => w.id);
-    expect(ids).toEqual(["status", "shortcuts", "next", "activity", "calendar", "system"]);
+    expect(ids).toEqual(["status", "wake", "shortcuts", "next", "activity", "calendar", "system"]);
     const again = sanitizePrefs(old);
     expect(again.layouts[0].widgets.filter((w) => w.visible).map((w) => w.id)).toEqual(ids);
     const hiddenByUser = sanitizePrefs({ layouts: [{ ...old.layouts[0], widgets: old.layouts[0].widgets.map((w) => (w.id === "next" ? { ...w, visible: false } : w)) }] });

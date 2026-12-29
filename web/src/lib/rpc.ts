@@ -4,13 +4,14 @@ import { t } from "./i18n";
 import { clearCaches } from "./offline-cache";
 import { outdatedCompanionMessage } from "./conn-state";
 import { outbox, QUEUEABLE } from "./outbox";
+import { startLanLink, type LanSocket } from "./lan-link";
 
 export const PROTOCOL_VERSION = 1;
 
 export interface Hello {
   protocol: number;
   nonce: string;
-  transport: "local" | "relay";
+  transport: "local" | "relay" | "lan";
   /** `account`: a short mark of the cloud account this PC is linked to (not its name) – a device in the same account can sign in without pairing. */
   info: { app: string; version: string; pcName: string; platform: string; features: Record<string, boolean>; account?: string | null };
 }
@@ -28,7 +29,7 @@ export interface ConnStatus {
   everConnected: boolean;
   relayCompanion?: "online" | "offline";
   /** How this page talks to the PC right now: straight (Wi-Fi, Tailscale, own relay) or through the account's cloud link. */
-  via?: "direct" | "cloud";
+  via?: "direct" | "cloud" | "lan";
   /**
    * The account's cloud link (only while the PC is not reachable directly): "waiting" – the cloud is connected and tells this page the moment the
    * PC comes online (nothing is retried meanwhile); "down" – the cloud itself did not answer.
@@ -277,6 +278,7 @@ class Client {
     // Safari restores pages from its back/forward cache with closed sockets and without "visibilitychange".
     window.addEventListener("pageshow", (e) => { if ((e as PageTransitionEvent).persisted) { if (this.status.phase === "online") this.pingNow?.(); else this.reconnectNow(); } });
     this.connect();
+    startLanLink(() => readJson<{ enc?: string }>(ACCOUNT_KEY)?.enc ?? null, (ws) => this.takeLan(ws));
   }
 
   subscribe = (fn: () => void) => { this.statusListeners.add(fn); return () => this.statusListeners.delete(fn); };
@@ -331,7 +333,20 @@ class Client {
     if (link && this.status.phase !== "online" && !(this.ws && this.ws.readyState <= 1)) { this.cloudBlockedUntil = 0; this.reconnectNow(); }
   }
 
-  private via: "direct" | "cloud" = "direct";
+  /** The PC answered in the same Wi-Fi (same account, lib/lan-link.ts): that way is taken over every other one – it needs neither cloud nor address. */
+  private takeLan(ws: LanSocket) {
+    if (this.demo || readJson<string>(ADMIN_KEY, "session")) { ws.close(); return; }
+    if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = null; }
+    this.tryId++; this.dropSocket(); this.attempt = 0; this.via = "lan"; this.lanRenewed = false; this.nextId = 1;
+    const s = ws as unknown as WebSocket; this.ws = s;
+    this.set({ phase: "connecting", url: "lan", needsServer: false, cloudLink: undefined, relayCompanion: undefined, retryAt: undefined, attempt: 0, via: "lan" });
+    ws.onmessage = (e) => { if (this.ws === s) this.onMessage(String(e.data)); };
+    ws.onclose = () => { if (this.ws !== s) return; const reason = this.closeReason ?? t("Verbindung unterbrochen"); this.closeReason = null; this.onClosed(reason); };
+    void this.openSession(s);
+  }
+
+  private lanRenewed = false;   // once per connection
+  private via: "direct" | "cloud" | "lan" = "direct";
   private directFails = 0;
   private cloudBlockedUntil = 0;
   private linkTimer: number | null = null;
@@ -646,7 +661,7 @@ class Client {
     return this.renewing;
   }
 
-  async authenticate() {
+  async authenticate(): Promise<void> {
     const hello = this.status.hello;
     if (!hello) return;
     const admin = readJson<string>(ADMIN_KEY, "session");
@@ -667,7 +682,7 @@ class Client {
     // Signed in to the same cloud account as this PC and not paired here yet: the account is the key – the PC gives this device its own access
     // (a normal, removable entry in its device list). The proof is bound to this connection; the account's data key itself is never sent.
     const acc = !admin && !this.credentials && this.status.auth !== "revoked" ? readJson<{ user?: string; enc?: string }>(ACCOUNT_KEY) : null;
-    if (acc?.user && acc.enc && hello.info?.account && hello.info.account === accountMark(acc.user)) {
+    if (acc?.user && acc.enc && (this.via === "lan" || (hello.info?.account && hello.info.account === accountMark(acc.user)))) {
       try {
         const r = await this.call<{ deviceId: string; token: string }>("pairing.account", { user: acc.user, proof: loginProof(acc.enc, hello.nonce), deviceName: `${platformName()} (${t("Konto")})`.slice(0, 40), platform: platformName() });
         writeJson(CRED_KEY, { deviceId: r.deviceId, token: r.token, pcName: hello.info?.pcName });
@@ -696,6 +711,8 @@ class Client {
       const err = e as RpcError;
       if (err.code === "paused") { this.set({ auth: "paused", authError: err.message, me: undefined }); this.retryPaused(); return; }
       if (err.code === "auth-failed") {
+        // In the Wi-Fi the account is proven already: a key of an earlier PC or installation is replaced at once.
+        if (this.via === "lan" && !admin && !this.lanRenewed && this.credentials) { this.lanRenewed = true; writeJson(CRED_KEY, null); return this.authenticate(); }
         if (admin) writeJson(ADMIN_KEY, null, "session");
         else if (noteLoginFailure()) writeJson(CRED_KEY, null);          // one failed login (wrong PC behind the address, restart, relay hiccup) must not sign the device out for good
       }
