@@ -4,6 +4,14 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.300.2 – 2026-12-31
+
+### Verbessert
+- „Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet.
+
+### Behoben
+- Fenster mit Knöpfen am unteren Rand öffneten sich schon heruntergescrollt.
+
 ## 3.300.1 – 2026-12-30
 
 ### Verbessert

@@ -19,6 +19,9 @@ export const HUBS: Record<string, string[]> = {
 /** Tools that open from the "Werkzeuge" page, and the small games that lie in "Meine Spiele". */
 export const NAV_SUB = new Set(["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/weltuhr", "/skizze", "/mail", "/memory", "/minispiele", "/kahoot", "/aim", ...Object.values(HUBS).flat()]);
 
+/** Inside a group page, but used so often that they are in the menu as well. */
+export const NAV_DIRECT = new Set(["/friends", "/calendar", "/journal", "/media", "/deals", "/control", "/wake", "/remote", "/monitor", "/profiles", "/soundboard", "/profile"]);
+
 /** Single definition of all sections, used by sidebar, mobile menu and global search. */
 export function navItems(): NavItem[] {
   const g = { dash: t("Start & Alltag"), play: t("Spielen"), sys: t("PC & System"), admin: t("Konto & Hilfe"), ctrl: "", audio: "", conn: "", ext: "" };
@@ -29,11 +32,6 @@ export function navItems(): NavItem[] {
     { path: "/deck", label: t("Deck"), icon: Grid3x3, group: g.dash, keywords: "stream deck tasten knöpfe raster tablet fernbedienung buttons elgato streamdeck" },
     { path: "/games", label: t("Spiele am PC"), short: t("Spiele"), icon: Gamepad2, group: g.play, keywords: "steam epic xbox launcher bibliothek game center" },
     { path: "/meine-spiele", label: t("Meine Spiele"), icon: Joystick, group: g.play, keywords: "meine spiele browserspiele absaufen gezeitenwerk nullpegel höhenrausch klettern minispiele aim trainer kahoot spielen online koop shooter fabrik kasino 3d" },
-    { path: "/rund-ums-spielen", label: t("Rund ums Spielen"), icon: BookMarked, group: g.play, keywords: "journal backlog freunde medien aufnahmen kalender mods wiki" },
-    { path: "/pc", label: t("PC & System"), icon: Monitor, group: g.sys, keywords: "pc steuern system monitor automatisierung speicher" },
-    { path: "/ton", label: t("Ton & Musik"), icon: Headphones, group: g.sys, keywords: "ton sound musik mikrofon stimme" },
-    { path: "/verbindungen", label: t("Geräte & Dateien"), icon: Smartphone, group: g.admin, keywords: "geräte verbinden koppeln dateien handy" },
-    { path: "/mehr", label: t("Konto & Hilfe"), icon: HelpCircle, group: g.admin, keywords: "konto profil hilfe updates plugins diagnose" },
     { path: "/mods", label: t("Mods"), icon: Package, group: g.play, keywords: "mod mods modding bepinex nexus mods aktivieren deaktivieren zip installieren sicherung" },
     { path: "/vault", label: t("Savegame-Tresor"), short: t("Tresor"), icon: Archive, group: g.play, keywords: "savegame spielstand spielstände sichern sicherung backup wiederherstellen tresor konfiguration config ini vergleichen version steam cloud" },
     { path: "/gamestate", label: t("Spielzustand"), icon: ArchiveRestore, group: g.play, keywords: "momentaufnahme snapshot spielzustand zustand wiederherstellen zurück vorher einstellungen konfiguration startargumente mods version vergleichen rückgängig" },
@@ -102,12 +100,18 @@ export function navItems(): NavItem[] {
     { path: "/plugins", label: t("Plugin Center"), short: t("Plugins"), icon: Puzzle, group: g.ext, keywords: "plugins erweiterungen store widgets themes addons module" },
     { path: "/deals", label: t("Deal Radar"), short: t("Deals"), icon: Tag, group: g.ext, keywords: "wunschliste preis angebot sale rabatt steam zielpreis deal" },
     { path: "/notifications", label: t("Benachrichtigungen"), short: t("Hinweise"), icon: Bell, group: g.admin },
-    { path: "/settings", label: t("Einstellungen"), short: t("Einstell."), icon: Settings, group: g.admin, keywords: "design sprache backup update navigation" },
     { path: "/diagnostics", label: t("Diagnose"), icon: Stethoscope, group: g.admin, keywords: "netzwerk fehler logs" },
     { path: "/updates", label: t("Updates & Versionen"), short: t("Updates"), icon: Download, group: g.admin, keywords: "update version download herunterladen neueste windows exe änderungen" },
     { path: "/help", label: t("Hilfe"), icon: HelpCircle, group: g.admin, keywords: "anleitung download begleiter" },
+    // the big groups last: everything else that belongs to them
+    { path: "/rund-ums-spielen", label: t("Rund ums Spielen"), icon: BookMarked, group: g.play, keywords: "journal backlog freunde medien aufnahmen kalender mods wiki" },
+    { path: "/pc", label: t("PC & System"), icon: Monitor, group: g.sys, keywords: "pc steuern system monitor automatisierung speicher" },
+    { path: "/ton", label: t("Ton & Musik"), icon: Headphones, group: g.sys, keywords: "ton sound musik mikrofon stimme" },
+    { path: "/verbindungen", label: t("Geräte & Dateien"), icon: Smartphone, group: g.admin, keywords: "geräte verbinden koppeln dateien handy" },
+    { path: "/mehr", label: t("Konto & Hilfe"), icon: HelpCircle, group: g.admin, keywords: "konto profil hilfe updates plugins diagnose" },
+    { path: "/settings", label: t("Einstellungen"), short: t("Einstell."), icon: Settings, group: g.admin, keywords: "design sprache backup update navigation" },
   ];
-  return list.map((i) => ({ ...i, gid: gid.get(i.group), sub: NAV_SUB.has(i.path) || undefined }));
+  return list.map((i) => ({ ...i, gid: gid.get(i.group), sub: (NAV_SUB.has(i.path) && !NAV_DIRECT.has(i.path)) || undefined }));
 }
 
 /** The removed sections ("Weitere Funktionen"), in the usual order. Fixed sections are never in it. */
