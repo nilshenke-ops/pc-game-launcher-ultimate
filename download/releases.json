@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.297.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.297.0/PCGameLauncherCompanion.exe",
+    "size": 252472034,
+    "sha256": "16bd037e3798068e4a4d9fd93b5cb12e0f0e2e297b574a88afeb257626dc07e1",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.297.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.297.0/PCGameLauncherCompanion-3.297.0-win-x64.zip",
+      "size": 213892992,
+      "sha256": "849eba7b9c9f845025ebdd57e1ba346dd7674558a62e70f0c19366d57144cfa6"
+    },
+    "notes": "JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC. · Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen. · Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC.",
+        "Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen.",
+        "Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).",
+        "„Erinnere mich in 10 Minuten an die Pizza“ stellt einen Timer und sagt am Ende, woran er erinnert. „Übersetze: …“ geht ohne Angabe der Sprache.",
+        "„Was soll ich heute spielen?“ schlägt ein Spiel aus deiner Bibliothek vor.",
+        "JARVIS → KI & Einstellungen ist übersichtlich: aufklappbare Bereiche statt einer sehr langen Seite (am Handy weniger als ein Drittel so lang), jeder Anbieter eine Zeile."
+      ],
+      "behoben": [
+        "Ist keine KI erreichbar, zeigt JARVIS keine Wikipedia-Funde mehr, die nichts mit der Frage zu tun haben, und wartet kürzer."
+      ]
+    },
+    "signature": "4x5Wcy1hE4LvTvxv2J0YLHYkq+GoAxaWxZYY3qvuQW6zSCrH5IZX+loHECUxeAlHJQopDjr+szPDbaEwEDNKpg=="
+  },
+  {
     "version": "3.296.0",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1395,38 +1426,5 @@
       ]
     },
     "signature": "ARlX43zQbYB1yAtcr+JPIYlee/pbV116mF0yFezN15XHG5BQRByeyX1Zl/8NVqrDqxXEe81Gre/l1+aZ3DnaBA=="
-  },
-  {
-    "version": "3.247.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.247.0/PCGameLauncherCompanion.exe",
-    "size": 145043959,
-    "sha256": "16f4a289be8206312d98f5898f4f76c64aa3eb8ab6406413e99241161f731637",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.247.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.247.0/PCGameLauncherCompanion-3.247.0-win-x64.zip",
-      "size": 139315437,
-      "sha256": "19f0ffa7253a9620fec08c3c958ac2bf0e0c81f506978edb5245b604d16b4b5e"
-    },
-    "notes": "**Nullpegel – Modus „Premier“:** Vor dem Match wählen beide Teams vier Karten, das Los nimmt eine davon, und das Team, dessen Karte nicht gezogen wurde, wählt die Seite. Das Ergebnis ändert deine Premier-Wertung mit sieben Farbstufen. · **Nullpegel – Rang je Karte:** „Wettkampf“ hat jetzt 18 Ränge, für jede der sieben Karten einen eigenen. Matches gegen Bots und gegen Menschen zählen getrennt. · **Nullpegel – Karriere:** Eine neue Seite zeigt Rang, Statistik, Werte je Waffe, die letzten 50 Matches und 66 Erfolge. Die Formel der Wertungszahl steht dabei.",
-    "changes": {
-      "neu": [
-        "**Nullpegel – Modus „Premier“:** Vor dem Match wählen beide Teams vier Karten, das Los nimmt eine davon, und das Team, dessen Karte nicht gezogen wurde, wählt die Seite. Das Ergebnis ändert deine Premier-Wertung mit sieben Farbstufen.",
-        "**Nullpegel – Rang je Karte:** „Wettkampf“ hat jetzt 18 Ränge, für jede der sieben Karten einen eigenen. Matches gegen Bots und gegen Menschen zählen getrennt.",
-        "**Nullpegel – Karriere:** Eine neue Seite zeigt Rang, Statistik, Werte je Waffe, die letzten 50 Matches und 66 Erfolge. Die Formel der Wertungszahl steht dabei.",
-        "**Nullpegel – Wochenaufträge** und eine Auszeichnung für jedes Jahr. Die Profilstufe geht bis 40."
-      ],
-      "verbessert": [
-        "Nullpegel: Mit Konto reisen XP, Rang, Statistik und Waffenauswahl auf andere Geräte mit.",
-        "Nullpegel: Wer ein gewertetes Match verlässt, bekommt vorher einen Hinweis; es zählt als Niederlage.",
-        "Nullpegel: Auf flachen Bildschirmen passt das Hauptmenü ohne Scrollen besser ins Bild."
-      ],
-      "behoben": [
-        "Nullpegel: Bei einem Abschuss bekommt nur noch die Person eine Vorlage, die am meisten Schaden gemacht hat."
-      ]
-    },
-    "signature": "ElIOOjDGZukrufg/RwpnA1wrim9LoZuG88yY0XIVangDWmx4kQXIN3udtowaAyqnR0yqggohCw5MnSXMyZAC8w=="
   }
 ]

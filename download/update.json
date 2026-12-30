@@ -1,26 +1,31 @@
 {
-  "version": "3.296.0",
+  "version": "3.297.0",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.296.0/PCGameLauncherCompanion.exe",
-  "size": 252464354,
-  "sha256": "01fc494e71aa4cdb96023a92cde6eeb37865a036c97167875a1d0036c0ceb130",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.297.0/PCGameLauncherCompanion.exe",
+  "size": 252472034,
+  "sha256": "16bd037e3798068e4a4d9fd93b5cb12e0f0e2e297b574a88afeb257626dc07e1",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.296.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.296.0/PCGameLauncherCompanion-3.296.0-win-x64.zip",
-    "size": 213891700,
-    "sha256": "5a190720ee703f90e5df1474095e92a3be4eccb32b23e2bb96958f676ae33458"
+    "fileName": "PCGameLauncherCompanion-3.297.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.297.0/PCGameLauncherCompanion-3.297.0-win-x64.zip",
+    "size": 213892992,
+    "sha256": "849eba7b9c9f845025ebdd57e1ba346dd7674558a62e70f0c19366d57144cfa6"
   },
-  "notes": "ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall. · ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte. · ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt.",
+  "notes": "JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC. · Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen. · Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).",
   "changes": {
     "neu": [],
     "verbessert": [
-      "ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall.",
-      "ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte.",
-      "ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt."
+      "JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC.",
+      "Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen.",
+      "Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).",
+      "„Erinnere mich in 10 Minuten an die Pizza“ stellt einen Timer und sagt am Ende, woran er erinnert. „Übersetze: …“ geht ohne Angabe der Sprache.",
+      "„Was soll ich heute spielen?“ schlägt ein Spiel aus deiner Bibliothek vor.",
+      "JARVIS → KI & Einstellungen ist übersichtlich: aufklappbare Bereiche statt einer sehr langen Seite (am Handy weniger als ein Drittel so lang), jeder Anbieter eine Zeile."
     ],
-    "behoben": []
+    "behoben": [
+      "Ist keine KI erreichbar, zeigt JARVIS keine Wikipedia-Funde mehr, die nichts mit der Frage zu tun haben, und wartet kürzer."
+    ]
   },
-  "signature": "8AtioNL1M+DYysiK4iqXtXqOeu4NJrt6WErGSonp8HFXyLMl2Y2gMNezgzIfGuf6/xy0DI9BRXSwfm7AF7k91A=="
+  "signature": "4x5Wcy1hE4LvTvxv2J0YLHYkq+GoAxaWxZYY3qvuQW6zSCrH5IZX+loHECUxeAlHJQopDjr+szPDbaEwEDNKpg=="
 }
