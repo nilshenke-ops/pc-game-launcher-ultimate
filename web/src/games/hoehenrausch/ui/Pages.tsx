@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, Check, Coins, Copy, Crown, Dices, Lock, Trophy } from "lucide-react";
 import { FEATS, GOODS, TRIAL_COINS, buy, type Kind } from "../client/progress";
 import type { Level } from "../sim/world";
@@ -9,8 +9,9 @@ import { BIOMES } from "../sim/biomes";
 import { cleanName, type RunSet, type Who } from "../sim/protocol";
 import { Color, Pick, Sign, Slider, Switch, clock } from "./Parts";
 const TABS = [["person", "Person"], ["clothes", "Kleidung"], ["extra", "Ausrüstung"], ["effect", "Effekte"]] as const;
-export function SkinEditor({ profile, change, emote }: { profile: P; change: (p: Partial<P>) => void; emote: (e: string) => void }) {
+export function SkinEditor({ profile, change, emote, portrait }: { portrait: (on: boolean) => void; profile: P; change: (p: Partial<P>) => void; emote: (e: string) => void }) {
   const s = profile.skin, set = (x: Partial<Skin>) => change({ skin: { ...s, ...x } }), [tab, setTab] = useState<(typeof TABS)[number][0]>("person"), fig = FIGS.find((f) => f.id === s.fig)!, lock = (k: Kind, l: [string, string, number][]) => l.map(([v, n, w]) => [v, n, w === 99 ? !profile.own.includes(`${k}:${v}`) : w > profile.world, w === 99 ? "Boutique" : w >= 0 ? `ab ${BIOMES[w].name}` : ""] as [string, string, boolean, string]);
+  const near = useRef(portrait); near.current = portrait; useEffect(() => { near.current(tab === "person"); return () => near.current(false); }, [tab]);
   const rnd = () => { const c = () => `#${Array.from({ length: 3 }, () => Math.floor(40 + Math.random() * 200).toString(16).padStart(2, "0")).join("")}`, one = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)]; set({ fig: one(FIGS).id, top: c(), top2: c(), bottom: c(), shoes: c(), jacket: c(), bag: c(), hair: one(HAIR)[0], pattern: one(PATTERNS.filter(([v]) => !BOUTIQUE_PATTERNS.includes(v) || profile.own.includes(`pattern:${v}`)))[0], acc: ACCS.map((a) => a[0]).filter(() => Math.random() < .4) }); emote("cheer"); };
   return <div className="hr-page">
     <nav className="hr-tabs" aria-label="Bereiche">{TABS.map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
