@@ -4,6 +4,13 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.295.0 – 2026-12-30
+
+### Verbessert
+- ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall.
+- ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte.
+- ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt.
+
 ## 3.294.0 – 2026-12-30
 
 ### Neu

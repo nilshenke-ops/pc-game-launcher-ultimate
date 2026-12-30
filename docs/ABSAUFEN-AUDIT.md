@@ -95,3 +95,9 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 | Vom Floß gefallen bei schlechter Leitung | Server und Browser bewegten die Figur beide | der Server wartet dort 1,5 Sekunden |
 
 **Geprüft:** Ein Prüfläufer schafft jeden Sprung mit der echten Spielphysik in allen vier Abschnitten (`tests/wreck.test.ts`). Server: `tests/wreckroom.test.ts`. Zwei Personen im Browser, auch mit schlechter Leitung: `e2e-absaufen/wreck.spec.ts`.
+
+## 9. Nachtrag: Figuren (3.295.0)
+- `client/engine/avatar.ts`: vier neue Gelenke (Ellenbogen, Knie) mit weichen Ärmeln und Hosenbeinen, Beine aus der Fußstellung berechnet, Federn für Landung und Absprung, Neigung in Kurven und beim Bremsen, Gang auch rückwärts und seitwärts, alle Gesten angepasst.
+- `client/engine/materials.ts`: Gewebe, Nähte und Kantenlicht auf Stoff.
+- `client/engine/town.ts`, `quarter.ts`: Stadtbewohner mit bewegten Armen und Beinen.
+- Geprüft in `e2e-absaufen/figures.spec.ts`: Füße bleiben am Boden, Knie geben beim Landen nach, jede Geste bleibt heil.
