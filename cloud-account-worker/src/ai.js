@@ -20,14 +20,19 @@ export const MODELS = {
   "@cf/mistralai/mistral-small-3.1-24b-instruct": { in: 31876, out: 50488, name: "mistral-small-3.1-24b" },
   "@cf/qwen/qwen3-30b-a3b-fp8": { in: 4625, out: 30475, name: "qwen3-30b", think: 400 },
 };
-const HARD = /\b(warum|wieso|weshalb|erklär\w*|vergleich\w*|unterschied\w*|analys\w*|berechn\w*|rechne|beweis\w*|strategie\w*|plan\w*|fehler\w*|problem\w*|funktioniert nicht|stürzt|ruckelt|optimier\w*|programmier\w*|code|why|explain|compare|difference|calculate|best\w*|empfiehl\w*|empfehl\w*)\b/i;
+const HARD = /\b(warum|wieso|weshalb|erklär\w*|vergleich\w*|unterschied\w*|analys\w*|berechn\w*|rechne|beweis\w*|strategie\w*|plan\w*|fehler\w*|problem\w*|funktioniert nicht|stürzt|ruckelt|optimier\w*|programmier\w*|code|why|explain|compare|difference|calculate|best\w*|empfiehl\w*|empfehl\w*|besieg\w*|was tun|tipps?|anleitung|schritt\w*|einstell\w*|wie (?:kann|mache|baue|bekomme|schaffe|finde|stelle)|how (?:do|can|to))\b/i;
+const MODEL_MS = 15_000;
 
-/** Hard questions go to the largest model while more than 40 % of the day is left, everything else to the economical ones; the rest are stand-ins. */
-export function order(question, used) {
+/**
+ * The largest model answers hard questions as long as the day's allowance lasts at this pace, and all questions while there is plenty;
+ * everything else goes to the economical ones; the rest are stand-ins. part = how much of the (UTC) day is over, 0–1.
+ */
+export function order(question, used, part = 0.5) {
   const all = Object.keys(MODELS), big = all[0], small = all.slice(1);
   const hard = HARD.test(question) || question.length > 220;
-  if (used < DAY_NEURONS * 0.6 && hard) return [big, ...small].slice(0, 4);
-  return used < DAY_NEURONS * 0.6 ? [small[0], small[1], big, small[2]] : [small[1], small[0], small[4]];
+  const share = used / DAY_NEURONS;
+  if (share < 0.85 && (share < 0.1 + part * 0.35 || (hard && share < 0.3 + part * 0.55))) return [big, ...small].slice(0, 4);
+  return share < 0.85 ? [small[0], small[1], big, small[2]] : [small[1], small[0], small[4]];
 }
 
 const SYSTEM = "Du bist JARVIS, der Assistent im „Nexus Gaming Hub“: klug, direkt und hilfsbereit, besonders stark bei Spielen und PC-Technik. Antworte in der Sprache des Nutzers (meist Deutsch) in klarem Text ohne Markdown (keine Sternchen, Rauten, Tabellen; Schritte als „1.“, „2.“), ohne Links und Quellenangaben. " +
@@ -94,12 +99,14 @@ export async function handleAi(request, env, url, cors, { json, fail }, now = Da
   const book = (n) => env.DB.prepare("UPDATE ai_day SET used = MAX(0, used + ?2) WHERE day = ?1").bind(day, n).run();
   await env.DB.prepare("INSERT OR IGNORE INTO ai_day (day, used) VALUES (?1, 0)").bind(day).run();
   let full_ = false;
-  for (const id of order(question, await usedNow())) {
+  for (const id of order(question, await usedNow(), (now % 86_400_000) / 86_400_000)) {
     const cost = worst(id, full), m = MODELS[id];
     const got = await env.DB.prepare("UPDATE ai_day SET used = used + ?2 WHERE day = ?1 AND used + ?2 <= ?3 RETURNING used").bind(day, cost, DAY_NEURONS).first();
     if (!got) { full_ = true; continue; }                                         // a smaller model may still fit
     try {
-      const r = await env.AI.run(id, { messages: full, max_tokens: MAX_OUT + (m.think ?? 0), temperature: 0.4, ...(m.more ?? {}) });
+      // A model that hangs is left behind: the next one answers (what it uses stays booked).
+      let timer; const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error("too slow")), MODEL_MS); });
+      const r = await Promise.race([late, env.AI.run(id, { messages: full, max_tokens: MAX_OUT + (m.think ?? 0), temperature: 0.4, ...(m.more ?? {}) })]).finally(() => clearTimeout(timer));
       const used = real(id, r?.usage), text = textOf(r);
       if (used !== null && used < cost) await book(used - cost);
       if (text) return json({ choices: [{ message: { role: "assistant", content: text } }], model: m.name, usage: r?.usage ?? null }, 200, cors);
@@ -107,7 +114,7 @@ export async function handleAi(request, env, url, cors, { json, fail }, now = Da
       const msg = String(e?.message ?? e);
       console.warn("nexus-ai:", m.name, msg.slice(0, 160));                      // never the question
       if (/3036|daily free allocation/i.test(msg)) { await env.DB.prepare("UPDATE ai_day SET used = ?2 WHERE day = ?1").bind(day, DAY_NEURONS).run(); full_ = true; break; }
-      await book(-cost);                                                          // refused: nothing was used
+      if (msg !== "too slow") await book(-cost);                                                          // refused: nothing was used
     }
   }
   return full_ ? fail("ai-limit", "Das kostenlose Tageskontingent der Nexus-KI ist aufgebraucht. Morgen geht es weiter.", 429, cors, { "Retry-After": "3600" })

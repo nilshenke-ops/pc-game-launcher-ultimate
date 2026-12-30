@@ -23,7 +23,7 @@ public class OpenSourcesTests
         }
     }
 
-    const string Wiki = "{\"query\":{\"pages\":{\"1\":{\"index\":1,\"title\":\"Eiffelturm\",\"extract\":\"Der Eiffelturm ist ein 330 Meter hoher Eisenfachwerkturm in Paris und das Wahrzeichen der Stadt.\"}}}}";
+    const string Wiki = "{\"query\":{\"search\":[{\"title\":\"Eiffelturm\",\"snippet\":\"\"}],\"pages\":{\"1\":{\"index\":1,\"title\":\"Eiffelturm\",\"extract\":\"Der Eiffelturm ist ein 330 Meter hoher Eisenfachwerkturm in Paris und das Wahrzeichen der Stadt.\"}}}}";
     static string Js(object o) => JsonSerializer.Serialize(o);
 
     [Theory]
@@ -107,4 +107,16 @@ public class OpenSourcesTests
         // Without the consent for keyless services nothing is asked.
         a.AiSet("pollinations", false, null, null, false, true); var n = net.Calls.Count; await Ask("Wie tief ist der Bodensee an der tiefsten Stelle?"); Assert.Equal(n, net.Calls.Count);
     }
+
+    [Fact]
+    public void ThePartOfThePageThatAnswersIsTaken()
+    {
+        Assert.Equal(new[] { "Diamanten", "Minecraft" }, Retrieve.Terms("Wie finde ich am schnellsten Diamanten in Minecraft?")); Assert.Equal(new[] { "Axolotl" }, Retrieve.Terms("Wie alt wird ein Axolotl?"));
+        var page = "Diamanterz ist ein Block.\n" + string.Concat(Enumerable.Repeat("Er sieht türkis aus und wurde früh eingeführt. ", 12)) + "\n== Vorkommen ==\nMan findet Diamanterz am häufigsten auf Höhe -59 über dem Grundgestein.\n== Trivia ==\n" + string.Concat(Enumerable.Repeat("Allerlei Unwichtiges steht hier. ", 20));
+        var part = Retrieve.BestParts(page, "Wo finde ich Diamanten?", new[] { "Diamanten" }, 500); Assert.Contains("Höhe -59", part); Assert.DoesNotContain("Unwichtiges", part);
+        Assert.Contains("== Fundort ==", Retrieve.PlainHtml("<h2><span>Fundort</span></h2><table><tr><td>x</td></tr></table><p>Tief &amp; dunkel</p>")); Assert.Contains("Tief & dunkel", Retrieve.PlainHtml("<p>Tief &amp; dunkel</p>"));
+    }
+
+    [Fact]
+    public async Task PercentagesAreCalculatedExactly() => Assert.Contains("17 Prozent von 249,99 = 42,4983", (await new OpenSources(new Fake((_, _) => null)).AskAsync("Was ist 17 Prozent von 249,99 Euro?"))!.Block);
 }
