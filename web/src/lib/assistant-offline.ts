@@ -5,6 +5,7 @@ import knowledgeMd from "../../../companion/src/Companion.Core/Assistant/knowled
 import troubleshootingMd from "../../../TROUBLESHOOTING.md?raw";
 import privacyMd from "../../../docs/DATENSCHUTZ.md?raw";
 import { t } from "./i18n";
+import { focusText } from "./answer-fit";
 import { fold, parse, relevance, RELEVANT, search, tokens } from "./knowledge";
 import { navItems } from "./nav";
 import { pickRandom } from "./backlog";
@@ -93,7 +94,7 @@ export function answerOffline(question: string, ctx: OfflineContext): AssistantR
     return { ...reply(t("Dazu habe ich gerade keine gute Antwort. Frag mich zur App (z. B. „Wie richte ich Discord ein?“), lass dich zu einer Seite bringen („Öffne das Deck“) oder frag nach deinem Backlog."), { suggestions: offlineExamples().slice(0, 4) }), unsure: true };
   }
   const top = hits[0].section;
-  return reply(top.text, {
+  return reply(focusText(q, top.text), {
     actions: top.page ? [nav(top.page, top.title)] : [],
     sources: [`${top.source}: ${top.title}`],
     suggestions: hits.slice(1).filter((h) => h.score >= hits[0].score * 0.6).map((h) => (h.section.title.endsWith("?") ? h.section.title : t("Mehr zu: {n}", { n: h.section.title }))),

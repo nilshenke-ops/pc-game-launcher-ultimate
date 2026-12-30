@@ -82,6 +82,16 @@ public class JarvisTests
         Assert.True(KnowledgeBase.Embedded.Relevance(top, q) >= KnowledgeBase.Relevant, top.Title);
     }
 
+    [Theory]
+    [InlineData("Wie hoch ist der Eiffelturm?", "330 Meter hoch")]
+    [InlineData("Wie viele Besucher kommen jedes Jahr zum Eiffelturm?", "sieben Millionen")]
+    public void The_fitting_sentences_of_a_text_are_shown_not_the_whole(string q, string want)
+    {
+        const string text = "Der Eiffelturm ist ein Turm in Paris. Er wurde von 1887 bis 1889 erbaut. Verantwortlich war das Unternehmen von Gustave Eiffel. Der Turm ist 330 Meter hoch. Jedes Jahr kommen etwa sieben Millionen Besucher. Nachts wird er beleuchtet, z. B. mit 20.000 Lampen. Die Lampen wurden 1985 angebracht. Das Wahrzeichen gehört der Stadt.";
+        var s = KnowledgeBase.Focus(q, text);
+        Assert.Contains(want, s); Assert.True(s.Length < text.Length / 1.5, s);
+    }
+
     [Fact]
     public void Only_what_the_user_named_runs_directly()
     {

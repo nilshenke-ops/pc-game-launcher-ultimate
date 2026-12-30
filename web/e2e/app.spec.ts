@@ -1975,6 +1975,7 @@ test("JARVIS schlägt Unbekanntes nach: fragt vorher, Spiel-Wiki mit Quelle, mer
       : { query: { pages: { 1: { title: "Creeper", extract: "Creeper sind aggressive Monster, die nur in der Oberwelt spawnen. Beim Angriff explodieren sie." } } } };
     return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
   });
+  await p.route(/llm7\.io|pollinations\.ai|\/api\/ai\//, (route) => route.fulfill({ status: 429, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "{}" }));   // no free AI at hand: the passage itself is shown
   await p.route("https://*.wikipedia.org/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ query: { search: [] } }) }));
   await expect(p.getByRole("heading", { name: "Gaming-Zentrale", exact: true })).toBeVisible({ timeout: 15000 });
   await p.goto(`${COMPANION}/#/assistant`);
@@ -2028,7 +2029,7 @@ test("JARVIS schlägt Unbekanntes nach: fragt vorher, Spiel-Wiki mit Quelle, mer
   await last().getByRole("button", { name: "Ja, nachsehen" }).click();
   await expect(last()).toContainText("Daedric or Dragonbone");
   await expect(last()).toContainText("Beste Quelle: Arqade (Stack Exchange) – Antwort von Comic Sans Seraphim");
-  await expect(last()).toContainText("Weitere Quellen: Elder Scrolls Wiki (Fandom)");
+  await expect(last().getByRole("button", { name: /Elder Scrolls Wiki \(Fandom\)/ })).toBeVisible();
   await expect(last().getByRole("button", { name: "TikTok-Suche" })).toBeVisible();
   await p.context().close();
 });
