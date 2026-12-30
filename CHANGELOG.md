@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.299.0 – 2026-12-30
+
+### Neu
+- Bilder: Ein kopiertes Bild lässt sich mit Strg+V direkt in den Chat einfügen.
+
+### Verbessert
+- JARVIS antwortet schneller: Sind zwei kostenlose KIs ausgelastet, fragt er sofort die nächste, statt 20 Sekunden zu warten. Die Antwort erscheint schon, während sie geschrieben wird.
+- Nach 20 Sekunden ist im Chat Schluss: Dann steht da, was bis dahin fertig ist, oder ein ehrlicher Hinweis.
+- Antworten gehen genau auf die Frage ein: Der erste Satz ist die Antwort. Statt ganzer Hilfe- und Wiki-Absätze kommt der passende Teil, Quellen stehen als Knöpfe darunter.
+- Bilderkennung: Große Bilder werden zusätzlich in vergrößerten Ausschnitten angesehen, damit auch kleine Schrift lesbar bleibt. Sind die freien Dienste ausgelastet, sieht sich die Nexus-KI das Bild an. Videos: schärfere Einzelbilder.
+
+### Behoben
+- Eine alte Notiz zu einem Thema wurde auch auf ganz andere Fragen zum selben Thema wiederholt.
+
 ## 3.298.0 – 2026-12-30
 
 ### Neu

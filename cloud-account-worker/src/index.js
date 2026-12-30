@@ -58,7 +58,7 @@ const MSG_DB_MISSING = "Die Datenbank ist nicht verbunden – im Worker die D1-B
 const MSG_SERVER = "Der Cloud-Dienst hatte einen Fehler – bitte später erneut probieren.";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // WebSockets of the cloud link go straight to the account's object (no CORS: browsers do not apply it to WebSockets; the token is the key).
     if (url.pathname.startsWith("/api/link/")) return handleLink(request, env, url);
@@ -69,7 +69,7 @@ export default {
     if (url.pathname === "/api/kahoot/disconnect") return handleKahootDisconnect(request, env, url);
     if (url.pathname === "/api/kahoot/quiz") return handleKahootQuiz(request, env, url);
     if (url.pathname.startsWith("/api/kahoot/")) return handleKahoot(request, env, url);
-    if (url.pathname.startsWith("/api/ai/")) { const cors = corsHeaders(request, env); return handleAi(request, env, url, cors, { json, fail }).catch((e) => { console.error("nexus-ai failed:", e?.message ?? String(e)); return fail("error", MSG_SERVER, 500, cors); }); }
+    if (url.pathname.startsWith("/api/ai/")) { const cors = corsHeaders(request, env); return handleAi(request, env, url, cors, { json, fail }, Date.now(), ctx).catch((e) => { console.error("nexus-ai failed:", e?.message ?? String(e)); return fail("error", MSG_SERVER, 500, cors); }); }
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     // The hosted build (web/dist-hosted) is served by the platform from the ASSETS binding.
     if (env.ASSETS) return env.ASSETS.fetch(request);
