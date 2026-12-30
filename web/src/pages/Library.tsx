@@ -113,13 +113,13 @@ export default function Library({ kind }: { kind: ItemKind }) {
       {!isGame && canManage && <AutoApps />}
       {!isGame && editMode && <p className="small muted" style={{ marginTop: -8 }}>{t("Tippe auf ein Programm, um es zu bearbeiten. Tipp: Lange drücken geht auch ohne Bearbeiten-Modus.")}</p>}
 
-      <div className="stack" style={{ marginBottom: 18 }}>
+      <div className="stack lib-tools" style={{ marginBottom: 18 }}>
         <div className="row">
           <div className="input-icon grow" style={{ minWidth: 200 }}>
             <Search size={17} />
             <input className="input" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={isGame ? t("Spiele durchsuchen …") : t("Programme durchsuchen …")} aria-label={t("Suche")} />
           </div>
-          {isGame && <Segmented<View> value={view} onChange={setView} label={t("Ansicht")} options={[{ value: "grid", label: <><LayoutGrid size={15} /> {t("Raster")}</> }, { value: "list", label: <><List size={15} /> {t("Liste")}</> }, { value: "holo", label: <><Box size={15} /> {t("Holo")}</> }]} />}
+          {isGame && <Segmented<View> value={view} onChange={setView} label={t("Ansicht")} options={[{ value: "grid", label: <><LayoutGrid size={15} aria-hidden /> <span className="seg-word">{t("Raster")}</span></> }, { value: "list", label: <><List size={15} aria-hidden /> <span className="seg-word">{t("Liste")}</span></> }, { value: "holo", label: <><Box size={15} aria-hidden /> <span className="seg-word">{t("Holo")}</span></> }]} />}
           <Segmented<Sort> value={sort} onChange={setSort} label={t("Sortierung")} options={[{ value: "name", label: t("A–Z") }, { value: "recent", label: t("Zuletzt") }, { value: "added", label: t("Neu") }, { value: "rating", label: "★ " + t("Bewertung") }]} />
         </div>
         <div className="chips" role="toolbar" aria-label={t("Filter")}>

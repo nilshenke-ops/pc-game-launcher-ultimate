@@ -34,7 +34,7 @@
 .mg-page .tb-center.rm { top: 55%; width: 78%; gap: 14px; }
 .mg-page .tb-piles { gap: 26px; align-items: center; }
 .mg-page .rm-melds { max-height: 190px; width: 100%; padding: 4px 8px; scrollbar-width: thin; }
-.mg-page .rm-melds .muted { color: rgba(255,255,255,.55); font-size: .8rem; margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(0,0,0,.22); }
+.mg-page .rm-melds .muted { color: rgba(255,255,255,.86); font-size: .8rem; margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(0,0,0,.4); }
 .mg-page .rm-meld { background: rgba(0,0,0,.26); border-radius: 12px; padding: 5px 7px; transition: transform .15s, box-shadow .2s; }
 .mg-page .rm-meld .rc.small { --cw: clamp(34px, 3.9vw, 48px); }
 .mg-page .rm-meld.target:hover { transform: translateY(-3px); }

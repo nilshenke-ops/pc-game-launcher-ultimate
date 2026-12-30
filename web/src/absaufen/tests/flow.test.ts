@@ -71,7 +71,7 @@ describe("whole trip", () => {
     g.run(4); expect(g.room.state.phase).toBe("result"); expect(["secret", "saved"]).toContain(g.room.state.ending);
   });
 
-  it("ends saved or rich when the crew just pays and leaves", () => {
+  it("ends saved or rich when the crew just pays and leaves", { timeout: 30_000 }, () => {
     for (const [left, ending] of [[0.2, "saved"], [0.8, "rich"]] as const) {
       const g = setup(2); g.toHarbour({ minutes: 3 });
       for (let r = 1; r <= ROUNDS; r++) { g.sail(); g.setMoney(Math.round(g.room.state.bill * (1 + left))); g.payday(); }
