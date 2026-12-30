@@ -230,5 +230,64 @@ def b8():
         if c[2] > .93: continue
         q = np.arccos(np.clip(d @ c, -1, 1)) / w; h += w * .16 * (np.where(q < 1, q * q - 1, 0) + .35 * np.exp(-((q - 1) / .18) ** 2))
     h *= 1 - np.clip((d[:, 2] - .93) / .05, 0, 1) * .92; p = d * (1 + h)[:, None] * 34; p[:, 2] -= 34; setco(m, p); m.data.shade_smooth(); put(decimate(m, 26000), 2600, aod=5)
-G = dict(common=common, b1=b1, b2=b2, b3=b3, b4=b4, b5=b5, b6=b6, b7=b7, b8=b8); os.makedirs(sys.argv[1], exist_ok=True)
+def plank(x, y, z, l, w, tint="b08d63", rz=0): return obj("p", mv(box(l, w, .07), (x, y, z), rz=rz), "planks|" + tint, .012)
+def b9(): # savanna
+    # umbrella thorn: forked trunk, flat crown to stand on
+    def acacia(name, R, H, seed):
+        r = Rng(seed); o = [obj("t", tube([(0, 0, -H), (.12, .05, -H * .72), (-.05, .1, -H * .45)], [.3, .22, .19], 12), "bark|c8a888")]
+        for q in range(6): a = q * 1.05 + r.random() * .4; o.append(obj("b", tube([(-.05, .1, -H * .47), (cos(a) * R * .35, sin(a) * R * .35, -H * .25), (cos(a) * R * .78, sin(a) * R * .78, -.3)], [.15, .09, .04], 8), "bark|c8a888"))
+        a = np.linspace(0, pi, 18); c = lathe([(max(1e-4, sin(t)) * R, -.3 - cos(t) * .3) for t in a], 34); p = c[0]; w = p * [1, 1, 1]; e = 1 + .16 * fbm(w * 1.1 + seed, 3); p = p * np.stack([e, e, np.ones_like(e)], 1); p[:, 2] = np.where(p[:, 2] > -.12, -.03 + .03 * fbm(w * 2, 2), p[:, 2] + .2 * fbm(w * 1.7 + seed, 3)); o.append(obj("c", (p, c[1]), "moss|7f9a3c")); V = []; F = []
+        for i in range(520): u = r.random() * 2 * pi; d = R * (.35 + .75 * r.random() ** .6); q = np.array([cos(u) * d, sin(u) * d, -.42 * r.random()]); t = np.array([cos(u + r.random() * 2), sin(u + r.random() * 2), .25 * (r.random() - .5)]); n = np.array([-t[1], t[0], .3 * r.random()]); k = .14 + .13 * r.random(); j = len(V); V += [q - t * k, q + n * k * .45, q + t * k * 1.3, q - n * k * .45]; F += [(j, j + 1, j + 2, j + 3), (j + 3, j + 2, j + 1, j)]
+        o.append(obj("l", (np.array(V), F), "moss|b4cc58", smooth=False)); put(join(name, o), 120, obj("k", lathe([(0, -.55), (R * .8, -.42), (R, -.2), (R * .95, -.02), (0, -.02)], 18), "x"))
+    acacia("akazie0", 2.1, 4.2, 3); acacia("akazie1", 2.7, 5.4, 5)
+    b = carve("termite", (1.9, 1.7, 3.6), 131, "forest|d8a070", cuts=5, rough=.2, top=.04, taper=-.5, sub=5, n=1800, tight=.9); put(b, 110)
+    # baobab, 104 m: bottle trunk with folds, stubby crown on top
+    n, m = 70, 72; v = []; Z = np.linspace(-7, 96, n)
+    for z in Z:
+        R = np.interp(z, [-7, 0, 14, 55, 80, 96], [12, 9.4, 8.2, 7.6, 6.2, 3.6])
+        for k in range(m): a = 2 * pi * k / m; q = R * (1 + .07 * sin(a * 7 + z * .03) + .03 * sin(a * 19 + sin(z * .1) * 2) + .02 * sin(z * .7 + a * 2)); v.append((cos(a) * q, sin(a) * q, z))
+    f = [(i * m + k, i * m + (k + 1) % m, (i + 1) * m + (k + 1) % m, (i + 1) * m + k) for i in range(n - 1) for k in range(m)] + [tuple((n - 1) * m + k for k in range(m))]; o = [obj("t", (np.array(v), f), "bark|e8c8b0")]; r = Rng(21)
+    for q in range(26):
+        a = q * 2.4; z = 58 + q * 1.5; L = 7 + 5 * r.random(); P = [(cos(a + .25 * t) * (5 + L * t), sin(a + .25 * t) * (5 + L * t), z + 5 * t ** 1.6) for t in np.linspace(0, 1, 9)]; o.append(obj("b", tube(P, np.linspace(1.3, .16, 9), 10), "bark|e8c8b0")); o += crown(P[-1], .55 + .35 * r.random(), q * 3 + 1)
+    put(join("baobab", o), 700, aod=4)
+    # round hut for the plains, watering trough
+    o = [obj("w", lathe([(2.2, 0), (2.25, 1.9)], 28, False), "sand|b98a5c"), obj("r", lathe([(3.0, 1.55), (2.95, 1.7), (1.4, 3.1), (0, 4.1)], 30, True, lambda a: .015 * sin(a * 30)), "sand|c9a55c"), obj("d", mv(box(.12, 1.0, 1.5), (2.2, 0, .75)), "wood|3a2616")]; put(join("rundhuette", o), None)
+def x(): # parts for the moving things, and what stands in the distance
+    o = [plank(0, y, -.04, 2.7, .3) for y in (-.48, -.16, .16, .48)] + [obj("b", box(.12, 1.5, .1, (x, 0, -.12)), "wood|8a5c36") for x in (-1.1, 1.1)] + [obj("k", mv(torus(.07, .025, 10, 6), (x, y, .02), rx=pi / 2), "steel|888888|1") for x in (-1.1, 1.1) for y in (-.68, .68)]; put(join("schaukel", o), 12, obj("k", box(2.7, 1.3, .12, (0, 0, -.06)), "x"))
+    o = [obj("p", box(2.8, 2.8, .14, (0, 0, -.07)), "metal|b0a080|.7", .02), obj("t", box(2.5, 2.5, .03, (0, 0, .0)), "rust|d0c8c0|.6")] + [obj("r", box(*((2.8, .08, .5) if a else (.08, 2.8, .5)), ((0, s * 1.38, -.35) if a else (s * 1.38, 0, -.35))), "paint|e0a51c", .01) for a in (0, 1) for s in (-1, 1)] + [obj("l", lathe([(0, -.9), (.35, -.9), (.45, -.6)], 14), "steel|808080|1")]; put(join("hebebuehne", o), 12, obj("k", box(2.8, 2.8, .5, (0, 0, -.25)), "x"))
+    o = [obj("b", box(5.2, 1.5, .06, (0, 0, -.03)), "BELT"), obj("f", box(5.4, .12, .34, (0, .8, -.14)), "paint|e0a51c", .02), obj("f", box(5.4, .12, .34, (0, -.8, -.14)), "paint|e0a51c", .02)] + [obj("r", mv(lathe([(0, -.74), (.16, -.74), (.16, .74), (0, .74)], 14), (x, 0, -.2), rx=pi / 2), "steel|707070|1") for x in np.linspace(-2.5, 2.5, 7)]; put(join("band", o), 12, obj("k", box(5.3, 1.7, .32, (0, 0, -.16)), "x"))
+    o = [plank(x, 0, -.04, .34, 1.7, "a08a68", rz=.03 * sin(x * 9)) for x in np.arange(-1.6, 1.7, .4)] + [obj("r", tube([(-1.8, y, 0), (0, y, -.06), (1.8, y, 0)], .035, 6), "fabric|c0a070") for y in (-.78, .78)]; put(join("steg", o), 12, obj("k", box(3.5, 1.6, .1, (0, 0, -.05)), "x"))
+    # tree house platform with half a hut
+    o = [plank(0, y, -.04, 3.8, .3, "b08a5c") for y in np.arange(-1.5, 1.6, .33)] + [obj("w", box(.12, 1.7, 1.9, (-1.75, .8, .95)), "planks|8a6a44", .01), obj("w", box(1.8, .12, 1.9, (-.9, 1.62, .95)), "planks|8a6a44", .01), obj("d", mv(box(2.4, 2.4, .1), (-.95, .75, 2.05), ry=.22), "bark|a08058", .02), obj("s", tube([(1.6, -1.4, -2.6), (1.5, -1.3, 0)], .1, 8), "bark|a08058"), obj("s", tube([(-1.6, 1.4, -2.6), (-1.6, 1.4, 2.1)], .1, 8), "bark|a08058"), obj("s", tube([(1.6, 1.4, -2.6), (1.6, 1.4, .9)], .1, 8), "bark|a08058"), obj("g", tube([(1.6, 1.4, .85), (0, 1.55, .8)], .05, 6), "wood|8a5c36"), obj("l", lathe([(0, -.16), (.1, -.14), (.12, .1), (0, .16)], 10) if 0 else mv(lathe([(0, -.16), (.1, -.14), (.12, .1), (0, .16)], 10), (-.2, .9, 1.7)), "steel|ffd080|0|ffb040")]
+    k = [obj("k", box(3.8, 3.4, .12, (0, .1, -.06)), "x"), obj("k", box(.12, 1.7, 1.9, (-1.75, .8, .95)), "x"), obj("k", box(1.8, .12, 1.9, (-.9, 1.62, .95)), "x")]; put(join("baumhaus", o), 40, join("kk", k))
+    o = [obj("b", box(1.9, 1.3, .8, (0, 0, -.4)), "cream|ffe27a", .1, 4), obj("d", lathe([(0, -.86), (1.7, -.86), (1.8, -.78), (0, -.78)], 40), "paint|f4f4f0")]; put(join("butter", o), 12, obj("k", box(1.9, 1.3, .8, (0, 0, -.4)), "x"))
+    pr = lathe([(0, -.3), (1.75, -.3), (1.85, -.15), (1.78, .0), (0, .0)], 40, True, lambda a: .05 * sin(a * 5) + .03 * sin(a * 9)); o = [obj("s", pr, "pancake|ffffff"), obj("y", lathe([(0, .012), (1.4, .012), (1.62, -.02)], 40, True, lambda a: .14 * sin(a * 5 + 1) + .06 * sin(a * 11)), "SIRUP")]; put(join("siruppfanne", o), 60, obj("k", lathe([(0, -.3), (1.78, -.3), (1.78, 0), (0, 0)], 20), "x"))
+    o = [obj("b", box(2.6, 1.6, 1.6, (0, 0, -.85)), "steel|e8e8ee|1", .22, 5), obj("f", box(2.4, .2, .1, (0, .3, -.06)), "metal|202020", .01), obj("f", box(2.4, .2, .1, (0, -.3, -.06)), "metal|202020", .01), obj("t", box(1.5, .22, .9, (0, .3, .0)), "cake|e0b070", .08, 3), obj("t", box(1.5, .22, .9, (0, -.3, -.05)), "cake|e0b070", .08, 3), obj("k", box(.3, .2, .3, (1.42, 0, -.5)), "paint|d03030", .04)]; put(join("toaster", o), 12, obj("k", box(2.6, 1.6, 2.0, (0, 0, -.62)), "x"))
+    o = [obj("w", (lambda s: (s[0] * (1 + .1 * fbm(s[0] * 1.2, 3))[:, None], s[1]))(lathe([(0, -.16), (1.9, -.16), (2.1, -.08), (1.8, -.01), (0, 0)], 44)), "cream|ffffff"), obj("y", lathe([(.78, -.02), (.72, .16), (.45, .3), (0, .36)], 30), "cream|ffb01e")]; put(join("spiegelei", o), 90)
+    # skyline and set pieces (never touched)
+    r = Rng(77)
+    for i, (w, d, h) in enumerate(((7, 6, 34), (9, 7, 24), (6, 6, 44))):
+        o = [obj("b", box(w, d, h, (0, 0, h / 2)), "concrete|b0a498")]
+        for z in np.arange(2, h - 1, 3.1):
+            for s in (-1, 1):
+                o += [obj("g", box(1.3, .1, 1.7, (x, s * (d / 2 + .02), z)), "steel|28323c|.2" if r.random() < .75 else "steel|ffd890|0|a06a20") for x in np.arange(-w / 2 + 1.2, w / 2 - .6, 2.1)] + [obj("g", box(.1, 1.3, 1.7, (s * (w / 2 + .02), y, z)), "steel|28323c|.2") for y in np.arange(-d / 2 + 1.2, d / 2 - .6, 2.1)]
+        o += [obj("a", tube([(1, 0, h), (1, 0, h + 5)], .07, 5), "steel|888888|1"), obj("t", mv(lathe([(0, 0), (1.2, 0), (1.2, 1.8), (0, 2.2)], 14), (-1.5, .8, h + .8)), "rust|ffffff")]; b = join(f"hochhaus{i}", o); q = co(b); q[:, 2] += -1.2 * (q[:, 2] > h * .8) * fbm(q * .6, 2); setco(b, q); put(b, None, aod=2)
+    v = [];
+    o = []
+    for i in range(16): q = 15 - i * .92; o.append(obj("s", box(q * 2, q * 2, 1.05, (0, 0, i * 1.0 + .5)), "sandrock|ecd3ac", .05, 1))
+    put(join("pyramide", o), None, aod=2)
+    o = [obj("f", box(16, 10, 1, (0, 0, .5)), "sandrock|e0c69c", .08), obj("d", box(16.4, 10.4, .9, (0, 0, 7.4)), "sandrock|f0dcc0", .06), obj("g", (np.array([(-8.4, -5.3, 7.85), (8.4, -5.3, 7.85), (8.4, 5.3, 7.85), (-8.4, 5.3, 7.85), (-8.4, 0, 10.6), (8.4, 0, 10.6)]), [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)]), "sandrock|f0dcc0", smooth=False)] + [obj("c", mv(lathe([(.62, 0), (.52, 6)], 40, True, lambda a: -.05 * max(0, cos(a * 14)) ** 2), (x, y, 1)), "sandrock|f0dcc0") for x in np.linspace(-7, 7, 6) for y in (-4, 4) if not (x > 5 and y > 0)]; put(join("tempel", o), None, aod=2)
+    for i, s in enumerate([(34, 30, 34), (26, 30, 24)]): b = carve(f"berg{i}", s, 141 + i, cuts=24, rough=.2, taper=-1.75, tight=.62, flat=False, sub=6, n=5200); q = co(b); q[:, 2] -= q[:, 2].min() + 1.5; setco(b, q); put(b, None, aod=6)
+    n, m = 34, 48; v = []
+    for i in range(n):
+        t = i / (n - 1); R = np.interp(t, [0, .5, .82, .86, 1], [17, 8.4, 4, 3.2, 1.5]); z = np.interp(t, [0, .5, .82, .86, 1], [0, 8, 15.5, 15.4, 12.4])
+        for k in range(m): a = 2 * pi * k / m; q = R * (1 + .1 * sin(a * 5) * (1 - t) + .06 * fbm(np.array([[cos(a) * 2, sin(a) * 2, z * .3]]), 3)[0]); v.append((cos(a) * q, sin(a) * q, z))
+    f = [(i * m + k, i * m + (k + 1) % m, (i + 1) * m + (k + 1) % m, (i + 1) * m + k) for i in range(n - 1) for k in range(m)]; o = [obj("v", (np.array(v), f), "ASHLAVA"), obj("l", lathe([(0, 13.4), (2.3, 13.4)], 24, False), "lava|ffffff|0|3")]; put(join("kegel", o), None, aod=4)
+    o = [obj("i", (lambda s: (s[0] * np.where(s[0][:, 2:3] < 0, 0, 1), s[1]))(lathe([(3, 0), (2.9, .8), (2.4, 1.8), (1.4, 2.6), (0, 2.95)], 30)), "snow|f0f6ff"), obj("e", mv(lathe([(0, -1.2), (1.05, -1.2), (1.05, 1.2), (0, 1.2)], 20), (3.2, 0, .35), ry=pi / 2), "snow|e4eefc"), obj("d", mv(lathe([(0, 1.22), (.72, 1.22)], 16, False), (3.2, 0, .35), ry=pi / 2), "metal|10161e")]; put(join("iglu", o), None)
+    o = [obj("k", lathe([(0, 0), (3.4, 0), (4.2, 2), (4.3, 6), (3, 10), (2.9, 12), (3.6, 13.4), (3.4, 13.4), (2.7, 12), (2.7, 10.4), (0, 10.4)], 48), "paint|f4f0ea"), obj("m", lathe([(0, 10.9), (2.7, 10.9)], 40, False), "cream|ffffff"), obj("h", tube([(4, 0, 9), (6.6, 0, 8.6), (7, 0, 5.4), (4.2, 0, 3.4)], .5, 14), "paint|f4f0ea"), obj("b", mv(torus(4.32, .25, 60, 8), (0, 0, 4)), "paint|3a78c0"), obj("b", mv(torus(4.2, .16, 60, 8), (0, 0, 5)), "paint|3a78c0")]; put(join("krug", o), None)
+    o = [obj("g", lathe([(0, 0), (2.4, 0), (2.9, 8.6), (2.7, 8.6), (2.3, .4)], 40), "ICE"), obj("j", lathe([(0, .4), (2.32, .4), (2.68, 7), (0, 7)], 40), "cream|ff9a1e|0|401a00"), obj("s", mv(tube([(0, 0, 0), (0, 0, 9.5), (1.8, 0, 11.5)], .22, 12), (.8, .4, .6)), "cream|e02838"), obj("o", mv(lathe([(0, -.3), (1.9, -.3), (2, 0), (1.9, .3), (0, .3)], 36), (2.7, 0, 8.9), rx=pi / 2), "cream|ffa830")]; put(join("saftglas", o), None)
+    o = [obj("p", tube([(x, 0, 0), (x, 0, 2.1)], .07, 8), "bark|b08a60") for x in (-.62, .62)] + [obj("q", tube([(-.8, 0, 2.1), (.8, 0, 2.1)], .08, 8), "bark|b08a60"), obj("b", lathe([(0, 1.1), (.4, 1.1), (.42, 1.16), (.3, 1.4), (.24, 1.75), (.1, 1.9), (0, 1.92)], 28), "steel|ffc24a|1"), obj("k", lathe([(0, .98), (.07, 1.0), (.07, 1.12), (0, 1.14)], 10), "steel|a07a30|1")]; put(join("glocke", o), None, aod=.6)
+    o = [obj("p", lathe([(0, -10), *[(cos(a) * 10, sin(a) * 10) for a in np.linspace(-pi / 2 + .05, pi / 2 - .05, 40)], (0, 10)], 72), "PLANET")]; put(join("planet", o), None, aod=1)
+    o = [obj("r", lathe([(12.5, 0), (19, .02)], 120, False), "RING")]; put(join("ring", o), None, aod=1)
+G = dict(b9=b9, x=x, common=common, b1=b1, b2=b2, b3=b3, b4=b4, b5=b5, b6=b6, b7=b7, b8=b8); os.makedirs(sys.argv[1], exist_ok=True)
 for g in sys.argv[2:]: reset(); COL.clear(); G[g](); save(f"{sys.argv[1]}/{g}.glb")

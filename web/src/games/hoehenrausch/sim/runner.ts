@@ -1,8 +1,8 @@
 // The test runner: jumps every jump with the real physics. A route only enters the world when this bot makes it.
-import { World, type Piece } from "./world";
+import { World, type Lift, type Piece } from "./world";
 import { Climber, DT, MOVE, type Input } from "./climber";
 /** gravity by height: the last biome is nearly weightless */
-export const gravityAt = (y: number, bands: number[]) => { const a = bands[7] ?? 1e9; return y < a - 12 ? 1 : y > a + 6 ? 0.52 : 1 - 0.48 * (y - a + 12) / 18; };
+export const gravityAt = (y: number, bands: number[]) => { const a = bands[8] ?? 1e9; return y < a - 12 ? 1 : y > a + 6 ? 0.52 : 1 - 0.48 * (y - a + 12) / 18; };
 const inp: Input = { x: 0, z: 0, sprint: true, jump: false };
 /** one attempt: run from A towards B, jump `off` metres after leaving the walkable middle line edge (negative = before it) */
 export function attempt(w: World, a: number, b: number, off: number, sprint: boolean, t0: number, grav: number): boolean {
@@ -10,6 +10,7 @@ export function attempt(w: World, a: number, b: number, off: number, sprint: boo
   let dx = pb.x - pa.x, dz = pb.z - pa.z; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   const sh = w.shape(a), la = Math.atan2(dx * Math.sin(pa.r) + dz * Math.cos(pa.r), dx * Math.cos(pa.r) - dz * Math.sin(pa.r)), edge = sh.reach(la) * A.s, back = Math.min(sh.reach(la + Math.PI) * A.s * 0.75, 2.6), ring = A.a.startsWith("donut");
   const s0 = ring ? edge - 0.75 : -back, sx = pa.x + dx * s0, sz = pa.z + dz * s0, sy = w.down(sx, sz, pa.y + 1, pa.y - 1.2); if (sy < -1e8) return false; c.put(sx, sy + 0.02, sz); c.yaw = Math.atan2(dx, dz);
+  if (w.pose(a, t0).off) return false;
   const bounce = A.k === "bounce" || A.k === "vent"; let up = !bounce; let left = false, slow = 0, high = 0; const B = w.shape(b), rb = Math.min(B.r * w.pieces[b].s * 0.5, 1.2);
   if (bounce) c.put(pa.x, pa.y + 1.2, pa.z);
   for (let i = 0; i < 5.5 / DT; i++) {
@@ -30,9 +31,10 @@ export function attempt(w: World, a: number, b: number, off: number, sprint: boo
   }
   return false;
 }
+const moves = (p: Piece) => p.k === "mv" || p.k === "rot" || p.k === "swing" || p.k === "timed" || p.k === "lift", period = (p: Piece) => (p.k === "mv" ? p.p![3] : p.k === "swing" ? p.p![2] : p.k === "timed" ? p.p![0] : p.k === "lift" ? p.p![1] : 0), span = (a: Piece, b: Piece) => Math.max(period(a), period(b), 6), windy = (w: World, y: number) => w.winds.some((q) => y > q.y0 - 2 && y < q.y1);
 /** size of the take-off window in metres (best of walking and sprinting), 0 = impossible. For moving pieces: over the best moment. */
 export function windowOf(w: World, a: number, b: number, grav: number, enough = 9): number {
-  const A = w.pieces[a], moving = [A, w.pieces[b]].some((p) => p.k === "mv" || p.k === "rot"), T = Math.max(A.k === "mv" ? A.p![3] : 0, w.pieces[b].k === "mv" ? w.pieces[b].p![3] : 0, 6); let best = 0;
+  const A = w.pieces[a], moving = [A, w.pieces[b]].some(moves) || windy(w, A.y), T = span(A, w.pieces[b]); let best = 0;
   if (A.k === "bounce" || A.k === "vent") { let n = 0; for (const t of [0, 0.02, 0.05]) if (attempt(w, a, b, 0, true, A.k === "vent" ? -A.p![2] * A.p![1] + t : t, grav)) n++; return n === 3 ? 2 : 0; }
   for (let k = 0; k < (moving ? 8 : 1); k++) for (const s of [true, false]) {
     const t = moving ? k * T / 8 : 0; if (!attempt(w, a, b, 0, s, t, grav) && !attempt(w, a, b, -0.45, s, t, grav)) continue; // hopeless: do not measure
@@ -41,9 +43,15 @@ export function windowOf(w: World, a: number, b: number, grav: number, enough = 
   }
   return best;
 }
+/** through a column of rising air: jump in from A, be carried, get off on B */
+export function rides(w: World, a: number, b: number, l: Lift, grav: number): boolean {
+  const c = new Climber(w), A = w.pose(a, 0), ax = A.x, az = A.z, ay = A.y; c.grav = grav; w.time = 0; w.touched.clear(); c.put(ax, ay + .4, az); const P = w.pieces[b];
+  for (let i = 0; i < 12 / DT; i++) { const up = c.y > P.y + .5, tx = (up ? P.x : l.x) - c.x, tz = (up ? P.z : l.z) - c.z, d = Math.hypot(tx, tz) || 1, k = up ? 1 : Math.min(1, d / 1.2); inp.x = tx / d * k; inp.z = tz / d * k; inp.sprint = up; const e = Math.hypot(c.x - ax, c.z - az); inp.jump = !up && c.mode === "ground" ? e > w.shape(a).r * w.pieces[a].s * .45 : c.vy > 0; c.step(inp); if (c.on === b && c.mode === "ground") return true; if (c.y < ay - 7) return false; }
+  return false;
+}
 /** is there any take-off that works? */
 export function possible(w: World, a: number, b: number, g: number): boolean {
-  const A = w.pieces[a], B = w.pieces[b], T = Math.max(A.k === "mv" ? A.p![3] : 0, B.k === "mv" ? B.p![3] : 0, 6), moving = [A, B].some((p) => p.k === "mv" || p.k === "rot"), t0 = A.k === "vent" ? [-A.p![2] * A.p![1]] : moving ? [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k * T / 8) : [0];
+  const A = w.pieces[a], B = w.pieces[b], T = span(A, B), moving = [A, B].some(moves) || windy(w, A.y), t0 = A.k === "vent" ? [-A.p![2] * A.p![1]] : moving ? [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k * T / 8) : [0];
   for (const t of t0) for (const s of [true, false]) for (let o = -1.35; o <= 0.76; o += 0.15) if (attempt(w, a, b, o, s, t, g)) return true;
   return false;
 }

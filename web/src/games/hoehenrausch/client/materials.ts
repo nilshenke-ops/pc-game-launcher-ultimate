@@ -26,25 +26,27 @@ function tex(n: string, c: boolean): THREE.Texture {
   const k = n + (c ? "_c" : "_n"); let t = cache.get(k); if (t) return t; let ok: (v?: unknown) => void; pending.push(new Promise((r) => (ok = r)));
   t = TL.load(`${base()}t/${k}.webp`, () => ok(), undefined, () => ok()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = c ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = ANISO; cache.set(k, t); return t;
 }
-export interface Surf { tex: string; scale?: number; tint?: string; metal?: number; rough?: number; top?: string; topTint?: string; topAmt?: number; topScale?: number; glow?: string | number; bump?: number; kind?: "ice" | "crystal" | "jelly" | "whale" | "solar" | "glass" | "lavacrack" }
+export interface Surf { tex: string; scale?: number; tint?: string; metal?: number; rough?: number; top?: string; topTint?: string; topAmt?: number; topScale?: number; glow?: string | number; bump?: number; kind?: "ice" | "crystal" | "jelly" | "whale" | "solar" | "glass" | "lavacrack" | "belt" | "sirup" }
 /** metres per picture */
 const SCALE: Record<string, number> = { coastrock: 3.4, dryrock: 3, darkrock: 3.2, facerock: 3.4, rock: 3, mossrock: 2.6, grassrock: 4, sandrock: 2.4, bark: 2.4, planks: 1.9, wood: 1.6, forest: 2, snow: 3, metal: 2, steel: 1.2, sand: 2.4, concrete: 3, grass: 2, gravel: 2, brick: 2, ice: 4, basalt: 4.5, lava: 3, cake: 1.4, pancake: 1.6, cream: 2, choco: 2.2, crystal: 2.4, moon: 9, rust: 2, corrugated: 2.4, paint: 3, moss: 1.8, ash: 3, fabric: .8, waffle: 1.6 };
 /** what a biome puts in place of the bare names used by the models */
 export const GROUND: Surf[] = [
-  { tex: "coastrock", tint: "f0ece4", top: "grass", topTint: "c9d6a0", topAmt: .72 }, { tex: "mossrock", tint: "dfe6d2", top: "moss", topTint: "d6e6a8", topAmt: .85 }, { tex: "dryrock", tint: "f0e2cc", top: "sand", topTint: "ffe9c4", topAmt: .7 }, { tex: "concrete", tint: "b9b2a8", top: "gravel", topTint: "b0a090", topAmt: .6 },
-  { tex: "darkrock", tint: "c4d4e2", top: "snow", topTint: "ffffff", topAmt: .95 }, { tex: "basalt", tint: "fff0ea", top: "ash", topTint: "fff2ee", topAmt: .7, kind: "lavacrack" }, { tex: "choco", tint: "ffffff", top: "cream", topTint: "ffe4ec", topAmt: .95 }, { tex: "moon", tint: "9a86c8", top: "moon", topTint: "d8c8ff", topAmt: .6 },
+  { tex: "coastrock", tint: "f0ece4", top: "grass", topTint: "c9d6a0", topAmt: .72 }, { tex: "mossrock", tint: "dfe6d2", top: "moss", topTint: "d6e6a8", topAmt: .85 }, { tex: "dryrock", tint: "f2d8b0", top: "grass", topTint: "f0c468", topAmt: .8 }, { tex: "dryrock", tint: "f0e2cc", top: "sand", topTint: "ffe9c4", topAmt: .7 }, { tex: "concrete", tint: "b9b2a8", top: "gravel", topTint: "b0a090", topAmt: .6 },
+  { tex: "darkrock", tint: "c4d4e2", top: "snow", topTint: "ffffff", topAmt: 1.15 }, { tex: "basalt", tint: "fff0ea", top: "ash", topTint: "fff2ee", topAmt: .7, kind: "lavacrack" }, { tex: "choco", tint: "ffffff", top: "cream", topTint: "ffe4ec", topAmt: .95 }, { tex: "moon", tint: "9a86c8", top: "moon", topTint: "d8c8ff", topAmt: .6 },
 ];
 const SPECIAL: Record<string, Surf> = {
   ICE: { tex: "ice", kind: "ice", rough: .5, top: "snow", topTint: "ffffff", topAmt: .5 }, CRYSTAL: { tex: "crystal", kind: "crystal", rough: .7, bump: .5 }, WHALE: { tex: "moon", tint: "28406a", kind: "whale", scale: 7, bump: .5, rough: .55 }, JELLY: { tex: "cream", tint: "ff3d5a", kind: "jelly", rough: .3 },
+  BELT: { tex: "gravel", tint: "3a3c40", kind: "belt", scale: 1.2 }, SIRUP: { tex: "cream", tint: "7a3408", kind: "sirup", rough: .12, bump: .3 },
   SOLAR: { tex: "steel", tint: "1b2c6a", kind: "solar", metal: .6, rough: .6 }, LIGHTGLASS: { tex: "paint", tint: "ffe9b0", kind: "glass" }, ASHLAVA: { tex: "basalt", tint: "c8bcb8", top: "ash", topAmt: .5, kind: "lavacrack" },
 };
 /** dark scans that need more light on their own */
 const GAIN: Record<string, number> = { moss: 1.9, bark: 1.45, planks: 1.35, wood: 1.5, rust: 1.35, metal: 1.4, basalt: 2.1, choco: 1.4, ash: 1.6 };
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 export function surface(name: string, biome: number, q: Quality): THREE.MeshStandardMaterial {
-  const ground = name === "BASE", k = (ground ? "BASE" + biome : name) + q; let m = mats.get(k); if (m) return m;
-  let f: Surf; if (ground) f = GROUND[biome]; else if (SPECIAL[name]) f = SPECIAL[name]; else { const p = name.split("|"); f = { tex: p[0], tint: p[1], metal: Number(p[2] ?? 0), glow: p[3] === undefined ? undefined : p[3].length === 6 ? p[3] : Number(p[3]) }; if (p[0] === "steel" || p[0] === "metal") f.rough = .75; if (p[0] === "paint") f.rough = 1.6; }
+  const ground = name === "BASE" || name === "LAND", k = (ground ? name + biome : name) + q; let m = mats.get(k); if (m) return m;
+  let f: Surf; if (ground) f = name === "LAND" ? { ...GROUND[biome], scale: (SCALE[GROUND[biome].tex] ?? 2) * 4.2, topScale: (SCALE[GROUND[biome].top!] ?? 2) * 3.4, topAmt: Math.max(.86, GROUND[biome].topAmt ?? 0), bump: 1.4 } : GROUND[biome]; else if (SPECIAL[name]) f = SPECIAL[name]; else { const p = name.split("|"); f = { tex: p[0], tint: p[1], metal: Number(p[2] ?? 0), glow: p[3] === undefined ? undefined : p[3].length === 6 ? p[3] : Number(p[3]) }; if (p[0] === "steel" || p[0] === "metal") f.rough = .75; if (p[0] === "paint") f.rough = 1.6; }
   if (f.tex === "sandrock" && !ground) f.tint = "#" + new THREE.Color("#" + (f.tint ?? "ffffff")).lerp(new THREE.Color("#a9b4c0"), .38).getHexString(); if (f.tint?.startsWith("#")) f.tint = f.tint.slice(1); if (f.tex === "cream" || f.tex === "snow") f.tint = new THREE.Color("#" + (f.tint ?? "ffffff")).multiplyScalar(.62).getHexString();
+  if (name === "LAND" && f.top === "cream") f = { ...f, topTint: "c98fa4" };
   m = build(f, q); m.name = k; mats.set(k, m); return m;
 }
 function build(f: Surf, q: Quality): THREE.MeshStandardMaterial {
@@ -71,6 +73,7 @@ function build(f: Surf, q: Quality): THREE.MeshStandardMaterial {
         ${top ? `float edge=vn(vP*1.7)*.5+vn(vP*5.3)*.25+dot(gA,vec3(.33))*.35;float up=${"vUp"};gTop=smoothstep(.0,.22,up-(1.02-aB*.62)+edge*.42-.2);if(gTop>.003){vec3 pb=vP*sB;vec3 cb=texture2D(tB,pb.xz).rgb*mix(1.,texture2D(tB,pb.xz*.21).g*1.7+.15,.45)*cB;gA=mix(gA*tint,cb,gTop);${low ? "" : "vec3 nb=texture2D(nB,pb.xz).xyz;gN=normalize(mix(gN,vec3(n.x+(nb.x*2.-1.)*.9,n.y,n.z-(nb.y*2.-1.)*.9),gTop));gR=mix(gR,nb.z,gTop);"}}else gA*=tint;` : "gA*=tint;"}
         ${kind === "whale" ? "gA=mix(gA,vec3(.55,.68,.82)*(.6+.4*gA.r*4.),smoothstep(-.1,-.75,n.y));" : ""}
         ${kind === "solar" ? "vec2 g=abs(fract(vP.xz*2.6)-.5);float ln=smoothstep(.44,.48,max(g.x,g.y));vec2 g2=abs(fract(vP.xz*10.4)-.5);gA=mix(vec3(.02,.045,.16),vec3(.55,.6,.68),ln*.8+smoothstep(.46,.5,g2.x)*.18);gR=.25+.3*ln;" : ""}
+        ${kind === "belt" ? "float q=fract(vP.x*1.25-uTime*1.6);float ch=abs(fract(vP.x*1.25-uTime*1.6+abs(vP.z)*.55)-.5);gA=mix(gA,vec3(.95,.62,.04),smoothstep(.16,.12,ch)*step(.5,vN0.y));gR=.8;" : ""}
         diffuseColor.rgb=gA;}`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor=clamp(gR,.06,1.);")
       .replace("#include <normal_fragment_maps>", "normal=normalize(vTx*gN.x+vTy*gN.y+vTz*gN.z);")
@@ -81,6 +84,7 @@ function build(f: Surf, q: Quality): THREE.MeshStandardMaterial {
         ${kind === "crystal" ? "totalEmissiveRadiance+=gA*(.35+1.5*fr)*(.8+.2*sin(uTime+vP.x*1.3+vP.y))+vec3(.2,.5,1.)*fr*.5;roughnessFactor*=.6;" : ""}
         ${kind === "jelly" ? "totalEmissiveRadiance+=vec3(.55,.04,.07)*(.35+fr*1.6);diffuseColor.a=mix(.78,1.,fr);" : ""}
         ${kind === "whale" ? "float st=vn(vP*2.1);float sp=smoothstep(.83,.9,h31(floor(vP*3.1)))*smoothstep(.28,.08,length(fract(vP*3.1)-.5));totalEmissiveRadiance+=vec3(.35,.75,1.)*sp*2.6*(.6+.4*sin(uTime*1.5+vP.x))*smoothstep(-.35,.3,vN0.y)+vec3(.05,.16,.3)*fr;" : ""}
+        ${kind === "sirup" ? "totalEmissiveRadiance+=vec3(.5,.16,.01)*(.12+fr*.9);" : ""}
         ${kind === "glass" ? "totalEmissiveRadiance+=vec3(1.,.8,.45)*.8;" : ""}}`)
       .replace("#include <aomap_fragment>", "{float a=mix(vAo,1.,gTop*.35);reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=a*a;reflectedLight.directDiffuse*=.55+.45*a;}");
   }, JSON.stringify([f.top && top, kind, numGlow, hexGlow, low]));

@@ -1,5 +1,5 @@
 // The climber: running, sprinting, jumping, pulling up, falling. Fixed steps, no graphics – the game and the test runner use the same code.
-import { World, type Pose } from "./world";
+import { World, gust, type Pose } from "./world";
 export const DT = 1 / 120;
 export const MOVE = { walk: 4.4, sprint: 7.2, jump: 8.2, g: 21, r: 0.32, h: 1.75, reach: 1.8, coyote: 0.13, buffer: 0.14, maxFall: 46, grabFall: 15, rescueFall: 34, hard: 17 };
 export interface Input { x: number; z: number; sprint: boolean; jump: boolean; /** rescue grip */ grab?: boolean; glide?: boolean }
@@ -18,7 +18,7 @@ export class Climber {
   put(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; this.vx = this.vy = this.vz = 0; this.mode = "air"; this.on = -1; this.airT = 0; this.peak = y; this.jumped = false; }
   private a: Pose = { x: 0, y: 0, z: 0, r: 0, off: false }; private b: Pose = { x: 0, y: 0, z: 0, r: 0, off: false };
   private carry(i: number, dt: number) {
-    const p = this.w.pieces[i]; if (!p?.k || p.k === "bounce" || p.k === "vent") return; const a = this.w.pose(i, this.w.time - dt, this.a), b = this.w.pose(i, this.w.time, this.b);
+    const p = this.w.pieces[i]; if (!p?.k || p.k === "bounce" || p.k === "vent") return; if (p.k === "belt") { this.x += p.p![0] * dt; this.z += p.p![1] * dt; return; } const a = this.w.pose(i, this.w.time - dt, this.a), b = this.w.pose(i, this.w.time, this.b);
     if (b.off) { this.on = -1; return; } const dr = b.r - a.r, dx = this.x - a.x, dz = this.z - a.z, c = Math.cos(dr), s = Math.sin(dr); this.x = b.x + dx * c + dz * s; this.z = b.z - dx * s + dz * c; this.y += b.y - a.y; this.yaw += dr;
   }
   step(inp: Input, dt = DT) {
@@ -27,17 +27,18 @@ export class Climber {
     if (this.on >= 0) this.carry(this.on, dt);
     if (this.mode === "stun") { this.stunT -= dt; if (this.stunT <= 0) this.mode = "ground"; inp = { x: 0, z: 0, sprint: false, jump: false }; this.press = 9; }
     const il = Math.hypot(inp.x, inp.z), ix = il > 1 ? inp.x / il : inp.x, iz = il > 1 ? inp.z / il : inp.z, ground = this.mode !== "air";
-    const top = (inp.sprint ? MOVE.sprint : MOVE.walk) * (this.speedT > 0 ? 1.18 : 1), tx = ix * top, tz = iz * top, ice = ground && this.on >= 0 && w.pieces[this.on].ice && !this.grip;
-    const acc = (ground ? (ice ? (il > 0.1 ? 13 : 4.5) : il > 0.1 ? 58 : 52) : il > 0.1 ? 17 : 3) * dt, ex = tx - this.vx, ez = tz - this.vz, el = Math.hypot(ex, ez);
+    const surf = ground && this.on >= 0 && !this.grip ? w.pieces[this.on].ice ?? 0 : 0, ice = surf === 1 || surf === 3, top = (inp.sprint ? MOVE.sprint : MOVE.walk) * (this.speedT > 0 ? 1.18 : 1) * (surf === 2 ? 0.55 : 1), tx = ix * top, tz = iz * top;
+    const acc = (ground ? (ice ? (il > 0.1 ? (surf === 3 ? 8 : 13) : surf === 3 ? 2 : 4.5) : il > 0.1 ? 58 : 52) : il > 0.1 ? 17 : 3) * dt, ex = tx - this.vx, ez = tz - this.vz, el = Math.hypot(ex, ez);
     if (el > 1e-6) { const k = Math.min(1, acc / el); this.vx += ex * k; this.vz += ez * k; }
     this.vx += this.ext[0] * dt; this.vy += this.ext[1] * dt; this.vz += this.ext[2] * dt;
     if (il > 0.1) { let d = Math.atan2(ix, iz) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, (ground ? 14 : 7) * dt); }
+    if (!ground) for (const q of w.winds) if (this.y > q.y0 && this.y < q.y1) { const f = q.f * gust(q, w.time) * dt; this.vx += Math.cos(q.a) * f; this.vz += Math.sin(q.a) * f; }
     let g = MOVE.g * this.grav; if (!ground && this.jumped && !inp.jump && this.vy > 3 * Math.sqrt(this.grav)) g *= 2.1; // short press = small jump
     let lift = 0; for (const l of w.lifts) if (this.y > l.y0 - 1 && this.y < l.y1 && (this.x - l.x) ** 2 + (this.z - l.z) ** 2 < l.r * l.r) lift = Math.min(1, (l.y1 - this.y) / 3);
     if (lift > 0) { this.vy += (9 * lift + 1 - this.vy) * Math.min(1, 3.2 * dt); if (ground) this.leave(); }
     else if (!ground) { this.vy -= g * dt; const mf = inp.glide && this.glide > 0 && this.vy < 0 ? 3.2 : MOVE.maxFall; if (this.vy < -mf) this.vy += (-mf - this.vy) * Math.min(1, 9 * dt); if (mf < 9) this.glide = Math.max(0, this.glide - dt); }
     // jump
-    if (this.press < MOVE.buffer && this.mode !== "stun" && (ground || (this.airT < MOVE.coyote && !this.jumped))) this.jump(MOVE.jump, "jump");
+    if (this.press < MOVE.buffer && this.mode !== "stun" && (ground || (this.airT < MOVE.coyote && !this.jumped))) this.jump(MOVE.jump * (surf === 2 ? 0.86 : 1), "jump");
     else if (press && !ground && this.springs > 0 && this.airT > 0.2 && !(this.tryLedge(ix, iz, false))) { this.springs--; this.jump(MOVE.jump * 0.95, "double"); }
     if (this.mode === "air") {
       this.airT += dt; if (this.y > this.peak) this.peak = this.y;
@@ -50,7 +51,7 @@ export class Climber {
   }
   private leave() { this.mode = "air"; this.on = -1; this.airT = 0; this.groundT = 0; this.peak = this.y; this.jumped = false; }
   private jump(v: number, e: "jump" | "double") {
-    if (this.on >= 0) { const a = this.w.pose(this.on, this.w.time - DT, this.a), b = this.w.pose(this.on, this.w.time, this.b); if (!b.off && this.w.pieces[this.on].k === "mv") { this.vx += (b.x - a.x) / DT * 0.6; this.vz += (b.z - a.z) / DT * 0.6; } }
+    if (this.on >= 0) { const a = this.w.pose(this.on, this.w.time - DT, this.a), b = this.w.pose(this.on, this.w.time, this.b); const pk = this.w.pieces[this.on]; if (pk.k === "belt") { this.vx += pk.p![0] * 0.7; this.vz += pk.p![1] * 0.7; } if (!b.off && (pk.k === "mv" || pk.k === "swing")) { this.vx += (b.x - a.x) / DT * 0.6; this.vz += (b.z - a.z) / DT * 0.6; } }
     this.leave(); this.jumped = true; this.vy = v; this.press = 9; this.airT = 0.0001; this.fx(e, v, -1);
   }
   private solve(ground: boolean, fall: number) {
