@@ -9,7 +9,7 @@
 // as a hash that changes every day. Questions, pictures and answers are neither stored nor logged. The system text is written here, a caller cannot replace it.
 
 export const DAY_NEURONS = 9_000;
-export const PER_DAY = 60, PER_MINUTE = 6;
+export const PER_DAY = 120, PER_MINUTE = 6;
 const MAX_CHARS = 9_000, MAX_TURNS = 11, MAX_OUT = 900;
 
 /** Neurons per million tokens (developers.cloudflare.com/workers-ai/platform/pricing, 2026-12-23). Only models that the free plan may use. */

@@ -34,7 +34,7 @@ export async function askReserveAi(question: string, history: Turn[], o: { fetch
       return { text, model: model.slice(0, 40) };
     }
     const j = await res.json().catch(() => null) as { choices?: { message?: { content?: unknown } }[]; model?: unknown; message?: string; error?: string } | null;
-    if (!res.ok) { pausedUntil = now + (j?.error === "ai-busy" ? 30_000 : 10 * 60_000); throw new FreeAiError(j?.message ?? "Die Nexus-KI antwortet gerade nicht.", res.status); }
+    if (!res.ok) { if (res.status !== 413 && res.status !== 400) pausedUntil = now + (j?.error === "ai-busy" ? 30_000 : 10 * 60_000); throw new FreeAiError(j?.message ?? "Die Nexus-KI antwortet gerade nicht.", res.status); }
     const c = j?.choices?.[0]?.message?.content, text = typeof c === "string" ? cleanAnswer(c) : "";
     if (!text) throw new FreeAiError("Die Nexus-KI hat eine leere Antwort geschickt.");
     return { text, model: typeof j?.model === "string" ? j.model.slice(0, 40) : "" };

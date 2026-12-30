@@ -8,7 +8,7 @@ const { askLocalChain } = await import("./free-ai-local");
 const { askReserveAi, resetReservePause } = await import("./reserve-ai");
 const { resetFreeAiPause, resetFreeAiQueue, resetFreeAiBudget } = await import("./free-ai");
 const { resetBackupPause } = await import("./free-ai-backup");
-const { askAboutMedia, tilesFor, visionPrompt } = await import("./jarvis-vision");
+const { askAboutMedia, onlyAnswer, tilesFor, visionPrompt } = await import("./jarvis-vision");
 const { isDefinition } = await import("./web-lookup");
 const { answerOffline } = await import("./assistant-offline");
 // @ts-expect-error plain JS module of the worker
@@ -35,7 +35,7 @@ describe("the fitting part of a text", () => {
 });
 
 describe("what the question wants", () => {
-  it.each([["Wie hoch ist der Eiffelturm?", /Zahl/], ["Wann erscheint GTA 6?", /Datum|Zeit/], ["Wer hat die WM 2014 gewonnen?", /Name/], ["Kann man Elden Ring zu zweit spielen?", /Ja oder Nein/], ["Welche Grafikkarte lohnt sich für 1440p?", /Empfehlung/], ["Wie besiege ich Malenia?", /Schritte|Vorgehen/], ["Warum ruckelt Cyberpunk?", /Ursache|Grund/], ["Was ist besser, PS5 oder Xbox?", /entscheide/i]] as [string, RegExp][])("%s", (q, want) => expect(answerHint(q)).toMatch(want));
+  it.each([["Wie hoch ist der Eiffelturm?", /Zahl/], ["Wie viele Menschen sind auf dem Bild?", /Anzahl/], ["Wann erscheint GTA 6?", /Datum|Zeit/], ["Wer hat die WM 2014 gewonnen?", /Name/], ["Kann man Elden Ring zu zweit spielen?", /Ja oder Nein/], ["Welche Grafikkarte lohnt sich für 1440p?", /Empfehlung/], ["Wie besiege ich Malenia?", /Schritte|Vorgehen/], ["Warum ruckelt Cyberpunk?", /Ursache|Grund/], ["Was ist besser, PS5 oder Xbox?", /entscheide/i]] as [string, RegExp][])("%s", (q, want) => expect(answerHint(q)).toMatch(want));
   it("asks for every part of a double question", () => expect(answerHint("Wie hoch ist der Eiffelturm und wer hat ihn gebaut?")).toMatch(/beide|alle Teile/));
   it("says nothing where nothing is clear", () => expect(answerHint("Hornet Hollow Knight")).toBe(""));
 });
@@ -70,6 +70,10 @@ describe("speed", () => {
     const f = (async (u: string, init?: RequestInit) => { asked.push(u); if (/llm7|pollinations/.test(u)) { sent.push(String(init!.body)); return Response.json({ choices: [{ message: { content: "Eine daedrische Waffe." } }], model: "m" }); } return new Response("{}", { status: 404 }); }) as typeof fetch;
     await askLocalChain("Was ist die stärkste Waffe in Skyrim?", [], { fetcher: f, found: [{ title: "Strongest weapon", source: "Arqade", text: "A Daedric weapon smithed to Legendary is the strongest." }] });
     expect(sent[0]).toContain("Daedric weapon smithed to Legendary"); expect(sent[0]).toMatch(/NUR|nur aus/); expect(asked.some((u) => /wikipedia|duckduckgo/.test(u))).toBe(false);
+  });
+  it("one picture that is too big does not switch the reserve off for the next question", async () => {
+    await expect(askReserveAi("x", [], { fetcher: (async () => Response.json({ error: "payload-too-large" }, { status: 413 })) as typeof fetch })).rejects.toThrow();
+    expect((await askReserveAi("x", [], { fetcher: (async () => sse({ t: "Hi" })) as typeof fetch })).text).toBe("Hi");
   });
   it("still understands a cloud service that sends the answer in one piece", async () => {
     expect((await askReserveAi("x", [], { fetcher: (async () => Response.json({ choices: [{ message: { content: "Hi" } }], model: "m" })) as typeof fetch, onPartial: () => {} })).text).toBe("Hi");
@@ -113,6 +117,19 @@ describe("pictures", () => {
   it("tells the AI to look closely, to answer the question first and to explain error messages", () => {
     const p = visionPrompt("Was bedeutet der Fehler?", { ...m, frames: [...m.frames, ...m.frames], parts: true });
     expect(p).toMatch(/Ausschnitte/); expect(p).toMatch(/Fehlermeldung/); expect(p).toMatch(/erste[rn]? Satz/); expect(p).not.toMatch(/2 Bilder/); expect(p.endsWith("Frage: Was bedeutet der Fehler?")).toBe(true);
+    expect(p).toMatch(/angeschnitten/); expect(p).toMatch(/beim Namen/); expect(p).toMatch(/widersprich/i);
+  });
+  it("writes down what it sees first, and only the answer is shown – also while it is being written", async () => {
+    const seen: string[] = [];
+    const r = await askAboutMedia("Warum ruckelt es?", m, [], { fetcher: busy(() => sse({ t: "BEOBACHTET: GPU = 98 %\nCPU = 41 %\nANT" }, { t: "WORT: Die Grafikkarte " }, { t: "ist am Limit." }, { done: true, model: "g" })), onPartial: (x) => seen.push(x) });
+    expect(r.text).toBe("Die Grafikkarte ist am Limit."); expect(seen.join("|")).not.toMatch(/BEOB|CPU|ANT/); expect(seen.at(-1)).toBe("Die Grafikkarte ist am Limit.");
+    expect(visionPrompt("Warum ruckelt es?", m)).toMatch(/BEOBACHTET:[\s\S]*ANTWORT:/);
+    expect(onlyAnswer("Ein Turm.", true)).toBe("Ein Turm."); expect(onlyAnswer("BEOBACHTET: Turm = 1", true)).toBe("Turm = 1");
+  });
+  it("counts in the whole picture only – enlarged parts would be counted twice", async () => {
+    let n = 0; const big = { ...m, frames: Array(5).fill(m.frames[0]), parts: true }, f = busy((i) => { n = JSON.parse(String(i.body)).images.length; return sse({ t: "ANTWORT: 3" }); });
+    await askAboutMedia("Wie viele rote Kreise siehst du?", big, [], { fetcher: f }); expect(n).toBe(1);
+    await askAboutMedia("Welche Version steht da?", big, [], { fetcher: f }); expect(n).toBe(5);
   });
   it("answers within the limit even when everything hangs", async () => {
     const r = await askAboutMedia("Was ist das?", m, [], { fetcher: (async () => new Promise<Response>(() => {})) as typeof fetch, max: 200 });

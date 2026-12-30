@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.299.1 – 2026-12-30
+
+### Verbessert
+- Bilderkennung: JARVIS notiert erst für sich, was im Bild steht, und antwortet dann daraus. So verwechselt er zum Beispiel die Werte von Grafikkarte und Prozessor nicht mehr, und gezählt wird nur im ganzen Bild.
+- Die Nexus-KI beantwortet bis zu 120 Fragen am Tag je Anschluss (vorher 60), weil sie jetzt sofort einspringt. Das kostenlose Tageskontingent bleibt die feste Obergrenze.
+
+### Behoben
+- War ein einzelnes Bild zu groß, machte die Nexus-KI danach 10 Minuten Pause.
+
 ## 3.299.0 – 2026-12-30
 
 ### Neu

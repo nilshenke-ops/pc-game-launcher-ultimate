@@ -11,7 +11,7 @@ Dasselbe geht in der Dynamic Island: Reiter **JARVIS** → ganz unten „KI-Verw
 
 Niemand muss etwas einrichten. JARVIS fragt nacheinander: eigene Schlüssel (falls eingetragen) → Pollinations und LLM7 (direkt vom Gerät) → die KI im Browser (Chrome/Edge auf starken PCs, einmal „Laden“ tippen) → Nexus-KI als letzte Reserve.
 
-Die Nexus-KI läuft über Cloudflare Workers AI im eigenen Cloud-Dienst (`cloud-account-worker/src/ai.js`). Cloudflare schenkt 10.000 „Neurons“ am Tag. Der Dienst bucht jede Frage vorher mit ihrem höchsten Verbrauch und hört bei 9.000 auf, deshalb kann nichts kosten. Grenze: 60 Fragen am Tag und 6 pro Minute je Internetanschluss. Mit eigenem Schlüssel gelten diese Grenzen nicht.
+Die Nexus-KI läuft über Cloudflare Workers AI im eigenen Cloud-Dienst (`cloud-account-worker/src/ai.js`). Cloudflare schenkt 10.000 „Neurons“ am Tag. Der Dienst bucht jede Frage vorher mit ihrem höchsten Verbrauch und hört bei 9.000 auf, deshalb kann nichts kosten. Grenze: 120 Fragen am Tag und 6 pro Minute je Internetanschluss. Mit eigenem Schlüssel gelten diese Grenzen nicht.
 
 ## Einmal eintragen, überall da (seit 3.291.0)
 

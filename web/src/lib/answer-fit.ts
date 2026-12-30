@@ -33,6 +33,7 @@ export function answerHint(question: string): string {
   const q = question.trim(), l = q.toLowerCase(), out: string[] = [];
   if (/\b(?:was|welche\w*|wer) ist (?:besser|stärker|schneller|günstiger)\b|\bbesser\b.*\boder\b|\bunterschied\b|\bvergleich/i.test(q)) out.push("Entscheide dich oder nenne den wichtigsten Unterschied zuerst, dann knapp die Gründe");
   else if (/\b(?:lohnt|empfiehl|empfehl\w*|beste\w*|welche\w* .*(?:kaufen|nehmen|spielen))\b/i.test(q)) out.push("Eine klare Empfehlung zuerst, dann der Grund in einem Satz");
+  else if (/\bwie ?viele\b/i.test(q)) out.push("Die Anzahl im ersten Satz");
   else if (MUCH.test(q)) out.push("Die Zahl mit Einheit im ersten Satz");
   else if (WHEN.test(q)) out.push("Das Datum oder die Zeit im ersten Satz");
   else if (/^(?:und )?(?:wer|wem|wen|wessen)\b/i.test(q)) out.push("Den Namen im ersten Satz");
