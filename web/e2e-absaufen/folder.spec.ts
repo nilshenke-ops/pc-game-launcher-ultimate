@@ -22,6 +22,7 @@ test("Bordmappe: eigene Statistik nach der Runde, Bericht ohne Raumcode und Name
   await ctl("put", code, { x: t.x, y: t.y + 0.05, z: t.z + 1.6 }); await p.waitForTimeout(700);
   await p.evaluate((id) => (window as unknown as Win).__absaufen.world.net.send({ t: "bet", table: id, amount: 100 }), t.id);
   await expect.poll(async () => (await state(p)).book.length, { timeout: 25_000 }).toBeGreaterThan(0);
+  const bell = await p.evaluate(() => { const l = (window as unknown as Win).__absaufen.world.level; return { x: l.bell.x, y: l.bell.y, z: l.bell.z }; }); await ctl("put", code, { x: bell.x, y: bell.y + 0.05, z: bell.z + 1 }); await p.waitForTimeout(700);
   await p.evaluate(() => (window as unknown as Win).__absaufen.world.net.send({ t: "interact", target: "bell" })); await phase(p, "payday", 40_000);
   await page("stats"); await expect(p.getByTestId("career-slots")).toBeVisible();
   const career = await p.evaluate(() => JSON.parse(localStorage.getItem("pgl.absaufen.profile")!).career); expect(career.rounds).toBe(1); expect(career.games.slots[0]).toBe(1);
