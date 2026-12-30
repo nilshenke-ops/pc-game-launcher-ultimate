@@ -1,5 +1,37 @@
 [
   {
+    "version": "3.293.1",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.293.1/PCGameLauncherCompanion.exe",
+    "size": 240816866,
+    "sha256": "770ecece3934b061d9f56ba4c7748384ac2cf318b786e84408510f65af2f2b95",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.293.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.293.1/PCGameLauncherCompanion-3.293.1-win-x64.zip",
+      "size": 203965299,
+      "sha256": "1de9bbf145ccd1e6d3845a037e4e050874e2b62cdfc2061c73e56f258304aa08"
+    },
+    "notes": "JARVIS findet in seinen Quellen jetzt die richtige Stelle. Er sucht nach Namen und Dingen statt nach Füllwörtern, liest mehrere Seiten ganz und nimmt die Absätze, die wirklich antworten. Vorher las er nur die Einleitung. Beispiel: „Wo finde ich Ebenerz in Skyrim?“ nennt jetzt die Minen mit Namen. · Unpassende Treffer sortiert er aus, und er gibt nicht mehr auf, wenn eine Quelle nur halb antwortet. · Er kennt das Datum besser: Für Vergangenes verkauft er alte Ankündigungen nicht mehr als Neuigkeit und sagt offen, wenn ihm das Ergebnis fehlt.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "JARVIS findet in seinen Quellen jetzt die richtige Stelle. Er sucht nach Namen und Dingen statt nach Füllwörtern, liest mehrere Seiten ganz und nimmt die Absätze, die wirklich antworten. Vorher las er nur die Einleitung. Beispiel: „Wo finde ich Ebenerz in Skyrim?“ nennt jetzt die Minen mit Namen.",
+        "Unpassende Treffer sortiert er aus, und er gibt nicht mehr auf, wenn eine Quelle nur halb antwortet.",
+        "Er kennt das Datum besser: Für Vergangenes verkauft er alte Ankündigungen nicht mehr als Neuigkeit und sagt offen, wenn ihm das Ergebnis fehlt.",
+        "Die Nexus-KI nimmt für Denkaufgaben öfter ihr stärkstes Modell und für Antworten aus Quellen das, das am genauesten bei den Fakten bleibt. Das Tageskontingent teilt sie über den Tag ein. Hängt ein Modell, antwortet nach 15 Sekunden das nächste.",
+        "Prozentrechnung stimmt immer genau („Was ist 17 Prozent von 249,99 Euro?“).",
+        "Deutlich mehr Spielwörter werden für englische Wikis übersetzt."
+      ],
+      "behoben": [
+        "„Wie warm wird es morgen in Lüneburg?“ wird als Wetterfrage erkannt.",
+        "Wetter: Ist der erste Dienst überlastet, kommen die Daten vom Deutschen Wetterdienst (über Bright Sky)."
+      ]
+    },
+    "signature": "EFVjPC/EbLJhE+HkCZuwI6WG75Jejvp7NV4kNH3BunRSs4/CPLUKQaMkvoI8G/eN3kl+EqxG11OYMcjv/LIwrg=="
+  },
+  {
     "version": "3.292.1",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1415,32 +1447,5 @@
       ]
     },
     "signature": "i0UFhagMgiT/VFRtGSpqsnqB52SS8R4swXlj+eYfKxDwZIp7tKKFTCBksBkWuCQFjoTY2lbqLuQKc34/3VsUjg=="
-  },
-  {
-    "version": "3.242.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.242.0/PCGameLauncherCompanion.exe",
-    "size": 144167694,
-    "sha256": "d6d8e78d9eddf5784906f20b49928e380cade17810cba44b360bf73b694956c8",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.242.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.242.0/PCGameLauncherCompanion-3.242.0-win-x64.zip",
-      "size": 138438391,
-      "sha256": "8d856a39e15f4093004bbca0e185f35569041745ed30439dc7a14cdd1ca595a7"
-    },
-    "notes": "Nullpegel: „Übungsplatz“, ein eigenes Trainingsgelände mit Schießbahn (10, 20, 30 und 38 m), Rückstoßwand, Granatenhaus und Bewegungsparcours. · Nullpegel: Das Training läuft jetzt auf jeder Karte. Ziele stehen dort, wo im Match oft Gegner warten.",
-    "changes": {
-      "neu": [
-        "Nullpegel: „Übungsplatz“, ein eigenes Trainingsgelände mit Schießbahn (10, 20, 30 und 38 m), Rückstoßwand, Granatenhaus und Bewegungsparcours.",
-        "Nullpegel: Das Training läuft jetzt auf jeder Karte. Ziele stehen dort, wo im Match oft Gegner warten."
-      ],
-      "verbessert": [],
-      "behoben": [
-        "Nullpegel: Im Training auf Siel steckten zwei Ziele in einer Mauer."
-      ]
-    },
-    "signature": "6927o7SvUeDK90HFJdPogXuoi9VPl1qFSlJMVwaqM6q1KGZ1ipo8B50/qEnWVloS3fwM9nvDedo9YCSJ7t5QxA=="
   }
 ]
