@@ -5,6 +5,7 @@ import "./styles-refresh.css";
 import "./motion-pack.css";
 import "./overlay-modern.css";
 import "./polish.css";
+import "./clarity.css";
 import { initTilt } from "./lib/pointer-tilt";
 import { watchPreloadErrors } from "./lib/lazy-retry";
 import "./lib/prefs";

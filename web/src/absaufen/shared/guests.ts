@@ -15,7 +15,7 @@ export interface Guest {
   /** when each stop begins and how long the whole tour takes */ at: number[]; tour: number;
 }
 export interface Place { x: number; y: number; z: number; yaw: number; act: Act; /** metres walked, for the legs */ step: number; table?: string }
-export const GUESTS = { min: 10, more: 3, speed: 1.15, tints: 8 };
+export const GUESTS = { min: 14, more: 4, speed: 1.15, tints: 8 };
 
 // ───────────────────────── ways ─────────────────────────
 const CELL = 0.5, W = 80, H = 60;

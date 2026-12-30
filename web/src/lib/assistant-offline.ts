@@ -5,9 +5,10 @@ import knowledgeMd from "../../../companion/src/Companion.Core/Assistant/knowled
 import troubleshootingMd from "../../../TROUBLESHOOTING.md?raw";
 import privacyMd from "../../../docs/DATENSCHUTZ.md?raw";
 import { t } from "./i18n";
-import { fold, parse, search, tokens } from "./knowledge";
+import { fold, parse, relevance, RELEVANT, search, tokens } from "./knowledge";
 import { navItems } from "./nav";
 import { pickRandom } from "./backlog";
+import { asksToCreate, asksHowInGame } from "./web-lookup";
 import { offlineExamples, type AssistantAction, type AssistantReply } from "./assistant";
 import type { LibraryItem } from "./types";
 
@@ -70,6 +71,10 @@ export function answerOffline(question: string, ctx: OfflineContext): AssistantR
   if (/(was|welches).*(spielen|zocken)|als naechstes|backlog|zufall/.test(f)) {
     const next = games.filter((g) => g.backlog === "next" || g.backlog === "playing").sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
     const pool = games.filter((g) => g.backlog === "backlog" || g.backlog === "next");
+    if (!next.length && !pool.length && games.length) {
+      const pick = games[Math.floor(Math.random() * games.length)];
+      return reply(t("Wie wäre es mit „{n}“ aus deiner Bibliothek? Wenn du Spiele als „Als Nächstes“ markierst, schlage ich dir gezielter etwas vor.", { n: pick.name }), { actions: [nav("/backlog")], sources: [t("Bibliothek (zuletzt vom PC geladen)")] });
+    }
     if (next.length || pool.length) {
       const pick = next[0] ?? pickRandom(pool, true)!;
       return reply(next.length ? t("Als Nächstes steht „{n}“ an.", { n: pick.name }) + (next.length > 1 ? " " + t("Außerdem: {l}.", { l: next.slice(1, 4).map((g) => g.name).join(", ") }) : "")
@@ -82,9 +87,10 @@ export function answerOffline(question: string, ctx: OfflineContext): AssistantR
     return reply(`${t("Das misst bzw. steuert der PC selbst.")} ${needsPc}`, { actions: [nav(ctx.paired ? "/monitor" : "/connect")] });
   }
 
-  const hits = search(SECTIONS, q, 3);
+  // Only a section that really deals with the question; texts to write and "how do I … in <game>" are never answered by the app's help.
+  const hits = asksToCreate(q) || asksHowInGame(q) ? [] : search(SECTIONS, q, 5).filter((h) => relevance(SECTIONS, h.section, q) >= RELEVANT);
   if (!hits.length || hits[0].score < 2.5) {
-    return { ...reply(t("Das weiß ich ohne PC nicht. Frag mich zur App (z. B. „Wie richte ich Discord ein?“), lass dich zu einer Seite bringen („Öffne das Deck“) oder frag nach deinem Backlog."), { suggestions: offlineExamples().slice(0, 4) }), unsure: true };
+    return { ...reply(t("Dazu habe ich gerade keine gute Antwort. Frag mich zur App (z. B. „Wie richte ich Discord ein?“), lass dich zu einer Seite bringen („Öffne das Deck“) oder frag nach deinem Backlog."), { suggestions: offlineExamples().slice(0, 4) }), unsure: true };
   }
   const top = hits[0].section;
   return reply(top.text, {

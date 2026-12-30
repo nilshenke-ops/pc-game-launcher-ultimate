@@ -2,11 +2,14 @@
 import { PLAYER } from "../shared/balance";
 import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/level";
 import { groundAt } from "../shared/movement";
+import { rideAt, rideGround, ridePose } from "../shared/rides";
+import type { Pose } from "../shared/wreck";
 import { BITE_PAUSE, HEALS, isSnack, LITTER, SNACK_MAX, SNACKS, snackFrom, thingOf, type SnackId } from "../shared/things";
 import type { PropRow } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
 import { RoomCrowd } from "./crowd";
 
+const RIDE_A: Pose = { x: 0, y: 0, z: 0, on: true }, RIDE_B: Pose = { x: 0, y: 0, z: 0, on: true };
 export abstract class RoomThings extends RoomCrowd {
   protected scorer = "";
   private hoopAt = new Map<string, number>();
@@ -109,6 +112,10 @@ export abstract class RoomThings extends RoomCrowd {
   }
 
   // ───────────────────────── physics ─────────────────────────
+  /** What a thing of this radius would stick in, at this height. Whatever ends just below it carries it instead. */
+  private blocked(x: number, y: number, z: number, r: number) { return this.level.walls.find((w) => !w.off && x > w.x0 - r && x < w.x1 + r && z > w.z0 - r && z < w.z1 + r && y > w.y0 && y - 0.2 < w.y1 - 0.12); }
+  /** The top of a counter, a table or a crate stack below a thing: it stays there instead of sinking in. */
+  private topBelow(x: number, foot: number, z: number) { let top = -100; for (const w of this.level.walls) if (!w.off && w.y1 > top && foot >= w.y1 - 0.12 && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1) top = w.y1; return top; }
   protected updateProps() {
     for (let i = 0; i < this.swings.length; i++) { const s = this.swings[i]; if (s.at > this.now) continue; this.swings.splice(i--, 1); if (this.players.has(s.p.id)) this.onPush(s.p, s.yaw, s.force); }
     this.updatePulled(); this.updateHelmets();
@@ -117,16 +124,22 @@ export abstract class RoomThings extends RoomCrowd {
       if (o.held) {
         const p = this.players.get(o.held);
         if (!p) { o.held = ""; continue; }
-        o.x = p.body.x - Math.sin(p.yaw) * 0.8; o.z = p.body.z - Math.cos(p.yaw) * 0.8; o.y = p.body.y + 1.0;
-        o.vx = o.vy = o.vz = 0; o.still = 0;
+        o.y = p.body.y + 1.0; const r = Math.min(0.3, thingOf(o.kind).r); // never pushed through a wall by whoever stands in front of it
+        for (const d of [0.8, 0.6, 0.4, 0.2, 0]) { o.x = p.body.x - Math.sin(p.yaw) * d; o.z = p.body.z - Math.cos(p.yaw) * d; if (!d || !this.blocked(o.x, o.y, o.z, r)) break; }
+        o.vx = o.vy = o.vz = 0; o.still = 0; o.ride = -1;
         continue;
       }
-      const T = thingOf(o.kind), water = this.water(hallOf(o.y)), floating = water > o.y - 0.1;
+      const T = thingOf(o.kind), water = harbour ? -1 : this.water(hallOf(o.y)), floating = water > o.y - 0.1;
       // walking into light things kicks them
       if (T.kick) for (const q of this.players.values()) {
         const dx = o.x - q.body.x, dz = o.z - q.body.z, d = Math.hypot(dx, dz), v = Math.hypot(q.body.vx, q.body.vz);
         if (d < T.r + 0.35 && Math.abs(o.y - q.body.y) < 1.2 && (v > 1 || o.kind === "ball")) { const k = o.kind === "ball" || o.kind.startsWith("helm") ? 4.5 : 1 + v * 0.45; o.vx = (dx / (d || 1)) * k; o.vz = (dz / (d || 1)) * k; o.vy = o.kind === "ball" ? 2.5 : 1.4; this.scorer = q.id; o.still = 0; }
       }
+      // on a ride of the fair, the cable car or a turning floor a thing goes along
+      const rides = harbour && !!this.level.rides;
+      if (rides && (o.ride ?? -1) >= 0) { const a = ridePose(o.ride!, o.at!, RIDE_A), b = ridePose(o.ride!, this.now, RIDE_B); o.x += b.x - a.x; o.y += b.y - a.y; o.z += b.z - a.z; o.at = this.now; o.still = 0; }
+      const belt = this.level.push?.find((q) => Math.abs(o.y - 0.2 - q.y) < 0.06 && o.x > q.x0 && o.x < q.x1 && o.z > q.z0 && o.z < q.z1);
+      if (belt) { o.still = 0; if (belt.spin) { const cx = (belt.x0 + belt.x1) / 2, cz = (belt.z0 + belt.z1) / 2, dx = o.x - cx, dz = o.z - cz, c = Math.cos(belt.spin * DT), s = Math.sin(belt.spin * DT); if (Math.hypot(dx, dz) < (belt.x1 - belt.x0) / 2) { o.x = cx + dx * c - dz * s; o.z = cz + dx * s + dz * c; } } else { const x = o.x + belt.vx * DT, z = o.z + belt.vz * DT; if (!this.blocked(x, o.y, z, T.r)) { o.x = x; o.z = z; } } }
       // whatever has come to rest is only looked at now and then
       if (!floating && Math.abs(o.vx) + Math.abs(o.vy) + Math.abs(o.vz) < 0.05) { o.still = (o.still ?? 0) + 1; if (o.still > 12 && (Math.round(this.now * 30) + i) % 6) continue; } else o.still = 0;
       if (floating) { o.vy += (water - o.y) * 12 * DT; o.vy *= 0.92; o.vx *= 0.98; o.vz *= 0.98; }
@@ -134,17 +147,23 @@ export abstract class RoomThings extends RoomCrowd {
       const speed = Math.hypot(o.vx, o.vz);
       if (speed > 5.5) this.hitSomebody(o, speed, T.weight);
       const nx = o.x + o.vx * DT, nz = o.z + o.vz * DT;
-      if (this.level.walls.some((w) => !w.off && nx > w.x0 - 0.2 && nx < w.x1 + 0.2 && nz > w.z0 - 0.2 && nz < w.z1 + 0.2 && o.y > w.y0 && o.y < w.y1)) { o.vx *= -0.5; o.vz *= -0.5; this.spill(o, speed); }
+      const stuck = this.blocked(o.x, o.y, o.z, T.r), wall = this.blocked(nx, o.y, nz, T.r);
+      if (stuck) { // dropped too close to something: slide out through the nearest side
+        const out = [[stuck.x0 - T.r - o.x, 0], [stuck.x1 + T.r - o.x, 0], [0, stuck.z0 - T.r - o.z], [0, stuck.z1 + T.r - o.z]].sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1])), [dx, dz] = out.find(([a, b]) => !this.blocked(o.x + a * 1.01, o.y, o.z + b * 1.01, T.r)) ?? out[0], d = Math.hypot(dx, dz) || 1, k = Math.min(1.01, (3 * DT) / d);
+        o.x += dx * k; o.z += dz * k; o.vx = o.vz = 0; o.still = 0;
+      } else if (!wall && speed > 0 && groundAt(this.level, nx, nz, o.y - 0.05) > o.y + 0.05 && groundAt(this.level, o.x, o.z, o.y - 0.05) <= o.y + 0.05) { o.vx *= -0.5; o.vz *= -0.5; this.spill(o, speed); } // the side of a stair or a slide
+      else if (wall) { if (o.x <= wall.x0 - T.r || o.x >= wall.x1 + T.r) { o.vx *= -0.5; o.vz *= 0.8; } else { o.vz *= -0.5; o.vx *= 0.8; } this.spill(o, speed); }
       else { o.x = nx; o.z = nz; }
       const prevY = o.y;
       o.y += o.vy * DT;
       if (harbour) { this.hoop(o, prevY); if (o.kind === "ball" && speed > 2.5) this.knockCans(o); }
-      let floor = Math.max(hallY(hallOf(prevY)) - (PIT.drop * 2 + 0.2), groundAt(this.level, o.x, o.z, prevY - 0.4));
+      let floor = Math.max(hallY(harbour ? 0 : hallOf(prevY)) - (PIT.drop * 2 + 0.2), groundAt(this.level, o.x, o.z, prevY - 0.05), this.topBelow(o.x, prevY - 0.2, o.z), rides ? rideGround(this.now, o.x, o.z, prevY - 0.05) : -100);
       for (const q of this.props) { // a pile
         const top = q === o || q.held ? 0 : thingOf(q.kind).top, y = q.y - 0.2 + top;
         if (top && y > floor && prevY - 0.2 >= y - 0.12 && Math.hypot(q.x - o.x, q.z - o.z) < thingOf(q.kind).r) floor = y;
       }
       if (o.y < floor + 0.2) { this.spill(o, Math.abs(o.vy)); o.y = floor + 0.2; o.vy = Math.abs(o.vy) > 2 ? -o.vy * T.bounce : 0; o.vx *= 0.9; o.vz *= 0.9; if (Math.hypot(o.vx, o.vz) < 0.12) o.vx = o.vz = 0; }
+      if (rides) { o.ride = rideAt(this.now, o.x, o.y - 0.2, o.z); o.at = this.now; }
       // nothing ever gets lost outside the walls
       const half = harbour ? HARBOUR.half : null;
       if (half && (Math.abs(o.x) > half.x || o.z > half.z + 2.6 || o.z < HARBOUR.north)) { o.x = o.z = 0; o.y = 1; o.vx = o.vy = o.vz = 0; }

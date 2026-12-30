@@ -4,6 +4,7 @@ import { Bot, Copy, Globe, Paperclip, X, Mic, MicOff, Plus, RefreshCw, Send, Set
 import { client } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { toast, useCan, useConn, useRpc } from "../lib/hooks";
+import { Fold } from "../components/fold";
 import { Banner, Button, Card, confirmDialog, PageHead, Switch } from "../components/ui";
 import { AiManager } from "../components/ai-manager";
 import { AccountsCard } from "../components/accounts-card";
@@ -328,11 +329,11 @@ export default function Assistant() {
   return (
     <div className={`as-page${tab === "chat" ? " as-chat-tab" : ""}`}>
       <PageHead eyebrow={t("Gaming-Assistent")} title="JARVIS"
-        text={jv.enabled ? t("Sag oder schreib mir, was ich tun soll – ich starte Spiele, stelle Profile ein, ordne deine Website und untersuche Ruckler. Nur Gaming, nur auf deinen Auftrag.") : s?.claudeReady ? t("Frag alles zu deinem PC, deinen Spielen und der App. Antworten kommen von Claude – Befehle erledigt der lokale Assistent kostenlos.") : s?.mode === "ollama" ? t("Frag alles zu deinem PC, deinen Spielen und der App. Alles läuft auf deinem PC – 0 €, ohne Konto.") : t("Frag alles zu deinem PC, deinen Spielen und der App. Der lokale Assistent läuft auf deinem PC – ohne Internet und kostenlos.")}
+        text={jv.enabled ? t("Frag mich etwas oder sag, was ich tun soll: Spiele starten, Tipps geben, Texte schreiben, Ruckler untersuchen.") : s?.claudeReady ? t("Frag alles zu deinem PC, deinen Spielen und der App. Antworten kommen von Claude – Befehle erledigt der lokale Assistent kostenlos.") : s?.mode === "ollama" ? t("Frag alles zu deinem PC, deinen Spielen und der App. Alles läuft auf deinem PC – 0 €, ohne Konto.") : t("Frag alles zu deinem PC, deinen Spielen und der App. Der lokale Assistent läuft auf deinem PC – ohne Internet und kostenlos.")}
         actions={<>
           <span role="button" tabIndex={0} onClick={() => setTab("ai")} className={`badge ${jv.active ? "ok" : ""}`} title={t("Nur solange diese Seite offen ist und JARVIS an ist. Ohne Auftrag tut JARVIS nichts.")}>{jv.active ? t("JARVIS aktiv") : jv.enabled ? (online ? t("JARVIS verbindet …") : t("JARVIS ohne PC")) : t("JARVIS aus")}</span>
           {s && <span className={`badge ${s.claudeReady ? "accent" : "ok"}`}>{s.claudeReady ? s.models.find((m) => m.id === s.model)?.label ?? "Claude" : s.mode === "smart" ? t("Automatisch · 0 €") : s.mode === "ollama" ? t("Lokale KI · 0 €") : s.mode === "router" && s.router?.ready ? t("KI-Router · {m}", { m: s.router.models[0] }) : t("Lokal · 0 €")}</span>}
-          <Button icon={<Plus size={16} />} onClick={reset} disabled={chat.turns.length === 0}>{t("Neues Gespräch")}</Button>
+          {chat.turns.length > 0 && <Button icon={<Plus size={16} />} onClick={reset}>{t("Neues Gespräch")}</Button>}
           {canAdmin && s && <Button icon={<Settings2 size={16} />} onClick={() => setSettings(true)}>{t("Einrichten")}</Button>}
         </>} />
       <div className="as-tabs" role="tablist" aria-label={t("Bereich")}>
@@ -401,10 +402,10 @@ export default function Assistant() {
         <Switch checked={jv.enabled} onChange={setJarvisEnabled} label={t("JARVIS führt Aufträge direkt aus")}
           hint={jv.enabled ? t("Was du ausdrücklich nennst, wird sofort erledigt und geprüft (Spiel starten, Profil, Sound, Website ordnen). Löschen, Energie und Unklares nur nach Rückfrage. Endet, wenn du ausschaltest oder die Website schließt – laufende Spiele bleiben offen.") : t("Aus: Ich schlage Aktionen nur als Knopf vor, ausgeführt wird erst nach deinem Tippen.")} />
       </Card>
-      {!online && <Banner kind="info" title={t("Ohne PC: Hilfe-Modus")}>{t("Ich richte die App für dich ein (Design, Leiste, Home, Sprache), beantworte Fragen zur App, öffne Seiten und kenne deine zuletzt geladene Bibliothek und den Backlog – direkt auf diesem Gerät. Allgemeine Fragen beantwortet die freie KI ohne Konto und ohne Schlüssel (Pollinations), Steam-Preise und neue YouTube-Videos schaue ich live nach. PC-Werte und Starten gehen erst mit dem PC.")}</Banner>}
+      {!online && <Banner kind="info" title={t("Ohne PC: Hilfe-Modus")}>{t("Fragen, Texte, Timer, Übersetzen und Einrichten der App gehen auch ohne PC. PC-Werte und das Starten von Spielen gehen erst, wenn er verbunden ist.")}</Banner>}
 
       {online && <IslandSettingsCard />}
-      <Card title={t("Meine Konten für JARVIS")}><AccountsCard /></Card>
+      <Fold icon={<User size={18} />} title={t("Meine Konten für JARVIS")} text={t("GitHub, Chess.com, Lichess, Discord")}><AccountsCard /></Fold>
       <Card title={t("KI-Verwaltung – kostenlose KI")}>
         <AiManager online={online} onChanged={() => st.reload()} />
       </Card>

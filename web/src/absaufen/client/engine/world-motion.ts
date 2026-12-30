@@ -2,10 +2,11 @@
 import { partAt } from "../../shared/wreck";
 import { isSnack } from "../../shared/things";
 import * as THREE from "three";
-import { thingGeometry } from "./things";
+import { layDown, thingGeometry } from "./things";
 import { type ItemId } from "../../shared/balance";
 import { hallOf, inBoat } from "../../shared/level";
-import { stepBody, waterLevel } from "../../shared/movement";
+import { rideAt } from "../../shared/rides";
+import { carriedAlong, stepBody, waterLevel } from "../../shared/movement";
 import { FLAG, type PosRow, type PropRow } from "../../shared/protocol";
 import { me as myself, setUi, ui } from "../store";
 import { DT, HIST, Sent, lerp, lerpAngle, PROP_Y } from "./world-base";
@@ -57,7 +58,7 @@ export abstract class WorldMotion extends WorldGuests {
     b.x = q[1]; b.y = q[2]; b.z = q[3]; b.vx = q[9]; b.vy = q[10]; b.vz = q[11];
     b.grounded = (q[6] & FLAG.grounded) > 0; b.swimming = (q[6] & FLAG.swimming) > 0;
     if (h.seq === seq) { b.coyote = h.coyote; b.jumpBuffer = h.jb; h.x = b.x; h.y = b.y; h.z = b.z; h.vx = b.vx; h.vy = b.vy; h.vz = b.vz; }
-    const sea = this.level.wreck; b.ride = sea && b.z > 20 && b.grounded && h.seq === seq ? partAt(h.at, sea, sea.tempo, b.x, b.y, b.z, 0.2) : -1; b.at = h.at;
+    const sea = this.level.wreck; b.ride = sea && b.z > 20 && b.grounded && h.seq === seq ? partAt(h.at, sea, sea.tempo, b.x, b.y, b.z, 0.2) : this.level.rides && b.grounded && h.seq === seq ? rideAt(h.at, b.x, b.y, b.z, 0.2) : -1; b.at = h.at;
     this.mods.water = water;
     for (let s = seq + 1; s <= this.seq; s++) {
       const c = this.hist[s % HIST];
@@ -84,7 +85,7 @@ export abstract class WorldMotion extends WorldGuests {
       if ((mx || mz || bits & 2) && this.myEmoteUntil > this.time && !this.duetOf(ui().you)) this.myEmoteUntil = 0;
       if (this.tumbling && bits & 2 && !this.jumpWas) this.net?.send({ t: "getup" }); this.jumpWas = (bits & 2) > 0;
       const p = this.inp; p.mx = Math.round(mx * 100) / 100; p.mz = Math.round(mz * 100) / 100; p.yaw = Math.round(i.yaw * 1000) / 1000; p.run = (bits & 1) > 0; p.jump = (bits & 2) > 0; p.crouch = (bits & 4) > 0;
-      this.mods.t = Math.round((this.serverNow() - this.acc) * 1000) / 1000; const sea = b.z > 20.2;
+      this.mods.t = Math.round((this.serverNow() - this.acc) * 1000) / 1000; const sea = carriedAlong(this.level, b);
       const wasStill = !sea && Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
       stepBody(this.level, b, p, this.mods, DT);
       const rest = wasStill && !mx && !mz && !bits && Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.y - this.prevPos.y) < 0.03;
@@ -126,10 +127,10 @@ export abstract class WorldMotion extends WorldGuests {
       p.mesh.visible = !p.held; // the figure shows it in its gloves
       if (p.held) continue;
       if (p.kind === "suitcase") { const run = Math.hypot(dx, dz) > 0.004; if (run) p.mesh.rotation.y = lerpAngle(p.mesh.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10)); p.mesh.position.set(x, y + (run ? Math.abs(Math.sin(this.time * 11)) * 0.06 : 0), z); p.mesh.rotation.z = run ? Math.sin(this.time * 11) * 0.13 : 0; continue; }
-      p.mesh.position.set(x, y + (this.stage.ride && inBoat(x, z) ? this.stage.bob : 0) + (PROP_Y[p.kind] ?? -0.2) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0), z + (this.stage.ride && inBoat(x, z) ? this.stage.ride : 0));
-      if (p.kind === "ball" || p.kind === "die" || p.kind.startsWith("helm")) { p.mesh.rotation.x += dz * 3; p.mesh.rotation.z -= dx * 3; }
-      else if (Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
-      if (this.waterNow > y - 0.35 && !p.held) p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
+      const aboard = this.stage.ride && inBoat(x, z), floor = y - 0.2 + (aboard ? this.stage.bob : 0) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0);
+      if (!p.kind.startsWith("helm") && p.kind !== "ball" && p.kind !== "die" && Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
+      layDown(p.mesh, p.kind, x, floor, z + (aboard ? this.stage.ride : 0), dx, dz, dt);
+      if (this.waterNow > y - 0.35 && !p.held && p.kind !== "ball" && p.kind !== "die") p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
     }
   }
 }

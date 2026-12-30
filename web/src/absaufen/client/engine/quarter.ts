@@ -312,11 +312,14 @@ function dressing(k: Kit) {
 }
 
 /** The people who live here. Feet at RESIDENTS in shared/level.ts; `apron` and `cap` set them apart. */
-export function resident(k: Kit, x: number, z: number, turn: number, coat: string, apron: string, cap: string, skin: string) {
+/** Arms and legs of somebody who walks: each hangs from its joint at the origin. */
+export const residentLeg = (k: Kit) => { k.cyl(0.13, 0.115, 0.44, 0, -0.2, 0, INK, "matte", 14).soft(0.24, 0.12, 0.36, 0, -0.36, 0.06, DARK, 0.05); };
+export const residentArm = (coat: string, skin: string) => (k: Kit) => { k.ball(0.115, 0, 0, 0, coat).cyl(0.105, 0.09, 0.56, 0, -0.28, 0, coat, "matte", 14).cyl(0.1, 0.1, 0.05, 0, -0.52, 0, tone(coat, 0.75), "matte", 14).ball(0.12, 0, -0.62, 0, skin); };
+export function resident(k: Kit, x: number, z: number, turn: number, coat: string, apron: string, cap: string, skin: string, limbs = true) {
   k.to(x, 0, z, turn);
-  for (const s of [-1, 1]) k.cyl(0.11, 0.13, 0.42, s * 0.16, 0.21, 0, INK).soft(0.24, 0.12, 0.36, s * 0.16, 0.06, 0.06, DARK, 0.05);
+  if (limbs) for (const s of [-1, 1]) k.cyl(0.11, 0.13, 0.42, s * 0.16, 0.21, 0, INK).soft(0.24, 0.12, 0.36, s * 0.16, 0.06, 0.06, DARK, 0.05);
   k.cyl(0.3, 0.42, 0.75, 0, 0.79, 0, coat, "matte", 16).box(0.42, 0.5, 0.04, 0, 0.74, 0.39, apron, "matte", -0.08).ring(0.37, 0.035, 0, 0.66, 0, GOLD, "brass");
-  for (const s of [-1, 1]) k.cyl(0.09, 0.11, 0.62, s * 0.42, 0.86, 0.02, coat, "matte", 10, 0, 0, s * 0.3).ball(0.13, s * 0.54, 0.56, 0.02, skin);
+  if (limbs) for (const s of [-1, 1]) k.cyl(0.09, 0.11, 0.62, s * 0.42, 0.86, 0.02, coat, "matte", 10, 0, 0, s * 0.3).ball(0.13, s * 0.54, 0.56, 0.02, skin);
   k.ball(0.31, 0, 1.47, 0, skin, "matte", 1, 0.95, 0.95, 20);
   for (const s of [-1, 1]) k.ball(0.075, s * 0.11, 1.53, 0.26, "#FFFFFF").ball(0.035, s * 0.11, 1.53, 0.33, INK);
   k.ball(0.07, 0, 1.43, 0.3, "#E88C6A").ring(0.09, 0.018, 0, 1.36, 0.27, DARK, "matte", 0.2, 0, Math.PI, Math.PI);

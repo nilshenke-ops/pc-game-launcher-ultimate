@@ -1,5 +1,6 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
+import { rideGround } from "../../shared/rides";
 import { groundAt as groundBelow } from "../../shared/movement";
 import { wreckGround } from "../../shared/wreck";
 import { Feet, TownShade } from "./shade";
@@ -172,7 +173,7 @@ export class World extends WorldShows {
     const f = this.feet, w = this.level.wreck; if (!f.mesh.parent) this.scene.add(f.mesh);
     if (this.kind === "harbour" && !this.shade) { this.shade = new TownShade(this.level, fancy(this.quality)); this.scene.add(this.shade.mesh); }
     this.shade?.update(this.stage.dawn.value); f.start();
-    const under = (x: number, y: number, z: number) => Math.max(groundBelow(this.level, x, z, y + 0.1), w && z > 20 ? wreckGround(now, w, w.tempo, x, z, y + 0.5) : -100);
+    const under = (x: number, y: number, z: number) => Math.max(groundBelow(this.level, x, z, y + 0.1), w && z > 20 ? wreckGround(now, w, w.tempo, x, z, y + 0.5) : this.level.rides ? rideGround(now, x, z, y + 0.5) : -100);
     if (!this.body.swimming && !this.isMenuView()) f.add(this.body.x, under(this.body.x, this.body.y, this.body.z), this.body.y, this.body.z);
     for (const r of this.remotes.values()) if (r.avatar.root.visible && Math.abs(r.y - this.body.y) < 12) f.add(r.x, under(r.x, r.y, r.z), r.y, r.z);
     if (this.kind === "harbour") this.stage.town?.shadows((x, y, z, a, b) => f.add(x, 0, y, z, a, b));

@@ -33,5 +33,5 @@ const stroll = (x0: number, x1: number, z: number, speed: number, offset: number
 /** Lanes without anything in the way; tests/traffic.test.ts looks after that. */
 export const WALKS: readonly (Way & { offset: number })[] = [
   stroll(-42.4, -9, -4, 1.15, 0), stroll(42.4, 9.4, -4, 1.3, 0.3), stroll(-43, -24, -14.6, 1, 0.6), stroll(42.6, 26.8, -23, 1.2, 0.1), stroll(-24.6, -42, -26, 1.1, 0.45), stroll(-27.2, -6.6, -41.2, 1.25, 0.8),
-  stroll(22.2, 6.6, -41.2, 1.05, 0.2), stroll(-42, -24.6, -36.8, 1.2, 0.7), stroll(-39.6, -20, 8.4, 0.95, 0.4), stroll(20.8, 40, 0.4, 1.1, 0.15), stroll(-41, -15, 14, 1.2, 0.55), stroll(41, 20, 14, 1, 0.9),
+  stroll(22.2, 6.6, -41.2, 1.05, 0.2), stroll(-42, -24.6, -36.8, 1.2, 0.7), stroll(-39.6, -20, 8.4, 0.95, 0.4), stroll(20.8, 40, 0.4, 1.1, 0.15), stroll(-41, -15, 14, 1.2, 0.55), stroll(41, 20, 14, 1, 0.9), stroll(-41, -12, -52.6, 1.1, 0.35), stroll(41, 12, -52.6, 1.2, 0.65), stroll(-27, -8, -75.8, 1, 0.1), stroll(28.6, 8, -75.8, 1.15, 0.5),
 ];

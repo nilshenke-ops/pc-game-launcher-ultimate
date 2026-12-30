@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { useAlbum } from "../album";
-import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, LEAN, leanBy, type Level, type Ramp, PIT } from "../../shared/level";
+import { FINALE_Y, GALLERY, HALL_X, HALL_Z, hallOf, hallY, LEAN, leanBy, type Level, type Ramp, PIT, TABLE_SOLID } from "../../shared/level";
 import type { GameState } from "../../shared/protocol";
 import { money, T } from "../i18n";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
@@ -193,7 +193,7 @@ export class Hall {
       if (!k.empty) put((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, { geo: this.own(k.done()), matrix: at(0, 0, 0) });
       if (!see.empty) clear.push({ geo: this.own(see.done()), matrix: at(0, 0, 0) });
     }
-    this.garlands(kit, y, bulbs);
+    this.garlands(kit, y, bulbs); this.coffers(kit, y); this.islands(kit, y);
     for (const parts of chunks.values()) { const geo = this.own(merge(parts)); bakeLamps(geo, this.lamps); const m = new THREE.Mesh(geo, this.mat); m.receiveShadow = true; this.root.add(m); }
     if (clear.length) { const m = new THREE.Mesh(this.own(merge(clear)), glass); m.renderOrder = 3; this.root.add(m); }
     if (bulbs.length) this.bulbs(bulbs);
@@ -233,6 +233,39 @@ export class Hall {
       k.ring(r, 0.13, 0, 0.12, 0, a); k.cyl(r - 0.05, r - 0.05, 0.08, 0, 0.1, 0, b, "matte", 24); k.cyl(r * 0.62, r * 0.62, 0.09, 0, 0.105, 0, c, "matte", 20); k.cyl(r * 0.3, r * 0.3, 0.1, 0, 0.11, 0, a, this.deck === 1 ? "glow" : "matte", 16);
       for (let i = 0; i < 3; i++) { const t = (i / 3) * Math.PI * 2; k.box(0.34, 0.03, 0.12, Math.sin(t) * r * 0.8, 0.15, Math.cos(t) * r * 0.8, "#fff", "glow", 0, t); }
     });
+  }
+  /** Whoever walks below a gallery looks at a panelled ceiling with a lamp in every second field, not at a bare slab. */
+  private coffers(kit: (x: number, z: number, f: (k: Kit) => void) => void, y: number) {
+    const L = LOOKS_OF[this.deck];
+    for (const p of this.level.platforms) if (Math.abs(p.y - y - GALLERY) < 0.01) {
+      const w = p.x1 - p.x0, l = p.z1 - p.z0, low = p.y - 0.285; if (Math.min(w, l) < 1.6) continue; const nx = Math.max(1, Math.round(w / 2.3)), nz = Math.max(1, Math.round(l / 2.3)), a = w / nx, b = l / nz, cx = (p.x0 + p.x1) / 2, cz = (p.z0 + p.z1) / 2;
+      kit(cx, cz, (k) => {
+        for (let i = 0; i <= nx; i++) k.box(0.2, 0.16, l, p.x0 + i * a, low - 0.06, cz, L.post); for (let j = 0; j <= nz; j++) k.box(w, 0.13, 0.2, cx, low - 0.05, p.z0 + j * b, L.post);
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = p.x0 + (i + 0.5) * a, z = p.z0 + (j + 0.5) * b; k.box(a - 0.5, 0.03, b - 0.5, x, low - 0.01, z, L.carpet[(i + j) % 2 ? 2 : 1]).box(a - 0.72, 0.03, b - 0.72, x, low - 0.025, z, L.carpet[0]); if ((i + j) % 2 === 0) k.cyl(0.26, 0.2, 0.09, x, low - 0.07, z, "#FFCB52", "brass", 14).cyl(0.18, 0.18, 0.06, x, low - 0.1, z, "#FFF1C4", "glow", 14); }
+      });
+    }
+  }
+  /** Every table is an island: a round carpet, a lamp above the place where one plays, and its light on the floor. */
+  private islands(kit: (x: number, z: number, f: (k: Kit) => void) => void, y: number) {
+    const L = LOOKS_OF[this.deck], c = L.carpet, spots: [number, number, number, number][] = [];
+    for (const t of this.level.tables) if (t.deck === this.deck) {
+      const [hx, hz, dz] = TABLE_SOLID[t.game], r = Math.max(hx, hz) + 1.05, z = t.z + dz, roof = this.level.platforms.some((p) => p.y - t.y > 2 && p.y - t.y < 6 && t.x > p.x0 && t.x < p.x1 && t.z + 1 > p.z0 && t.z + 1 < p.z1), top = roof ? GALLERY - 0.35 : 7.4;
+      kit(t.x, t.z, (k) => {
+        const flat = (from: number, to: number, color: string) => k.add(new THREE.RingGeometry(from, to, 40), color, t.x, t.y + 0.016, z, "matte", -Math.PI / 2); // side by side, not on top of each other: nobody sinks in
+        flat(0, r - 0.5, c[0]); flat(r - 0.5, r - 0.42, c[3]); flat(r - 0.42, r - 0.12, c[this.deck === 1 ? 0 : 1]); flat(r - 0.12, r, c[2]);
+        for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; k.box(0.17, 0.012, 0.17, t.x + Math.sin(a) * (r - 0.27), t.y + 0.013, z + Math.cos(a) * (r - 0.27), c[2], "matte", 0, a + Math.PI / 4); }
+        const h = 3.3; k.to(t.x, t.y, t.z + 1.05); k.cyl(0.018, 0.018, top - h - 0.2, 0, (top + h + 0.2) / 2, 0, "#27323C", "matte", 5).cyl(0.1, 0.5, 0.32, 0, h + 0.14, 0, L.trim, "matte", 20).ring(0.5, 0.03, 0, h - 0.02, 0, "#FFCB52", "brass").cyl(0.42, 0.42, 0.03, 0, h - 0.01, 0, "#FFF1C4", "glow", 18).ball(0.09, 0, h + 0.34, 0, "#FFCB52", "brass"); k.to();
+      });
+      spots.push([t.x, t.y, z + 0.35, r * 2.1]);
+    }
+    if (!spots.length) return;
+    const can = document.createElement("canvas"); can.width = can.height = 128; const g = can.getContext("2d")!, q = g.createRadialGradient(64, 64, 4, 64, 64, 64); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(0.55, "rgba(255,255,255,.42)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+    const tex = this.own(new THREE.CanvasTexture(can)), light = (color: string, opacity: number) => this.own(new THREE.MeshBasicMaterial({ map: tex, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
+    const pool = new THREE.InstancedMesh(this.own(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), light("#FFC27A", 0.34), spots.length), m = new THREE.Matrix4(); spots.forEach(([x, h, z, s], i) => pool.setMatrixAt(i, m.makeScale(s, 1, s).setPosition(x, h + 0.05, z))); pool.renderOrder = 2; pool.frustumCulled = false; this.own(pool); this.root.add(pool);
+    if (!this.rich) return;
+    // two searchlights wander over the floor; they are faster when somebody wins
+    const beam = this.own(new THREE.CylinderGeometry(0.12, 1.5, 9, 20, 1, true).translate(0, -4.5, 0)), rows = beam.getAttribute("position") as THREE.BufferAttribute, fade = new Float32Array(rows.count * 3); for (let i = 0; i < rows.count; i++) fade.fill(rows.getY(i) > -1 ? 0.55 : 0, i * 3, i * 3 + 3); beam.setAttribute("color", new THREE.BufferAttribute(fade, 3));
+    for (const s of [-1, 1]) { const b = new THREE.Mesh(beam, this.own(new THREE.MeshBasicMaterial({ color: s < 0 ? L.neon : L.neon2, vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, fog: false }))); b.position.set(s * 7, y + 8.6, 1); b.renderOrder = 6; this.root.add(b); let way = s * 2; this.movers.push((_t, dt) => { way += dt * (0.35 + HALL_U.uWin.value * 2.5); b.rotation.set(Math.sin(way) * 0.42, 0, Math.cos(way * 0.8) * 0.42); }); }
   }
   /** What hangs across the hall: lanterns, flags, chains of light. High enough to be in nobody's way. */
   private garlands(kit: (x: number, z: number, f: (k: Kit) => void) => void, y: number, bulbs: [number, number, number][]) {

@@ -4,6 +4,57 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.298.0 – 2026-12-30
+
+### Neu
+- ABSAUFEN!: Die Hafenstadt ist um die Hälfte länger. Hinter der Nordstraße liegt ein Rummelplatz mit Riesenrad, Karussell und Freiem Fall, alles zum Mitfahren.
+- ABSAUFEN!: Eine Seilbahn fährt vom Kai über die Dächer bis zum Rummel und zurück.
+- ABSAUFEN!: Drei neue Läden zum Hineingehen: Kino mit Saal, Süßwaren und Buchladen, alle mit eigener Arbeit am Brett. Dazu vier neue Häuserblocks und mehr Leute auf der Straße.
+
+### Verbessert
+- ABSAUFEN!: Jeder Casinotisch hat eine Hängelampe, einen Lichtkreis und einen runden Teppich und ist so schon von Weitem zu sehen.
+- ABSAUFEN!: Die Emporen haben Kassettendecken mit Lampen statt kahler Flächen, bunte Scheinwerfer wandern durch die Hallen und werden bei Gewinnen schneller.
+- ABSAUFEN!: In jeder Halle sind mehr Gäste unterwegs.
+
+### Behoben
+- ABSAUFEN!: Bälle, Würfel, Helme und Kisten sinken nicht mehr in den Boden ein, auch nicht beim Rollen.
+- ABSAUFEN!: Geworfene Dinge bleiben nicht mehr in Theken, Wänden und Treppen stecken und lassen sich nicht mehr durch Wände halten.
+
+## 3.297.0 – 2026-12-30
+
+### Verbessert
+- JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC.
+- Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen.
+- Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).
+- „Erinnere mich in 10 Minuten an die Pizza“ stellt einen Timer und sagt am Ende, woran er erinnert. „Übersetze: …“ geht ohne Angabe der Sprache.
+- „Was soll ich heute spielen?“ schlägt ein Spiel aus deiner Bibliothek vor.
+- JARVIS → KI & Einstellungen ist übersichtlich: aufklappbare Bereiche statt einer sehr langen Seite (am Handy weniger als ein Drittel so lang), jeder Anbieter eine Zeile.
+
+### Behoben
+- Ist keine KI erreichbar, zeigt JARVIS keine Wikipedia-Funde mehr, die nichts mit der Frage zu tun haben, und wartet kürzer.
+
+## 3.296.0 – 2026-12-30
+
+### Verbessert
+- ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall.
+- ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte.
+- ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt.
+
+## 3.295.1 – 2026-12-30
+
+### Behoben
+- Startseite auf Handy und Tablet: Die leere Fläche unter „Zuletzt verwendet“ ist weg.
+
+## 3.295.0 – 2026-12-30
+
+### Verbessert
+- Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger.
+- Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel.
+- Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.
+- Bibliothek auf dem Handy: Suche und Ansicht teilen sich eine Zeile.
+- Startseite: keine große Lücke mehr zwischen den Bereichen.
+- Seiten laden mit gut einem Drittel weniger Dateien. Auf schnellen Leitungen ändert das wenig, auf langsamen hilft es.
+
 ## 3.294.0 – 2026-12-30
 
 ### Neu

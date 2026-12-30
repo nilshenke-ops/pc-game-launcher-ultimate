@@ -60,7 +60,8 @@ export default defineConfig({
     rollupOptions: {
       // The hosted demo is one script file (simpler to publish); the real app splits pages into chunks.
       output: demo ? { inlineDynamicImports: true, entryFileNames: "assets/app.js", assetFileNames: "assets/[name][extname]" } : {
-        manualChunks: { react: ["react", "react-dom", "react-dom/client", "scheduler", "react-router-dom"] },
+        // The icons go into one file: shared ones would otherwise become a file each (a page loaded about 50 of them, 300 bytes apiece).
+        manualChunks: (id: string) => (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id) ? "react" : /node_modules\/lucide-react\/dist\/esm\/icons\//.test(id) ? "icons" : undefined),
         chunkFileNames: (c: { moduleIds: string[] }) => (c.moduleIds.some((id) => id.includes("/src/absaufen/")) ? "assets/absaufen-[hash].js" : c.moduleIds.some((id) => id.includes("/src/games/nullpegel/")) ? "assets/nullpegel-[hash].js" : c.moduleIds.some((id) => id.includes("/src/games/hoehenrausch/")) ? "assets/hoehenrausch-[hash].js" : c.moduleIds.some((id) => id.includes("/src/games/gezeitenwerk/")) ? "assets/gezeitenwerk-[hash].js" : "assets/[name]-[hash].js"),
         assetFileNames: (a: { originalFileNames?: string[]; names?: string[] }) => ((a.originalFileNames ?? []).some((n) => n.includes("absaufen")) || (a.names ?? []).some((n) => n.includes("absaufen")) ? "assets/absaufen-[name]-[hash][extname]" : (a.originalFileNames ?? []).some((n) => n.includes("games/nullpegel/")) || (a.names ?? []).some((n) => n.startsWith("Nullpegel")) ? "assets/nullpegel-[name]-[hash][extname]" : (a.originalFileNames ?? []).some((n) => n.includes("games/hoehenrausch/")) || (a.names ?? []).some((n) => n.startsWith("Hoehenrausch") || n.startsWith("barlow")) ? "assets/hoehenrausch-[name]-[hash][extname]" : "assets/[name]-[hash][extname]"),
       },

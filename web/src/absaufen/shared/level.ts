@@ -1,5 +1,6 @@
 // What a place looks like for client and server: floors, walls, tables, things. The halls of the ship are drawn in halls.ts,
 // the lobby and the floating harbour between the rounds stand here.
+import { CAROUSEL } from "./rides";
 import { WRECK } from "./wreck";
 import { BED, BEDS, CITY, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, SOLIDS } from "./city";
 import { GAME_INFO, MAX_COPIES, SECTION_GAMES, type ChoreId, type GameClass, type GameId } from "./balance";
@@ -40,6 +41,7 @@ export interface Level {
   spots?: { deck: number; x: number; y: number; z: number }[];
   /** the beds of the town, in the order of BEDS */ beds?: Box[]; mattresses?: Platform[];
   /** the wreck course in front of the quay: what has given way there, and how fast it moves */ wreck?: { fell: Record<string, number>; bridge: number; tempo: number };
+  /** the rides of the town are running */ rides?: boolean;
   /** how many halls are open */
   halls: number;
   /** the part of the walls that is drawn as a railing */
@@ -267,6 +269,7 @@ export function harbourLevel(section = 0): Level {
   // beds: the ones nobody needs are switched off (see makeBeds)
   const beds = BEDS.map((q) => wall(q.x - BED.half, q.x + BED.half, q.z - BED.long, q.z + BED.long, BED.y)); walls.push(...beds);
   const mattresses: Platform[] = beds.map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, y: b.y1 })); platforms.push(...mattresses);
+  for (const [a, b] of [[4.6, 1.9], [1.9, 4.6], [3.3, 3.3]]) platforms.push({ x0: CAROUSEL.x - a, x1: CAROUSEL.x + a, z0: CAROUSEL.z - b, z1: CAROUSEL.z + b, y: CAROUSEL.y });
   for (const [x, z, y] of ROOFWAY.steps) { platforms.push({ x0: x - 0.65, x1: x + 0.65, z0: z - 0.65, z1: z + 0.65, y }); walls.push(wall(x - 0.65, x + 0.65, z - 0.65, z + 0.65, y - 0.05)); }
   platforms.push({ ...ROOFWAY.from, y: 3.2 }, ...ROOFWAY.planks.map(([x0, x1]) => ({ x0, x1, z0: -9.8, z1: -8.8, y: 3.2 })));
   const d = (model: string, x: number, z: number, rot = 0, y = 0): Decor => ({ model, x, y, z, rot });
@@ -278,6 +281,7 @@ export function harbourLevel(section = 0): Level {
       { x0: HARBOUR.cans.x - 0.7, x1: HARBOUR.cans.x + 0.1, z0: HARBOUR.cans.z - 1.1, z1: HARBOUR.cans.z + 1.1, y: 1.09 },
       ...platforms,
     ],
+    rides: true, push: [{ x0: CAROUSEL.x - CAROUSEL.r, x1: CAROUSEL.x + CAROUSEL.r, z0: CAROUSEL.z - CAROUSEL.r, z1: CAROUSEL.z + CAROUSEL.r, y: CAROUSEL.y, vx: 0, vz: 0, spin: CAROUSEL.spin }],
     wreck: { fell: {}, bridge: 0, tempo: WRECK.tempo[section] ?? 1 },
     ramps: [{ ...WRECK.slide, axis: "z", slide: true }, { x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2, slide: true }], walls,
     tables: [], chores: [], zones: [], halls: 1, modules: [{ id: "harbour", floor: "floor_harbour", deck: 0, x: 0, y: 0 }],

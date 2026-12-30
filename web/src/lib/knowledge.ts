@@ -21,7 +21,7 @@ export function parse(docs: { source: string; markdown: string }[]): Section[] {
 const STOP = new Set(["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "und", "oder", "ich", "du", "mein", "meine", "meinen", "mir", "mich",
   "ist", "sind", "wie", "was", "wo", "wann", "warum", "kann", "kannst", "geht", "mit", "von", "für", "fur", "auf", "im", "in", "an", "am", "zu", "zum", "zur",
   "es", "man", "bitte", "nicht", "auch", "noch", "mal", "dann", "the", "a", "how", "do", "i", "is", "my", "to", "what", "can", "of", "and", "where", "why"]);
-const WEAK = new Set(["einstell", "einricht", "einschalt", "mach", "funktionier", "geht", "brauch", "find"]);
+const WEAK = new Set(["einstell", "einricht", "einschalt", "mach", "funktionier", "geht", "brauch", "find", "leg", "seh", "aender"]);
 
 export function fold(text: string) {
   return text.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -65,4 +65,36 @@ export function search(sections: Section[], query: string, max = 3): { section: 
     if (score > 0) scored.push({ section: s, score });
   }
   return scored.sort((a, b) => b.score - a.score).slice(0, max);
+}
+
+// How often each word occurs in the help (per list of sections) – words found everywhere ("spiel") say little, rare or unknown ones ("Skyrim") a lot.
+const frequency = new WeakMap<Section[], Map<string, number>>();
+function wordCounts(sections: Section[]) {
+  let m = frequency.get(sections);
+  if (!m) {
+    m = new Map();
+    for (const s of sections) for (const w of new Set(tokens(`${s.title} ${s.keywords} ${s.body}`))) m.set(w, (m.get(w) ?? 0) + 1);
+    frequency.set(sections, m);
+  }
+  return m;
+}
+
+/** Below this a section is not about the question – JARVIS then looks it up or asks the AI instead of pasting it. */
+export const RELEVANT = 0.42;
+
+/**
+ * 0…1: how much of what the question is about does this section deal with? The title and keywords count fully, a mention in the text a little.
+ * Same rule as KnowledgeBase.Relevance on the PC.
+ */
+export function relevance(sections: Section[], s: Section, query: string): number {
+  const counts = wordCounts(sections), title = new Set(tokens(`${s.title} ${s.keywords}`)), body = new Set(tokens(s.body));
+  let sum = 0, hit = 0;
+  for (const w of new Set(tokens(query))) {
+    const weight = (WEAK.has(w) ? 0.3 : 1) * Math.log((sections.length + 1) / ((counts.get(w) ?? 0) + 0.5));
+    sum += weight;
+    if (title.has(w)) hit += weight;
+    else if ([...title].some((k) => k.length >= 4 && w.length >= 4 && (k.startsWith(w) || w.startsWith(k)))) hit += weight * 0.7;
+    else if (body.has(w)) hit += weight * 0.25;
+  }
+  return sum > 0 ? hit / sum : 0;
 }

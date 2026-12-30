@@ -2,6 +2,7 @@
 // Wikipedia (German and English, full-text search) and DuckDuckGo's instant answers – no key, no account – and hands the passages to the
 // AI as DATA. So it answers from real text with named sources instead of from memory. Only the question's search words are sent.
 
+import { asksToCreate } from "./web-lookup";
 import { WIKIPEDIA } from "./knowledge-sources";
 import { moreSources, wiki, type Passage } from "./more-sources";
 import { intent, matches, terms } from "./retrieve";
@@ -24,6 +25,7 @@ export function worthGrounding(q: string): boolean {
   if (/^(starte|öffne|oeffne|stopp|mach|schalte|zeige|zeig|erstelle|lösche|speichere)\b/i.test(s)) return false;
   if (/^(hallo|hi|hey|moin|servus|danke\w*|vielen dank|ok(ay)?|super|cool|tsch[üu]ss|guten (morgen|tag|abend)|gute nacht|wie geht'?s?|wer bist du|was kannst du)\b/i.test(s) || /^[\d\s+\-*/x().,=?%]+$/.test(s)) return false;   // small talk, sums
   if (/\b(jarvis|launcher|mein pc|meinen pc|meine einstellungen|diese app|die app|deck|soundboard|savegame|tresor)\b/i.test(s)) return false;
+  if (asksToCreate(s)) return false;   // to be written or recommended: no encyclopedia has that
   return searchWords(s).length >= 3;
 }
 

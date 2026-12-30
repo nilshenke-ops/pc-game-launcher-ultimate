@@ -95,3 +95,18 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 | Vom Floß gefallen bei schlechter Leitung | Server und Browser bewegten die Figur beide | der Server wartet dort 1,5 Sekunden |
 
 **Geprüft:** Ein Prüfläufer schafft jeden Sprung mit der echten Spielphysik in allen vier Abschnitten (`tests/wreck.test.ts`). Server: `tests/wreckroom.test.ts`. Zwei Personen im Browser, auch mit schlechter Leitung: `e2e-absaufen/wreck.spec.ts`.
+
+## 9. Nachtrag: Figuren (3.296.0)
+- `client/engine/avatar.ts`: vier neue Gelenke (Ellenbogen, Knie) mit weichen Ärmeln und Hosenbeinen, Beine aus der Fußstellung berechnet, Federn für Landung und Absprung, Neigung in Kurven und beim Bremsen, Gang auch rückwärts und seitwärts, alle Gesten angepasst.
+- `client/engine/materials.ts`: Gewebe, Nähte und Kantenlicht auf Stoff.
+- `client/engine/town.ts`, `quarter.ts`: Stadtbewohner mit bewegten Armen und Beinen.
+- Geprüft in `e2e-absaufen/figures.spec.ts`: Füße bleiben am Boden, Knie geben beim Landen nach, jede Geste bleibt heil.
+
+## 10. Nachtrag: Rummelplatz, Seilbahn und Casinohallen (3.298.0)
+- `shared/rides.ts`: Riesenrad (8 Kabinen), Freier Fall und Seilbahn (2 Kabinen auf eigenen Seilen) hängen nur an der Uhr des Servers, das Mitfahren nutzt `ride/at` wie der Wrackweg. Das Karussell ist eine Drehscheibe wie in den Hallen.
+- `shared/city.ts`: Stadtgrenze im Norden von -50 auf -86, drei Läden, vier Blocks, sechs Fundstellen, vier Spazierwege. `client/engine/fair.ts` zeichnet den Rummel.
+- `client/engine/hall.ts`: Kassettendecken unter den Emporen, Teppich, Lampe und Lichtkreis je Tisch, zwei Scheinwerfer (nur gute Grafik). `GUESTS.min` 14 statt 10. Quoten und Einsätze sind unverändert.
+- Gewicht: Rückseiten am Stadtrand und Unterseiten der Platten werden nicht mehr gezeichnet, die Fernfassung bleibt unter 300.000 Dreiecken (`tests/weight.test.ts`).
+- Beim Bauen gefunden: Beide Seilbahnkabinen hatten zuerst dasselbe Seil und nahmen sich in der Mitte die Fahrgäste ab (`tests/rides.test.ts`).
+- Geprüft in `tests/rides.test.ts` und zu zweit im Browser in `e2e-absaufen/fair.spec.ts`.
+- **Lose Dinge:** Ball (10 cm) und Kiste (17 cm) lagen zu tief, Rundes drehte sich um den untersten Punkt und tauchte beim Rollen ein. Jetzt setzt `layDown` in `client/engine/things.ts` den tiefsten Punkt auf den Boden. `server/things.ts`: echte Größe an Wänden, Oberseiten tragen, Steckengebliebenes rutscht heraus, Fahrgeschäfte und Drehscheiben nehmen Dinge mit. Geprüft in `tests/things.test.ts` mit wilden Würfen in allen Hallen und in der Stadt.

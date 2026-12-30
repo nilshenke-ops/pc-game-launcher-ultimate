@@ -120,7 +120,7 @@ button.rc { cursor: pointer; }
 .ld-wrap { display: grid; grid-template-columns: auto minmax(220px, 1fr); gap: 18px; align-items: start; }
 .ld-board { --bs: min(640px, calc(100vw - 560px), calc(100svh - 230px)); position: relative; width: max(300px, var(--bs)); aspect-ratio: 1; display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr); border-radius: 16px; overflow: hidden;
   border: 8px solid var(--bg); box-shadow: 0 0 0 2px rgba(255,255,255,.12), 0 24px 50px -24px rgba(0,0,0,.9); background: var(--bg); }
-.ld-cell { display: flex; align-items: flex-start; justify-content: flex-start; padding: 3px 4px; font-size: clamp(.55rem, 1.1vw, .78rem); font-weight: 800; color: rgba(0,0,0,.45); background: var(--a); }
+.ld-cell { display: flex; align-items: flex-start; justify-content: flex-start; padding: 3px 4px; font-size: clamp(.55rem, 1.1vw, .78rem); font-weight: 800; color: rgba(0,0,0,.72); background: var(--a); }
 .ld-cell.b { background: var(--b); }
 .ld-cell.goal { justify-content: center; align-items: center; font-size: clamp(1rem, 2.6vw, 1.8rem); background: linear-gradient(135deg, #fde047, #f59e0b); }
 .ld-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }

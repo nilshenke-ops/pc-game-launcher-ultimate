@@ -9,7 +9,7 @@ import type { LiftState } from "./level";
 import type { FeatId, QuestState } from "./quests";
 
 /** Goes up with every change that old and new pages could not play together. */
-export const PROTOCOL = 6;
+export const PROTOCOL = 7;
 /** Longest sealed trip a server accepts */
 export const SAVE_MAX = 80_000;
 

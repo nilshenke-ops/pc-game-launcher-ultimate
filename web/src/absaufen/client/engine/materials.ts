@@ -86,7 +86,16 @@ function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern
     let f = s.fragmentShader.replace("#include <common>", `#include <common>\n${HEAD_F}`)
       .replace("#include <color_fragment>", /* glsl */ `
         float isTint = vMat.z; vec3 base = vCol; float contact = 1.0;
-        if (isTint > 0.5) { base *= mix(uTint, mix(uTint * 0.45, vec3(0.93, 0.83, 0.62), 0.55), pattern(vOP, uPattern)); }
+        if (isTint > 0.5) { base *= mix(uTint, mix(uTint * 0.45, vec3(0.93, 0.83, 0.62), 0.55), pattern(vOP, uPattern));
+#if SAFE == 0
+          // cloth: a fine weave that melts away before it could flicker, seams with stitches, darker where sleeves and trousers go into the suit
+          vec2 th = vec2(atan(vOP.x, vOP.z) * 0.25 + vOP.x, vOP.y) * 260.0; float fine = 1.0 - smoothstep(0.25, 1.1, max(fwidth(th.x), fwidth(th.y)));
+          base *= 1.0 + fine * 0.13 * sin(th.x) * sin(th.y);
+          float seam = abs(vOP.z) - 0.0035, near = 1.0 - smoothstep(0.002, 0.012, fwidth(vOP.y)); if (abs(vOP.x) > 0.05 && vOP.y > 0.24 && vOP.y < 1.04) { base *= 1.0 - 0.34 * near * smoothstep(0.004, 0.0, seam); base *= 1.0 - 0.22 * near * step(0.5, fract(vOP.y * 46.0)) * smoothstep(0.0035, 0.0, abs(abs(vOP.z) - 0.013)); }
+          base *= 1.0 - 0.3 * smoothstep(0.42, 0.55, vOP.y) * (1.0 - smoothstep(0.555, 0.6, vOP.y));
+          base *= 0.97 + 0.06 * sin(vOP.y * 23.0 + sin(vOP.x * 17.0) * 2.0) * sin(vOP.z * 19.0 + vOP.x * 13.0);
+#endif
+        }
 #if LAMPS == 1
         float level = step(uGallery - 0.3, vWP.y - uFloor), floorY = uFloor + level * uGallery;
         if (vUp > 0.8 && vWP.y - floorY < 0.08) {
@@ -102,7 +111,8 @@ function patch(m: THREE.Material, own: { uTint: { value: THREE.Color }; uPattern
         float alarm = uAlarm * (0.55 + 0.45 * sin(uTime * 5.0));
         vec3 lamp = mix(vLamp, vec3(vLamp.r * 1.5, vLamp.g * 0.35, vLamp.b * 0.3), min(1.0, alarm * 1.2)) * uLamp;
         if (isPort) { diffuseColor.rgb = vec3(0.0); totalEmissiveRadiance = porthole(vWP) * 1.5; }
-        else totalEmissiveRadiance += base * (isGlow * (0.35 + 1.5 * uGlow) + lamp) + uFlash * vec3(0.95, 0.35, 0.22);`)
+        else totalEmissiveRadiance += base * (isGlow * (0.35 + 1.5 * uGlow) + lamp) + uFlash * vec3(0.95, 0.35, 0.22);
+        if (isTint > 0.5) totalEmissiveRadiance += (base * 0.7 + 0.05) * pow(1.0 - clamp(dot(normalize(vViewPosition), normalize(vNormal)), 0.0, 1.0), 3.0) * 0.26; // cloth catches the light at its edge`)
       .replace("#include <opaque_fragment>", /* glsl */ `
         float under = smoothstep(0.03, -0.05, vWP.y - uWater);
         if (under > 0.0 && uWater > -1.0) {
