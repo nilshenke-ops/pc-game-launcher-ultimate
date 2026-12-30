@@ -216,7 +216,7 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
     onWall(k, h, "left", (len) => { k.box(len - 0.6, 2.2, 0.06, 0, 1.75, 0.04, INK).box(len - 0.9, 1.9, 0.04, 0, 1.75, 0.08, "#CFE8F5", "glow").box(1.6, 0.5, 0.03, -0.4, 1.35, 0.11, "#2E7F95").ball(0.34, 0.9, 2.1, 0.1, GOLD, "glow", 1, 1, 0.2); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.cyl(0.09, 0.11, 2.6, s * (len / 2 - 0.18 - i * 0.05), 1.4, 0.16 + i * 0.05, i % 2 ? "#8E2A36" : "#B23A48", "matte", 8); });
     for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = h.x0 + 2.6 + r * 1.15, z = h.z0 + 1.2 + i * 0.95; k.soft(0.6, 0.2, 0.66, x, 0.42, z, "#B23A48", 0.05).soft(0.16, 0.8, 0.66, x + 0.3, 0.72, z, "#8E2A36", 0.05).box(0.5, 0.3, 0.08, x, 0.2, z, INK); }
     onWall(k, h, "right", (len) => { for (let i = 0; i < 4; i++) k.box(0.9, 1.3, 0.05, -len / 2 + 0.8 + i * 1.2, 1.9, 0.04, GOLD, "brass").box(0.78, 1.16, 0.04, -len / 2 + 0.8 + i * 1.2, 1.9, 0.07, [SEA, CORAL, "#8C5BB5", "#3D6FB5"][i]).ball(0.2, -len / 2 + 0.8 + i * 1.2, 2.05, 0.09, [GOLD, W, LIGHT, CORAL][i], "matte", 1, 1, 0.3).box(0.5, 0.07, 0.02, -len / 2 + 0.8 + i * 1.2, 1.5, 0.1, W); });
-    k.box(2.2, 0.02, h.z1 - h.z0 - 0.8, (h.x0 + h.x1) / 2, 0.058, (h.z0 + h.z1) / 2, "#B23A48");
+    k.box(3.04, 0.03, h.z1 - h.z0 - 0.8, (h.x0 + h.x1) / 2, 0.06, (h.z0 + h.z1) / 2, "#B23A48");
   },
   candy(k, h) { // jars, lollies as big as wheels, a fountain of chocolate
     counter(k, h, "#E79BB4"); const c = [CORAL, "#F4A0C0", GOLD, SEA, "#8C7BE0", W, "#7FB24A"];

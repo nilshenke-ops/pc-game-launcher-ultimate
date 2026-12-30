@@ -3,7 +3,7 @@
 import { CAROUSEL } from "./rides";
 import { WRECK } from "./wreck";
 import { BED, BEDS, CITY, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, SOLIDS } from "./city";
-import { GAME_INFO, MAX_COPIES, SECTION_GAMES, type ChoreId, type GameClass, type GameId } from "./balance";
+import { GAME_INFO, SECTION_GAMES, TWICE, type ChoreId, type GameClass, type GameId } from "./balance";
 
 export const HALL_STEP = 14;   // one hall every so many metres; only the one you are in is ever drawn
 export const HALLS = 4;
@@ -104,17 +104,15 @@ export function setGates(level: Level, lift: LiftState | undefined, secretOpen: 
   if (level.secret) level.secret.panel.off = secretOpen;
 }
 
-/** The tables of one hall: every class of table it can offer, then more copies of them. "Alle Mann!" only stands in the newest hall. */
+/** The tables of one hall: some of every class and as many different ones as possible. "Alle Mann!" only stands in the newest hall. */
 export function drawTables(rnd: () => number, hall: number, count: number, newest: boolean): GameId[] {
   const pool = shuffled(SECTION_GAMES[hall], rnd), kinds: GameId[] = [], want: GameClass[] = ["simple", "simple", "shared", "shared", "risky", "risky"];
   const has = (c: GameClass) => kinds.filter((g) => GAME_INFO[g].is.includes(c)).length;
+  if (newest && rnd() < 0.75) kinds.push("allin"); if (rnd() < 0.6 || pool.length + kinds.length < count) kinds.push("dice");
   for (const c of want) if (kinds.length < count && has(c) < 2) { const g = pool.find((x) => !kinds.includes(x) && GAME_INFO[x].is.includes(c)); if (g) kinds.push(g); }
-  for (const g of pool) if (kinds.length < Math.min(8, count - 1) && !kinds.includes(g)) kinds.push(g);
-  if (rnd() < 0.6 && kinds.length < count) kinds.push("dice");
-  const out = kinds.slice();
-  if (newest && out.length < count && rnd() < 0.75) out.push("allin");
-  for (let i = 0, twice = shuffled(kinds, rnd); out.length < count; i = (i + 1) % twice.length) if (out.filter((g) => g === twice[i]).length < MAX_COPIES) out.push(twice[i]);
-  return out;
+  for (const g of pool) if (kinds.length < count && !kinds.includes(g)) kinds.push(g);
+  const twice = [...TWICE.filter((g) => kinds.includes(g)), ...shuffled(kinds.filter((g) => !TWICE.includes(g) && g !== "allin"), rnd)];
+  return [...kinds, ...twice.slice(0, count - kinds.length)];
 }
 
 // Solid footprints (half width, half depth); anything missing here can be walked through.

@@ -160,12 +160,15 @@ export const GAME_INFO: Record<GameId, { is: GameClass[]; limit: number; high?: 
   baccarat: { is: ["simple", "shared"], limit: 1 }, dice: { is: ["simple", "shared"], limit: 1 }, allin: { is: ["shared"], limit: 1, high: true },
 };
 export const SECTION_GAMES: GameId[][] = [
-  ["blackjack", "slots", "roulette", "helm", "crabs", "craps"],
-  ["boiler", "cannon", "depth", "crossing", "plinko", "keno"],
-  ["poker", "mines", "tower", "helm", "craps", "depth", "crossing", "chests"],
+  ["blackjack", "slots", "roulette", "helm", "crabs", "craps", "chests", "keno"],
+  ["boiler", "cannon", "depth", "crossing", "plinko", "keno", "slots", "helm", "mines"],
+  ["poker", "mines", "tower", "helm", "craps", "depth", "crossing", "chests", "roulette", "blackjack"],
   ["baccarat", "roulette", "blackjack", "tower", "mines", "keno", "plinko", "boiler", "cannon", "crabs", "crossing", "craps"],
 ];
-export const MAX_COPIES = 3;
+/** When a hall has more places than kinds, these come twice: rows of machines and card tables, as in any casino. */
+export const TWICE: readonly GameId[] = ["slots", "blackjack", "roulette"];
+/** Games one thinks about: one or two of them always stand up on the gallery, away from the loud machines. */
+export const QUIET: readonly GameId[] = ["blackjack", "poker", "baccarat", "mines", "chests", "keno", "depth"];
 /** The newest hall takes the highest stakes; the further below, the quieter and cheaper it gets. */
 export const HALL_LIMIT = [1, 0.7, 0.5, 0.4];
 export const tableLimit = (bill: number, game: GameId, difficulty = 1, players = 3, below = 0) => Math.max(MIN_BET, nice(easeOf(bill, difficulty, players, "limit") * LIMIT_SHARE * GAME_INFO[game].limit * HALL_LIMIT[below]));
