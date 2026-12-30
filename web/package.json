@@ -20,7 +20,8 @@
     "test:absaufen": "playwright test -c playwright.absaufen.config.ts",
     "level:hoehenrausch": "esbuild src/games/hoehenrausch/sim/build.ts --bundle --platform=node --format=esm --outfile=dist-server/hr-level.mjs --log-level=warning && node dist-server/hr-level.mjs public/hoehenrausch",
     "build:hoehenrausch-server": "esbuild src/games/hoehenrausch/server/worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --minify --legal-comments=none --outfile=../cloud-account-worker/src/hoehenrausch.js",
-    "hoehenrausch:server": "esbuild src/games/hoehenrausch/server/node.ts --bundle --format=esm --platform=node --packages=external --outfile=dist-server/hoehenrausch-server.mjs && node dist-server/hoehenrausch-server.mjs"
+    "hoehenrausch:server": "esbuild src/games/hoehenrausch/server/node.ts --bundle --format=esm --platform=node --packages=external --outfile=dist-server/hoehenrausch-server.mjs && node dist-server/hoehenrausch-server.mjs",
+    "test:hoehenrausch": "playwright test -c playwright.hoehenrausch.config.ts"
   },
   "dependencies": {
     "@mintplex-labs/piper-tts-web": "^1.0.5",

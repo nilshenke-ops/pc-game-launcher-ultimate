@@ -6,6 +6,7 @@ import { matchGame } from "../lib/mg-hub";
 import absaufenClip from "./absaufen-clip.mp4";
 import absaufen from "./absaufen-cover.webp";
 import gezeitenwerk from "./gezeitenwerk-cover.webp";
+import hoehenrausch from "./hoehenrausch-cover.webp";
 import nullpegel from "./nullpegel-cover.webp";
 import "./own-browser-game.css";
 
@@ -26,6 +27,9 @@ function Cover({ g }: { g: Game }) {
 /** The big games at the top of "Meine Spiele": part of this website, so they need neither the PC program nor a download. */
 export function OwnBrowserGame({ search }: { search: string }) {
   const games: Game[] = [
+    { id: "hoehenrausch", name: "Höhenrausch", cover: hoehenrausch, words: "höhenrausch hoehenrausch klettern only up chained together kette parkour springen berg mond 3d koop online browser",
+      text: t("Acht Welten übereinander, von der Nebelküste bis zum Mond. Springen, hochziehen, Abkürzungen finden: allein oder online zu viert, auf Wunsch aneinandergekettet."),
+      hint: t("Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus oder Controller, auf Handy und iPad mit Touch-Knöpfen.") },
     { id: "absaufen", name: "ABSAUFEN!", cover: absaufen, clip: absaufenClip, words: "absaufen koop coop 3d kasino casino dampfer taucher schiff browser",
       text: t("Ein Kasinodampfer sinkt, und ihr teilt euch eine Kasse. 3D-Koop für 1 bis 6 Leute mit 19 verrückten Tischen."),
       hint: t("Läuft direkt im Browser. Am besten am Computer mit Tastatur und Maus. Auf Handy und iPad im Querformat, mit den Fingern oder einem Controller.") },

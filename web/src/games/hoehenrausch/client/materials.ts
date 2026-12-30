@@ -38,6 +38,8 @@ const SPECIAL: Record<string, Surf> = {
   ICE: { tex: "ice", kind: "ice", rough: .5, top: "snow", topTint: "ffffff", topAmt: .5 }, CRYSTAL: { tex: "crystal", kind: "crystal", rough: .7, bump: .5 }, WHALE: { tex: "moon", tint: "28406a", kind: "whale", scale: 7, bump: .5, rough: .55 }, JELLY: { tex: "cream", tint: "ff3d5a", kind: "jelly", rough: .3 },
   SOLAR: { tex: "steel", tint: "1b2c6a", kind: "solar", metal: .6, rough: .6 }, LIGHTGLASS: { tex: "paint", tint: "ffe9b0", kind: "glass" }, ASHLAVA: { tex: "basalt", tint: "c8bcb8", top: "ash", topAmt: .5, kind: "lavacrack" },
 };
+/** dark scans that need more light on their own */
+const GAIN: Record<string, number> = { moss: 1.9, bark: 1.45, planks: 1.35, wood: 1.5, rust: 1.35, metal: 1.4 };
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 export function surface(name: string, biome: number, q: Quality): THREE.MeshStandardMaterial {
   const ground = name === "BASE", k = (ground ? "BASE" + biome : name) + q; let m = mats.get(k); if (m) return m;
@@ -46,7 +48,7 @@ export function surface(name: string, biome: number, q: Quality): THREE.MeshStan
   m = build(f, q); m.name = k; mats.set(k, m); return m;
 }
 function build(f: Surf, q: Quality): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color("#" + (f.tint ?? "ffffff")), metalness: f.metal ?? 0, roughness: 1 }), kind = f.kind ?? "", low = q === "low";
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color("#" + (f.tint ?? "ffffff")), metalness: f.metal ?? 0, roughness: 1 }), gain = GAIN[f.tex], kind = f.kind ?? "", low = q === "low"; if (gain && !f.top) m.color.multiplyScalar(gain);
   if (kind === "jelly") { m.transparent = true; m.opacity = .86; } if (kind === "glass") { m.transparent = true; m.opacity = .35; m.side = THREE.DoubleSide; }
   const top = !!f.top && !low || f.top === "snow" || f.top === "cream", u: Record<string, THREE.IUniform> = { tA: { value: tex(f.tex, true) }, nA: { value: tex(f.tex, false) }, sA: { value: 1 / (f.scale ?? SCALE[f.tex] ?? 2) }, uR: { value: f.rough ?? 1 }, uB: { value: f.bump ?? 1 } };
   if (top) Object.assign(u, { tB: { value: tex(f.top!, true) }, nB: { value: tex(f.top!, false) }, sB: { value: 1 / (f.topScale ?? SCALE[f.top!] ?? 2) }, cB: { value: new THREE.Color("#" + (f.topTint ?? "ffffff")) }, aB: { value: f.topAmt ?? .7 } });

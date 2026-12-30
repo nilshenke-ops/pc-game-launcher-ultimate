@@ -32,6 +32,7 @@ export const INVITE_GAMES: InviteSpec[] = [
   { id: "gravityrun", key: "pgl.mg.gr.mode", value: "online" },
   { id: "golf", key: "pgl.mg.golf.mode", value: "online" },
   { id: "flags", key: "pgl.mg.flags.mode", value: "duel" },
+  { id: "hoehenrausch" }, // opens or joins the round by itself
   { id: "nullpegel" }, // its lobby joins from the link
   { id: "gezeitenwerk" }, // opens its own window with the code
   { id: "blocks" },

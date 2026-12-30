@@ -124,7 +124,7 @@ def b4():
     def cont(name, tint):
         o = [obj("i", box(L - .1, B - .1, H - .1, (0, 0, -H / 2)), f"rust|{tint}")]
         for s in (-1, 1): # corrugated sides
-            X = np.linspace(-L / 2 + .1, L / 2 - .1, 150); v = [(x, s * (B / 2 - .03) + s * c(x), z) for x in X for z in (-H + .12, -.12)]; o.append(obj("w", (np.array(v), [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1)[::s] for i in range(149)]), f"paint|{tint}", smooth=False))
+            X = np.linspace(-L / 2 + .1, L / 2 - .1, 150); v = [(x, s * (B / 2 - .03) + s * c(x), z) for x in X for z in (-H + .12, -.12)]; o.append(obj("w", (np.array(v), [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1)[::-s] for i in range(149)]), f"paint|{tint}", smooth=False))
         o += [obj("e", box(L if a == 0 else .14, B if a == 1 else .14, H if a == 2 else .14, tuple(np.array([(0, y, z) if a == 0 else (y, 0, z) if a == 1 else (y, z, 0)][0]) - [0, 0, H / 2])), f"paint|{tint}", .015) for a, y1, z1 in ((0, B, H), (1, L, H), (2, L, B)) for y in (-y1 / 2 + .07, y1 / 2 - .07) for z in (-z1 / 2 + .07, z1 / 2 - .07)]
         o += [obj("d", tube([(L / 2 + .03, y, -H + .15), (L / 2 + .03, y, -.15)], .025, 6), "steel|bbbbbb|1") for y in (-.8, -.35, .35, .8)] + [obj("t", box(L - .2, B - .2, .04, (0, 0, -.02)), f"corrugated|{tint}")]
         put(join(name, o), 12, obj("k", box(L, B, H, (0, 0, -H / 2)), "x"), aod=.8)

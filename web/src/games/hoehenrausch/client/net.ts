@@ -1,7 +1,7 @@
 // Line to the game server, with automatic reconnect and a shared clock.
 import { cloudApi } from "../../../lib/cloud-account";
 import { CODE_CHARS, PROTO, type ToClient, type ToServer } from "../sim/protocol";
-export const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(5)), (v) => CODE_CHARS[v % CODE_CHARS.length]).join("");
+export const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), (v) => CODE_CHARS[v % CODE_CHARS.length]).join("");
 const url = () => { const own = String(import.meta.env.VITE_HOEHENRAUSCH_SERVER ?? ""), b = own || (import.meta.env.DEV ? location.origin : cloudApi() ?? location.origin); return b.replace(/^http/, "ws").replace(/\/+$/, "") + "/api/hoehenrausch/ws"; };
 /** a name for this tab: brings the same figure back after a break */
 const dev = () => { try { let d = sessionStorage.getItem("hoehenrausch.dev"); if (!d) { d = crypto.randomUUID(); sessionStorage.setItem("hoehenrausch.dev", d); } return d; } catch { return ""; } };

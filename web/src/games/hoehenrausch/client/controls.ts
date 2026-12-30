@@ -16,7 +16,8 @@ export class Controls {
     on(document, "pointerlockchange", () => { const l = document.pointerLockElement === el; if (this.locked && !l && this.active) this.onPause(); this.locked = l; if (!l) this.down.clear(); });
   }
   lock() { try { const p = this.el.requestPointerLock?.() as unknown as Promise<void> | undefined; p?.catch?.(() => {}); } catch { /* touch devices */ } }
-  unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
+  /** gives the mouse free on purpose – that is no wish for a pause */
+  unlock() { this.locked = false; this.down.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
   private press(code: string) { this.down.add(code); for (const [a] of ACTS) if (this.keys[a] === code) { this.hit.add(a); if (a === "sprint") this.toggled = !this.toggled; } }
   tap(a: Act) { this.hit.add(a); this.device = "touch"; }
   is(a: Act): boolean { if (this.touch.has(a)) return true; if (a === "sprint" && this.set.sprintToggle && this.device === "keys") return this.toggled; return this.down.has(this.keys[a]) || this.pad.has(a); }

@@ -46,7 +46,7 @@ export function Rules({ set, change, online, locked }: { set: RunSet; change: (s
   </fieldset>;
 }
 export function Lobby({ code, who, me, host, set, change, go, leave }: { code: string; who: Who[]; me: number; host: number; set: RunSet; change: (s: RunSet) => void; go: () => void; leave: () => void }) {
-  const [ok, setOk] = useState(false), link = `${location.origin}${location.pathname}#/spiele/hoehenrausch?raum=${code}`, boss = me === host;
+  const [ok, setOk] = useState(false), link = `${location.origin}${location.pathname}#/spiele/hoehenrausch?room=${code}`, boss = me === host;
   return <div className="hr-page"><div className="hr-scroll"><div className="hr-code"><span>Rundencode</span><b>{code}</b><button type="button" className="hr-plain" onClick={() => { void navigator.clipboard?.writeText(link).then(() => { setOk(true); setTimeout(() => setOk(false), 1800); }); }}>{ok ? <Check size={18} /> : <Copy size={18} />}{ok ? "Kopiert" : "Link kopieren"}</button></div>
     <ul className="hr-crew">{[0, 1, 2, 3].map((i) => { const w = who[i]; return <li key={i} className={w ? "" : "empty"}>{w ? <><i style={{ background: cleanSkin(w.skin).top }} /><b>{w.name}{w.id === me && " (du)"}</b>{w.id === host && <Crown size={17} aria-label="leitet die Runde" />}</> : <span>Platz frei</span>}</li>; })}</ul>
     <Rules set={set} change={change} online locked={!boss} />{!boss && <p className="hr-note">Wer die Runde gegründet hat, stellt die Regeln ein und startet.</p>}</div>

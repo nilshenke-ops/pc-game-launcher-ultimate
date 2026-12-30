@@ -17,5 +17,41 @@ Klettern nach ganz oben, allein oder zu viert, frei oder aneinandergekettet. Bro
 - **Technik:** Three.js/WebGL 2, Modelle aus Blender (Skripte in `tools/hoehenrausch`), Figuren aus MakeHuman-Daten (CC0) über ara3d (MIT).
 - **Online:** Durable Object im bestehenden Worker, vierstellige Runde per Code oder Link.
 
-## Reihenfolge
-1. Figuren und Modelle, 2. Physik und Prüfläufer, 3. Weltbau, 4. Bild und Ton, 5. Hub und Skin-Editor, 6. Online und Kette, 7. Einbau, Herunterladen, Tests.
+## Zahlen
+790 m hoch, 1.452 Teile, 1.560 geprüfte Sprünge, 34 Rastplätze, je Welt etwa 8 Abkürzungen, 4 Nebenwege und 4 Trampoline oder Geysire, 2 Sternenwale.
+
+## Eigenheiten
+- **Sternenwal:** wartet unten und oben je 10 Sekunden und trägt drei Rastplätze weit.
+- **Rettungsgriff:** im Sturz an einer Kante festkrallen, lädt sich am Rastfeuer auf.
+- **Echo:** der eigene beste Aufstieg klettert als Geist mit.
+
+## Lokal
+```bash
+cd web && npm install
+npm run hoehenrausch:server   # Fenster 1: Spielserver auf Port 2568
+npm run dev                   # Fenster 2: http://localhost:5173/#/spiele/hoehenrausch
+```
+
+## Testen
+```bash
+npx vitest run src/games/hoehenrausch   # alle 1.560 Sprünge, Physik, Kette, Server, Skin
+npm run test:hoehenrausch               # Browser: Sturz, Händler, Ziel, zu zweit an der Kette
+```
+
+## Aufbau
+- `sim/` ohne Grafik, auf Server, im Test und im Spiel gleich: `climber.ts` (Bewegung), `world.ts` (Teile, Kollision, Wal), `chain.ts`, `items.ts` (Händler), `biomes.ts` (Bausteine und Sprungweiten je Welt), `build.ts` und `runner.ts` (Weltbau mit Prüfläufer), `protocol.ts`.
+- `client/`: `stage.ts` (Bild), `materials.ts`, `skies.ts`, `nature.ts`, `figure.ts`, `skin.ts`, `sound.ts`, `controls.ts`, `game.ts` (Ablauf), `showroom.ts` (Menübild).
+- `server/`: `room.ts` (Runde), `worker.ts` (Cloudflare), `node.ts` (lokal).
+
+## Ändern
+| Was | Wo | Danach |
+|---|---|---|
+| Sprungweiten, Bausteine | `sim/biomes.ts` | `npm run level:hoehenrausch` (zweite Zahl = andere Welt), dann Tests |
+| Modelle | `tools/hoehenrausch/models.py` | `python models.py <ordner> b3`, `merge-col.mjs`, `pack-models.mjs`, Welt neu bauen |
+| Figuren | `tools/hoehenrausch/figures.mjs` | zweimal erzeugen (`BARE=1` und ohne), dann `figures-pack.mjs` |
+| Texturen | `tools/hoehenrausch/textures.py` | |
+| Serverteil | `server/`, `sim/protocol.ts` | `npm run build:hoehenrausch-server` und Ergebnis einchecken |
+| Windows-Programm | `hoehenrausch-app/` | Version erhöhen, `bash hoehenrausch-app/build.sh` |
+
+## Online bringen
+Wie bei ABSAUFEN!: nach `main` übernehmen. Der Workflow „Cloud-Worker veröffentlichen“ prüft, baut und legt den Speicher für die Runden (`HoehenrauschRoom`) selbst an.

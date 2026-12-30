@@ -1,0 +1,58 @@
+# Starts the very EXE that the website offers on a real Windows: it sets itself up, opens the game in its window and is taken away again.
+name: HÖHENRAUSCH-Programm prüfen
+on:
+  workflow_dispatch:
+    inputs:
+      alt:
+        description: "Stand (Commit) mit einem älteren Programm: es muss sich auf das Programm der Website aktualisieren"
+        required: false
+  push:
+    paths: ["web/public/hoehenrausch/app/**", "hoehenrausch-app/**", ".github/workflows/hoehenrausch-app.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prüfsumme
+        shell: pwsh
+        run: |
+          $j = Get-Content web/public/hoehenrausch/app/app.json | ConvertFrom-Json
+          $h = (Get-FileHash web/public/hoehenrausch/app/HOEHENRAUSCH-Setup.exe -Algorithm SHA256).Hash
+          if ($h -ne $j.sha256.ToUpper()) { throw "app.json passt nicht zur EXE" }
+      - name: Einrichten und Spiel öffnen
+        shell: pwsh
+        run: |
+          $r = "$env:RUNNER_TEMP\bericht.txt"
+          $p = Start-Process web/public/hoehenrausch/app/HOEHENRAUSCH-Setup.exe -ArgumentList "--selftest `"$r`"" -PassThru -Wait
+          if (Test-Path $r) { Get-Content $r }
+          if ($p.ExitCode -ne 0) { throw "Ende mit $($p.ExitCode)" }
+          foreach ($f in "$env:LOCALAPPDATA\Programs\HOEHENRAUSCH\HOEHENRAUSCH.exe", "$([Environment]::GetFolderPath('Desktop'))\HÖHENRAUSCH.lnk", "$([Environment]::GetFolderPath('Programs'))\HÖHENRAUSCH.lnk") { if (!(Test-Path $f)) { throw "fehlt: $f" } }
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\HOEHENRAUSCH | Select-Object DisplayName, DisplayVersion
+      - name: Entfernen
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\HOEHENRAUSCH\HOEHENRAUSCH.exe" -ArgumentList "--uninstall --quiet" -Wait
+          Start-Sleep 8
+          if (Test-Path "$env:LOCALAPPDATA\Programs\HOEHENRAUSCH") { throw "Ordner ist noch da" }
+          if (Test-Path "$([Environment]::GetFolderPath('Desktop'))\HÖHENRAUSCH.lnk") { throw "Symbol ist noch da" }
+      - name: Altes Programm aktualisiert sich selbst
+        if: github.event.inputs.alt != ''
+        shell: pwsh
+        env:
+          ALT: ${{ github.event.inputs.alt }}
+        run: |
+          if ($env:ALT -notmatch '^[0-9a-f]{7,40}$') { throw "kein Commit" }
+          git fetch --quiet --depth 1 origin $env:ALT
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\alt" | Out-Null
+          cmd /c "git show FETCH_HEAD:web/public/hoehenrausch/app/HOEHENRAUSCH-Setup.exe > %RUNNER_TEMP%\alt\HOEHENRAUSCH-Setup.exe"
+          $r = "$env:RUNNER_TEMP\alt.txt"
+          $p = Start-Process "$env:RUNNER_TEMP\alt\HOEHENRAUSCH-Setup.exe" -ArgumentList "--selftest `"$r`"" -PassThru -Wait
+          Get-Content $r
+          if ($p.ExitCode -ne 0) { throw "Ende mit $($p.ExitCode)" }
+          $have = (Get-FileHash "$env:LOCALAPPDATA\Programs\HOEHENRAUSCH\HOEHENRAUSCH.exe" -Algorithm SHA256).Hash
+          $want = (Invoke-RestMethod https://pc-game-launcher-ultimate.nilshenke.workers.dev/hoehenrausch/app/app.json).sha256.ToUpper()
+          if ($have -ne $want) { throw "nicht aktualisiert" }
+          "Update angekommen: $((Get-Item "$env:LOCALAPPDATA\Programs\HOEHENRAUSCH\HOEHENRAUSCH.exe").VersionInfo.FileVersion)"

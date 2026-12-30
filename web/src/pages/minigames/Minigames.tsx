@@ -43,6 +43,7 @@ const Blockfall = lazy(() => import("./Blockfall"));
 const Wortle = lazy(() => import("./Wortle"));
 const Chess4 = lazy(() => import("./Chess4"));
 const Gezeitenwerk = lazy(() => import("../../games/gezeitenwerk/Gezeitenwerk"));
+const Hoehenrausch = lazy(() => import("../../games/hoehenrausch/Hoehenrausch"));
 const Nullpegel = lazy(() => import("../../games/nullpegel/Nullpegel"));
 const Wirbel = lazy(() => import("./Wirbel"));
 const Romme = lazy(() => import("./Romme"));
@@ -64,14 +65,14 @@ const SlidePuzzle = lazy(() => import("./Quick").then((m) => ({ default: m.Slide
 const Typing = lazy(() => import("./Quick").then((m) => ({ default: m.Typing })));
 const Reaction = lazy(() => import("./Quick").then((m) => ({ default: m.Reaction })));
 
-const VIEWS: Record<GameId, React.ComponentType> = { gezeitenwerk: Gezeitenwerk, nullpegel: Nullpegel, ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
+const VIEWS: Record<GameId, React.ComponentType> = { hoehenrausch: Hoehenrausch, gezeitenwerk: Gezeitenwerk, nullpegel: Nullpegel, ttt: TicTacToe, flags: FlagQuiz, c4: ConnectFour, rps: RockPaper, pairs: Pairs, snake: SnakeGame, tiles: Tiles, mines: Minesweeper,
   reversi: Reversi, ships: Battleship, sudoku: Sudoku, math: MathSprint, hockey: AirHockey, bricks: Breakout,
   chess: Chess, chess4: Chess4, wirbel: Wirbel, romme: Romme, ladders: Ladders, dame: Checkers, muehle: Muehle, solitaire: Solitaire, dots: DotsBoxes, dice: DiceBlock, words: WordGuess, poker: Poker, blackjack: Blackjack,
   welt: WorldGuess, geo: Geography, blocks: Blockfall, wortle: Wortle, gomoku: Gomoku, invaders: Invaders, flutter: Flutter, blockpuzzle: BlockPuzzle, nutsbolts: NutsBolts, walljump: WallJump, soccer: Soccer, tugofwar: TugOfWar, gravityrun: GravityRun, golf: Minigolf, simon: Simon, lights: LightsOut, slide: SlidePuzzle, typing: Typing, reaction: Reaction };
 
 /** The tiles that link to every game, used on the overview and on the tools page. */
 const SECTIONS: { title: string; ids: GameId[] }[] = [
-  { title: "Action & 3D", ids: ["gezeitenwerk", "nullpegel"] },
+  { title: "Action & 3D", ids: ["hoehenrausch", "gezeitenwerk", "nullpegel"] },
   { title: "Kartenspiele", ids: ["romme", "wirbel", "poker", "blackjack", "solitaire"] },
   { title: "Brett- & Strategiespiele", ids: ["chess", "chess4", "ladders", "ttt", "c4", "reversi", "dame", "muehle", "dots", "dice", "ships", "gomoku"] },
   { title: "Denken & Wörter", ids: ["blockpuzzle", "nutsbolts", "words", "flags", "welt", "geo", "wortle", "sudoku", "math", "pairs", "mines", "lights", "slide", "tiles", "typing"] },
@@ -79,7 +80,7 @@ const SECTIONS: { title: string; ids: GameId[] }[] = [
 ];
 /** First sentence of the description – the card is for browsing, the game page has the full text. */
 const brief = (s: string) => { const m = /^(.{25,}?[.!])\s/.exec(s); return m ? m[1] : s; };
-const POPULAR = new Set<GameId>(["gezeitenwerk", "nullpegel", "chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
+const POPULAR = new Set<GameId>(["hoehenrausch", "gezeitenwerk", "nullpegel", "chess", "romme", "poker", "wirbel", "blackjack", "c4"]);
 
 import { Cover } from "./covers";
 function Tile({ id, fav, onFav, plays }: { id: GameId; fav?: boolean; onFav?: (id: GameId) => void; plays?: number }) {
@@ -132,6 +133,15 @@ function GezeitenwerkTile() {
     <Link to="/spiele/gezeitenwerk" className="mg-daily" style={{ "--c": "#f28a1e" } as CSSProperties}>
       <span className="mg-daily-art" aria-hidden="true"><Cover id="gezeitenwerk" /></span>
       <span className="mg-daily-txt"><small><Factory size={13} /> {t("Neu: Fabrikspiel in 3D")}</small><b>Gezeitenwerk</b><span>{t("Baue eine Fabrik, die mit Ebbe und Flut lebt.")}</span></span>
+      <span className="mg-daily-side"><span className="mg-daily-go">{t("Jetzt spielen")}</span></span>
+    </Link>
+  );
+}
+function HoehenrauschTile() {
+  return (
+    <Link to="/spiele/hoehenrausch" className="mg-daily" style={{ "--c": "#f6c800" } as CSSProperties}>
+      <span className="mg-daily-art" aria-hidden="true"><Cover id="hoehenrausch" /></span>
+      <span className="mg-daily-txt"><small><Wifi size={13} /> {t("Neu: allein oder online zu viert")}</small><b>Höhenrausch</b><span>{t("Klettere durch acht Welten bis zum Mond. Auf Wunsch aneinandergekettet.")}</span></span>
       <span className="mg-daily-side"><span className="mg-daily-go">{t("Jetzt spielen")}</span></span>
     </Link>
   );
@@ -283,6 +293,7 @@ function Overview() {
       </div>
       {(filter === "all" || filter === "solo") && !q && <GezeitenwerkTile />}
       {(filter === "all" || filter === "online" || filter === "solo") && !q && <NullpegelTile />}
+      {(filter === "all" || filter === "online" || filter === "solo") && !q && <HoehenrauschTile />}
       {(filter === "all" || filter === "online" || filter === "solo") && matchGame(q, ["ABSAUFEN!", "absaufen koop coop 3d kasino casino dampfer taucher schiff"]) && <AbsaufenTile />}
       {daily && !q && (
         <Link to={GAMES[daily].path} className="mg-daily" style={{ "--c": GAMES[daily].color } as CSSProperties}>
