@@ -60,7 +60,7 @@ describe("whole trip", () => {
       if (round > 1) expect(g.room.state.bill).toBeGreaterThan(bill); bill = g.room.state.bill;
       g.send(1, { t: "quest", take: true }); g.sail(); expect(g.room.state.phase).toBe("round"); expect(g.room.level.section).toBe(sectionOf(round));
       g.setMoney(bill * 8);
-      for (const t of g.room.level.tables) { g.send(0, { t: "bet", table: t.id, amount: t.vip ? leastOf(g.st(t.id).limit, true) : 100, ...wishes[t.game], ...(t.game === "keno" ? { nums: Array.from({ length: kenoPick(firstWay("keno", t.deck)) }, (_, i) => i + 1) } : {}) }); expect(g.st(t.id).state, t.id).not.toBe("idle"); played.add(t.game); }
+      for (const t of g.room.level.tables) { g.send(0, { t: "bet", table: t.id, amount: Math.max(100, leastOf(g.st(t.id).limit, t.vip, t.deck)), ...wishes[t.game], ...(t.game === "keno" ? { nums: Array.from({ length: kenoPick(firstWay("keno", t.deck)) }, (_, i) => i + 1) } : {}) }); expect(g.st(t.id).state, t.id).not.toBe("idle"); played.add(t.game); }
       g.run(2.9); const allin = g.table("allin"); if (allin) { g.each({ t: "act", table: allin, a: "press" }); }
       g.run(4); for (const t of g.room.level.tables) for (const a of ["cashout", "stand", "open", "step", "leave", "draw", "roll"]) g.send(0, { t: "act", table: t.id, a, n: 1, nums: [0] });
       for (let i = 0; i < 70; i++) { g.run(1); for (const t of g.room.level.tables) if (t.game === "craps") g.send(0, { t: "act", table: t.id, a: "roll" }); } expect(g.room.state.tables.every((t) => t.state === "idle"), JSON.stringify(g.room.state.tables.filter((t) => t.state !== "idle"))).toBe(true);
