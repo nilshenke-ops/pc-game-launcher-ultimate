@@ -1,29 +1,24 @@
 {
-  "version": "3.295.0",
+  "version": "3.295.1",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.0/PCGameLauncherCompanion.exe",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.1/PCGameLauncherCompanion.exe",
   "size": 252457186,
-  "sha256": "416b6c9b02045529daa10c19eb438ab5f40f42c21c78cfcdc37a080eb391f698",
+  "sha256": "02fb31177395409b2f9003dd4b6c788bac32ef4b3e213d916391e67af3376cbe",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.295.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.0/PCGameLauncherCompanion-3.295.0-win-x64.zip",
-    "size": 213888844,
-    "sha256": "88a352a2d5caba8291879f4b97cc339bde3edf7865f72ea5cd2cfe5a17b29c6d"
+    "fileName": "PCGameLauncherCompanion-3.295.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.1/PCGameLauncherCompanion-3.295.1-win-x64.zip",
+    "size": 213890065,
+    "sha256": "9f3c2d179e156cebe5733c39806224161458527c27cbed7a19a6d7964542624a"
   },
-  "notes": "Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger. · Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel. · Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger.",
-      "Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel.",
-      "Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.",
-      "Bibliothek auf dem Handy: Suche und Ansicht teilen sich eine Zeile.",
-      "Startseite: keine große Lücke mehr zwischen den Bereichen.",
-      "Seiten laden mit gut einem Drittel weniger Dateien. Auf schnellen Leitungen ändert das wenig, auf langsamen hilft es."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "Startseite auf Handy und Tablet: Die leere Fläche unter „Zuletzt verwendet“ ist weg."
+    ]
   },
-  "signature": "B+2+FcPG817lIVM+xWOHaODFiMIwoBFgczPIJfa7+Q1hn/CxOSy7C5VmHL0A1pTKhBx3XWRiSpwwh8tB6/Yj+A=="
+  "signature": "3oO+qx+BF+UCO4+2NLneNgTb9FbqdnwKAOnzcxxONbGBlmX1HapVRt4pBH/qddoB5AL3soHWOH9Kwyiz9oWzng=="
 }
