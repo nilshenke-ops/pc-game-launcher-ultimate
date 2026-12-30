@@ -208,7 +208,7 @@ export class GameRoomCore extends RoomMates {
     switch (m.t) {
       case "in": return this.onInput(p, m);
       case "q":
-        for (const [seq, mx, mz, yaw, pitch, b] of m.q) this.onInput(p, { t: "in", seq, mx, mz, yaw, pitch, run: (b & 1) > 0, jump: (b & 2) > 0, crouch: (b & 4) > 0 });
+        for (const [seq, mx, mz, yaw, pitch, b, at] of m.q) this.onInput(p, { t: "in", seq, mx, mz, yaw, pitch, at, run: (b & 1) > 0, jump: (b & 2) > 0, crouch: (b & 4) > 0 });
         return;
       case "hb": return this.opts.send(p.conn!, { t: "hb", at: m.at, now: this.now });
       case "ready": p.pub.ready = m.ready; break;
@@ -287,7 +287,8 @@ export class GameRoomCore extends RoomMates {
     if (p.pub.pulledBy && m.jump && !p.jumped && ++p.wriggles >= 2) this.letGo(p);
     p.jumped = m.jump;
     const falling = p.body.vy < -1, vy = p.body.vy;
-    stepBody(this.level, p.body, p.input, this.mods(p), DT);
+    const mods = this.mods(p); if (m.at !== undefined) mods.t = Math.max(this.now - 0.8, Math.min(this.now + 0.5, m.at)); // rafts stand where that browser saw them
+    stepBody(this.level, p.body, p.input, mods, DT);
     if (falling && p.body.grounded && this.st.phase === "harbour") this.updateSeesaw([p]);
     if (falling && p.body.grounded) this.landed(p, vy);
   }
@@ -398,7 +399,7 @@ export class GameRoomCore extends RoomMates {
     this.level = harbourLevel(section);
     this.setProps(this.harbourProps());
     st.offers = this.newOffers();
-    delete st.quest; this.newQuest(); this.newErrands();
+    delete st.quest; this.newQuest(); this.newErrands(); this.freshWreck();
     this.phaseUntil = st.rules.harbour ? this.now + st.rules.harbour : 0;
     for (const p of this.players.values()) { p.fizzUntil = p.floatUntil = p.ragdollUntil = 0; p.lastLoss = p.lastWin = 0; this.drop(p); this.place(p, this.level.spawn); }
     this.fx("harbour");
@@ -583,7 +584,7 @@ export class GameRoomCore extends RoomMates {
       // Somebody who walks keeps sending. A gap then only means a late packet: wait for it instead of braking,
       // otherwise their screen would have to be corrected afterwards.
       const i = p.input, moving = i.mx !== 0 || i.mz !== 0 || i.run || i.jump || i.crouch || Math.abs(p.body.vx) + Math.abs(p.body.vz) > 0.1 || !p.body.grounded;
-      if (!p.carriedBy.length && this.now - p.lastInputAt > (moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
+      if (!p.carriedBy.length && this.now - p.lastInputAt > (p.conn !== null && this.level.wreck && p.body.z > 20.2 ? 1.5 /* on a raft both sides would move them on */ : moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
       if (p.emote && this.now > p.emoteUntil) p.emote = "";
     }
     if (this.awake().length > 0) {
@@ -596,7 +597,7 @@ export class GameRoomCore extends RoomMates {
           if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
           if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
         }
-      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.updateToys(); this.updateTraffic(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
+      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.updateToys(); this.updateTraffic(); this.updateWreck(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();
       else if (st.phase === "sinking" && this.now >= this.phaseUntil) this.end("sunk");

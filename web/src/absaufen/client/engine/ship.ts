@@ -155,7 +155,7 @@ export class Ship {
     for (const d of this.level.decor.slice(0, own)) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
     // the floating edge along the water, open where the boat lies
     const left = b.x0 + hx, right = hx - b.x1;
-    for (let i = 0; i < 11; i++) parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
+    for (let i = 0; i < 11; i++) if (i !== 9) /* the way out to the wrecks */ parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
     this.chunk(parts);
     // the town around it in parts of its own, so that what is behind you is not drawn

@@ -1,5 +1,8 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
+import { groundAt as groundBelow } from "../../shared/movement";
+import { wreckGround } from "../../shared/wreck";
+import { Feet, TownShade } from "./shade";
 import * as THREE from "three";
 import { INTERP_MS, MOMENTS, sectionOf, type ChoreId } from "../../shared/balance";
 import { buildLevel } from "../../shared/halls";
@@ -56,7 +59,7 @@ export class World extends WorldShows {
   protected setLevel(key: string, level: Level, kind: StageKind) {
     if (key === this.levelKey) return;
     this.levelKey = key; this.level = level; this.kind = kind;
-    this.ship?.dispose(); this.extras?.dispose(); this.extras = null;
+    this.shade?.dispose(); this.shade = null; this.ship?.dispose(); this.extras?.dispose(); this.extras = null;
     for (const c of this.chores.values()) c.mesh.removeFromParent(); this.chores.clear();
     this.finaleLever?.removeFromParent(); this.finaleLever = null;
     this.stage.setLevel(kind, fancy(this.quality));
@@ -163,7 +166,20 @@ export class World extends WorldShows {
     if (!this.lifeSent) { this.lifeSent = true; this.net?.send({ t: "life", won: Math.floor(settings().life) }); }
   }
 
+  /** Soft shadows on the ground: the town in one picture, and a spot below everybody. */
+  private shade: TownShade | null = null; private feet = new Feet();
+  private updateFeet(now: number) {
+    const f = this.feet, w = this.level.wreck; if (!f.mesh.parent) this.scene.add(f.mesh);
+    if (this.kind === "harbour" && !this.shade) { this.shade = new TownShade(this.level, fancy(this.quality)); this.scene.add(this.shade.mesh); }
+    this.shade?.update(this.stage.dawn.value); f.start();
+    const under = (x: number, y: number, z: number) => Math.max(groundBelow(this.level, x, z, y + 0.1), w && z > 20 ? wreckGround(now, w, w.tempo, x, z, y + 0.5) : -100);
+    if (!this.body.swimming && !this.isMenuView()) f.add(this.body.x, under(this.body.x, this.body.y, this.body.z), this.body.y, this.body.z);
+    for (const r of this.remotes.values()) if (r.avatar.root.visible && Math.abs(r.y - this.body.y) < 12) f.add(r.x, under(r.x, r.y, r.z), r.y, r.z);
+    if (this.kind === "harbour") this.stage.town?.shadows((x, y, z, a, b) => f.add(x, 0, y, z, a, b));
+    f.end();
+  }
   protected onState(s: GameState) {
+    if (s.wreck && this.level?.wreck) { this.level.wreck.fell = s.wreck.fell; this.level.wreck.bridge = s.wreck.bridge; }
     this.syncClock(s.now);
     if (!ui().tour) this.countLife(s.stats.won);
     const old = ui().state, you = ui().you;
@@ -256,7 +272,7 @@ export class World extends WorldShows {
     this.sortSigns();
     for (const v of this.views.values()) if (v.root.visible) for (const x of [v.who, v.big]) this.keepInView(x);
     this.updateGuests(s, now, dt);
-    this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid));
+    this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid), this.level.wreck?.tempo); this.updateFeet(now);
     this.updateChores(s, now, dt);
     this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);
@@ -306,7 +322,7 @@ export class World extends WorldShows {
   look(yaw: number, pitch = 0) { this.input.yaw = yaw; this.input.pitch = pitch; }
 
   leave() {
-    this.voice.dispose(); this.input.unlock();
+    this.shade?.dispose(); this.feet.dispose(); this.voice.dispose(); this.input.unlock();
     this.net = null; // the line belongs to `game`: it survives a rebuilt picture
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;

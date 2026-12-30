@@ -81,3 +81,17 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 **Fehlt gegenüber Friends:** die Grafik eines Kaufspiels und ein großes Publikum. Inhaltlich fehlt nach den öffentlichen Angaben nichts.
 
 **Sinnvolle nächste Schritte:** ein Abend mit echten Freunden und danach Feinschliff an Tempo und Schwierigkeit, Bildraten auf einem echten Handy messen, die zehn Animationen aus Abschnitt 5 umbauen, Computer-Mitspieler auch Jobs erledigen lassen.
+
+## 8. Nachtrag 30.12.2026: Wrackweg und Schatten (3.293.0)
+**Neu**
+- **Wrackweg** vor dem Kai (`shared/wreck.ts`, `server/harbour.ts`, `client/engine/wrecks.ts`, `client/ui/Wreck.tsx`): treibende Flöße, morsche Planken, Aufzug, schwingende Kranhaken, Luken im Takt, drehender Balken, Brücke mit Platte. Vier Rettungspunkte, acht Münzen, Bestzeiten. Spätere Abschnitte laufen schneller.
+- **Schatten** (`client/engine/shade.ts`): lange Abendschatten der ganzen Stadt als ein festes Bild (kann nicht flimmern) und ein Schatten unter jeder Figur, auf jeder Grafikstufe.
+
+**Gefunden und behoben**
+| Fehler | Ursache | Lösung |
+|---|---|---|
+| Blick trifft den Knopf am Tisch bei niedriger Bildrate nicht | Blickrichtung nur einmal berechnet, der Kopf bewegte sich noch | Ziel wird während der Drehung nachgeführt |
+| Vom Floß gerutscht bei wenigen Bildern je Sekunde | ausgelassene Rechenschritte | gemessen wird ab dem letzten Schritt |
+| Vom Floß gefallen bei schlechter Leitung | Server und Browser bewegten die Figur beide | der Server wartet dort 1,5 Sekunden |
+
+**Geprüft:** Ein Prüfläufer schafft jeden Sprung mit der echten Spielphysik in allen vier Abschnitten (`tests/wreck.test.ts`). Server: `tests/wreckroom.test.ts`. Zwei Personen im Browser, auch mit schlechter Leitung: `e2e-absaufen/wreck.spec.ts`.

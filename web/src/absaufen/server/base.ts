@@ -82,7 +82,7 @@ export abstract class RoomBase {
   protected riding() { return !!this.st.departAt && this.now > this.st.departAt - TIMING.ride; }
   protected mods(p: Player): MoveMods {
     return {
-      water: this.water(hallOf(p.body.y)), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0, boat: this.riding(), float: p.floatUntil > this.now,
+      t: this.now, water: this.water(hallOf(p.body.y)), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0, boat: this.riding(), float: p.floatUntil > this.now,
       roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p), fast: this.st.event?.id === "band",
     };
   }
