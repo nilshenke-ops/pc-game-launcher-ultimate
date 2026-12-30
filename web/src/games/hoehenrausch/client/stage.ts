@@ -79,7 +79,8 @@ export class Stage {
         k*=expo;k=agx(k*1.35);float l=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(l),k,sat*(1.-slow*.45));k=mix(k,k*k*(3.-2.*k),.12);k*=1.-r*.62;k=mix(k,vec3(.55,.03,.02)*l*1.6,hurt*smoothstep(.08,.5,r));k*=vec3(1.)-slow*vec3(.12,.04,.0);
         k=pow(k,vec3(1./2.2));k+=(h(u*vec2(1013.,767.)+fract(uTime)*7.)-.5)*.011*grain;gl_FragColor=vec4(k*(1.-fade),1.);}` })); this.comp.addPass(this.fin);
   }
-  size(w: number, h: number) { const k = Math.min(devicePixelRatio, 2) * this.set.scale; this.r.setPixelRatio(1); this.comp.setPixelRatio(1); const W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)); this.r.setSize(W, H, false); this.comp.setSize(W, H); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fin.uniforms.asp.value = w / h; this.specks.u.px.value = H; }
+  scale = 1;
+  size(w: number, h: number) { const k = Math.min(devicePixelRatio, 2) * this.set.scale * this.scale; this.r.setPixelRatio(1); this.comp.setPixelRatio(1); const W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)); this.r.setSize(W, H, false); this.comp.setSize(W, H); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fin.uniforms.asp.value = w / h; this.specks.u.px.value = H; }
   ready() { return texturesReady(); }
   /** t = shared clock, focus = the climber */
   frame(world: World, focus: THREE.Vector3, dt: number) {

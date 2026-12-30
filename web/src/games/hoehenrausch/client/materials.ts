@@ -32,14 +32,14 @@ const SCALE: Record<string, number> = { rock: 3, mossrock: 2.6, grassrock: 4, sa
 /** what a biome puts in place of the bare names used by the models */
 export const GROUND: Surf[] = [
   { tex: "rock", tint: "d3d0c8", top: "grass", topTint: "c9d6a0", topAmt: .72 }, { tex: "mossrock", tint: "dfe6d2", top: "moss", topTint: "d6e6a8", topAmt: .85 }, { tex: "sandrock", tint: "cfc4b8", top: "sand", topTint: "ffe9c4", topAmt: .7 }, { tex: "concrete", tint: "b9b2a8", top: "gravel", topTint: "b0a090", topAmt: .6 },
-  { tex: "rock", tint: "b4c4d2", top: "snow", topTint: "ffffff", topAmt: .95 }, { tex: "basalt", tint: "c8bcb8", top: "ash", topTint: "b8b0ae", topAmt: .7, kind: "lavacrack" }, { tex: "choco", tint: "ffffff", top: "cream", topTint: "ffe4ec", topAmt: .95 }, { tex: "moon", tint: "9a86c8", top: "moon", topTint: "d8c8ff", topAmt: .6 },
+  { tex: "rock", tint: "b4c4d2", top: "snow", topTint: "ffffff", topAmt: .95 }, { tex: "basalt", tint: "fff0ea", top: "ash", topTint: "fff2ee", topAmt: .7, kind: "lavacrack" }, { tex: "choco", tint: "ffffff", top: "cream", topTint: "ffe4ec", topAmt: .95 }, { tex: "moon", tint: "9a86c8", top: "moon", topTint: "d8c8ff", topAmt: .6 },
 ];
 const SPECIAL: Record<string, Surf> = {
   ICE: { tex: "ice", kind: "ice", rough: .5, top: "snow", topTint: "ffffff", topAmt: .5 }, CRYSTAL: { tex: "crystal", kind: "crystal", rough: .7, bump: .5 }, WHALE: { tex: "moon", tint: "28406a", kind: "whale", scale: 7, bump: .5, rough: .55 }, JELLY: { tex: "cream", tint: "ff3d5a", kind: "jelly", rough: .3 },
   SOLAR: { tex: "steel", tint: "1b2c6a", kind: "solar", metal: .6, rough: .6 }, LIGHTGLASS: { tex: "paint", tint: "ffe9b0", kind: "glass" }, ASHLAVA: { tex: "basalt", tint: "c8bcb8", top: "ash", topAmt: .5, kind: "lavacrack" },
 };
 /** dark scans that need more light on their own */
-const GAIN: Record<string, number> = { moss: 1.9, bark: 1.45, planks: 1.35, wood: 1.5, rust: 1.35, metal: 1.4 };
+const GAIN: Record<string, number> = { moss: 1.9, bark: 1.45, planks: 1.35, wood: 1.5, rust: 1.35, metal: 1.4, basalt: 2.1, choco: 1.4, ash: 1.6 };
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 export function surface(name: string, biome: number, q: Quality): THREE.MeshStandardMaterial {
   const ground = name === "BASE", k = (ground ? "BASE" + biome : name) + q; let m = mats.get(k); if (m) return m;
