@@ -17,7 +17,8 @@
     "build:absaufen-node": "esbuild src/absaufen/server/node.ts --bundle --format=esm --platform=node --packages=external --outfile=dist-server/absaufen-server.mjs",
     "absaufen:server": "npm run build:absaufen-node && node dist-server/absaufen-server.mjs",
     "balance:absaufen": "esbuild src/absaufen/tests/report.ts --bundle --format=esm --platform=node --packages=external --external:vitest --outfile=dist-server/absaufen-balance.mjs && node dist-server/absaufen-balance.mjs",
-    "test:absaufen": "playwright test -c playwright.absaufen.config.ts"
+    "test:absaufen": "playwright test -c playwright.absaufen.config.ts",
+    "level:hoehenrausch": "esbuild src/games/hoehenrausch/sim/build.ts --bundle --platform=node --format=esm --outfile=dist-server/hr-level.mjs --log-level=warning && node dist-server/hr-level.mjs public/hoehenrausch"
   },
   "dependencies": {
     "@mintplex-labs/piper-tts-web": "^1.0.5",
