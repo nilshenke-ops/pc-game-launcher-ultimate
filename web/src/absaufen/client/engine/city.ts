@@ -1,4 +1,5 @@
 // The town around the harbour quarter, put together in code: streets, blocks, twelve shops with an inside of their own, the hotel, the park and the market.
+import { WRECK_PROCS } from "./wrecks";
 import * as THREE from "three";
 import { LANDMARK_PROCS, rowHouse, sails, upperHouse } from "./houses";
 import { LIFE_ZONES, lifeZone } from "./zones";
@@ -305,7 +306,7 @@ function noticeboard(k: Kit, h: CityHouse) {
 }
 
 export const CITY_PROCS: Record<string, (k: Kit) => void> = {
-  ...LANDMARK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIFE_ZONES.map((_, i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_clock: clockTower, c_north: north, c_west: flank(-1), c_east: flank(1), c_flats: flats,
+  ...LANDMARK_PROCS, ...WRECK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIFE_ZONES.map((_, i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_clock: clockTower, c_north: north, c_west: flank(-1), c_east: flank(1), c_flats: flats,
   ...Object.fromEntries(CITY_HOUSES.map((h) => [`c_${h.id}`, (k: Kit) => {
     house(k, h, (x, y, z) => { k.to(x, y, z + 0.12); SIGNS[h.id](k); k.to(); }, () => {}, true); k.to(); storeys(k, h); if (h.id !== "home") noticeboard(k, h);
   }])),

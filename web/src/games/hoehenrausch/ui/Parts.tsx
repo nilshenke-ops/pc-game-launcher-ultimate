@@ -3,7 +3,7 @@ import { Anchor, Compass, Feather, Hourglass, Magnet, Sparkles, Tent, Umbrella, 
 import type { Level } from "../sim/world";
 import { BIOMES } from "../sim/biomes";
 export const ICON: Record<string, typeof Zap> = { spring: Sparkles, umbrella: Umbrella, grip: Footprints, hook: Anchor, feather: Feather, tent: Tent, bolt: Zap, magnet: Magnet, hourglass: Hourglass, compass: Compass };
-export const WORLD_COLOR = ["#7fb3c8", "#7fae4a", "#e0a860", "#c8704a", "#a8dcf4", "#ff5a24", "#ff9ec4", "#8f7af0"];
+export const WORLD_COLOR = ["#7fb3c8", "#7fae4a", "#e8c040", "#e0a860", "#c8704a", "#a8dcf4", "#ff5a24", "#ff9ec4", "#8f7af0"];
 export const clock = (s: number) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, q = Math.floor(s % 60); return h ? `${h}:${String(m).padStart(2, "0")}:${String(q).padStart(2, "0")}` : `${m}:${String(q).padStart(2, "0")}`; };
 /** a trail sign: yellow plate with an arrow point, the way ahead in big letters, the detail below */
 export function Sign({ children, sub, right, onClick, tone = "yellow", disabled, flip, id }: { children: ReactNode; sub?: ReactNode; right?: ReactNode; onClick?: () => void; tone?: "yellow" | "white" | "red"; disabled?: boolean; flip?: boolean; id?: string }) { return <button type="button" data-id={id} className={`hr-sign ${tone}${flip ? " flip" : ""}`} onClick={onClick} disabled={disabled}><span className="hr-sign-t">{children}{sub && <small>{sub}</small>}</span>{right && <span className="hr-sign-r">{right}</span>}</button>; }

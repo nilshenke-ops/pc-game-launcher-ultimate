@@ -1,4 +1,5 @@
 // The floating harbour: orders, shop, wardrobe, pawn press, boat.
+import { beamHits, DRUM, newWreck, partAt, WRECK, WRECK_COINS, WRECK_END, WRECK_PARTS } from "../shared/wreck";
 import { CLOTHES, CREW_ITEMS, ERRAND, HEALTH, ITEM_IDS, ITEMS, MARKS, PARTS, PRICES, REDEEM_EXTRA, TIMING, UPGRADE_IDS, isUpgrade, sectionOf, type ClothKind, type OfferId, type PartId } from "../shared/balance";
 import { BED, BEDS, bedStands, CITY_HOUSES, counterOf, GOODS, shopAt, type ShopId } from "../shared/city";
 import { bellOf, dealJobs, dealWares, HIDES, PARCEL, PLACES, running, type JobOffer, type Reward } from "../shared/errands";
@@ -201,6 +202,46 @@ export abstract class RoomHarbour extends RoomItems {
       b.vx = to.x * 5; b.vz = to.z * 5; b.vy = Math.max(b.vy, 2.6); b.grounded = false;
       if ((this.rung.get(p.id) ?? 0) < this.now) { this.rung.set(p.id, this.now + 1.5); this.fx("ding", { pid: p.id }); }
     }
+  }
+
+  // ───────────────────────── the wreck course ─────────────────────────
+  /** A new day: planks nailed on again, coins hung up, the best time stays. */
+  protected freshWreck() { this.st.wreck = newWreck(this.st.wreck?.best); this.wreckPaid = 0; }
+  private wreckPaid = 0;
+  protected updateWreck() {
+    const w = this.st.wreck, l = this.level.wreck; if (!w || !l) return;
+    l.fell = w.fell; l.bridge = w.bridge;
+    for (const [i, at] of Object.entries(w.fell)) if (this.now > at + WRECK.back) { delete w.fell[i]; this.dirty = true; }
+    for (const id of Object.keys(w.run)) if (!this.players.has(id)) { delete w.run[id]; this.dirty = true; }
+    let foot = false;
+    for (const p of this.players.values()) {
+      const b = p.body; if (b.z < 20.2 || inBoat(b.x, b.z) || p.pub.bot) { if (w.run[p.id]) { delete w.run[p.id]; this.dirty = true; } continue; }
+      const run = w.run[p.id];
+      if (b.y < WRECK.sea) { // into the water and back to the last wreck
+        const cp = WRECK_PARTS.find((q) => q.cp === (run?.cp ?? 0))!; this.release(p); this.drop(p); this.fx("splash", { x: b.x, y: 0, z: b.z, pid: p.id });
+        this.put(p, cp.x + ((p.order % 3) - 1) * 0.5, cp.y, cp.z + (p.order % 2) * 0.4); p.ragdollUntil = 0; p.safeUntil = this.now + 1; continue;
+      }
+      const i = b.grounded ? partAt(this.now, l, l.tempo, b.x, b.y, b.z, 0.3) : -1, part = WRECK_PARTS[i];
+      if (!run) { if (i > 0 && i < 4) { w.run[p.id] = { at: this.now, cp: 0 }; this.dirty = true; } }
+      else if (i === 0) { delete w.run[p.id]; this.dirty = true; }
+      else if (part?.cp && part.cp > run.cp && part.cp <= run.cp + 1) { run.cp = part.cp; this.dirty = true; this.fx("wreck_cp", { pid: p.id, n: part.cp }); }
+      if (part?.kind === "rotten" && w.fell[i] === undefined) { w.fell[i] = this.now; this.dirty = true; this.fx("wreck_crack", { x: part.x, y: part.y, z: part.z }); }
+      if (Math.abs(b.y - WRECK_PARTS[DRUM].y) < 0.5 && Math.hypot(b.x - WRECK.plate.x, b.z - WRECK.plate.z) < WRECK.plate.r) foot = true;
+      const hit = p.safeUntil < this.now ? beamHits(this.now, l.tempo, b) : null;
+      if (hit) { b.vx = hit.x * 4.2; b.vz = hit.z * 4.2; b.vy = 2.8; b.grounded = false; p.safeUntil = this.now + 0.7; this.fx("wreck_hit", { pid: p.id }); }
+      WRECK_COINS.forEach((c, k) => { if (!w.coins.includes(k) && Math.hypot(b.x - c.x, b.z - c.z) < 0.8 && c.y > b.y - 0.2 && c.y < b.y + 2) { w.coins.push(k); this.dirty = true; this.fx("wreck_coin", { pid: p.id, x: c.x, y: c.y, z: c.z, n: w.coins.length }); if (w.coins.length % WRECK.coins === 0) { this.addMarks(1); this.keepSoon(); } } });
+      if (run && run.cp >= 4 && i === WRECK_END && Math.hypot(b.x - WRECK.bell.x, b.z - WRECK.bell.z) < WRECK.bell.r) this.rang(p, run.at);
+    }
+    if (foot && w.bridge < this.now + WRECK.bridge - 0.5) { if (w.bridge < this.now) this.fx("wreck_bridge", { x: 1.6, y: 4.3, z: 36 }); w.bridge = this.now + WRECK.bridge; this.dirty = true; }
+  }
+  private rang(p: Player, at: number) {
+    const w = this.st.wreck!, s = Math.round((this.now - at) * 10) / 10, old = w.done.find((d) => d.pid === p.id); delete w.run[p.id];
+    if (old) old.s = Math.min(old.s, s); else {
+      w.done.push({ pid: p.id, s }); const n = Math.min(w.done.length === 1 ? WRECK.first : WRECK.more, WRECK.most - this.wreckPaid);
+      if (n > 0) { this.wreckPaid += n; this.addMarks(n); }
+    }
+    if (!w.best || s < w.best.s) w.best = { name: p.pub.name, s };
+    this.fx("wreck_bell", { pid: p.id, n: s }); this.note("note.wreck", { name: p.pub.name, s }, "good"); this.keepSoon(); this.dirty = true;
   }
 
   // ───────────────────────── beds: when everybody sleeps, a new day begins ─────────────────────────

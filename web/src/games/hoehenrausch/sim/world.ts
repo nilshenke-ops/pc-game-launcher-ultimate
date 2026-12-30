@@ -1,20 +1,26 @@
 // The climbable world: pieces, their movement (a pure function of the shared clock) and collision queries.
 import type { Shape, Shapes } from "./shapes";
-export type Kind = "mv" | "rot" | "crumble" | "bounce" | "vent" | "whale";
+export type Kind = "mv" | "rot" | "crumble" | "bounce" | "vent" | "whale" | "swing" | "timed" | "lift" | "belt";
 export interface Piece {
   a: string; x: number; y: number; z: number; r: number; s: number;
-  /** behaviour: kind and numbers. mv: [dx,dy,dz,period,phase] · rot: [speed] · crumble: [] · bounce: [speed] · vent: [speed,period,phase] · whale: [phase, x1,y1,z1 … see whalePose] */
+  /** behaviour: kind and numbers. mv: [dx,dy,dz,period,phase] · rot: [speed] · crumble: [] · bounce: [speed] · vent: [speed,period,phase] · whale: [phase, x1,y1,z1 … see whalePose]
+   *  swing: [rope length, angle, period, phase, dx, dz] · timed: [period, phase, share that it is there] · lift: [height, period, phase] · belt: [vx, vz] */
   k?: Kind; p?: number[];
   /** biome 0…7 */ b: number;
   /** hub number: rest fire and, in checkpoint mode, a place to come back to */ hub?: number;
   /** route: 0 main, 1 side way, 2 shortcut, 3 scenery that can be stood on */ w: number;
-  /** surface: 1 = ice */ ice?: 1;
+  /** surface: 1 = ice, 2 = sticky syrup, 3 = butter */ ice?: 1 | 2 | 3;
 }
+/** gusts between two heights: push in direction a, on for a share of the period */
+export interface Wind { y0: number; y1: number; a: number; f: number; T: number; ph: number }
+export const gust = (w: Wind, t: number): number => { const q = ((t / w.T + w.ph) % 1 + 1) % 1; return q < 0.45 ? Math.sin(q / 0.45 * Math.PI) : 0; };
+/** a bell that starts a timed run to the next rest fire */
+export interface Trial { x: number; y: number; z: number; from: number; to: number; s: number }
 export interface Lift { x: number; z: number; y0: number; y1: number; r: number; b: number }
 export interface Coin { x: number; y: number; z: number; v: number }
 export interface Sign { x: number; y: number; z: number; r: number; id: number }
 export interface Edge { a: number; b: number; /** window in metres in which the take-off works */ m: number; w: number }
-export interface Level { v: number; pieces: Piece[]; edges: Edge[]; coins: Coin[]; signs: Sign[]; lifts: Lift[]; hubs: number[]; traders: number[]; bands: number[]; top: number; goal: number }
+export interface Level { v: number; pieces: Piece[]; edges: Edge[]; coins: Coin[]; signs: Sign[]; lifts: Lift[]; winds: Wind[]; trials: Trial[]; hubs: number[]; traders: number[]; bands: number[]; top: number; goal: number }
 export interface Pose { x: number; y: number; z: number; r: number; off: boolean }
 
 const TAU = Math.PI * 2, smooth = (t: number) => t * t * (3 - 2 * t);
@@ -34,14 +40,15 @@ export class World {
   private grid = new Map<number, number[]>(); private dyn: number[] = [];
   private static C = 10;
   pieces: Piece[] = []; private sh: Shape[] = []; private big: number[] = [];
-  lifts: Lift[] = [];
+  lifts: Lift[] = []; winds: Wind[] = [];
   private pose0: Pose = { x: 0, y: 0, z: 0, r: 0, off: false };
   constructor(public shapes: Shapes) {}
-  static of(l: Level, s: Shapes) { const w = new World(s); for (const p of l.pieces) w.add(p); w.lifts = l.lifts; return w; }
+  static of(l: Level, s: Shapes) { const w = new World(s); for (const p of l.pieces) w.add(p); w.lifts = l.lifts; w.winds = l.winds ?? []; return w; }
   private key(x: number, y: number, z: number) { return (x + 512) * 1048576 + (y + 512) * 1024 + (z + 512); }
-  add(p: Piece): number {
-    const i = this.pieces.push(p) - 1, h = this.shapes[p.a]; if (!h) throw new Error("no shape " + p.a); this.sh.push(h);
-    if (p.k === "mv" || p.k === "whale" || p.k === "rot") { this.dyn.push(i); return i; }
+  add(o: Piece): number {
+    // always the same fields in the same order: the collision loops run several times faster
+    const p: Piece = { a: o.a, x: o.x, y: o.y, z: o.z, r: o.r, s: o.s, k: o.k, p: o.p, b: o.b, hub: o.hub, w: o.w, ice: o.ice }, i = this.pieces.push(p) - 1, h = this.shapes[p.a]; if (!h) throw new Error("no shape " + p.a); this.sh.push(h);
+    if (p.k === "mv" || p.k === "whale" || p.k === "rot" || p.k === "swing" || p.k === "lift") { this.dyn.push(i); return i; }
     const C = World.C, R = h.r * p.s; if (R > 60) { this.big.push(i); return i; }
     for (let x = Math.floor((p.x - R) / C); x <= Math.floor((p.x + R) / C); x++) for (let z = Math.floor((p.z - R) / C); z <= Math.floor((p.z + R) / C); z++) for (let y = Math.floor((p.y + h.min[1] * p.s) / C); y <= Math.floor((p.y + h.max[1] * p.s) / C); y++) { const k = this.key(x, y, z), l = this.grid.get(k); if (l) l.push(i); else this.grid.set(k, [i]); }
     return i;
@@ -50,8 +57,11 @@ export class World {
   cut(n: number) { while (this.pieces.length > n) { const i = this.pieces.length - 1; for (const [k, l] of this.grid) if (l.includes(i)) { const m = l.filter((q) => q !== i); if (m.length) this.grid.set(k, m); else this.grid.delete(k); } this.dyn = this.dyn.filter((q) => q !== i); this.pieces.pop(); this.sh.pop(); } }
   shape(i: number) { return this.sh[i]; }
   pose(i: number, t: number, o: Pose = this.pose0): Pose {
-    const p = this.pieces[i], q = p.p!; o.x = p.x; o.y = p.y; o.z = p.z; o.r = p.r; o.off = false;
+    const p = this.pieces[i], q = p.p as number[]; o.x = p.x; o.y = p.y; o.z = p.z; o.r = p.r; o.off = false; if (p.k === undefined) return o;
     if (p.k === "mv") { const f = Math.sin((t / q[3] + q[4]) * TAU); o.x += q[0] * f; o.y += q[1] * f; o.z += q[2] * f; }
+    else if (p.k === "swing") { const a = q[1] * Math.sin((t / q[2] + q[3]) * TAU), s = Math.sin(a) * q[0]; o.x += q[4] * s; o.z += q[5] * s; o.y += q[0] * (1 - Math.cos(a)); }
+    else if (p.k === "lift") { let f = ((t / q[1] + q[2]) % 1 + 1) % 1; f = f < 0.25 ? 0 : f < 0.5 ? smooth((f - 0.25) * 4) : f < 0.75 ? 1 : 1 - smooth((f - 0.75) * 4); o.y += q[0] * f; }
+    else if (p.k === "timed") o.off = ((t / q[0] + q[1]) % 1 + 1) % 1 > q[2];
     else if (p.k === "rot") o.r += t * q[0];
     else if (p.k === "whale") whalePose(q, t, o);
     else if (p.k === "crumble") { const a = this.touched.get(i); if (a !== undefined) { const d = t - a; if (d > 5.5) this.touched.delete(i); else if (d > 1.1) { o.y -= 10 * (d - 1.1) ** 2; o.off = true; } } }

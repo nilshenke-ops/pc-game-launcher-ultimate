@@ -6,6 +6,6 @@ export const ITEMS: Record<Item, { name: string; text: string; price: number; ic
   rewind: { name: "Sanduhr", text: "Dreht die letzten 6 Sekunden zurück. Auch mitten im Sturz.", price: 12, icon: "hourglass", use: 1, max: 1 }, double: { name: "Kompassnadel", text: "Zeigt 60 Sekunden lang die nächste Abkürzung.", price: 3, icon: "compass", use: 1, max: 2 },
 };
 /** three to four fitting things per world */
-export const STOCK: Item[][] = [["rescue", "rush", "magnet"], ["glide", "double", "rescue"], ["glide", "rush", "springs", "rewind"], ["magnet", "light", "springs", "flag"], ["grip", "rescue", "light", "flag"], ["springs", "glide", "light", "rewind"], ["rush", "springs", "double", "flag"], ["rewind", "flag", "springs", "rescue"]];
+export const STOCK: Item[][] = [["rescue", "rush", "magnet"], ["glide", "double", "rescue"], ["springs", "rush", "glide"], ["glide", "rush", "springs", "rewind"], ["magnet", "light", "springs", "flag"], ["grip", "rescue", "light", "flag"], ["springs", "glide", "light", "rewind"], ["rush", "springs", "double", "flag"], ["rewind", "flag", "springs", "rescue"]];
 /** The balloon comes and goes: there for 80 s, away for 55 s, not everywhere at the same time. 0 = away, 1 = landed */
 export function traderAt(i: number, t: number): number { const T = 135, q = (((t + i * 47) % T) + T) % T; return q < 8 ? q / 8 : q < 72 ? 1 : q < 80 ? 1 - (q - 72) / 8 : 0; }

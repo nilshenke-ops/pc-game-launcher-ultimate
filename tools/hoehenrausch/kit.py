@@ -35,9 +35,9 @@ def lathe(prof, n=24, cap=True, ripple=None):
         if prof[-1][0] > 1e-4: f.append(tuple(i * m + m - 1 for i in range(n)))
     return np.array(v, float), f
 def tube(pts, r, n=10):
-    pts = np.array(pts, float); r = np.broadcast_to(r, len(pts)); v = []; f = []; m = len(pts); up = np.array([0, 0, 1.])
+    pts = np.array(pts, float); r = np.broadcast_to(r, len(pts)); v = []; f = []; m = len(pts); up = np.array([0, 0, 1.]); u = None
     for i, p in enumerate(pts):
-        t = pts[min(i + 1, m - 1)] - pts[max(i - 1, 0)]; t /= np.linalg.norm(t); s = np.cross(t, up if abs(t[2]) < .95 else [1, 0, 0]); s /= np.linalg.norm(s); u = np.cross(s, t)
+        t = pts[min(i + 1, m - 1)] - pts[max(i - 1, 0)]; t /= np.linalg.norm(t); s = np.cross(t, up if abs(t[2]) < .95 else [1, 0, 0]) if u is None else np.cross(t, u); s /= np.linalg.norm(s); u = np.cross(s, t)  # the frame is carried along: no twist in bends
         for k in range(n): a = 2 * np.pi * k / n; v.append(p + (s * np.cos(a) + u * np.sin(a)) * r[i])
     for i in range(m - 1):
         for k in range(n): f.append((i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k))

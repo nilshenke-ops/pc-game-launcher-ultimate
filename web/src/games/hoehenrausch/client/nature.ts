@@ -3,13 +3,13 @@ import * as THREE from "three";
 import { U, fogged, type Quality } from "./materials";
 const NOISE = "float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}";
 export function sea(q: Quality): THREE.Mesh {
-  const g = new THREE.CircleGeometry(1500, 96, 0, Math.PI * 2); g.rotateX(-Math.PI / 2); const m = new THREE.MeshStandardMaterial({ color: 0x0b3a4c, roughness: .12, metalness: 0, transparent: false });
+  const g = new THREE.CircleGeometry(1500, 96, 0, Math.PI * 2); g.rotateX(-Math.PI / 2); const m = new THREE.MeshStandardMaterial({ color: 0x0b3a4c, roughness: .12, metalness: 0, transparent: true });
   fogged(m, (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uTime;" + NOISE + `float wv(vec2 p){float t=uTime;return n1(p*.22+t*vec2(.25,.12))*1.+n1(p*.55-t*vec2(.2,.33))*.5+n1(p*1.4+t*vec2(.5,-.3))*.24+n1(p*3.3+t*.9)*.11;}`)
       .replace("#include <normal_fragment_maps>", `{vec2 p=vFogW.xz;float d=length(vFogW-uCam),k=1./(1.+d*.02);float e=.12+d*.004;float a=wv(p),b=wv(p+vec2(e,0.)),c=wv(p+vec2(0.,e));vec3 w=normalize(vec3((a-b)/e*.55*k,1.,(a-c)/e*.55*k));normal=normalize((viewMatrix*vec4(w,0.)).xyz);
         float r=length(p-vec2(0.,20.));float sh=smoothstep(34.,17.,r+n1(p*.3)*7.);float foam=smoothstep(.62,.95,n1(p*1.3+uTime*.3)*.5+n1(p*4.+uTime*.2)*.3+.55*sin(r*1.1-uTime*1.1+n1(p*.4)*5.)*sh)*sh+smoothstep(1.32,1.6,a)*.35*k;diffuseColor.rgb=mix(mix(vec3(.008,.055,.085),vec3(.02,.2,.21),sh*.9+a*.08),vec3(.85,.93,.95),clamp(foam,0.,1.));roughnessFactor=mix(.09+.12*(1.-k),.8,clamp(foam,0.,1.));}`)
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>");
-  }, "sea"); const o = new THREE.Mesh(g, m); o.receiveShadow = q !== "low"; return o;
+      .replace("#include <opaque_fragment>", "#include <opaque_fragment>\n{float up=uCam.y-vFogW.y;gl_FragColor.a=(1.-smoothstep(120.,250.,up))*(1.-smoothstep(700.,1430.,length(vFogW.xz-uCam.xz)));}"); /* from high up the sea melts into the haze: no hard edge on the horizon */
+  }, "sea"); const o = new THREE.Mesh(g, m); o.receiveShadow = q !== "low"; o.renderOrder = -5; return o;
 }
 /** soft cloud puffs, lit from the sun side; one draw call */
 export class Clouds {
@@ -27,7 +27,7 @@ export class Clouds {
       fragmentShader: "varying vec2 vU;varying float vF,vS;varying vec3 vW;uniform sampler2D map;uniform vec3 tint,sh,uSunD,uFogC,uCam;void main(){vec4 t=texture2D(map,vU);float a=t.a*vF*.72;if(a<.01)discard;vec3 d=normalize(vW-uCam);float s=pow(max(dot(d,uSunD),0.),8.);vec3 c=mix(sh,tint,smoothstep(.0,.8,t.r))+tint*s*.6*(1.-t.a*.5);float f=1.-exp(-length(vW-uCam)*.0022);gl_FragColor=vec4(mix(c,uFogC,f*.7),a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" });
     this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, n); const M = new THREE.Matrix4(), sd2 = new Float32Array(n);
     for (let i = 0; i < n; i++) { // thick decks where one world turns into the next, loose ones in between
-      const deck = i % 3 !== 0, b = 1 + Math.floor(r() * 7), y = deck ? bands[b] - 4 + (r() - .5) * 16 : 75 + r() * (top - 85), R = deck ? 55 + r() ** .7 * 260 : 75 + r() * 380, a = r() * 6.28, s = (deck ? 32 : 24) + r() * 58; M.makeScale(s, s, s); M.setPosition(Math.cos(a) * R, b === 7 && deck ? bands[7] - 8 : y, Math.sin(a) * R); this.mesh.setMatrixAt(i, M); sd2[i] = r(); }
+      const deck = i % 3 !== 0, b = 1 + Math.floor(r() * 8), y = deck ? bands[b] - 4 + (r() - .5) * 16 : 75 + r() * (top - 85), R = deck ? 55 + r() ** .7 * 260 : 75 + r() * 380, a = r() * 6.28, s = (deck ? 32 : 24) + r() * 58; M.makeScale(s, s, s); M.setPosition(Math.cos(a) * R, b === 8 && deck ? bands[8] - 8 : y, Math.sin(a) * R); this.mesh.setMatrixAt(i, M); sd2[i] = r(); }
     this.mesh.geometry.setAttribute("seed", new THREE.InstancedBufferAttribute(sd2, 1)); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5;
   }
   tint(c: THREE.Color, mid: THREE.Color, sun: THREE.Color) { this.u.tint.value.copy(c).lerp(sun, .25).multiplyScalar(1.25); this.u.sh.value.copy(mid).lerp(c, .25).multiplyScalar(.8); }

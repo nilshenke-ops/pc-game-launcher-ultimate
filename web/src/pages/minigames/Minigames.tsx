@@ -141,7 +141,7 @@ function HoehenrauschTile() {
   return (
     <Link to="/spiele/hoehenrausch" className="mg-daily" style={{ "--c": "#f6c800" } as CSSProperties}>
       <span className="mg-daily-art" aria-hidden="true"><Cover id="hoehenrausch" /></span>
-      <span className="mg-daily-txt"><small><Wifi size={13} /> {t("Neu: allein oder online zu viert")}</small><b>Höhenrausch</b><span>{t("Klettere durch acht Welten bis zum Mond. Auf Wunsch aneinandergekettet.")}</span></span>
+      <span className="mg-daily-txt"><small><Wifi size={13} /> {t("Neu: allein oder online zu viert")}</small><b>Höhenrausch</b><span>{t("Klettere durch neun Welten bis zum Mond. Auf Wunsch aneinandergekettet.")}</span></span>
       <span className="mg-daily-side"><span className="mg-daily-go">{t("Jetzt spielen")}</span></span>
     </Link>
   );

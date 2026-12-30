@@ -1,6 +1,7 @@
 // The harbour quarter, built in code from the same numbers the server uses for the walls (shared/level.ts): the ground, the
 // four houses with a station each, the way over the roofs, the lighthouse, the fish stall, the can stall, the houseboats and
 // the town behind. All original shapes; no text, the houses are told apart by their colour and the thing on their roof.
+import { WRECK } from "../../shared/wreck";
 import { HARBOUR, HOUSES, RESIDENTS, ROOFWAY, type House } from "../../shared/level";
 import * as THREE from "three";
 import type { Kit } from "./kit";
@@ -296,7 +297,7 @@ export function townhouse(k: Kit, w: number, h: number, n: number) {
 /** Stalls, lines with lanterns and washing, mooring posts and the town behind the wall of the quarter. */
 function dressing(k: Kit) {
   const { x: hx, z: hz } = HARBOUR.half;
-  for (let i = 0; i < 38; i++) { const x = -hx + 0.8 + i * 2.33; if (x > HARBOUR.boat.x0 - 0.6 && x < HARBOUR.boat.x1 + 0.6) continue; k.cyl(0.14, 0.17, 0.8, x, 0.3, hz - 0.15, DARK).cyl(0.18, 0.18, 0.08, x, 0.72, hz - 0.15, GOLD, "brass"); }
+  for (let i = 0; i < 38; i++) { const x = -hx + 0.8 + i * 2.33; if ((x > HARBOUR.boat.x0 - 0.6 && x < HARBOUR.boat.x1 + 0.6) || (x > WRECK.gate[0] - 0.2 && x < WRECK.gate[1] + 0.2)) continue; k.cyl(0.14, 0.17, 0.8, x, 0.3, hz - 0.15, DARK).cyl(0.18, 0.18, 0.08, x, 0.72, hz - 0.15, GOLD, "brass"); }
   // strings of lanterns over the square and in the alleys
   for (const [x0, x1, z, y] of [[-10.2, -8.4, -6.8, 3], [1.6, 3, -6.8, 3], [8.8, 10.8, -6.8, 3], [-7, 7, 1, 3.3], [-17, -8, 9, 3.3], [8, 17, 9, 3.3]] as const) {
     const n = Math.max(2, Math.round((x1 - x0) / 1.3));
@@ -359,6 +360,6 @@ export const QUARTER: Record<string, (k: Kit) => void> = {
   ...Object.fromEntries(HOUSES.map((h) => [`q_${h.id}`, (k: Kit) => house(k, h, (x, y, z) => SIGNS[h.id](k, x, y, z), (kit) => INSIDE[h.id](kit, h))])),
   q_roofway: roofway, q_cheer: cheer, q_fame: fame, q_residents: residents, q_fishing: fishingSpot,
   can(k) { k.cyl(0.11, 0.11, 0.25, 0, 0.125, 0, "#D8DEE6", "brass", 16).cyl(0.113, 0.113, 0.11, 0, 0.125, 0, CORAL, "matte", 16).cyl(0.095, 0.095, 0.012, 0, 0.254, 0, "#AAB4C0", "brass", 16); }, q_lighthouse: lighthouse, q_fishstall: fishStall, q_canstall: canStall,
-  q_boats(k) { houseboat(k, -31, 25.6, "#3D6FB5", "#9C4327"); houseboat(k, 29, 25.8, "#7B3F6B", "#1F8A80"); houseboat(k, -5, 25.4, "#1F8A80", "#B23A48"); },
+  q_boats(k) { houseboat(k, -34.5, 25.6, "#3D6FB5", "#9C4327"); houseboat(k, 29, 25.8, "#7B3F6B", "#1F8A80"); houseboat(k, -14.6, 25, "#1F8A80", "#B23A48"); },
   q_dressing: dressing,
 };

@@ -14,6 +14,19 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Startseite: keine große Lücke mehr zwischen den Bereichen.
 - Seiten laden mit rund 40 % weniger Dateien.
 
+## 3.294.0 – 2026-12-30
+
+### Neu
+- ABSAUFEN!: Der Wrackweg vor dem Kai – Flöße, morsche Planken, Kranhaken, Luken, ein drehender Balken und eine Brücke fürs Team. Mit Rettungspunkten, Münzen und Bestzeiten.
+
+### Verbessert
+- ABSAUFEN!: Lange Abendschatten in der ganzen Hafenstadt und ein Schatten unter jeder Figur, auf jeder Grafikstufe.
+- ABSAUFEN!: Die Stadt braucht spürbar weniger Grafikleistung.
+
+### Behoben
+- ABSAUFEN!: Der Blick trifft Knöpfe am Tisch auch auf langsamen Geräten.
+- Nach einem Update bleibt keine falsche Datei mehr im Offline-Speicher der Website hängen.
+
 ## 3.293.1 – 2026-12-30
 
 ### Verbessert

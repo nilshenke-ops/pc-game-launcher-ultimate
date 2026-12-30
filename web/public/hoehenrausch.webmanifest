@@ -2,7 +2,7 @@
   "id": "./hoehenrausch",
   "name": "HÖHENRAUSCH",
   "short_name": "Höhenrausch",
-  "description": "Klettern durch acht Welten, allein oder aneinandergekettet",
+  "description": "Klettern durch neun Welten, allein oder aneinandergekettet",
   "start_url": "./#/spiele/hoehenrausch",
   "scope": "./",
   "display": "standalone",
