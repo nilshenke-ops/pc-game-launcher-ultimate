@@ -6,7 +6,7 @@ type Win = Window & { __absaufen: any };
 
 test("Spielarten: der Knopf schaltet um, alle sehen es, und gespielt wird genau diese Art", async ({ browser }) => {
   test.setTimeout(200_000);
-  const a = await person(browser, "Mia"), code = await codeOf(a), b = await person(browser, "Ole", code); await a.getByTestId("start").click();
+  const a = await person(browser, "Mia"), code = await codeOf(a), b = await person(browser, "Ole", code); await b.getByTestId("ready").click(); await a.getByTestId("start").click();
   await expect.poll(async () => (await state(a)).phase).toBe("harbour"); await ctl("deal", code, { n: 4, game: "slots,plinko" }); await expect.poll(async () => (await state(a)).phase, { timeout: 30_000 }).toBe("round"); await ctl("money", code, { to: 50_000 });
   let n = 0; const table = async (game: string) => a.evaluate((g) => { const l = (window as unknown as Win).__absaufen.world.level; return l.tables.filter((t: { game: string; vip?: boolean }) => t.game === g).sort((x: { vip?: boolean }, y: { vip?: boolean }) => Number(!!x.vip) - Number(!!y.vip))[0] as { id: string; x: number; y: number; z: number; deck: number }; }, game);
   const tap = (id: string, key: string) => a.evaluate(([t, k, i]) => (window as unknown as Win).__absaufen.world.net.send({ t: "tap", table: t, b: k, i }), [id, key, ++n] as const);

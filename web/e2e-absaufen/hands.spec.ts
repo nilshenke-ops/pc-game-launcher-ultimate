@@ -9,7 +9,8 @@ const PLACE = { front: [0, 2.2], desk: [0, 0] };
 
 /** Walks up to a table by remote control. */
 async function walk(p: Page, name: string, code: string, game: string): Promise<Seen> {
-  const t = (await ctl("tp", code, { table: game, name })).tables.find((x: { game: string }) => x.game === game) as Seen;
+  // the golden table takes no small stakes: whoever wants to stake 40 goes to another one if there is one
+  const all = (await ctl("tp", code, { table: game, name })).tables.filter((x: { game: string }) => x.game === game) as (Seen & { vip?: boolean })[], t = all.find((x) => !x.vip) ?? all[0];
   await ctl("tp", code, { name, x: t.x + PLACE.front[0], y: t.y, z: t.z + PLACE.front[1] });
   await p.waitForFunction((id) => (window as unknown as Win).__absaufen.world.play.near === id, t.id);
   return t;
@@ -135,8 +136,8 @@ test("Controller: Steuerkreuz springt, X drückt", async ({ browser }) => {
   for (const n of [15, 15, 13, 15, 12]) { await push(n); seen.add(await hot()); } expect(seen.size, [...seen].join()).toBeGreaterThan(2);
   for (let i = 0; i < 24 && !/^(d\d|dmin|dh|dq)$/.test(await hot()); i++) await push(i % 2 ? 13 : 15);
   const key = await hot(); await push(2); await expect.poll(async () => (await tableOf(p, t.id)).desk?.by, { message: key }).toBeTruthy();
-  for (let i = 0; i < 24 && !/^(go|a1)$/.test(await hot()); i++) await push([15, 15, 12, 15, 13][i % 5]);
-  await push(2); await expect.poll(async () => (await state(p)).stats.wagered).toBeGreaterThan(0); expect(errors).toEqual([]); await leaveAll([p]);
+  const way: string[] = []; for (let i = 0; i < 24 && !/^(go|a1)$/.test(await hot()); i++) { await push([15, 15, 12, 15, 13][i % 5]); way.push(await hot()); }
+  expect(await hot(), way.join(" ")).toMatch(/^(go|a1)$/); await push(2); await expect.poll(async () => (await state(p)).stats.wagered).toBeGreaterThan(0); expect(errors).toEqual([]); await leaveAll([p]);
 });
 
 test("Zwei Personen drücken gleichzeitig: ein Einsatz, eine Kasse, und jede sieht den Druck der anderen", async ({ browser }) => {
