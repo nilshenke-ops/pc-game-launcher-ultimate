@@ -1,9 +1,10 @@
 // Builds the visible ship from the shared level description: the four halls (see hall.ts), the captain's hall, the harbour and
 // the locker room. Only the place you are in is drawn; what never moves is merged with the lamp light baked into the vertices.
+import { CAROUSEL } from "../../shared/rides";
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
-import { CITY_DECOR, CITY_HOUSES, LANDMARKS, cityHouse } from "../../shared/city";
+import { CITY_DECOR, CITY_HOUSES, FLATS, LANDMARKS, cityHouse } from "../../shared/city";
 import { hasProc, FAR, proc } from "./kit";
 import { LIFE_ZONES, lifeZone } from "./zones";
 import { FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
@@ -72,7 +73,7 @@ export class Ship {
     }
     if (this.kind === "harbour") {
       for (const h of [...HOUSES, ...CITY_HOUSES]) add((h.x0 + h.x1) / 2, h.h - 0.9, (h.z0 + h.z1) / 2 + 0.4, "#FFC982", 1.25, 6, 1.1, 0);
-      { const h = cityHouse("hotel"); for (const s of [-5.6, 5.6]) add(s, h.h - 0.8, h.z0 + 3, "#FFC982", 1.25, 6.5, 0.8, 0); } for (const x of [-33, 0, 33]) add(x, 12, -26, "#F2A07A", 0.55, 40, 0, 0);
+      { const h = cityHouse("hotel"); for (const s of [-5.6, 5.6]) add(s, h.h - 0.8, h.z0 + 3, "#FFC982", 1.25, 6.5, 0.8, 0); } for (const x of [-33, 0, 33]) { add(x, 12, -26, "#F2A07A", 0.55, 40, 0, 0); add(x, 12, -66, "#FFB07A", 0.7, 38, 0, 0); } add(CAROUSEL.x, 3.4, CAROUSEL.z, "#FFD08A", 1.3, 9, 0, 0); add(0, 5.5, -51, "#FFC27A", 1, 9, 0, 0);
       const l = HARBOUR.lighthouse; add(l.x, 9.6, l.z, "#FFE2A8", 1.4, 9, 5, 0);
       for (const [x, z] of [[-3.5, 1], [3.5, 1], [-12.5, 9], [12.5, 9], [-9.3, -7.4], [9.8, -7.4]]) add(x, 2.8, z, "#FFB878", 0.7, 5, 0, 0);
       add(0, 11, 0, "#F2A07A", 0.6, 36, 0, 0); return;
@@ -84,7 +85,7 @@ export class Ship {
   private static town = new Map<string, THREE.BufferGeometry>();
   /** Builds the shapes of the town one by one while somebody is still in the lobby or in a round, so that the first visit does not have to wait. */
   static warm(idle: () => boolean) {
-    const names = ["c_streets", "c_garlands", ...LIFE_ZONES.map((_, i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_clock", "c_north", "c_west", "c_east", "c_flats", ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
+    const names = ["c_streets", "c_garlands", ...LIFE_ZONES.map((_, i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_grove", "c_clock", "c_north", "c_west", "c_east", ...FLATS.map((_, i) => `c_flats${i}`), ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
     const next = () => { if (i >= names.length || !idle()) return; proc(names[i++], 0); window.setTimeout(next, 250); };
     window.setTimeout(next, 3000);
   }
@@ -163,7 +164,7 @@ export class Ship {
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
     LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 })); this.north = this.kept("c_north", true); for (const g of [this.north, this.kept("c_west", true), this.kept("c_east", true)]) g.children[0].renderOrder = 2;
     for (const l of LANDMARKS) this.fronts.push({ group: this.kept(`l_${l.id}`), far: this.kept(`l_${l.id}`, true), x0: l.x - l.w / 2, x1: l.x + l.w / 2, z0: l.z - l.d / 2, z1: l.z + l.d / 2 });
-    this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_flats"), far: this.kept("c_flats", true), x0: -21.4, x1: -12.4, z0: -33, z1: -27 }, { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
+    this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_grove"), far: this.kept("c_grove", true), x0: -35, x1: 35, z0: -76, z1: -55 }, ...FLATS.map(([x0, x1, z0, z1], i) => ({ group: this.kept(`c_flats${i}`), far: this.kept(`c_flats${i}`, true), x0, x1, z0, z1 })), { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
     for (const h of CITY_HOUSES) { this.fronts.push({ group: this.kept(`c_${h.id}`), far: this.kept(`c_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 }); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
     // benches, tables and lamps street by street, so that what lies behind you or far away is not drawn; a lamp is seen from everywhere
     const things = this.level.decor.slice(own);
@@ -187,7 +188,7 @@ export class Ship {
     for (const f of this.fronts) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)); f.group.visible = d < (this.rich ? 24 : 11); f.group.children[0].renderOrder = f.far.children[0].renderOrder = 0.1 + d * 0.01; /* near ones first: what they hide need not be painted */ f.far.visible = !f.group.visible && (this.rich || c.z < -13 || f.z1 > -40); }
     for (const f of this.small) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < (this.rich ? 26 : 16); }
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
-    if (this.north) this.north.visible = this.rich || cam.position.z < -13; // weak devices: from the quay the last street is hidden behind the hotel anyway
+    if (this.north) this.north.visible = cam.position.z < (this.rich ? -4 : -34); // weak devices: from the quay the last street is hidden behind the hotel anyway
     for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < 15 && cam.position.z > r.z - 9.5 && cam.position.z < r.z + 20; // they open to the south
     if (!this.halo) return;
     let i = 0;

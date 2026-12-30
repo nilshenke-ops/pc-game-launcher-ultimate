@@ -1,0 +1,22 @@
+// The fair and the cable car in real browsers: the tower lifts somebody up and sets them down softly, the cabin goes to the fair, and the other one sees it.
+import { expect, test } from "@playwright/test";
+import { codeOf, ctl, errors, harbour, leaveAll, person, state } from "./helpers";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Win = Window & { __absaufen: any };
+
+test("Rummelplatz zu zweit: der Turm hebt einen hoch und setzt sanft ab, die Seilbahn fährt bis zum Rummel", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const a = await person(browser, "Mia"), code = await codeOf(a), b = await person(browser, "Ole", code); await harbour([a, b]);
+  const put = (name: string, x: number, y: number, z: number) => ctl("put", code, { name, x, y, z });
+  const look = (p: typeof a) => p.evaluate(() => { const w = (window as unknown as Win).__absaufen.world, r = w.stage.fair.rides as { position: { x: number; y: number; z: number } }[], at = (i: number) => ({ x: r[i].position.x, y: r[i].position.y, z: r[i].position.z }); return { ...w.position() as { x: number; y: number; z: number }, tower: at(8), car: at(9) }; });
+  // the tower: on while it waits below, then all the way up
+  await expect.poll(async () => { const l = await look(a); if (l.tower.y < 0.4) await put("Mia", l.tower.x + 1.1, 0.35, l.tower.z + 1.1); await a.waitForTimeout(700); return (await look(a)).y > 0.6 && (await look(a)).y - (await look(a)).tower.y < 1; }, { timeout: 60_000 }).toBe(true);
+  await expect.poll(async () => (await look(a)).y, { timeout: 40_000 }).toBeGreaterThan(13);
+  await expect.poll(() => b.evaluate(() => { const w = (window as unknown as Win).__absaufen.world; return ([...w.remotes.values()][0] as { y: number }).y; }), { timeout: 10_000 }).toBeGreaterThan(5);
+  await expect.poll(async () => { const l = await look(a); return l.y < 0.8 && Math.abs(l.x - l.tower.x) < 1.8; }, { timeout: 40_000 }).toBe(true);
+  expect((await state(a)).players.find((p: { name: string }) => p.name === "Mia").hp ?? 100).toBe(100);
+  // the cable car: in at the quay, out at the fair
+  await expect.poll(async () => { const l = await look(b); if (l.car.z > 8.2) await put("Ole", l.car.x, 0.35, l.car.z); await b.waitForTimeout(700); return (await look(b)).y > 2; }, { timeout: 90_000 }).toBe(true);
+  await expect.poll(async () => (await look(b)).z, { timeout: 60_000 }).toBeLessThan(-55); expect(Math.abs((await look(b)).y)).toBeLessThan(1.5);
+  expect(errors).toEqual([]); await leaveAll([a, b]);
+});

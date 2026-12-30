@@ -1,5 +1,6 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
+import { rideAt, rideGround, ridePose } from "./rides";
 import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
 import { partAt, poseAt, wreckGround, WRECK_PARTS, type Pose } from "./wreck";
 import { HARBOUR, hallY, type Box, type Level, type Platform, type Ramp } from "./level";
@@ -145,19 +146,21 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
     // measured from the last step, however long ago that was: a slow browser leaves steps out, the raft does not wait
     const i = b.ride ?? -1; if (i >= 0 && WRECK_PARTS[i].go && Math.abs(t - (b.at ?? 0)) < 2) { poseAt(i, b.at!, wreck, wreck.tempo, WAS); poseAt(i, t, wreck, wreck.tempo, IS); b.x += IS.x - WAS.x; b.y += IS.y - WAS.y; b.z += IS.z - WAS.z; }
   }
+  const rides = level.rides && mods.t && !wreck;
+  if (rides && b.grounded && (b.ride ?? -1) >= 0 && Math.abs(t - (b.at ?? 0)) < 2) { ridePose(b.ride!, b.at!, WAS); ridePose(b.ride!, t, IS); b.x += IS.x - WAS.x; b.y += IS.y - WAS.y; b.z += IS.z - WAS.z; }
   collide(level, b, height);
   if (mods.boat) { const q = HARBOUR.boat; b.x = Math.max(q.x0 + 0.3, Math.min(q.x1 - 0.3, b.x)); b.z = Math.max(q.z0 + 0.3, Math.min(q.z1 - 0.3, b.z)); }
   const wasGrounded = b.grounded;
   b.y += b.vy * dt;
   const from = b.y - Math.min(0, b.vy * dt); let g = groundAt(level, b.x, b.z, from);
-  if (wreck) g = Math.max(g, wreckGround(t, wreck, wreck.tempo, b.x, b.z, from + PLAYER.step));
+  if (wreck) g = Math.max(g, wreckGround(t, wreck, wreck.tempo, b.x, b.z, from + PLAYER.step)); else if (rides) g = Math.max(g, rideGround(t, b.x, b.z, from + PLAYER.step));
   // stick to ramps while walking down
   if (b.y <= g || (wasGrounded && b.vy <= 0 && b.y - g < PLAYER.step)) { 
     b.y = g; b.vy = 0; b.grounded = true;
     // a trampoline throws everybody up again; crouching stops it
     if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = t.v ?? (inp.jump ? 9.2 : 6.4); if (t.push) [b.vx, b.vz] = t.push; b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
   } else b.grounded = false;
-  if (wreck) { b.ride = b.grounded ? partAt(t, wreck, wreck.tempo, b.x, b.y, b.z) : -1; b.at = t; } else b.ride = -1;
+  if (wreck) { b.ride = b.grounded ? partAt(t, wreck, wreck.tempo, b.x, b.y, b.z) : -1; b.at = t; } else if (rides) { b.ride = b.grounded ? rideAt(t, b.x, b.y, b.z) : -1; b.at = t; } else b.ride = -1;
   if (b.y < -3) { b.x = level.spawn.x; b.y = level.spawn.y; b.z = level.spawn.z; b.vx = b.vy = b.vz = 0; }
 }
 
@@ -196,3 +199,5 @@ export function floodAt(total: number): number {
   const two = total * TIMING.flood2At;
   return two - 15 + (15 * (2.7 - FLOOD.depth)) / (2.7 - 0.95);
 }
+/** On something that moves by the clock: the wreck course in front of the quay, a ride of the fair, the cable car. */
+export const carriedAlong = (level: Level, b: Body) => (!!level.wreck && b.z > 20.2) || (!!level.rides && (b.ride ?? -1) >= 0);

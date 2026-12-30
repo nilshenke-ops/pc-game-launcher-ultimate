@@ -2,7 +2,7 @@
 // round they go from table to table and play by themselves; called with the "over here" key they come, stake, carry and fetch.
 import { MIN_BET, PLAYER, type EmoteId, type GameId } from "../shared/balance";
 import { hallOf, inBoat } from "../shared/level";
-import { newBody, stepBody, type Input } from "../shared/movement";
+import { carriedAlong, newBody, stepBody, type Input } from "../shared/movement";
 import { lookOf, type PlayerState } from "../shared/protocol";
 import { DT, type Player } from "./base";
 
@@ -88,7 +88,7 @@ export abstract class RoomMates extends RoomHarbour {
       stepBody(this.level, b, input, this.mods(p), DT);
       if (!lead || m.want.k !== "follow" || (Math.hypot(b.x - lead.body.x, b.z - lead.body.z) < 5.5 && Math.abs(b.y - lead.body.y) < 2.2)) m.near = this.now;
       // stairs, lifts and walls: whoever cannot follow turns up beside the person, as shipmates do
-      if (lead && !lead.carriedBy.length && !(this.st.phase === "harbour" && lead.body.z > 20.2 && !inBoat(lead.body.x, lead.body.z)) && (m.stuck > 6 || this.now - m.near > 5 || hallOf(b.y) !== hallOf(lead.body.y) || (m.want.k === "follow" && Math.hypot(b.x - lead.body.x, b.z - lead.body.z) > 24) || (this.riding() && !inBoat(b.x, b.z)))) {
+      if (lead && !lead.carriedBy.length && !(this.st.phase === "harbour" && carriedAlong(this.level, lead.body) && !inBoat(lead.body.x, lead.body.z)) && (m.stuck > 6 || this.now - m.near > 5 || hallOf(b.y) !== hallOf(lead.body.y) || (m.want.k === "follow" && Math.hypot(b.x - lead.body.x, b.z - lead.body.z) > 24) || (this.riding() && !inBoat(b.x, b.z)))) {
         m.stuck = 0; m.near = this.now; if (m.want.k !== "follow") this.drop(p); m.want = { k: "follow" }; Object.assign(b, newBody(lead.body.x, lead.body.y + 0.05, lead.body.z));
       }
     }
@@ -108,7 +108,7 @@ export abstract class RoomMates extends RoomHarbour {
   private stake() { return Math.max(MIN_BET, Math.round((this.st.bill * MATE_STAKE) / 10) * 10); }
   private goal(p: Player, m: Mind, lead: Player, n: number): { x: number; z: number; r: number; look?: { x: number; z: number } } | null {
     const w = m.want, back = () => { m.want = { k: "follow" }; return null; };
-    if (this.st.phase === "harbour" && lead.body.z > 20.2 && !inBoat(lead.body.x, lead.body.z)) return { x: 2 + n * 1.3, z: 18.6, r: 0.5, look: lead.body }; // they wait at the quay and watch the course
+    if (this.st.phase === "harbour" && carriedAlong(this.level, lead.body) && !inBoat(lead.body.x, lead.body.z)) return lead.body.z > 20.2 ? { x: 2 + n * 1.3, z: 18.6, r: 0.5, look: lead.body } : { x: p.body.x, z: p.body.z, r: 0.5, look: lead.body }; // they wait at the quay and watch the course
     if (w.k !== "follow" && this.now > m.until) { this.drop(p); return back(); }
     if (w.k === "bet") { const t = this.level.tables.find((x) => x.id === w.table), s = this.find(w.table); if (!t || !s || this.st.phase !== "round") return back(); const a = t.rot, side = [-1.7, 1.7, -1, 1, -2.4][n]; return { x: t.x + Math.sin(a) * 1.8 + Math.cos(a) * side, z: t.z + Math.cos(a) * 1.8 - Math.sin(a) * side, r: 0.6, look: t }; }
     if (w.k === "fetch") { const o = this.props.find((x) => x.id === w.prop); if (!o || (o.held && o.held !== p.id)) return back(); return o.held ? { x: lead.body.x, z: lead.body.z, r: 1.5 } : { x: o.x, z: o.z, r: 1.1 }; }

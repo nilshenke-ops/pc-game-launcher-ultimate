@@ -5,7 +5,7 @@ import { riskOf, plainBill, nice,
   type EventId, type GameId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 import { GROTTO, FINALE_Y, CANS, HARBOUR, harbourLevel, lobbyLevel, makeBeds } from "../shared/level";
-import { floodAt, newBody, stepBody } from "../shared/movement";
+import { carriedAlong, floodAt, newBody, stepBody } from "../shared/movement";
 import { clientMessage, FLAG, type ClientMessage, type GameState, type PlayerState, type PosRow, type ErrorCode, type ServerMessage, lookOf } from "../shared/protocol";
 import { baseReset } from "./games/types";
 import { clean, DT, type Player, type RoomOptions } from "./base";
@@ -584,7 +584,7 @@ export class GameRoomCore extends RoomMates {
       // Somebody who walks keeps sending. A gap then only means a late packet: wait for it instead of braking,
       // otherwise their screen would have to be corrected afterwards.
       const i = p.input, moving = i.mx !== 0 || i.mz !== 0 || i.run || i.jump || i.crouch || Math.abs(p.body.vx) + Math.abs(p.body.vz) > 0.1 || !p.body.grounded;
-      if (!p.carriedBy.length && this.now - p.lastInputAt > (p.conn !== null && this.level.wreck && p.body.z > 20.2 ? 1.5 /* on a raft both sides would move them on */ : moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
+      if (!p.carriedBy.length && this.now - p.lastInputAt > (p.conn !== null && carriedAlong(this.level, p.body) ? 1.5 /* on a raft both sides would move them on */ : moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
       if (p.emote && this.now > p.emoteUntil) p.emote = "";
     }
     if (this.awake().length > 0) {

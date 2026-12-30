@@ -16,15 +16,17 @@ export class Kit {
   private base = new THREE.Matrix4();
   /** coarse = seen from far away: whatever is smaller than a hand span is left out */
   constructor(private coarse = false) {}
+  /** seen from far away: the smallest thing that is still drawn */ least = 0.24;
+  /** these houses stand with their backs to the edge of the world: nobody ever sees them from behind or from below */ edge = false;
   /** Everything added from here on stands there. */
   at = { x: 0, z: 0 }; turn = 0;
   to(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { this.at = { x, z }; this.turn = ry; this.base.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(s, s, s)); return this; }
   add(geo: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, kind: Kind = "matte", rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
-    if (this.coarse) { geo.computeBoundingSphere(); if (geo.boundingSphere!.radius * Math.max(sx, sy, sz) < 0.24) { geo.dispose(); return this; } }
+    if (this.coarse) { geo.computeBoundingSphere(); if (geo.boundingSphere!.radius * Math.max(sx, sy, sz) < this.least) { geo.dispose(); return this; } }
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(sx, sy, sz));
     this.parts.push({ geo: primitive(geo, color, kind), matrix: m.premultiply(this.base) }); return this;
   }
-  box(w: number, h: number, d: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(new THREE.BoxGeometry(w, h, d), color, x, y, z, kind, rx, ry, rz); }
+  box(w: number, h: number, d: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { const g = new THREE.BoxGeometry(w, h, d); if (this.edge && !rx && !ry && !rz) g.setIndex(Array.from(g.index!.array).filter((_, i) => i < 18 || (i >= 24 && i < 30))); return this.add(g, color, x, y, z, kind, rx, ry, rz); }
   /** a box with soft edges */
   soft(w: number, h: number, d: number, x: number, y: number, z: number, color: string, r = 0.03, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(this.coarse ? new THREE.BoxGeometry(w, h, d) : softBox(w, h, d, r), color, x, y, z, kind, rx, ry, rz); }
   cyl(rt: number, rb: number, h: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", n = 14, rx = 0, ry = 0, rz = 0) { return this.add(new THREE.CylinderGeometry(rt, rb, h, this.coarse ? Math.min(n, 8) : n), color, x, y, z, kind, rx, ry, rz); }

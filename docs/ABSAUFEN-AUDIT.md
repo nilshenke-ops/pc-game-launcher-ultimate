@@ -101,3 +101,11 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 - `client/engine/materials.ts`: Gewebe, Nähte und Kantenlicht auf Stoff.
 - `client/engine/town.ts`, `quarter.ts`: Stadtbewohner mit bewegten Armen und Beinen.
 - Geprüft in `e2e-absaufen/figures.spec.ts`: Füße bleiben am Boden, Knie geben beim Landen nach, jede Geste bleibt heil.
+
+## 10. Nachtrag: Rummelplatz, Seilbahn und Casinohallen (3.297.0)
+- `shared/rides.ts`: Riesenrad (8 Kabinen), Freier Fall und Seilbahn (2 Kabinen auf eigenen Seilen) hängen nur an der Uhr des Servers, das Mitfahren nutzt `ride/at` wie der Wrackweg. Das Karussell ist eine Drehscheibe wie in den Hallen.
+- `shared/city.ts`: Stadtgrenze im Norden von -50 auf -86, drei Läden, vier Blocks, sechs Fundstellen, vier Spazierwege. `client/engine/fair.ts` zeichnet den Rummel.
+- `client/engine/hall.ts`: Kassettendecken unter den Emporen, Teppich, Lampe und Lichtkreis je Tisch, zwei Scheinwerfer (nur gute Grafik). `GUESTS.min` 14 statt 10. Quoten und Einsätze sind unverändert.
+- Gewicht: Rückseiten am Stadtrand und Unterseiten der Platten werden nicht mehr gezeichnet, die Fernfassung bleibt unter 300.000 Dreiecken (`tests/weight.test.ts`).
+- Beim Bauen gefunden: Beide Seilbahnkabinen hatten zuerst dasselbe Seil und nahmen sich in der Mitte die Fahrgäste ab (`tests/rides.test.ts`).
+- Geprüft in `tests/rides.test.ts` und zu zweit im Browser in `e2e-absaufen/fair.spec.ts`.

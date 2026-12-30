@@ -4,6 +4,18 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.297.0 – 2026-12-30
+
+### Neu
+- ABSAUFEN!: Die Hafenstadt ist um die Hälfte länger. Hinter der Nordstraße liegt ein Rummelplatz mit Riesenrad, Karussell und Freiem Fall, alles zum Mitfahren.
+- ABSAUFEN!: Eine Seilbahn fährt vom Kai über die Dächer bis zum Rummel und zurück.
+- ABSAUFEN!: Drei neue Läden zum Hineingehen: Kino mit Saal, Süßwaren und Buchladen, alle mit eigener Arbeit am Brett. Dazu vier neue Häuserblocks und mehr Leute auf der Straße.
+
+### Verbessert
+- ABSAUFEN!: Jeder Casinotisch hat eine Hängelampe, einen Lichtkreis und einen runden Teppich und ist so schon von Weitem zu sehen.
+- ABSAUFEN!: Die Emporen haben Kassettendecken mit Lampen statt kahler Flächen, bunte Scheinwerfer wandern durch die Hallen und werden bei Gewinnen schneller.
+- ABSAUFEN!: In jeder Halle sind mehr Gäste unterwegs.
+
 ## 3.296.0 – 2026-12-30
 
 ### Verbessert
