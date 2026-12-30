@@ -12,7 +12,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.
 - Bibliothek auf dem Handy: Suche und Ansicht teilen sich eine Zeile.
 - Startseite: keine große Lücke mehr zwischen den Bereichen.
-- Seiten laden mit rund 40 % weniger Dateien.
+- Seiten laden mit gut einem Drittel weniger Dateien. Auf schnellen Leitungen ändert das wenig, auf langsamen hilft es.
 
 ## 3.294.0 – 2026-12-30
 
