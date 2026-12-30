@@ -26,7 +26,7 @@ self.addEventListener("install", (e) => {
       const files = await (await fetch("./offline-files.json", { cache: "no-store" })).json();
       // one by one in small groups: a single missing file must not cost the whole offline app
       const queue = files.map((f) => "./" + f);
-      await Promise.all(Array.from({ length: 6 }, async () => { for (let f = queue.pop(); f; f = queue.pop()) try { await c.add(f); } catch { /* fetched again when it is needed */ } }));
+      await Promise.all(Array.from({ length: 6 }, async () => { for (let f = queue.pop(); f; f = queue.pop()) try { const r = await fetch(f); if (r.ok && !(f.includes("/assets/") && (r.headers.get("content-type") || "").includes("text/html"))) await c.put(f, r); } catch { /* fetched again when it is needed */ } }));
     } catch { /* partial cache still works for visited pages */ }
     for (const g of Object.keys(GAMES)) try { await updateGame(g); } catch { /* the stored game is refreshed with the next update */ }
     await self.skipWaiting();
@@ -58,7 +58,11 @@ self.addEventListener("fetch", (e) => {
 
   // Hashed build assets never change: cache first.
   if (url.pathname.includes("/assets/")) {
-    e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => { if (res.ok) put(e.request, res); return res; })));
+    e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+      // The web server answers a file that no longer exists with the start page: never keep that under the name of a script, and say plainly that it is gone.
+      if ((res.headers.get("content-type") || "").includes("text/html")) return new Response("", { status: 404 });
+      if (res.ok) put(e.request, res); return res;
+    })));
     return;
   }
 

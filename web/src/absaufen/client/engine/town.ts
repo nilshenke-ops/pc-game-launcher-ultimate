@@ -35,5 +35,7 @@ export class Town {
     this.beds.forEach((m, i) => { m.visible = bedStands(i, crew); });
     this.lost.forEach((m, i) => { m.visible = e?.state === "run" && job?.work === "find" && e.left.includes(i); if (m.visible) m.rotation.y = time * 1.2 + i; });
   }
+  /** Everybody who is on the move in the streets, for the shadows on the ground. */
+  shadows(put: (x: number, y: number, z: number, size: number, long: number) => void) { for (const m of this.folk) put(m.position.x, m.position.y, m.position.z, 1.05, 1.05); for (const m of this.carts) { const side = Math.abs(Math.sin(m.rotation.y)) > 0.7; put(m.position.x, 0, m.position.z, side ? 3.6 : 2.2, side ? 2.2 : 3.6); } }
   dispose() { for (const t of this.names) t.dispose(); }
 }

@@ -8,6 +8,8 @@ import { CITY_PROCS } from "./city";
 import { QUARTER } from "./quarter";
 
 type Kind = "matte" | "brass" | "glow" | "tint" | "glass";
+/** So many sides are enough for a ball of this size. */
+const round = (r: number) => (r < 0.05 ? 7 : r < 0.1 ? 8 : r < 0.2 ? 11 : r < 0.3 ? 13 : 99);
 /** Collects coloured shapes and joins them into one geometry (one draw call). */
 export class Kit {
   private parts: Part[] = [];
@@ -26,8 +28,8 @@ export class Kit {
   /** a box with soft edges */
   soft(w: number, h: number, d: number, x: number, y: number, z: number, color: string, r = 0.03, kind: Kind = "matte", rx = 0, ry = 0, rz = 0) { return this.add(this.coarse ? new THREE.BoxGeometry(w, h, d) : softBox(w, h, d, r), color, x, y, z, kind, rx, ry, rz); }
   cyl(rt: number, rb: number, h: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", n = 14, rx = 0, ry = 0, rz = 0) { return this.add(new THREE.CylinderGeometry(rt, rb, h, this.coarse ? Math.min(n, 8) : n), color, x, y, z, kind, rx, ry, rz); }
-  ball(r: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", sx = 1, sy = 1, sz = 1, n = 14) { return this.add(new THREE.SphereGeometry(r, this.coarse ? Math.min(n, 7) : n, this.coarse ? 5 : Math.max(6, Math.round(n * 0.7))), color, x, y, z, kind, 0, 0, 0, sx, sy, sz); }
-  ring(r: number, t: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = Math.PI / 2, ry = 0, rz = 0, arc = Math.PI * 2) { return this.add(new THREE.TorusGeometry(r, t, this.coarse ? 4 : 6, this.coarse ? 10 : 20, arc), color, x, y, z, kind, rx, ry, rz); }
+  ball(r: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", sx = 1, sy = 1, sz = 1, n = 14) { n = Math.min(n, round(r * Math.max(sx, sy, sz))); return this.add(new THREE.SphereGeometry(r, this.coarse ? Math.min(n, 7) : n, this.coarse ? 5 : Math.max(6, Math.round(n * 0.7))), color, x, y, z, kind, 0, 0, 0, sx, sy, sz); }
+  ring(r: number, t: number, x: number, y: number, z: number, color: string, kind: Kind = "matte", rx = Math.PI / 2, ry = 0, rz = 0, arc = Math.PI * 2) { return this.add(new THREE.TorusGeometry(r, t, this.coarse ? 4 : t < 0.045 ? 5 : 6, this.coarse ? 10 : r < 0.12 ? 12 : r < 0.3 ? 16 : 20, arc), color, x, y, z, kind, rx, ry, rz); }
   /** any model geometry in the common vertex format */
   model(geo: THREE.BufferGeometry, x = 0, y = 0, z = 0, ry = 0, s = 1) { if (geo.index) this.parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s)).premultiply(this.base) }); return this; }
   get empty() { return !this.parts.length; }
@@ -72,7 +74,8 @@ function unfight(parts: Part[]): Part[] {
 export function softBox(w: number, h: number, d: number, r: number): THREE.BufferGeometry {
   const k = Math.min(r, w / 2.01, d / 2.01), s = new THREE.Shape(), x = w / 2 - k, z = d / 2 - k;
   s.absarc(x, z, k, 0, Math.PI / 2, false); s.absarc(-x, z, k, Math.PI / 2, Math.PI, false); s.absarc(-x, -z, k, Math.PI, Math.PI * 1.5, false); s.absarc(x, -z, k, Math.PI * 1.5, Math.PI * 2, false);
-  const b = Math.min(k, h / 2.01), g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelSize: b * 0.999, bevelThickness: b, bevelOffset: -b * 0.999, bevelSegments: 2, curveSegments: 3 });
+  // an edge of a few centimetres looks round with a single slope: 92 triangles instead of 324
+  const fine = k > 0.055, b = Math.min(k, h / 2.01), g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelSize: b * 0.999, bevelThickness: b, bevelOffset: -b * 0.999, bevelSegments: fine ? 2 : 1, curveSegments: fine ? 3 : 1 });
   g.rotateX(-Math.PI / 2); g.translate(0, -h / 2 + b, 0); return indexed(g);
 }
 const indexed = (g: THREE.BufferGeometry) => { if (!g.index) g.setIndex([...Array(g.getAttribute("position").count).keys()]); return g; };

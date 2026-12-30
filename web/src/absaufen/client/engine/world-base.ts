@@ -34,7 +34,7 @@ export const DT = 1 / TICK_HZ, HIST = 128;
 export interface Snap { t: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; emote: string; vx: number; vz: number; vy: number }
 export interface Remote { snaps: Snap[]; avatar: Avatar; x: number; y: number; z: number; yaw: number; step: number; grounded: boolean; bubbleUntil: number; voiceAt: number; emote: string; /** bubbles until then */ blubs: number }
 export interface PropView { mesh: THREE.Mesh; snaps: { t: number; x: number; y: number; z: number }[]; held: string; kind: string; x: number; y: number; z: number; /** when the last bite was taken */ bite?: number }
-export interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number; bits: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; coyote: number; jb: number; grounded: boolean }
+export interface Sent { seq: number; mx: number; mz: number; yaw: number; pitch: number; bits: number; at: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; coyote: number; jb: number; grounded: boolean }
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const lerpAngle = (a: number, b: number, k: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 /** Colours of the air: harbour in the evening, promenade, engine world, ballroom, vault under the sea */
@@ -78,8 +78,8 @@ export abstract class WorldBase {
   protected finaleLever: THREE.Group | null = null;
   // prediction
   protected body: Body = newBody(0, 0, 2.5);
-  protected hist: Sent[] = Array.from({ length: HIST }, () => ({ seq: -1, mx: 0, mz: 0, yaw: 0, pitch: 0, bits: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, coyote: 0, jb: 0, grounded: true }));
-  protected seq = 0; protected acc = 0; protected outbox: [number, number, number, number, number, number][] = [];
+  protected hist: Sent[] = Array.from({ length: HIST }, () => ({ seq: -1, mx: 0, mz: 0, yaw: 0, pitch: 0, bits: 0, at: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, coyote: 0, jb: 0, grounded: true }));
+  protected seq = 0; protected acc = 0; protected outbox: [number, number, number, number, number, number, number][] = [];
   protected inp: Input = { seq: 0, mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false };
   protected mods: MoveMods = { water: -1, boots: false, frozen: false, float: false };
   protected off = new THREE.Vector3(); protected prevPos = new THREE.Vector3();

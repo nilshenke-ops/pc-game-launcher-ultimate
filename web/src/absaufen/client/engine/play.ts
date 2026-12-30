@@ -30,7 +30,7 @@ export class Play {
   /** the table you stand at */ near = "";
   private waiting = new Map<string, Waiting[]>(); private n = 0;
   private frame: THREE.Mesh; private frames = new Map<string, THREE.BufferGeometry>(); private frameMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, depthTest: false, fog: false });
-  private grip: { hot: Hot; t: number; yaw: number; pitch: number } | null = null; private turn: { yaw: number; pitch: number; t: number } | null = null; private still = 0;
+  private grip: { hot: Hot; t: number; yaw: number; pitch: number } | null = null; private turn: { yaw: number; pitch: number; t: number; n?: number; /** what the eyes go to */ at?: THREE.Vector3 } | null = null; private still = 0;
   /** leans the eyes over the console so that fingers find its keys */ lean = new THREE.Vector3(); private leaning = false;
   constructor(private h: PlayHost, scene: THREE.Object3D) { this.frame = new THREE.Mesh(new THREE.BufferGeometry(), this.frameMat); this.frame.renderOrder = 12; this.frame.visible = false; scene.add(this.frame); }
 
@@ -153,7 +153,8 @@ export class Play {
     this.near = list[0] ?? ""; { const near = !!this.near && !simple; if (ui().near !== near) setUi({ near }); }
     if ((this.kept -= dt) < 0) { this.kept = 0.4; this.remember(); }
     this.watchRound(dt, on && !!s && s.phase === "round");
-    if (this.turn) { const i = this.h.input, k = Math.min(1, dt * 16); let d = (this.turn.yaw - i.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; i.yaw += d * k; i.pitch += (this.turn.pitch - i.pitch) * k; this.turn.t -= dt; if (this.turn.t <= 0) this.turn = null; }
+    if (this.turn?.at) Object.assign(this.turn, this.angles(this.turn.at)); // the head may still be moving: keep the eyes on the thing
+    if (this.turn) { const i = this.h.input, k = Math.min(1, dt * 16); let d = (this.turn.yaw - i.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; i.yaw += d * k; i.pitch += (this.turn.pitch - i.pitch) * k; this.turn.t -= dt; this.turn.n = (this.turn.n ?? 0) + 1; if (this.turn.t <= 0 && this.turn.n > 4) this.turn = null; }
     if (this.grip) {
       this.grip.t += dt; const i = this.h.input, g = this.grip, move = Math.abs(i.yaw - g.yaw) + Math.abs(i.pitch - g.pitch), k = Math.min(1, g.t * 2.2 + move * 1.5), desk = this.desks.get(g.hot.table);
       if (desk) desk.grip = { id: g.hot.spot.id, k }; const v = this.h.views.get(g.hot.table); if (v) v.grip = { id: g.hot.spot.id, k }; this.h.reach(g.hot.at, true);
@@ -232,8 +233,10 @@ export class Play {
     this.gaze(h.at); return true;
   }
   private gaze(at: THREE.Vector3) { if (this.shot) this.shot.taken = true; // whoever turns to a button wants their own eyes back
+    this.turn = { ...this.angles(at), at: at.clone(), t: 0.32 }; }
+  private angles(at: THREE.Vector3) {
     const c = this.shotK > 0 ? this.eyes : this.h.camera.position; // while the view stands in front of the device, the head is still where the eyes are
-    this.turn = { yaw: Math.atan2(-(at.x - c.x), -(at.z - c.z)), pitch: Math.max(-1.4, Math.min(1.2, Math.atan2(at.y - c.y, Math.hypot(at.x - c.x, at.z - c.z)))), t: 0.32 }; }
+    return { yaw: Math.atan2(-(at.x - c.x), -(at.z - c.z)), pitch: Math.max(-1.4, Math.min(1.2, Math.atan2(at.y - c.y, Math.hypot(at.x - c.x, at.z - c.z)))) }; }
   /** Arrow keys and the cross of a controller: on to the next thing in this direction (0 left, 1 up, 2 right, 3 down). */
   jump(dir: number): boolean {
     if (isSimple() || !this.near) return false;

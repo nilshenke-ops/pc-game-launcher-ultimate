@@ -5,7 +5,7 @@ import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
 import { CITY_DECOR, CITY_HOUSES, LANDMARKS, cityHouse } from "../../shared/city";
 import { hasProc, FAR, proc } from "./kit";
-import { LIFE_ZONES } from "./zones";
+import { LIFE_ZONES, lifeZone } from "./zones";
 import { FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { Hall, type Lamp } from "./hall";
@@ -117,7 +117,7 @@ export class Ship {
       this.geos.push(geo); group.add(mesh);
     }
     this.groups.push({ group });
-    this.root.add(group);
+    this.root.add(group); return group;
   }
 
   /** Muräne's grotto, high above the last hall: her desk, the safe, the scales and two crabs who help. */
@@ -144,6 +144,7 @@ export class Ship {
     at.forEach(([x, z, r], i) => mesh.setMatrixAt(i, m.makeScale(r, 1, r).setPosition(x, 0.055, z))); mesh.renderOrder = 3; mesh.frustumCulled = false; this.geos.push(geo); this.root.add(mesh);
   }
   private pool: THREE.InstancedMesh | null = null;
+  /** furniture of the streets */ private small: { group: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
   private north: THREE.Object3D | null = null;
   /** the houses in town, each once with every flower and once for the distance */ private fronts: { group: THREE.Object3D; far: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** the insides of the houses in town */ private rooms: { group: THREE.Object3D; x: number; z: number; wide: number }[] = [];
@@ -154,7 +155,7 @@ export class Ship {
     for (const d of this.level.decor.slice(0, own)) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
     // the floating edge along the water, open where the boat lies
     const left = b.x0 + hx, right = hx - b.x1;
-    for (let i = 0; i < 11; i++) parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
+    for (let i = 0; i < 11; i++) if (i !== 9) /* the way out to the wrecks */ parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
     this.chunk(parts);
     // the town around it in parts of its own, so that what is behind you is not drawn
@@ -164,7 +165,9 @@ export class Ship {
     for (const l of LANDMARKS) this.fronts.push({ group: this.kept(`l_${l.id}`), far: this.kept(`l_${l.id}`, true), x0: l.x - l.w / 2, x1: l.x + l.w / 2, z0: l.z - l.d / 2, z1: l.z + l.d / 2 });
     this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_flats"), far: this.kept("c_flats", true), x0: -21.4, x1: -12.4, z0: -33, z1: -27 }, { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
     for (const h of CITY_HOUSES) { this.fronts.push({ group: this.kept(`c_${h.id}`), far: this.kept(`c_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 }); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
-    this.chunk(this.level.decor.slice(own).map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) })));
+    // benches, tables and lamps street by street, so that what lies behind you or far away is not drawn; a lamp is seen from everywhere
+    const things = this.level.decor.slice(own);
+    LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => { for (const lamps of [true, false]) { const here = things.filter((d) => lifeZone(d.x, d.z) === i && (d.model === "harbour_lamp") === lamps); if (!here.length) continue; const g = this.chunk(here.map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) }))); if (!lamps) this.small.push({ group: g, x0, x1, z0, z1 }); } });
   }
 
   private buildHalos(lamps: Lamp[]) {
@@ -182,6 +185,7 @@ export class Ship {
   update(cam: THREE.Camera, time: number, dt: number, s: GameState | null) {
     if (this.kind === "run") { this.show(deckOf(cam.position.y - 1.2)); this.hall?.update(time, dt, s); }
     for (const f of this.fronts) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)); f.group.visible = d < (this.rich ? 24 : 11); f.group.children[0].renderOrder = f.far.children[0].renderOrder = 0.1 + d * 0.01; /* near ones first: what they hide need not be painted */ f.far.visible = !f.group.visible && (this.rich || c.z < -13 || f.z1 > -40); }
+    for (const f of this.small) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < (this.rich ? 26 : 16); }
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
     if (this.north) this.north.visible = this.rich || cam.position.z < -13; // weak devices: from the quay the last street is hidden behind the hotel anyway
     for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < 15 && cam.position.z > r.z - 9.5 && cam.position.z < r.z + 20; // they open to the south

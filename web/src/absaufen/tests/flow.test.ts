@@ -1,3 +1,4 @@
+import { WRECK } from "../shared/wreck";
 import { describe, expect, it } from "vitest";
 import { levelWith, setup } from "./helpers";
 import { BIG_ITEMS, CREW_ITEMS, GAME_IDS, GAME_INFO, ITEM_IDS, KEEP_ITEMS, MARKS, PLAYER, ROUNDS, SECTION_GAMES, sectionOf, SONG, isUpgrade, type GameClass, type GameId, type ItemId } from "../shared/balance";
@@ -38,7 +39,9 @@ describe("levels", () => {
   it("lets people reach everything in the harbour, the slide included", () => {
     const at = reach(harbourLevel(0)), H = HARBOUR;
     for (const s of [H.office, H.till, H.wardrobe, H.press, H.board, { x: 10, z: 22, r: 1 }, { x: -13, z: 13.6, r: 0.7 }]) expect(at.some(([x, , z]) => Math.hypot(x - s.x, z - s.z) < s.r), JSON.stringify(s)).toBe(true);
-    expect(at.some(([, y]) => y > 1.9)).toBe(true); expect(at.every(([x, , z]) => Math.abs(x) <= H.half.x && z < H.boat.z1)).toBe(true);
+    expect(at.some(([, y]) => y > 1.9)).toBe(true); 
+    // nobody gets out to sea, except on the slide that comes back from the wreck course; whoever is in the water is put back by the server (wreckroom.test.ts)
+    const S = WRECK.slide; expect(at.filter(([x, y, z]) => y >= WRECK.sea && !(Math.abs(x) <= H.half.x && z < H.boat.z1) && !(x >= S.x0 && x <= S.x1 && z <= S.z1))).toEqual([]);
     expect(reach(lobbyLevel()).length).toBeGreaterThan(50);
   });
 });

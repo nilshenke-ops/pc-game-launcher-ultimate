@@ -1,5 +1,6 @@
 // What a place looks like for client and server: floors, walls, tables, things. The halls of the ship are drawn in halls.ts,
 // the lobby and the floating harbour between the rounds stand here.
+import { WRECK } from "./wreck";
 import { BED, BEDS, CITY, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, SOLIDS } from "./city";
 import { GAME_INFO, MAX_COPIES, SECTION_GAMES, type ChoreId, type GameClass, type GameId } from "./balance";
 
@@ -38,6 +39,7 @@ export interface Level {
   /** free places for work that comes with an event */
   spots?: { deck: number; x: number; y: number; z: number }[];
   /** the beds of the town, in the order of BEDS */ beds?: Box[]; mattresses?: Platform[];
+  /** the wreck course in front of the quay: what has given way there, and how fast it moves */ wreck?: { fell: Record<string, number>; bridge: number; tempo: number };
   /** how many halls are open */
   halls: number;
   /** the part of the walls that is drawn as a railing */
@@ -242,7 +244,7 @@ export function harbourLevel(section = 0): Level {
   const sx = -4.2, sz = 6.6; // the slide tower, moved to the west of the square
   const walls: Box[] = [
     wall(-hx - 0.5, -hx, north, hz, 12), wall(hx, hx + 0.5, north, hz, 12), wall(-hx, hx, north - 0.5, north, 12),
-    wall(-hx, b.x0 + 0.2, hz, hz + 0.3), wall(b.x1 - 0.2, hx, hz, hz + 0.3), // the gap is the gangway
+    wall(-hx, WRECK.gate[0], hz, hz + 0.3), wall(WRECK.gate[1], b.x0 + 0.2, hz, hz + 0.3), wall(b.x1 - 0.2, hx, hz, hz + 0.3), // the gap is the gangway
     wall(b.x0 - 0.3, b.x0, hz + 0.2, b.z1 + 0.3), wall(b.x1, b.x1 + 0.3, hz + 0.2, b.z1 + 0.3), wall(b.x0, b.x1, b.z1, b.z1 + 0.3),
     wall(-9.6 + sx, -8 + sx, 6.0 + sz, 6.2 + sz, 3), wall(-9.6 + sx, -8 + sx, 7.8 + sz, 8 + sz, 3), // sides of the slide tower
     wall(lh.x - 1.7, lh.x + 1.7, lh.z - 1.7, lh.z + 1.7, 9), // the lighthouse
@@ -276,7 +278,8 @@ export function harbourLevel(section = 0): Level {
       { x0: HARBOUR.cans.x - 0.7, x1: HARBOUR.cans.x + 0.1, z0: HARBOUR.cans.z - 1.1, z1: HARBOUR.cans.z + 1.1, y: 1.09 },
       ...platforms,
     ],
-    ramps: [{ x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2, slide: true }], walls,
+    wreck: { fell: {}, bridge: 0, tempo: WRECK.tempo[section] ?? 1 },
+    ramps: [{ ...WRECK.slide, axis: "z", slide: true }, { x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2, slide: true }], walls,
     tables: [], chores: [], zones: [], halls: 1, modules: [{ id: "harbour", floor: "floor_harbour", deck: 0, x: 0, y: 0 }],
     decor: [
       d("office", HARBOUR.office.x, HARBOUR.office.z - 0.8), d("shop_shelf", -5.6, HARBOUR.shelf[0].z - 0.4), d("shop_till", HARBOUR.till.x, HARBOUR.till.z - 0.9), d("wardrobe", HARBOUR.wardrobe.x - 0.6, HARBOUR.wardrobe.z - 0.8), d("mirror", 7.7, -11.3), d("pawn_press", HARBOUR.press.x, HARBOUR.press.z - 0.9),

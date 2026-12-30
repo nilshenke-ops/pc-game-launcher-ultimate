@@ -1,4 +1,5 @@
 // Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
+import { partAt } from "../../shared/wreck";
 import { isSnack } from "../../shared/things";
 import * as THREE from "three";
 import { thingGeometry } from "./things";
@@ -56,11 +57,12 @@ export abstract class WorldMotion extends WorldGuests {
     b.x = q[1]; b.y = q[2]; b.z = q[3]; b.vx = q[9]; b.vy = q[10]; b.vz = q[11];
     b.grounded = (q[6] & FLAG.grounded) > 0; b.swimming = (q[6] & FLAG.swimming) > 0;
     if (h.seq === seq) { b.coyote = h.coyote; b.jumpBuffer = h.jb; h.x = b.x; h.y = b.y; h.z = b.z; h.vx = b.vx; h.vy = b.vy; h.vz = b.vz; }
+    const sea = this.level.wreck; b.ride = sea && b.z > 20 && b.grounded && h.seq === seq ? partAt(h.at, sea, sea.tempo, b.x, b.y, b.z, 0.2) : -1; b.at = h.at;
     this.mods.water = water;
     for (let s = seq + 1; s <= this.seq; s++) {
       const c = this.hist[s % HIST];
       if (c.seq !== s) continue;
-      const i = this.inp; i.mx = c.mx; i.mz = c.mz; i.yaw = c.yaw; i.run = (c.bits & 1) > 0; i.jump = (c.bits & 2) > 0; i.crouch = (c.bits & 4) > 0;
+      const i = this.inp; i.mx = c.mx; i.mz = c.mz; i.yaw = c.yaw; i.run = (c.bits & 1) > 0; i.jump = (c.bits & 2) > 0; i.crouch = (c.bits & 4) > 0; this.mods.t = c.at;
       stepBody(this.level, b, i, this.mods, DT);
       this.record(c);
     }
@@ -82,15 +84,16 @@ export abstract class WorldMotion extends WorldGuests {
       if ((mx || mz || bits & 2) && this.myEmoteUntil > this.time && !this.duetOf(ui().you)) this.myEmoteUntil = 0;
       if (this.tumbling && bits & 2 && !this.jumpWas) this.net?.send({ t: "getup" }); this.jumpWas = (bits & 2) > 0;
       const p = this.inp; p.mx = Math.round(mx * 100) / 100; p.mz = Math.round(mz * 100) / 100; p.yaw = Math.round(i.yaw * 1000) / 1000; p.run = (bits & 1) > 0; p.jump = (bits & 2) > 0; p.crouch = (bits & 4) > 0;
-      const wasStill = Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
+      this.mods.t = Math.round((this.serverNow() - this.acc) * 1000) / 1000; const sea = b.z > 20.2;
+      const wasStill = !sea && Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
       stepBody(this.level, b, p, this.mods, DT);
       const rest = wasStill && !mx && !mz && !bits && Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.y - this.prevPos.y) < 0.03;
       const looked = Math.abs(p.yaw - this.lastYaw) + Math.abs(i.pitch - this.lastPitch) > 0.02;
       if (rest && !(looked && this.time - this.lookSent > 0.1)) { const h = this.hist[this.seq % HIST]; if (h.seq === this.seq) this.record(h); continue; }
       this.lookSent = this.time; this.lastYaw = p.yaw; this.lastPitch = i.pitch;
       const seq = ++this.seq, h = this.hist[seq % HIST], pitch = Math.round(i.pitch * 100) / 100;
-      h.seq = seq; h.mx = p.mx; h.mz = p.mz; h.yaw = p.yaw; h.pitch = pitch; h.bits = bits; this.record(h);
-      this.outbox.push([seq, p.mx, p.mz, p.yaw, pitch, bits]);
+      h.seq = seq; h.mx = p.mx; h.mz = p.mz; h.yaw = p.yaw; h.pitch = pitch; h.bits = bits; h.at = this.mods.t; this.record(h);
+      this.outbox.push([seq, p.mx, p.mz, p.yaw, pitch, bits, h.at]);
       // two steps per message: half the traffic, 33 ms at most
       if (this.outbox.length >= 2 || rest) this.flush();
     }

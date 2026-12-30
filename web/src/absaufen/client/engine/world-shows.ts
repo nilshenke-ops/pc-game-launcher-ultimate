@@ -76,6 +76,10 @@ export abstract class WorldShows extends WorldHands {
       case "push": case "bonk": if (m.n && at) this.stars(at, 0.6); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
       case "tumble": this.moments.film("flight", this.nameOf(m.pid), 0, this.whereIs(m.pid), this.time); if (at) this.fx.burst(at, 10, PAL.brass, 2.4); if (you) this.shake = 1; break;
       case "coin": if (at) this.fx.coins(at, 8); break;
+      case "wreck_coin": if (at) this.fx.coins(at, 6); break;
+      case "wreck_hit": if (at) this.fx.burst(at, 8, PAL.brass, 2); if (you) this.shake = Math.max(this.shake, 0.6); break;
+      case "wreck_crack": if (at) this.fx.burst(at, 6, "#8B7A5E", 1.4); break;
+      case "wreck_bell": if (at) this.fx.coins(at, 14); if (you) { const old = Number(localStorage.getItem("pgl.absaufen.wreck")) || Infinity; if (m.n! < old) try { localStorage.setItem("pgl.absaufen.wreck", String(m.n)); } catch { /* private mode */ } } break;
       case "touch": {
         const n = m.n ?? 0, at = this.kind === "harbour" && TOUCH[n]; if (!at) break;
         if (n < 4) this.stage.touched[n] = 1; this.sound.play((["whack", "task", "item", "lever"] as const)[n] ?? "task", { x: at.x, y: 1, z: at.z });
