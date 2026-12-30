@@ -101,7 +101,7 @@ export abstract class RoomTables extends RoomBase {
       this.note("note.lost", { name, amount: -net, game: t.game }, "bad");
       this.fx(-net >= st.bill * MOMENTS.loss ? "bigloss" : "lose", { pid: bet.pid, table: t.id, n: -net });
     }
-    if (p) { const d = this.dayOf(p.id); this.tally(p.id, net, t.game); d.net += net; if (net > d.win) { d.win = net; d.winGame = t.game; } if (-net > d.loss) { d.loss = -net; d.lossGame = t.game; } }
+    if (p) { const d = this.dayOf(p.id); this.tally(p.id, net, t.game); d.net += net; { const g = (d.games ??= {}), o = g[t.game] ?? [0, 0]; g[t.game] = [o[0] + 1, o[1] + net]; } if (net > d.win) { d.win = net; d.winGame = t.game; } if (-net > d.loss) { d.loss = -net; d.lossGame = t.game; } }
     if (r.saved > 0) this.note("note.saved", { name, amount: r.saved }, "info");
     if (p) { st.book = [{ n: (st.book[0]?.n ?? 0) + 1, name, game: t.game, net, at: Math.round(this.elapsed) }, ...st.book].slice(0, 24); st.sums[p.id] = (st.sums[p.id] ?? 0) + net; }
     this.questResult(t.game, bet, factor, net, tags);

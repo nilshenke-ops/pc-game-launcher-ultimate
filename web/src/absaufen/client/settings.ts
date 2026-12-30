@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { getLanguage } from "../../lib/i18n";
 import { CLOTH_KINDS, CLOTHES, LOOKS, type ClothKind, type GameId } from "../shared/balance";
-import { lookOf, type DayEntry, type DayRow, type Look } from "../shared/protocol";
+import { lookOf, type DayRow, type Look } from "../shared/protocol";
 import type { FeatId } from "../shared/quests";
 import { REWARDS } from "../shared/rewards";
 import type { Language } from "./i18n";
@@ -49,9 +49,9 @@ export const NO_CAREER: Career = { key: "", rounds: 0, bets: 0, net: 0, win: 0, 
 export const CAREER_LAST = 30;
 const sane = (n: number) => Math.max(-9e15, Math.min(9e15, n));
 /** Adds a finished round once; `key` tells the rounds apart. */
-export function addRound(c: Career, key: string, row: DayRow | undefined, log: DayEntry[], you: string): Career {
+export function addRound(c: Career, key: string, row: DayRow | undefined): Career {
   if (!row || c.key === key) return c;
-  const games = { ...c.games }; for (const [, pid, net, g] of log) if (pid === you && g !== "job") { const o = games[g] ?? [0, 0]; games[g] = [o[0] + 1, sane(o[1] + net)]; }
+  const games = { ...c.games }; for (const [g, [n, net]] of Object.entries(row.games ?? {}) as [GameId, [number, number]][]) { const o = games[g] ?? [0, 0]; games[g] = [o[0] + n, sane(o[1] + net)]; }
   return { key, rounds: c.rounds + 1, bets: c.bets + row.bets, net: sane(c.net + row.net), chores: c.chores + row.chores, games, last: [...c.last, row.net].slice(-CAREER_LAST),
     ...(row.win > c.win ? { win: row.win, winGame: row.winGame } : { win: c.win, winGame: c.winGame }), ...(row.loss > c.loss ? { loss: row.loss, lossGame: row.lossGame } : { loss: c.loss, lossGame: c.lossGame }) };
 }

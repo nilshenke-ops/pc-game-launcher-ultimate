@@ -120,19 +120,19 @@ function clockTower(k: Kit) {
   k.to(CLOCK.x, 0, CLOCK.z); k.soft(1.0, 2.0, 0.14, 0, 1.45, 1.24, DARK, 0.05).ring(0.5, 0.07, 0, 2.45, 1.28, GOLD, "brass", 0, 0, 0, Math.PI); k.to();
 }
 /** The rows of houses that close the town, and two blocks of flats. */
-const north = (k: Kit) => { k.edge = true; for (let i = 0; i < 36; i++) { k.to(-CITY.x + 1.25 + i * 2.44, 0, CITY.north + 0.35); rowHouse(k, 2.4, 5.6 + ((i * 37) % 7) * 0.7, i); } k.to(); };
+const north = (k: Kit) => { k.edge = true; for (let i = 0; i < 20; i++) { k.to(-CITY.x + 2.2 + i * 4.4, 0, CITY.north + 0.35); rowHouse(k, 4.34, 7.6 + ((i * 37) % 7) * 0.6, i); } k.to(); };
 const flank = (side: 1 | -1) => (k: Kit) => {
   k.edge = true;
-  for (let i = 0; i < 40; i++) { const z = CITY.north + 1.8 + i * 2.6; if (z > 11) continue; k.to(side * (CITY.x - 0.05), 0, z, (-side * Math.PI) / 2); rowHouse(k, 2.54, 4.4 + ((i * 29 + side * 5 + 9) % 6) * 0.7, i * 3 + (side > 0 ? 2 : 0)); }
+  for (let i = 0; i < 23; i++) { const z = CITY.north + 2.6 + i * 4.4; if (z > 11) continue; k.to(side * (CITY.x - 0.05), 0, z, (-side * Math.PI) / 2); rowHouse(k, 4.34, 6.6 + ((i * 29 + side * 5 + 9) % 6) * 0.6, i * 5 + (side > 0 ? 2 : 0)); }
   k.to();
 };
 function flats(k: Kit, one: number) {
   FLATS.forEach(([x0, x1, z0, z1, h], n) => {
     if (n !== one) return; k.least = 0.5; const hid = (a: number, wall: number) => Math.abs(a - wall) < 3; // sides close to the edge of the town are never seen
-    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, count = Math.round(w / 2.3), wide = w / count;
+    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, count = Math.round(w / 4.1), wide = w / count;
     k.box(w - 0.6, h - 0.2, d - 0.6, cx, h / 2 - 0.1, cz, "#5A4A5E").box(w, 0.16, d, cx, h, cz, "#4A3B52");
     for (let i = 0; i < count; i++) { k.to(x0 + (i + 0.5) * wide, 0, z1 - 0.05); rowHouse(k, wide - 0.06, h - 0.2, i * 2 + n); if (hid(z0, CITY.north)) continue; k.to(x0 + (i + 0.5) * wide, 0, z0 + 0.05, Math.PI); rowHouse(k, wide - 0.06, h - 0.2, i * 2 + n + 5); }
-    const sides = Math.round(d / 2.3), deep = d / sides; for (const s of [-1, 1]) if (!hid(s < 0 ? x0 : x1, s * CITY.x)) for (let i = 0; i < sides; i++) { k.to(s < 0 ? x0 + 0.05 : x1 - 0.05, 0, z0 + (i + 0.5) * deep, (s * Math.PI) / 2); rowHouse(k, deep - 0.06, h - 0.2, i + n * 3 + (s > 0 ? 4 : 1)); }
+    const sides = Math.round(d / 4.1), deep = d / sides; for (const s of [-1, 1]) if (!hid(s < 0 ? x0 : x1, s * CITY.x)) for (let i = 0; i < sides; i++) { k.to(s < 0 ? x0 + 0.05 : x1 - 0.05, 0, z0 + (i + 0.5) * deep, (s * Math.PI) / 2); rowHouse(k, deep - 0.06, h - 0.2, i + n * 3 + (s > 0 ? 4 : 1)); }
     k.to();
   });
 }

@@ -6,7 +6,7 @@ import { MATES_MAX } from "../server/mates";
 import { MIN_BET } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
 import { HARBOUR } from "../shared/level";
-import type { DayEntry, DayRow } from "../shared/protocol";
+import type { DayRow } from "../shared/protocol";
 import { leastOf, newDesk, purse, stakeOf } from "../shared/spots";
 import { setup } from "./helpers";
 
@@ -63,11 +63,10 @@ describe("on the pier", () => {
 describe("own figures", () => {
   const row = (o: Partial<DayRow>): DayRow => ({ bets: 0, net: 0, win: 0, winGame: "", loss: 0, lossGame: "", chores: 0, ...o });
   it("add up every round once, only with what you did yourself", () => {
-    const log: DayEntry[] = [[1, "me", 50, "slots"], [2, "you", 900, "slots"], [3, "me", -20, "slots"], [4, "me", 30, "job"], [5, "me", -10, "crabs"]];
-    const a = addRound(NO_CAREER, "t:1", row({ bets: 3, net: 20, win: 50, winGame: "slots", loss: 20, lossGame: "slots", chores: 1 }), log, "me");
-    expect(a).toMatchObject({ rounds: 1, bets: 3, net: 20, win: 50, loss: 20, chores: 1, last: [20], games: { slots: [2, 30], crabs: [1, -10] } });
-    expect(addRound(a, "t:1", row({ net: 5 }), log, "me")).toBe(a); expect(addRound(a, "t:2", undefined, log, "me")).toBe(a);
-    let b = a; for (let i = 0; i < 50; i++) b = addRound(b, `u:${i}`, row({ net: -1, loss: 1 }), [], "me");
+    const a = addRound(NO_CAREER, "t:1", row({ bets: 3, net: 20, win: 50, winGame: "slots", loss: 20, lossGame: "slots", chores: 1, games: { slots: [2, 30], crabs: [1, -10], keno: [3, 0] } }));
+    expect(a).toMatchObject({ rounds: 1, bets: 3, net: 20, win: 50, loss: 20, chores: 1, last: [20], games: { slots: [2, 30], crabs: [1, -10], keno: [3, 0] } });
+    expect(addRound(a, "t:1", row({ net: 5 }))).toBe(a); expect(addRound(a, "t:2", undefined)).toBe(a);
+    let b = a; for (let i = 0; i < 50; i++) b = addRound(b, `u:${i}`, row({ net: -1, loss: 1 }));
     expect(b.last).toHaveLength(CAREER_LAST); expect(b.net).toBe(-30); expect(b).toMatchObject({ win: 50, loss: 20, lossGame: "slots" }); expect(NO_CAREER.rounds).toBe(0);
   });
 });
