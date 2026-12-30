@@ -117,7 +117,7 @@ describe("pictures", () => {
   it("tells the AI to look closely, to answer the question first and to explain error messages", () => {
     const p = visionPrompt("Was bedeutet der Fehler?", { ...m, frames: [...m.frames, ...m.frames], parts: true });
     expect(p).toMatch(/Ausschnitte/); expect(p).toMatch(/Fehlermeldung/); expect(p).toMatch(/erste[rn]? Satz/); expect(p).not.toMatch(/2 Bilder/); expect(p.endsWith("Frage: Was bedeutet der Fehler?")).toBe(true);
-    expect(p).toMatch(/angeschnitten/); expect(p).toMatch(/beim Namen/); expect(p).toMatch(/widersprich/i);
+    expect(p).toMatch(/Rüstung/); expect(p).toMatch(/Allgemeinwissen/); expect(p).toMatch(/angeschnitten/); expect(p).toMatch(/beim Namen/); expect(p).toMatch(/widersprich/i);
   });
   it("writes down what it sees first, and only the answer is shown – also while it is being written", async () => {
     const seen: string[] = [];

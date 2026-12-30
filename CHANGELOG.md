@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.299.2 – 2026-12-30
+
+### Verbessert
+- Bilderkennung: Spielanzeigen werden richtig gedeutet (Leben, Rüstung und Munition nicht mehr verwechselt). Bei Fragen, die über das Bild hinausgehen („Eignet sich der Hund für Familien?“), antwortet JARVIS mit seinem Wissen, statt auszuweichen.
+
 ## 3.299.1 – 2026-12-30
 
 ### Verbessert
