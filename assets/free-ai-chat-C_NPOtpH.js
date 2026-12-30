@@ -1,0 +1,7 @@
+import{J as l,f as m,K as u,X as A}from"./free-ai-local-CBRL3pZL.js";import{t as n}from"./ui-DKu870FN.js";import{FREE_AI_NAME as h,FreeAiError as w,FREE_AI_NOTICE as g,freeAiConsent as E}from"./free-ai-DUwjYjmg.js";import"./react-DVtqD_F8.js";import"./sports-jRsmzNKO.js";import"./challenge-chat-CxTHyT9h.js";import"./bingo-B1GbsGq1.js";import"./play-Cis7FZmm.js";import"./journal-logic-CbjspE8s.js";import"./journal-B7Y8ssLj.js";import"./knowledge-C1KMKmVX.js";import"./weather-Csz96g5g.js";const i=(e,t={})=>({text:e,actions:[],sources:[],suggestions:[],mode:"device",...t});function I(e,t){return i(`${t?t+`
+
+`:""}${n(g)}`,{actions:[{kind:"freeAiChoice",label:n("Ja, freie KI nutzen"),params:{question:e,ok:!0}},{kind:"freeAiChoice",label:n("Nein"),params:{question:e,ok:!1}}]})}async function S(e,t,o,d,p){const s=E(),a=l().length>0,c=A(),f=c.openrouter==="locked"||c.groq==="locked";if(!a&&s==="no"&&await m()!=="ready")return f?i(`${o.text}
+
+${n("Dein Schlüssel auf diesem Gerät ist gesperrt – unten in der KI-Verwaltung entsperren, dann antwortet OpenRouter bzw. Groq.")}`,{mode:o.mode}):o;if(!a&&s==="ask"&&await m()!=="ready")return I(e,o.text);try{const r=await u(e,t,{onWait:d,onPartial:p});return i(r.text,{mode:"free",model:r.model||null,costUsd:0,sources:[r.provider==="pollinations"?h:r.label],research:void 0})}catch(r){return i(`${r instanceof w?r.message:n("Die freie KI hat nicht geantwortet.")}
+
+${o.text}`,{failed:!1})}}export{S as freeAiAnswer,I as freeAiOffer};
