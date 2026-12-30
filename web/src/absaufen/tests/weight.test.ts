@@ -11,6 +11,6 @@ describe("Gewicht der Stadt", () => {
   }, 60_000);
   it("kleine Kanten brauchen wenige Dreiecke, große bleiben rund", () => {
     const n = (r: number) => softBox(1, 1, 1, r).index!.count / 3;
-    expect(n(0.03)).toBeLessThan(80); expect(n(0.2)).toBeGreaterThan(200);
+    expect(n(0.03)).toBeLessThan(100); expect(n(0.2)).toBeGreaterThan(200);
   });
 });

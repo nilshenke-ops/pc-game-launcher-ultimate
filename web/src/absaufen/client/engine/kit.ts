@@ -74,7 +74,7 @@ function unfight(parts: Part[]): Part[] {
 export function softBox(w: number, h: number, d: number, r: number): THREE.BufferGeometry {
   const k = Math.min(r, w / 2.01, d / 2.01), s = new THREE.Shape(), x = w / 2 - k, z = d / 2 - k;
   s.absarc(x, z, k, 0, Math.PI / 2, false); s.absarc(-x, z, k, Math.PI / 2, Math.PI, false); s.absarc(-x, -z, k, Math.PI, Math.PI * 1.5, false); s.absarc(x, -z, k, Math.PI * 1.5, Math.PI * 2, false);
-  // an edge of a few centimetres looks round with a single slope: 60 triangles instead of 324
+  // an edge of a few centimetres looks round with a single slope: 92 triangles instead of 324
   const fine = k > 0.055, b = Math.min(k, h / 2.01), g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelSize: b * 0.999, bevelThickness: b, bevelOffset: -b * 0.999, bevelSegments: fine ? 2 : 1, curveSegments: fine ? 3 : 1 });
   g.rotateX(-Math.PI / 2); g.translate(0, -h / 2 + b, 0); return indexed(g);
 }
