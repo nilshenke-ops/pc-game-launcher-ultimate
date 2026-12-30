@@ -1,5 +1,5 @@
 // Messages of the online mode. The server only passes on what passes these checks.
-export const PROTO = 1, MAX_PLAYERS = 4, /** the same codes as in the friends list (lib/play-online.ts) */ CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_RX = /^[A-HJ-NP-Z2-9]{6}$/;
+export const PROTO = 2, MAX_PLAYERS = 4, /** the same codes as in the friends list (lib/play-online.ts) */ CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_RX = /^[A-HJ-NP-Z2-9]{6}$/;
 export interface RunSet { /** rest fires bring you back */ fires: boolean; flood: boolean; chain: "none" | "open" | "ring"; len: number }
 export const DEFAULT_RUN: RunSet = { fires: true, flood: false, chain: "none", len: 6 };
 export interface Who { id: number; name: string; skin: unknown; here: boolean; best: number }

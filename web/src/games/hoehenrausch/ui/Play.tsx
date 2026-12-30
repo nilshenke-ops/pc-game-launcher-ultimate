@@ -1,6 +1,6 @@
 // What lies over the picture while climbing: height, items, hints, trader, pause, touch buttons.
 import { useRef, useState, type PointerEvent as PE } from "react";
-import { Anchor, ArrowBigUp, Coins, Hand, Pause, Send, Store, Link2, Smile } from "lucide-react";
+import { Anchor, ArrowBigUp, Bell, Coins, Flame, Wind, Hand, Pause, Send, Store, Link2, Smile } from "lucide-react";
 import { HINTS, type Game, type Hud, type Result } from "../client/game";
 import { ITEMS, type Item } from "../sim/items";
 import { BIOMES } from "../sim/biomes";
@@ -15,12 +15,14 @@ export function HudView({ h, s, level, game, online, onShop }: { h: Hud; s: Sett
   let slot = 0; const hint = h.hint >= 0 ? HINTS[h.hint] : null, [say, setSay] = useState(""), [chat, setChat] = useState(false);
   return <div className="hr-hud">
     <div className="hr-alt" role="img" aria-label={`Höhe ${Math.round(h.h)} Meter`}><div className="hr-alt-bar">{level.bands.map((b, i) => <i key={i} style={{ background: WORLD_COLOR[i], bottom: `${b / T * 100}%`, height: `${((level.bands[i + 1] ?? T) - b) / T * 100}%` }} />)}{h.flood > 0 && <u style={{ height: `${h.flood / T * 100}%` }} />}<em style={{ bottom: `${Math.min(1, h.top / T) * 100}%` }} />{h.mates.filter((m) => m.here && !m.me).map((m) => <span key={m.id} className="mate" style={{ bottom: `${Math.max(0, Math.min(1, m.h / T)) * 100}%` }}>{m.name}</span>)}<b style={{ bottom: `${Math.max(0, Math.min(1, h.h / T)) * 100}%` }} /></div></div>
-    <div className="hr-num"><strong>{Math.max(0, Math.round(h.h))}<small> m</small></strong><span>{BIOMES[h.biome].name}</span></div>
-    <div className="hr-top"><span>{clock(h.time)}</span><span className="c"><Coins size={18} />{h.coins}</span><span className={h.rescue ? "r on" : "r"} title="Rettungsgriff"><Anchor size={18} />{h.rescue}</span>{s.fps && <span>{Math.round(h.fps)} B/s</span>}</div>
+    <div className="hr-num"><strong>{Math.max(0, Math.round(h.h))}<small> m</small></strong><span>{BIOMES[h.biome].name}</span>{h.next && <em><Flame size={16} />Feuer {h.next.n} von {h.next.of}, noch {h.next.m} m</em>}</div>
+    <div className="hr-top"><span>{clock(h.time)}</span><span className="c" title="Münzen für den Ballonhändler">{<Coins size={18} />}{h.coins}</span><span className={h.rescue ? "r on" : "r"} title="Rettungsgriff"><Anchor size={18} />{h.rescue}</span>{s.fps && <span>{Math.round(h.fps)} B/s</span>}</div>
     {use.length > 0 && <ul className="hr-bag">{use.map((i) => { const I = ICON[ITEMS[i].icon], n = ITEMS[i].use ? ++slot : 0; return <li key={i} title={ITEMS[i].name}><I size={20} /><b>{i === "glide" ? `${Math.ceil(h.bag[i]!)} s` : h.bag[i]! > 1 ? h.bag[i] : ""}</b>{n > 0 && n < 4 && h.device !== "touch" && <kbd>{k(`use${n}` as Act)}</kbd>}{n > 0 && h.device === "touch" && <button type="button" onClick={() => game.use(i)}>nutzen</button>}</li>; })}</ul>}
     {h.toast && <div className="hr-toast" key={h.toastN} role="status">{h.toast}</div>}
     {hint && <div className="hr-hint" key={h.hint}><b>{hint[0]}</b><p>{h.device === "touch" ? TOUCH_HINT[h.hint] : h.hint === 0 && h.device === "pad" ? "Linker Stick läuft, rechter Stick dreht die Kamera." : hint[1](k)}</p></div>}
     {h.trader >= 0 && h.device !== "touch" && <button type="button" className="hr-ask" onClick={onShop}><kbd>{k("shop")}</kbd> Beim Händler einkaufen</button>}
+    {h.trial && <div className={`hr-trial${h.trial.left < 10 ? " hot" : ""}`} role="timer"><Bell size={20} /><b>{h.trial.left.toFixed(1).replace(".", ",")}</b><i style={{ width: `${h.trial.left / h.trial.of * 100}%` }} /></div>}
+    {h.wind && <div className="hr-wind" style={{ opacity: .45 + h.wind.f * .55 }}><i style={{ transform: `rotate(${-h.wind.a}rad) scale(${.7 + h.wind.f * .5})` }}><ArrowBigUp size={30} fill={h.wind.f > .15 ? "currentColor" : "none"} /></i><span><Wind size={16} /> {h.wind.f > .15 ? "Böe" : "Windstille"}</span></div>}
     {h.hold > .05 && <div className="hr-hold"><i style={{ width: `${Math.min(1, h.hold) * 100}%` }} />Zurück zum Rastfeuer</div>}
     {h.compass !== null && <div className="hr-comp" aria-label="Abkürzung"><i style={{ transform: `rotate(${h.compass}rad)` }}><ArrowBigUp size={34} fill="currentColor" /></i>Abkürzung</div>}
     {online && h.taut > .25 && <div className="hr-taut" style={{ opacity: h.taut }}>Kette spannt{h.mode === "ground" && h.device !== "touch" && <> – <kbd>{k("pull")}</kbd> einholen</>}</div>}

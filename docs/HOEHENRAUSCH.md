@@ -9,7 +9,7 @@ Klettern nach ganz oben, allein oder zu viert, frei oder aneinandergekettet. Bro
 | Chained Together | Kette als Werkzeug (ziehen, sichern, umwickeln), Modi Anfänger/Normal/Lava, offene oder geschlossene Kette, 1–4 Leute | Physikaussetzer, Netzversatz | Jeder rechnet die eigene Figur, die Kette zieht weich; bewegte Teile laufen nach gemeinsamer Uhr |
 
 ## Entscheidungen
-- **Welt:** acht Biome rund um je ein Wahrzeichen, Weg als Spirale; wer fällt, sieht (und trifft vielleicht) den Weg darunter.
+- **Welt:** neun Biome (dazu ringsum schwebende Landschaften als Kulisse) rund um je ein Wahrzeichen, Weg als Spirale; wer fällt, sieht (und trifft vielleicht) den Weg darunter.
   Nebelküste (lernen) → Riesenwald → Wüstenruinen → Schrottstadt → Gletscher → Vulkan → Riesenfrühstück → Sternenmeer (wenig Schwerkraft).
 - **Wege:** Hauptweg, dazu Nebenwege und Abkürzungen. Abkürzungen verlangen immer weitere oder höhere Sprünge als der Hauptweg.
 - **Modi:** mit Rastfeuern (Speicherpunkte), ohne (Sturz bleibt Sturz), Flut (steigt von unten nach).
@@ -18,7 +18,7 @@ Klettern nach ganz oben, allein oder zu viert, frei oder aneinandergekettet. Bro
 - **Online:** Durable Object im bestehenden Worker, vierstellige Runde per Code oder Link.
 
 ## Zahlen
-790 m hoch, 1.452 Teile, 1.560 geprüfte Sprünge, 34 Rastplätze, je Welt etwa 8 Abkürzungen, 4 Nebenwege und 4 Trampoline oder Geysire, 2 Sternenwale.
+838 m hoch, rund 1.500 Teile, 1.635 geprüfte Sprünge, 38 Rastplätze, je Welt etwa 8 Abkürzungen, 4 Nebenwege und 4 Trampoline oder Geysire, 2 Sternenwale.
 
 ## Eigenheiten
 - **Sternenwal:** wartet unten und oben je 10 Sekunden und trägt drei Rastplätze weit.

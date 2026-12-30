@@ -1,0 +1,30 @@
+// Coins that stay, the boutique, trials and achievements. Pure functions on the profile, so every rule can be tested.
+// The boutique sells looks only. Nothing in here changes how high or how far anyone jumps.
+import type { Profile } from "./store";
+export const SHOP = 99;
+export type Kind = "finish" | "pattern" | "trail" | "chain";
+export const GOODS: { id: string; kind: Kind; v: string; name: string; text: string; price: number }[] = [
+  { id: "pattern:zebra", kind: "pattern", v: "zebra", name: "Zebra", text: "Streifen aus der Savanne", price: 60 }, { id: "pattern:leo", kind: "pattern", v: "leo", name: "Leopard", text: "Flecken in deinen Farben", price: 60 }, { id: "pattern:waves", kind: "pattern", v: "waves", name: "Wellen", text: "Ruhig wie die Nebelküste", price: 40 },
+  { id: "trail:bubbles", kind: "trail", v: "bubbles", name: "Seifenblasen", text: "Steigen hinter dir auf", price: 90 }, { id: "trail:petals", kind: "trail", v: "petals", name: "Kirschblüten", text: "Wirbeln bei jedem Sprung", price: 90 }, { id: "trail:rainbow", kind: "trail", v: "rainbow", name: "Regenbogen", text: "Wechselt durch alle Farben", price: 180 },
+  { id: "chain:vine", kind: "chain", v: "vine", name: "Ranke", text: "Eine grüne Liane für die Seilschaft", price: 70 }, { id: "chain:candy", kind: "chain", v: "candy", name: "Zuckerkette", text: "Rosa Glieder, garantiert klebefrei", price: 110 }, { id: "chain:lights", kind: "chain", v: "lights", name: "Lichterkette", text: "Leuchtet auch im Sternenmeer", price: 160 },
+  { id: "finish:carbon", kind: "finish", v: "carbon", name: "Carbon", text: "Dunkles Gewebe mit Glanz", price: 120 }, { id: "finish:pearl", kind: "finish", v: "pearl", name: "Perlmutt", text: "Schimmert je nach Blickwinkel", price: 170 }, { id: "finish:aurora", kind: "finish", v: "aurora", name: "Nordlicht", text: "Grüne und violette Schleier", price: 260 },
+];
+/** the profile after buying, or null when that is not possible: unknown, owned already or too expensive */
+export function buy(p: Profile, id: string): Profile | null { const g = GOODS.find((x) => x.id === id); return !g || p.own.includes(id) || !(p.wallet >= g.price) ? null : { ...p, wallet: p.wallet - g.price, own: [...p.own, id] }; }
+export function earn(p: Profile, n: number) { p.wallet = Math.min(999999, p.wallet + Math.max(0, Math.round(n))); }
+export const FIRE_COINS = 5, TRIAL_COINS = 25;
+/** a rest fire reached for the first time ever: coins once */
+export function reachFire(p: Profile, hub: number): number { if (hub <= p.fire) return 0; const n = (hub - p.fire) * FIRE_COINS; p.fire = hub; earn(p, n); return n; }
+/** a trial done in time: coins the first time, afterwards only the best time counts */
+export function trialDone(p: Profile, i: number, s: number): { first: boolean; best: boolean } { const o = p.trials[i], first = !o, best = first || s < o; if (best) p.trials = { ...p.trials, [i]: Math.round(s * 10) / 10 }; if (first) earn(p, TRIAL_COINS); return { first, best }; }
+const T = (p: Profile) => Object.keys(p.trials).length;
+export const FEATS: { id: string; name: string; text: string; coins: number; ok: (p: Profile) => boolean }[] = [
+  { id: "fire", name: "Warme Hände", text: "Das erste Rastfeuer erreichen", coins: 5, ok: (p) => p.fire >= 1 }, { id: "wald", name: "Über den Nebel", text: "Den Riesenwald betreten", coins: 10, ok: (p) => p.world >= 1 }, { id: "savanne", name: "Auf Safari", text: "Die Savanne betreten", coins: 10, ok: (p) => p.world >= 2 }, { id: "schrott", name: "TÜV abgelaufen", text: "Die Schrottstadt betreten", coins: 15, ok: (p) => p.world >= 4 }, { id: "vulkan", name: "Heiße Sohlen", text: "Den Vulkan betreten", coins: 20, ok: (p) => p.world >= 6 }, { id: "sterne", name: "Kein Oben mehr", text: "Das Sternenmeer betreten", coins: 30, ok: (p) => p.world >= 8 },
+  { id: "rescue", name: "Fingerspitzen", text: "Zehnmal mit dem Rettungsgriff gerettet", coins: 15, ok: (p) => p.stat.rescue >= 10 }, { id: "swing", name: "Schaukelkind", text: "Von 25 Schaukeln abgesprungen", coins: 15, ok: (p) => p.stat.swing >= 25 }, { id: "whale", name: "Blinder Passagier", text: "Eine halbe Minute auf einem Sternenwal reiten", coins: 20, ok: (p) => p.stat.whale >= 30 }, { id: "air", name: "Thermik", text: "Fünfmal vom Aufwind tragen lassen", coins: 15, ok: (p) => p.stat.air >= 5 },
+  { id: "trial1", name: "Gegen die Glocke", text: "Eine Zeitprüfung schaffen", coins: 10, ok: (p) => T(p) >= 1 }, { id: "trial9", name: "Taktgefühl", text: "Neun Zeitprüfungen schaffen", coins: 40, ok: (p) => T(p) >= 9 }, { id: "coins", name: "Klimpergeld", text: "250 Münzen gesammelt", coins: 25, ok: (p) => p.coins >= 250 },
+  { id: "win", name: "Kleiner Schritt", text: "Den Mond erreichen", coins: 50, ok: (p) => p.wins >= 1 }, { id: "free", name: "Ohne Netz und Boden", text: "Den Mond ohne Rastfeuer erreichen", coins: 100, ok: (p) => p.bestTime.free > 0 }, { id: "flood", name: "Trockene Füße", text: "Der Flut bis zum Mond entkommen", coins: 100, ok: (p) => p.bestTime.flood > 0 },
+];
+/** books everything that has been achieved since the last look */
+export function newFeats(p: Profile): typeof FEATS { const l = FEATS.filter((f) => !p.feats.includes(f.id) && f.ok(p)); if (l.length) { p.feats = [...p.feats, ...l.map((f) => f.id)]; for (const f of l) earn(p, f.coins); } return l; }
+/** what a new kind of stone does, told once when standing on it for the first time */
+export const MEET: Record<string, string> = { swing: "Schaukel: Spring ab, wenn sie nach vorn schwingt", timed: "Diese Platten kommen und gehen. Flackert sie, spring!", lift: "Aufzug: Er wartet unten und oben kurz", belt: "Förderband: Sein Schwung geht in den Sprung mit", crumble: "Das bröckelt! Nicht stehen bleiben", rot: "Dreht sich: Lauf ein wenig dagegen an", mv: "Fährt hin und her. Warte auf den kurzen Weg", ice1: "Eis: Früh bremsen, sanft lenken", ice2: "Sirup klebt: langsamer, und Sprünge sind flacher", ice3: "Butter: rutschiger als Eis", wind: "Böen! Spring in der Pause dazwischen", air: "Aufwind trägt dich nach oben. Lenk am Ende zum Stein" };

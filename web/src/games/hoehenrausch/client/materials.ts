@@ -73,7 +73,7 @@ function build(f: Surf, q: Quality): THREE.MeshStandardMaterial {
         ${top ? `float edge=vn(vP*1.7)*.5+vn(vP*5.3)*.25+dot(gA,vec3(.33))*.35;float up=${"vUp"};gTop=smoothstep(.0,.22,up-(1.02-aB*.62)+edge*.42-.2);if(gTop>.003){vec3 pb=vP*sB;vec3 cb=texture2D(tB,pb.xz).rgb*mix(1.,texture2D(tB,pb.xz*.21).g*1.7+.15,.45)*cB;gA=mix(gA*tint,cb,gTop);${low ? "" : "vec3 nb=texture2D(nB,pb.xz).xyz;gN=normalize(mix(gN,vec3(n.x+(nb.x*2.-1.)*.9,n.y,n.z-(nb.y*2.-1.)*.9),gTop));gR=mix(gR,nb.z,gTop);"}}else gA*=tint;` : "gA*=tint;"}
         ${kind === "whale" ? "gA=mix(gA,vec3(.55,.68,.82)*(.6+.4*gA.r*4.),smoothstep(-.1,-.75,n.y));" : ""}
         ${kind === "solar" ? "vec2 g=abs(fract(vP.xz*2.6)-.5);float ln=smoothstep(.44,.48,max(g.x,g.y));vec2 g2=abs(fract(vP.xz*10.4)-.5);gA=mix(vec3(.02,.045,.16),vec3(.55,.6,.68),ln*.8+smoothstep(.46,.5,g2.x)*.18);gR=.25+.3*ln;" : ""}
-        ${kind === "belt" ? "float q=fract(vP.x*1.25-uTime*1.6);float ch=abs(fract(vP.x*1.25-uTime*1.6+abs(vP.z)*.55)-.5);gA=mix(gA,vec3(.95,.62,.04),smoothstep(.16,.12,ch)*step(.5,vN0.y));gR=.8;" : ""}
+        ${kind === "belt" ? "float ch=abs(fract(vP.x*1.25-uTime*1.6+abs(vP.z)*.55)-.5);gA=mix(gA,vec3(.95,.62,.04),smoothstep(.16,.12,ch)*step(.5,vN0.y));gR=.8;" : ""}
         diffuseColor.rgb=gA;}`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor=clamp(gR,.06,1.);")
       .replace("#include <normal_fragment_maps>", "normal=normalize(vTx*gN.x+vTy*gN.y+vTz*gN.z);")
