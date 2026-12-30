@@ -1,42 +1,24 @@
 {
-  "version": "3.300.0",
+  "version": "3.300.1",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.0/PCGameLauncherCompanion.exe",
-  "size": 253713634,
-  "sha256": "589e4a7c2869035b81e270a4a881ea7328ea38e01104376d30b5818e587d3c30",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.1/PCGameLauncherCompanion.exe",
+  "size": 253714146,
+  "sha256": "072ea401603754b2325fc517988c3617bb04c7b853df0e401014421da2a75ca2",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.300.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.0/PCGameLauncherCompanion-3.300.0-win-x64.zip",
-    "size": 214688766,
-    "sha256": "26b5f47fe47a99bbbc0b08d37aefb14d504f2bc8179bdc4a9f97a2a2f6ff4422"
+    "fileName": "PCGameLauncherCompanion-3.300.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.1/PCGameLauncherCompanion-3.300.1-win-x64.zip",
+    "size": 214690201,
+    "sha256": "871164f31d3ed4114919f187a6919b29a01fb2592ca0b3a0f742bb979fc7b23b"
   },
-  "notes": "ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art. · ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive. · ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.",
+  "notes": "Bilderkennung: Spielanzeigen werden richtig gedeutet (Leben, Rüstung und Munition nicht mehr verwechselt). Bei Fragen, die über das Bild hinausgehen („Eignet sich der Hund für Familien?“), antwortet JARVIS mit seinem Wissen, statt auszuweichen.",
   "changes": {
-    "neu": [
-      "ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art.",
-      "ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive.",
-      "ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.",
-      "ABSAUFEN!: In der Bordmappe gibt es deine eigene Statistik über alle Fahrten: größter Gewinn, größter Verlust, Glückstisch, Pechtisch und deine letzten Runden.",
-      "ABSAUFEN!: Mit „Fehler melden“ in der Bordmappe schreibst du auf, was nicht geht, und kopierst einen Bericht. Verschickt wird nichts.",
-      "ABSAUFEN!: Wer am Hafen eine Freundin oder einen Freund durch den Korb wirft, bekommt den Treffer gezählt.",
-      "ABSAUFEN!: Ein Gummi-Kugelfisch zum Drücken, Werfen und Wegkicken. Er quietscht."
-    ],
+    "neu": [],
     "verbessert": [
-      "ABSAUFEN!: Blackjack hat ein bedrucktes Tuch mit Plätzen, große Karten und gut lesbare Punkte. Poker, Hafenwürfel, Truhen, Keno, Würfel, Hafenquerung und Kanonenrad zeigen direkt am Tisch, was gewinnt und was es zahlt.",
-      "ABSAUFEN!: In den Hallen stehen mehr und verschiedenere Tische, sinnvoll verteilt und mit genug Platz dazwischen.",
-      "ABSAUFEN!: Der Mindesteinsatz steigt mit jeder Halle. Unten reicht weiter Kleingeld, und die letzten Chips darfst du überall setzen."
+      "Bilderkennung: Spielanzeigen werden richtig gedeutet (Leben, Rüstung und Munition nicht mehr verwechselt). Bei Fragen, die über das Bild hinausgehen („Eignet sich der Hund für Familien?“), antwortet JARVIS mit seinem Wissen, statt auszuweichen."
     ],
-    "behoben": [
-      "ABSAUFEN!: Die neuen Hängelampen verdecken die Gewinnanzeige über den Tischen nicht mehr.",
-      "ABSAUFEN!: Der rote Teppich im Kino hat eine saubere Kante.",
-      "ABSAUFEN!: Auf der ganzen Karte ist jetzt fest, was fest aussieht: Marktstände, Auslagen, Zäune, offene Türen und Leute. Niemand läuft mehr hindurch.",
-      "ABSAUFEN!: Popcorn, Limo, Suppe und Brötchen werden mit jedem Bissen weniger. Am Ende bleibt eine leere Tüte, ein leerer Becher oder eine leere Schüssel.",
-      "ABSAUFEN!: Im Ballsaal steht kein goldenes Geländer mehr frei im Raum. Wagen und Spaziergänger gehen nicht mehr durch Auslagen.",
-      "ABSAUFEN!: Der Verstärker wirkt jetzt wirklich auf alle Gegenstände, auch auf Goldene Auster, Haifischzahn und Saugnapfhandschuh.",
-      "ABSAUFEN!: Im Spanisch für Lateinamerika und im brasilianischen Portugiesisch standen noch einzelne englische Sätze."
-    ]
+    "behoben": []
   },
-  "signature": "530hKI3vbts0NI+tcKNGIoS2j+pPxxWkRDIRWrNjp5zmL3DRzo5znt2PzlhWm5fMjOoamLwCo8LzEiMhtdJFyQ=="
+  "signature": "mm3kRGqNsuaErgPChPc6y0AGDNKC75QjHE9qLagjykf1HwtL8SwFOA8fVpZX3HywSpShAtdmXSJL6Uw9Iqn1Jw=="
 }
