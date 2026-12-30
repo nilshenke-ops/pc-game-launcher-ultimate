@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.295.1 – 2026-12-30
+
+### Behoben
+- Startseite auf Handy und Tablet: Die leere Fläche unter „Zuletzt verwendet“ ist weg.
+
 ## 3.295.0 – 2026-12-30
 
 ### Verbessert

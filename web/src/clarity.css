@@ -52,4 +52,8 @@
 /* 4 – Home: the parts stand together at the top; what is left of the window stays free below instead of between them. */
 .home-showcase.home-showcase { min-height: 0; margin-bottom: 36px; }
 @media (min-width: 900px) { .home-showcase { gap: 34px; } }
-@media (max-width: 899px) { .home-showcase.home-showcase { margin-bottom: 24px; } }
+@media (max-width: 899px) {
+  .home-showcase.home-showcase { margin-bottom: 24px; }
+  /* Stacked: the 320 px of these parts are meant as a width, here they became an empty height. */
+  .hs-bottom > .hs-row { flex: none; }
+}
