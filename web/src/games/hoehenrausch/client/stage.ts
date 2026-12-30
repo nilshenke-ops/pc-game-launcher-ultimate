@@ -16,7 +16,7 @@ import { SunLight } from "three/addons/lights/SunLight.js";
 import { Clouds, Specks, flames, sea, tufts } from "./nature";
 export interface Part { g: THREE.BufferGeometry; m: string; /** scanned things bring their own pictures */ std?: THREE.MeshStandardMaterial }
 export type Models = Map<string, Part[]>;
-const FILES = ["common", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "scan", "b9", "x", "r0", "r1", "r2", "r3", "r4", "r5", "r7", "r8", "r9", "animals"];
+const FILES = ["common", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "scan", "b9", "x", "r0", "r1", "r2", "r3", "r4", "r5", "r7", "r8", "r9", "animals", "z"];
 export const gltf = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export async function loadModels(progress: (f: number) => void): Promise<Models> {
   const M: Models = new Map(); let n = 0;
