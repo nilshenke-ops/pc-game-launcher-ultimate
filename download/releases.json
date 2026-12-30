@@ -1,5 +1,47 @@
 [
   {
+    "version": "3.300.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.0/PCGameLauncherCompanion.exe",
+    "size": 253713634,
+    "sha256": "589e4a7c2869035b81e270a4a881ea7328ea38e01104376d30b5818e587d3c30",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.300.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.0/PCGameLauncherCompanion-3.300.0-win-x64.zip",
+      "size": 214688766,
+      "sha256": "26b5f47fe47a99bbbc0b08d37aefb14d504f2bc8179bdc4a9f97a2a2f6ff4422"
+    },
+    "notes": "ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art. · ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive. · ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art.",
+        "ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive.",
+        "ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.",
+        "ABSAUFEN!: In der Bordmappe gibt es deine eigene Statistik über alle Fahrten: größter Gewinn, größter Verlust, Glückstisch, Pechtisch und deine letzten Runden.",
+        "ABSAUFEN!: Mit „Fehler melden“ in der Bordmappe schreibst du auf, was nicht geht, und kopierst einen Bericht. Verschickt wird nichts.",
+        "ABSAUFEN!: Wer am Hafen eine Freundin oder einen Freund durch den Korb wirft, bekommt den Treffer gezählt.",
+        "ABSAUFEN!: Ein Gummi-Kugelfisch zum Drücken, Werfen und Wegkicken. Er quietscht."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Blackjack hat ein bedrucktes Tuch mit Plätzen, große Karten und gut lesbare Punkte. Poker, Hafenwürfel, Truhen, Keno, Würfel, Hafenquerung und Kanonenrad zeigen direkt am Tisch, was gewinnt und was es zahlt.",
+        "ABSAUFEN!: In den Hallen stehen mehr und verschiedenere Tische, sinnvoll verteilt und mit genug Platz dazwischen.",
+        "ABSAUFEN!: Der Mindesteinsatz steigt mit jeder Halle. Unten reicht weiter Kleingeld, und die letzten Chips darfst du überall setzen."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Die neuen Hängelampen verdecken die Gewinnanzeige über den Tischen nicht mehr.",
+        "ABSAUFEN!: Der rote Teppich im Kino hat eine saubere Kante.",
+        "ABSAUFEN!: Auf der ganzen Karte ist jetzt fest, was fest aussieht: Marktstände, Auslagen, Zäune, offene Türen und Leute. Niemand läuft mehr hindurch.",
+        "ABSAUFEN!: Popcorn, Limo, Suppe und Brötchen werden mit jedem Bissen weniger. Am Ende bleibt eine leere Tüte, ein leerer Becher oder eine leere Schüssel.",
+        "ABSAUFEN!: Im Ballsaal steht kein goldenes Geländer mehr frei im Raum. Wagen und Spaziergänger gehen nicht mehr durch Auslagen.",
+        "ABSAUFEN!: Der Verstärker wirkt jetzt wirklich auf alle Gegenstände, auch auf Goldene Auster, Haifischzahn und Saugnapfhandschuh.",
+        "ABSAUFEN!: Im Spanisch für Lateinamerika und im brasilianischen Portugiesisch standen noch einzelne englische Sätze."
+      ]
+    },
+    "signature": "530hKI3vbts0NI+tcKNGIoS2j+pPxxWkRDIRWrNjp5zmL3DRzo5znt2PzlhWm5fMjOoamLwCo8LzEiMhtdJFyQ=="
+  },
+  {
     "version": "3.299.1",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1395,37 +1437,5 @@
       "behoben": []
     },
     "signature": "mZC7sUHGOacKD8ABTuK1hNEXqyGmjmLepnvrVNdmgiYKlrvWcBxqbTh6wKUkQulhmPzCjmgPf2egk866AuPumA=="
-  },
-  {
-    "version": "3.252.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.252.0/PCGameLauncherCompanion.exe",
-    "size": 175427298,
-    "sha256": "8a8f8667d3b00a902dda09ee6123dbdd0825aaa247366e303a32da459461c500",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.252.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.252.0/PCGameLauncherCompanion-3.252.0-win-x64.zip",
-      "size": 152371419,
-      "sha256": "76c3d0ce94144243121e95e2cd5048cd5b55dddea04f72fbf743c6be554d4f4d"
-    },
-    "notes": "**ABSAUFEN! – Film zur Geschichte:** Knapp eine Minute erklärt vor dem ersten Spiel, warum ihr an Bord seid, was Kasse und Rechnung bedeuten und wie ihr gewinnt. Mit Texten in 14 Sprachen, Pause, Kapiteln, Vorlesen und „Überspringen“. Im Menü jederzeit über „Worum geht es?“. · **ABSAUFEN! – fünf Spielstände:** Im Pausenmenü speicherst du jederzeit, beginnst eine neue Fahrt oder hörst auf. Die alte Fahrt behält ihren Platz und geht über „Deine Spielstände“ weiter. · **ABSAUFEN! – Musik mit echten Instrumenten:** Alle Stücke klingen voller, mit Schlagzeugwirbeln, wechselnden Solisten und weicherem Ausklang.",
-    "changes": {
-      "neu": [
-        "**ABSAUFEN! – Film zur Geschichte:** Knapp eine Minute erklärt vor dem ersten Spiel, warum ihr an Bord seid, was Kasse und Rechnung bedeuten und wie ihr gewinnt. Mit Texten in 14 Sprachen, Pause, Kapiteln, Vorlesen und „Überspringen“. Im Menü jederzeit über „Worum geht es?“.",
-        "**ABSAUFEN! – fünf Spielstände:** Im Pausenmenü speicherst du jederzeit, beginnst eine neue Fahrt oder hörst auf. Die alte Fahrt behält ihren Platz und geht über „Deine Spielstände“ weiter.",
-        "**ABSAUFEN! – Musik mit echten Instrumenten:** Alle Stücke klingen voller, mit Schlagzeugwirbeln, wechselnden Solisten und weicherem Ausklang."
-      ],
-      "verbessert": [
-        "**ABSAUFEN! – Beiboot, Dampfer, Meer und Himmel** sind neu gebaut.",
-        "**ABSAUFEN! – Hafen in drei Schritten:** Auftrag, Einkaufen, Einsteigen, mit Häkchen. Auf dem Handy passt alles ohne Suchen ins Fenster.",
-        "**ABSAUFEN! – Anzeige:** Kasse, Rechnung und Marken sind beschriftet, Hinweise verdecken sich nicht mehr.",
-        "**ABSAUFEN! – glattere Kanten** auf Handy und iPad.",
-        "**ABSAUFEN! – Controller:** Das Steuerkreuz bleibt in Zeile und Spalte und springt in den Hafenfenstern nicht mehr quer."
-      ],
-      "behoben": []
-    },
-    "signature": "tyjR37WqEk+2zJQ1ZaPMBYOvFtw+ox21G9+x52WKInlrqVSD5nyE9v590cW8xeQsG1V0VE9syXlHQWJmsrBhRA=="
   }
 ]
