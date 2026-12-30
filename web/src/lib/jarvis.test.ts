@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeRequest, coopGames, findItem, nextGame, offTopic, siteIntent, splitSteps, tidy } from "./jarvis";
+import { codeRequest, coopGames, findItem, nextGame, siteIntent, splitSteps, tidy } from "./jarvis";
 import type { LibraryItem } from "./types";
 
 const item = (id: string, name: string, x: Partial<LibraryItem> = {}): LibraryItem => ({ id, kind: "game", name, source: "steam", target: "", args: "", processNames: [], categories: [], favorite: false, addedAt: "2026-01-01", ...x }) as LibraryItem;
@@ -12,11 +12,7 @@ describe("jarvis steps", () => {
     expect(splitSteps("Zeig mir Rocket League und Minecraft")).toEqual(["Zeig mir Rocket League und Minecraft"]);
     expect(splitSteps("starte A, dann starte B, dann starte C, dann starte D, dann starte E, dann starte F").length).toBe(5);
   });
-  it("knows what is not about gaming and what is a code change", () => {
-    expect(offTopic("Schreib eine E-Mail an meinen Chef")).toBe(true);
-    expect(offTopic("Wie wird das Wetter morgen?")).toBe(true);
-    expect(offTopic("Öffne Discord")).toBe(false);
-    expect(offTopic("Starte Minecraft")).toBe(false);
+  it("knows what is a code change", () => {
     expect(codeRequest("Programmier mir eine neue Seite")).toBe(true);
     expect(codeRequest("Erstelle eine neue Kategorie")).toBe(false);
   });

@@ -1111,7 +1111,7 @@ test("KI-Assistent: lokal, ohne Internet – beantwortet App-Fragen, schlägt Ak
   await dlg.getByRole("button", { name: "Fertig" }).click();
   await pc.getByRole("button", { name: "Neues Gespräch" }).click();
   await expect(pc.locator(".as-turn")).toHaveCount(0);
-  // JARVIS on: a named command runs right away with the real result; other topics are declined.
+  // JARVIS on: a named command runs right away with the real result; other topics are not declined any more.
   await pc.getByRole("tab", { name: "KI & Einstellungen" }).click();
   await pc.getByText("JARVIS führt Aufträge direkt aus").click();
   await pc.getByRole("tab", { name: "Gespräch" }).click();
@@ -1121,7 +1121,8 @@ test("KI-Assistent: lokal, ohne Internet – beantwortet App-Fragen, schlägt Ak
   await expect(pc.locator(".as-turn.bot").last()).toContainText("✓ Alle Sounds gestoppt.");
   await input.fill("Schreib eine E-Mail an meinen Chef");
   await input.press("Enter");
-  await expect(pc.locator(".as-turn.bot").last()).toContainText("nur um deine Spiele");
+  await expect(pc.locator(".as-turn")).toHaveCount(4);
+  await expect(pc.locator(".as-turn.bot").last()).not.toContainText("nur um deine Spiele");
   await pc.getByRole("button", { name: "Neues Gespräch" }).click();
 });
 
@@ -2699,9 +2700,11 @@ test("OpenRouter ohne PC einrichten: Schlüssel einmal eingeben (ohne Passwort),
     return r.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ model: "meta/llama-3.3-70b:free", choices: [{ message: { role: "assistant", content: "Erwachsene brauchen meist sieben bis neun Stunden Schlaf." } }], usage: { completion_tokens: 12 } }) });
   });
   await p.goto(`${HOSTED_SITE}/#/assistant?tab=ai`);
+  await p.locator("summary", { hasText: "Eigene Schlüssel" }).click();
   const card = p.getByRole("region", { name: "Schlüssel ohne PC" });
   await expect(card).toBeVisible();
   const or = card.getByRole("group", { name: /OpenRouter auf diesem Gerät/ });
+  await or.locator("summary").click();
   await expect(or.getByText("Nicht eingerichtet")).toBeVisible();
   // A wrong key shape is refused before anything leaves the device; the right one is sealed with this device's key – no password field at all.
   await expect(or.getByLabel("Passwort für die Schlüssel")).toHaveCount(0);
@@ -2732,6 +2735,7 @@ test("OpenRouter ohne PC einrichten: Schlüssel einmal eingeben (ohne Passwort),
   // After a reload the key is ready again by itself – no password, nothing "gesperrt".
   await p.reload();
   await p.getByRole("tab", { name: "KI & Einstellungen" }).click();
+  await p.locator("summary", { hasText: "Eigene Schlüssel" }).click();
   await expect(or.getByText("Bereit (auf diesem Gerät)")).toBeVisible({ timeout: 10000 });
   await expect(card.locator(".aim-badge", { hasText: /Gesperrt|Einmal Passwort nötig|Neu eintragen/ })).toHaveCount(0);
   await expect(card.getByLabel("Passwort zum Entsperren")).toHaveCount(0);
@@ -2749,9 +2753,11 @@ test("Am Gerät eingerichteter OpenRouter-Schlüssel wird, sobald der PC verbund
   const p = await adminPage(browser);                                  // the PC is connected
   await p.route(/https:\/\/openrouter\.ai\//, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ data: [{ id: "openrouter/free", context_length: 200000, pricing: { prompt: "0", completion: "0", request: "0", image: "0" }, architecture: { input_modalities: ["text"], output_modalities: ["text"] } }], model: "x:free", choices: [{ message: { role: "assistant", content: "Verbindung steht." } }] }) }));
   await p.goto(`${COMPANION}/#/assistant?tab=ai`);
+  await p.locator("summary", { hasText: "Eigene Schlüssel" }).click();
   const local = p.getByRole("region", { name: "Schlüssel ohne PC" });
   await expect(local.getByText(/übertragen sich automatisch/)).toBeVisible({ timeout: 15000 });
   const or = local.getByRole("group", { name: /OpenRouter auf diesem Gerät/ });
+  await or.locator("summary").click();
   await or.getByLabel("OpenRouter-Schlüssel").fill(KEY);
   await or.getByRole("button", { name: "Speichern & testen" }).click();
   await expect(or.getByText("Bereit (auf diesem Gerät)")).toBeVisible({ timeout: 15000 });

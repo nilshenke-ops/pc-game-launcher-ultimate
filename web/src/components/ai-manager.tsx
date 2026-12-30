@@ -3,8 +3,8 @@
 // automatic switching, models, errors and limits. The keys are sent to the PC (protected there) and are never kept in this browser.
 // Rule above all: it costs nothing – only free models, no paid fallback, no top-up. The PC enforces that; this screen only shows it.
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check, Copy, KeyRound, PlugZap, ShieldCheck, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Bot, Check, Copy, KeyRound, LayoutGrid, Monitor, PlugZap, ShieldCheck, Trash2 } from "lucide-react";
 import { t } from "../lib/i18n";
 import { client } from "../lib/rpc";
 import { relTime } from "../lib/format";
@@ -17,6 +17,7 @@ import { rememberAiChoice } from "../lib/ai-choice-sync";
 import { saveNow, session } from "../lib/design-account";
 import { AiTiles } from "./ai-tiles";
 import { FreeAis } from "./free-ais";
+import { Fold } from "./fold";
 import { elevenKeyLooksRight, removeLocalElevenKey, saveLocalElevenKey, testLocalEleven, LOCAL_NAME, LOCAL_PROVIDERS, localAiSupported, deviceKeysSupported, lockKindOf, removeLocalKey, needsAttestation, saveLocalKey, saveLocalSearchKey, removeLocalSearchKey, testLocalSearch, SEARCH_NAME, SEARCH_PROVIDERS, testLocal, transferKeysToPc, unlockLocalAi, useLocalAi, type LocalProvider } from "../lib/free-ai-local";
 
 export interface AiProvider {
@@ -92,6 +93,24 @@ function Switch({ on, label, onChange, disabled }: { on: boolean; label: string;
   return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} className={`aim-switch${on ? " on" : ""}`} onClick={() => onChange(!on)}><span /></button>;
 }
 
+/** On the JARVIS page the parts are folded to one line each; in the narrow island they stay as they are. */
+function Section({ wrap, children, ...p }: { wrap: boolean; icon: ReactNode; title: string; text: string; open?: boolean; children: ReactNode }) {
+  return wrap ? <Fold {...p}>{children}</Fold> : <>{children}</>;
+}
+function KeyFold({ wrap, online = false }: { wrap: boolean; online?: boolean }) {
+  const snap = useLocalAi();
+  const ready = LOCAL_PROVIDERS.filter((p) => snap[p] === "ready").length + SEARCH_PROVIDERS.filter((p) => snap.search?.[p] === "ready").length + (snap.eleven === "ready" ? 1 : 0);
+  return (
+    <Section wrap={wrap} icon={<KeyRound size={18} />} title={t("Eigene Schlüssel")} open={snap.pw || undefined}
+      text={ready ? t("{n} eingerichtet – für bessere und schnellere Antworten", { n: ready }) : t("Freiwillig: kostenlose Schlüssel für bessere und schnellere Antworten")}>
+      <LocalAiSetup online={online} />
+    </Section>
+  );
+}
+function TilesFold({ online, ai }: { online: boolean; ai?: AiOverview | null }) {
+  return <Fold icon={<LayoutGrid size={18} />} title={t("Hören, Sprechen und Suchen")} text={t("Spracherkennung, Stimme und Websuche auswählen")}><AiTiles online={online} ai={ai} /></Fold>;
+}
+
 export function AiManager({ online, onChanged, roster = true }: { online: boolean; onChanged?: () => void; roster?: boolean }) {
   const canManage = useCan("admin");
   const st = useRpc<AiOverview>("ai.status", {}, ["assistant"], online);
@@ -150,7 +169,8 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
   if (!online) {
     return (
       <div className="aim" aria-live="polite">
-        {roster && <><AiTiles online={false} /><AiRoster online={false} /></>}
+        <Section wrap={roster} icon={<Bot size={18} />} title={t("Kostenlose KIs")} text={t("Welche KI antwortet und was gerade funktioniert")} open>
+        {roster && <AiRoster online={false} />}
         <p className="tiny muted">{t("Ohne PC antwortet Pollinations von selbst (ohne Konto, ohne Schlüssel – hier abschaltbar) und – wenn du unten einen Schlüssel mit Passwort einrichtest – OpenRouter, Groq, Cerebras und Mistral direkt von diesem Gerät. Ollama läuft nur auf dem PC.")}</p>
         <div className="aim-row">
           <span className="aim-name">Pollinations</span>
@@ -159,7 +179,9 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
         </div>
         <p className="tiny muted">{t("Gesendet wird nur die Frage mit den letzten Nachrichten – ohne Schlüssel, ohne Daten deines PCs. Der Dienst gehört einem Dritten und kann ausgelastet sein; dann sagt JARVIS das, statt etwas zu erfinden.")}</p>
         <FreeAis />
-        <LocalAiSetup />
+        </Section>
+        <KeyFold wrap={roster} />
+        {roster && <TilesFold online={false} />}
         <AiSelfTest providers={[]} online={false} canManage={false} />
       </div>
     );
@@ -175,7 +197,8 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
       <p className="tiny muted">{session()
         ? t("Reihenfolge und Betriebsart reisen im Konto mit und werden auf dem PC beim Verbinden gesetzt. KI-Schlüssel bleiben auf dem Gerät.")
         : t("Reihenfolge und Betriebsart reisen mit, sobald du im Konto angemeldet bist. KI-Schlüssel bleiben auf dem Gerät.")}</p>
-      {roster && <><AiTiles online ai={o} /><AiRoster online ai={o} /></>}
+      {roster && <Fold icon={<Bot size={18} />} title={t("Meine KIs im Überblick")} text={t("Welche KI antwortet und was gerade funktioniert")} open><AiRoster online ai={o} /></Fold>}
+      <Section wrap={roster} icon={<Monitor size={18} />} title={t("KIs am PC einrichten")} text={t("Reihenfolge, Zusammenarbeit und Schlüssel der Anbieter")}>
       <section className="aim-mode" aria-label={t("So arbeiten die KIs zusammen")}>
         <b className="aim-modetitle">{t("So arbeiten die KIs zusammen")}</b>
         <div className="aim-modes" role="radiogroup" aria-label={t("So arbeiten die KIs zusammen")}>
@@ -284,8 +307,10 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
       })}
       {msg.order && !msg.order.ok && <p className="tiny fas-err" role="alert">{msg.order.text}</p>}
       {msg.auto && !msg.auto.ok && <p className="tiny fas-err" role="alert">{msg.auto.text}</p>}
-      <FreeAis />
-      {localAiSupported() && <LocalAiSetup online />}
+      </Section>
+      {roster ? <Fold icon={<Bot size={18} />} title={t("Ohne Schlüssel – für alle")} text={t("KIs, die jeder automatisch hat")}><FreeAis /></Fold> : <FreeAis />}
+      {localAiSupported() && <KeyFold wrap={roster} online />}
+      {roster && <TilesFold online ai={o} />}
       <AiSelfTest providers={o.providers} online canManage={canManage} />
       {o.costGuard && <details><summary className="tiny">{t("Wie wird sichergestellt, dass es nichts kostet?")}</summary><ul className="tiny">{o.costGuard.rules.map((r) => <li key={r}>{t(r)}</li>)}</ul></details>}
     </div>
@@ -356,8 +381,7 @@ function LocalAiSetup({ online = false }: { online?: boolean }) {
         const st = snap[p];
         return (
           <div key={p} className={`aim-local aim-local-${st}`} role="group" aria-label={`${LOCAL_NAME[p]} ${t("auf diesem Gerät")}`}>
-            <div className="aim-row"><b className="aim-name">{LOCAL_NAME[p]}</b>
-              <span className={`aim-badge ${st === "ready" ? "ready" : st === "locked" ? "cooldown" : "off"}`}>{badge(st, p)}</span></div>
+            <Fold title={LOCAL_NAME[p]} open={st === "locked" || undefined} badge={<span className={`aim-badge ${st === "ready" ? "ready" : st === "locked" ? "cooldown" : "off"}`}>{badge(st, p)}</span>}>
             {st === "none" && guide && (
               <>
                 {CAN[p] && <p className="tiny aim-can"><b>{t("Wofür?")}</b> {t(CAN[p])}</p>}
@@ -385,12 +409,12 @@ function LocalAiSetup({ online = false }: { online?: boolean }) {
               </div>
             )}
             {msg[p] && <p className={`tiny ${msg[p].ok ? "" : "fas-err"}`} role={msg[p].ok ? "status" : "alert"}>{msg[p].text}</p>}
+            </Fold>
           </div>
         );
       })}
       <div className="aim-local" role="group" aria-label={t("ElevenLabs auf diesem Gerät")}>
-        <div className="aim-row"><b className="aim-name">ElevenLabs</b>
-          <span className={`aim-badge ${snap.eleven === "ready" ? "ready" : snap.eleven === "locked" ? "cooldown" : "off"}`}>{badge(snap.eleven, "eleven")}</span></div>
+        <Fold title="ElevenLabs" open={snap.eleven === "locked" || undefined} badge={<span className={`aim-badge ${snap.eleven === "ready" ? "ready" : snap.eleven === "locked" ? "cooldown" : "off"}`}>{badge(snap.eleven, "eleven")}</span>}>
         <p className="tiny aim-can"><b>{t("Wofür?")}</b> {t("Spracherkennung „Scribe“ (sehr genau, auch in Firefox und der iPad-App) und die natürlichste Stimme für JARVIS. Kostenlos anmelden auf elevenlabs.io (monatliches Gratis-Kontingent, kein Zahlungsmittel nötig), unter „API Keys“ einen Schlüssel erzeugen (beginnt mit „sk_“). Mit einem kostenpflichtigen Tarif kann ElevenLabs bei Überschreitung Kosten berechnen – JARVIS begrenzt deshalb die Stimme auf 15.000 Zeichen im Monat auf diesem Gerät.")}</p>
         {(snap.eleven ?? "none") === "none" && (
           <>
@@ -413,9 +437,10 @@ function LocalAiSetup({ online = false }: { online?: boolean }) {
           </div>
         )}
         {msg.eleven && <p className={`tiny ${msg.eleven.ok ? "" : "fas-err"}`} role={msg.eleven.ok ? "status" : "alert"}>{msg.eleven.text}</p>}
+        </Fold>
       </div>
       <div className="aim-local" role="group" aria-label={t("Websuche ohne PC")}>
-        <div className="aim-row"><b className="aim-name">{t("Websuche ohne PC")}</b></div>
+        <Fold title={t("Websuche ohne PC")} text="Tavily, Serper">
         <p className="tiny muted">{t("Für Fragen zu Sport, Wetter oder Nachrichten („Wann spielt Bayern als Nächstes?“) sucht JARVIS auch ohne PC direkt aus dem Browser – mit deinem eigenen kostenlosen Schlüssel von Tavily oder Serper (Anleitung bei den Einstellungen am PC). Brave, Exa und SearXNG gehen nur über den PC.")}</p>
         {SEARCH_PROVIDERS.map((p) => {
           const st = snap.search?.[p] ?? "none";
@@ -450,6 +475,7 @@ function LocalAiSetup({ online = false }: { online?: boolean }) {
             </div>
           );
         })}
+        </Fold>
       </div>
     </section>
   );

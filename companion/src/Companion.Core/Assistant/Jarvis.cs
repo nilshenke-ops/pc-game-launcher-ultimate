@@ -52,27 +52,6 @@ public static class Jarvis
         return n;
     }
 
-    // ---------------------------------------------------------------- only gaming
-
-    const string GamingWords = "spiel|game|zock|gaming|steam|epic|xbox|launcher|discord|obs|stream|sound|profil|bingo|challenge|quest|level|xp|fps|ruckel|lag|ping|"
-        + "grafik|gpu|cpu|ram|pc|controller|maus|tastatur|headset|mikro|deck|overlay|backlog|wunschliste|deal|key|mod|server|minecraft|clip|aufnahme|screenshot|"
-        + "turnier|team|koop|mehrspieler|multiplayer|soundboard|dashboard|startseite|widget|kategorie|favorit|bibliothek|nexus|jarvis|app|seite|design|leiste|wiki|journal|zocken";
-
-    const string OffTopicWords = "e ?mail|mail schreiben|brief|bewerbung|hausaufgabe|referat|aufsatz|steuer|rechnung schreiben|excel|word dokument|powerpoint|"
-        + "kochen|rezept|wetter|aktie|boerse|krypto|bitcoin|nachrichten aus|politik|wahl|arzt|krankheit|medikament|diaet|abnehmen|reise buchen|flug|hotel|"
-        + "uebersetze|gedicht|liebesbrief|einkaufsliste|termin beim|bank|ueberweis|versicherung|vertrag kuendig|programmier.*(website|app) fuer meine firma";
-
-    /// <summary>Clearly not about gaming or this gaming hub – JARVIS says what he is for instead of answering.</summary>
-    public static bool OffTopic(string userText)
-    {
-        var t = Fold(userText);
-        return Regex.IsMatch(t, " (" + OffTopicWords + ")") && !Regex.IsMatch(t, " (" + GamingWords + ")");
-    }
-
-    public const string OffTopicReply =
-        "Ich bin JARVIS Gaming – ich kümmere mich nur um deine Spiele, deinen Gaming-PC und diese Gaming-Zentrale. " +
-        "Dabei helfe ich gern: Spiele starten, Profile einstellen, Sounds abspielen, Startseite und Bibliothek ordnen, Ruckler untersuchen, Bingos und Challenges erstellen.";
-
     /// <summary>Asks for a change of the app's program code (new feature, new page) – that is not done at runtime.</summary>
     public static bool CodeRequest(string userText) =>
         Regex.IsMatch(Fold(userText), " (programmier|entwickle|code|quellcode|neue (funktion|seite|komponente|backend|feature)|baue? (eine |ein )?(neue|neues) (funktion|seite|feature)|feature (bauen|einbauen)|aender (den|deinen) code) ");

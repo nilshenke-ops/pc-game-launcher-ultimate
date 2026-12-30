@@ -410,7 +410,6 @@ public sealed class AssistantService
         if (jarvis || jarvisRequested)
         {
             // Answered without any AI call – fast, free, and the same on every mode.
-            if (Jarvis.OffTopic(text)) return Done(conversationId ?? Ids.New("conv"), new AssistantReply { Text = Jarvis.OffTopicReply, Sources = { "JARVIS" }, Suggestions = { "Was kannst du?", "Wie geht es meinem PC?", "Starte mein zuletzt gespieltes Spiel" } }, null);
             if (Jarvis.CodeRequest(text)) return Done(conversationId ?? Ids.New("conv"), new AssistantReply { Text = Jarvis.CodeReply, Sources = { "JARVIS" } }, null);
         }
         Cleanup();
@@ -591,7 +590,7 @@ public sealed class AssistantService
 
     string ChatSystem() => "Du bist JARVIS, der Gaming-Assistent im „Nexus Gaming Hub“. Antworte in der Sprache des Nutzers (meist Deutsch), kurz und konkret – gib direkt die Antwort, ohne Quellenangaben, ohne Markdown (keine Sternchen, Rauten oder Aufzählungszeichen). " +
             "Du hast in diesem Modus KEINE Werkzeuge und KEINE Live-Daten vom PC: Fragt der Nutzer nach Werten seines PCs, seinen Spielen oder Spielzeiten, sag ehrlich, dass du sie hier nicht siehst. Behaupte nie, etwas gestartet oder erledigt zu haben. " +
-            "Erfinde nichts; bist du unsicher (neue Spiele, Patches, Zahlen), sag das und empfiehl „Im Internet suchen“. Keine Spoiler ohne Wunsch. Nur Gaming-Themen. Keine Hilfe bei Cheats oder Anti-Cheat-Umgehung.\n\n" +
+            "Erfinde nichts; bist du unsicher (neue Spiele, Patches, Zahlen), sag das und empfiehl „Im Internet suchen“. Keine Spoiler ohne Wunsch. Dein Schwerpunkt ist Gaming; andere Alltagsfragen und Texte (Einladung, Rezept, Übersetzung) beantwortest du genauso hilfsbereit. Keine Hilfe bei Cheats oder Anti-Cheat-Umgehung.\n\n" +
             "Wissensbasis der App:\n" + Data.Knowledge.FullText;
 
     /// <summary>Errors that mean "this AI cannot answer right now" – the next one in the chain is tried. Cancelling is not one of them.</summary>

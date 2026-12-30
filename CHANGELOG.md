@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.297.0 – 2026-12-30
+
+### Verbessert
+- JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC.
+- Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen.
+- Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).
+- „Erinnere mich in 10 Minuten an die Pizza“ stellt einen Timer und sagt am Ende, woran er erinnert. „Übersetze: …“ geht ohne Angabe der Sprache.
+- „Was soll ich heute spielen?“ schlägt ein Spiel aus deiner Bibliothek vor.
+- JARVIS → KI & Einstellungen ist übersichtlich: aufklappbare Bereiche statt einer sehr langen Seite (am Handy weniger als ein Drittel so lang), jeder Anbieter eine Zeile.
+
+### Behoben
+- Ist keine KI erreichbar, zeigt JARVIS keine Wikipedia-Funde mehr, die nichts mit der Frage zu tun haben, und wartet kürzer.
+
 ## 3.296.0 – 2026-12-30
 
 ### Verbessert

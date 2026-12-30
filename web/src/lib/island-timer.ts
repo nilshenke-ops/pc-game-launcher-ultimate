@@ -17,8 +17,10 @@ export interface TimerState {
   watchAcc: number;
   /** Set = the countdown is paused with this much time left (end is null then). */
   pausedLeft: number | null;
+  /** What the countdown is for ("die Pizza"), if it was set as a reminder. */
+  what?: string;
 }
-export type TimerEvent = { kind: "done" } | { kind: "phase"; pomo: PomoState };
+export type TimerEvent = { kind: "done"; what?: string } | { kind: "phase"; pomo: PomoState };
 
 const initial = (): TimerState => ({ end: null, total: 0, pomo: null, watchStart: null, watchAcc: 0, pausedLeft: null });
 let state: TimerState = initial();
@@ -29,14 +31,14 @@ export const timerState = () => state;
 export const useTimer = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => state);
 export const resetTimers = () => set(initial());
 
-export function startCountdown(minutes: number, now = Date.now()) {
+export function startCountdown(minutes: number, now = Date.now(), what?: string) {
   const ms = Math.max(1, Math.min(180, Math.round(minutes))) * 60_000;
-  set({ ...state, end: now + ms, total: ms, pomo: null, pausedLeft: null });
+  set({ ...state, end: now + ms, total: ms, pomo: null, pausedLeft: null, what });
 }
 export function startPomodoro(now = Date.now()) {
-  set({ ...state, end: now + pomoMs(POMO_START.phase), total: pomoMs(POMO_START.phase), pomo: POMO_START, pausedLeft: null });
+  set({ ...state, end: now + pomoMs(POMO_START.phase), total: pomoMs(POMO_START.phase), pomo: POMO_START, pausedLeft: null, what: undefined });
 }
-export function stopCountdown() { set({ ...state, end: null, total: 0, pomo: null, pausedLeft: null }); }
+export function stopCountdown() { set({ ...state, end: null, total: 0, pomo: null, pausedLeft: null, what: undefined }); }
 /** Pause keeps the time that is left; "resume" continues from exactly there (also for a Pomodoro phase). */
 export function pauseCountdown(now = Date.now()) { if (state.end != null) set({ ...state, end: null, pausedLeft: Math.max(0, state.end - now) }); }
 export function resumeCountdown(now = Date.now()) { if (state.pausedLeft != null) set({ ...state, end: now + state.pausedLeft, pausedLeft: null }); }
@@ -56,8 +58,9 @@ export function advanceTimer(now = Date.now()): TimerEvent | null {
     set({ ...state, end: now + pomoMs(next.phase), total: pomoMs(next.phase), pomo: next });
     return { kind: "phase", pomo: next };
   }
-  set({ ...state, end: null, total: 0 });
-  return { kind: "done" };
+  const { what } = state;
+  set({ ...state, end: null, total: 0, what: undefined });
+  return what ? { kind: "done", what } : { kind: "done" };
 }
 
 /** Remaining time and progress (0..1) of the running countdown, or null. */

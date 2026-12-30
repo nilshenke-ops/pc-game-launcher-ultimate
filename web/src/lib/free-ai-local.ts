@@ -5,6 +5,7 @@
 // connected the PC's own copy is used instead (this file is only for the PC-less case). Honest limit: a key on a device is less safe than
 // a key at the PC – anyone who can run code in this page while it is unlocked could read it. So: a free key, a password, and lock it again.
 
+import { fold, tokens } from "./knowledge";
 import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "./rpc";
 import { looksSporty, sportsFor, uncoveredAnswer, uncoveredLeague } from "./sports";
@@ -594,7 +595,7 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
   }
   // Nothing answered at once: the free services allow only one answer every ~45 s, so wait it out (with a countdown) and ask again – a few rounds.
   if (!o.strict && freeAiConsent() === "yes") {
-    const until = Date.now() + (o.patience ?? 70_000);
+    const until = Date.now() + (o.patience ?? (usefulPassages(question, passages).length ? 12_000 : 45_000))   // something readable was found: no long wait;
     while (Date.now() < until) {
       // countdown: the message shows the seconds left, ticking every second
       for (let left = 8; left > 0; left--) {
@@ -615,8 +616,13 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
 }
 
 /** Never "no answer": from the passages found (Wikipedia / DuckDuckGo) or, without any, an honest, useful reply. */
+/** The passages that really are about the question: the most telling (longest) word of the question must be in them. */
+export function usefulPassages(question: string, passages: string): string[] {
+  const word = tokens(question).sort((a, b) => b.length - a.length)[0];
+  return passages.split("\n").slice(1).map((r) => r.replace(/^\d+\.\s*/, "").trim()).filter((r) => r.length > 30 && !!word && fold(r).includes(word)).slice(0, 3);
+}
 function lastResortAnswer(question: string, passages: string): string {
-  const rows = passages.split("\n").slice(1).map((r) => r.replace(/^\d+\.\s*/, "").trim()).filter((r) => r.length > 30).slice(0, 3);
+  const rows = usefulPassages(question, passages);
   if (rows.length) return `Meine KI-Dienste sind gerade ausgelastet, aber ich habe dazu Folgendes gefunden:\n\n${rows.map((r) => "• " + r.slice(0, 380)).join("\n")}\n\nFrag mich gleich noch einmal – dann formuliere ich es dir als Antwort.`;
   return `Zu „${question.trim().slice(0, 80)}“ kann ich gerade keine Antwort formulieren: alle kostenlosen KI-Dienste sind im Moment ausgelastet. Ich versuche es nicht endlos – frag mich in etwa einer Minute noch einmal, dann klappt es meistens. Mit verbundenem PC oder einem eigenen kostenlosen Schlüssel (Einstellungen → KI) antworte ich sofort und ohne Wartezeit.`;
 }

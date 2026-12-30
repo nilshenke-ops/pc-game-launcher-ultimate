@@ -39,7 +39,7 @@ public static class SourceAnswer
     public static Request Check(Request r)
     {
         r.Question = (r.Question ?? "").Trim();
-        if (r.Question.Length is < 3 or > 300 || r.Question.Any(char.IsControl)) throw new RpcException("invalid-params", "Frage mit 3–300 Zeichen angeben.");
+        if (r.Question.Length is < 3 or > 300 || r.Question.Any(char.IsControl)) throw new RpcException("invalid-params", "Frage mit 3–600 Zeichen angeben.");
         r.Passages = (r.Passages ?? new()).Take(8).Select(p => new Passage
         {
             Title = Clip(p.Title, 120), Source = Clip(p.Source, 60), Text = Clip(p.Text, 1500),
@@ -64,14 +64,14 @@ public static class SourceAnswer
     /// knowledge and is shown marked as unchecked; the AI has to say when it is not sure instead of guessing.
     /// </summary>
     public const string FreeSystem =
-        "Du bist JARVIS, ein Gaming-Assistent. Beantworte die Frage aus deinem Wissen auf Deutsch in höchstens 5 kurzen Sätzen. " +
+        "Du bist JARVIS, ein Gaming-Assistent. Beantworte die Frage aus deinem Wissen auf Deutsch, in der Regel in höchstens 5 kurzen Sätzen; soll ein Text entstehen (Einladung, Nachricht, Gedicht, Plan), schreib ihn vollständig. " +
         "Erfinde nichts: Weißt du es nicht sicher (z. B. sehr neue Spiele, Patches, Zahlenwerte), sag das ehrlich und setze \"sure\" auf false. " +
         "Keine Links. Gib nur JSON zurück: {\"answer\": \"…\", \"sure\": true|false}";
 
     public static string CheckQuestion(string? q)
     {
         var t = (q ?? "").Trim();
-        if (t.Length is < 3 or > 300 || t.Any(char.IsControl)) throw new RpcException("invalid-params", "Frage mit 3–300 Zeichen angeben.");
+        if (t.Length is < 3 or > 600 || t.Any(char.IsControl)) throw new RpcException("invalid-params", "Frage mit 3–300 Zeichen angeben.");
         return t;
     }
 

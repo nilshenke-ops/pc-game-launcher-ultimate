@@ -158,7 +158,7 @@ public sealed class LocalAssistant
                "• untersuchen, warum ein Spiel ruckelt (Messung jetzt), PC-Werte, laufende Spiele, Spielzeit, Level, Deals und Updates nennen\n" +
                "• die Website ordnen: Startseiten, Widgets, Leiste, Kategorien, Sortierung, Profile, Design\n" +
                "• Bingos und Challenges erstellen und Fragen zur App beantworten\n" +
-               "Was ich nicht mache: Aufgaben außerhalb von Gaming, Shell-Befehle, Programmcode ändern oder etwas ohne deinen Auftrag tun.",
+               "Was ich nicht mache: Shell-Befehle, Programmcode ändern oder etwas ohne deinen Auftrag tun.",
         Suggestions = Examples.Skip(1).Take(6).ToList(),
         Sources = { "Assistent" },
     };
@@ -316,7 +316,8 @@ public sealed class LocalAssistant
 
     AssistantReply Knowledge(string raw)
     {
-        var hits = _d.Knowledge.Search(raw, 3);
+        // Only sections that really deal with the question; otherwise the website looks it up or asks the AI.
+        var hits = _d.Knowledge.Search(raw, 5).Where(h => _d.Knowledge.Relevance(h.section, raw) >= KnowledgeBase.Relevant).Take(3).ToList();
         if (hits.Count == 0 || hits[0].score < 2.5)
         {
             return new AssistantReply
