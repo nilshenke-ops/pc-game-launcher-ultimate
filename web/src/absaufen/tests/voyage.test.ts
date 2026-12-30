@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { JOBS, TIMING, type ChoreId } from "../shared/balance";
 import { needle } from "../shared/jobs";
 import { buildLevel } from "../shared/halls";
+import { leastOf } from "../shared/spots";
 import { levelWith, setup } from "./helpers";
 
 /** Presses the right thing at the right time, as a person does. */
@@ -36,8 +37,8 @@ function voyage(players: number, seed: number) {
     }
     // … then red at roulette with exactly what is missing
     for (let turn = 0; turn < 10 && st().phase === "round" && st().money < st().bill; turn++) {
-      const t = st().tables.find((x) => x.game === "roulette"); if (!t || !st().money) break;
-      g.send(turn % players, { t: "bet", table: t.id, amount: Math.max(1, Math.floor(Math.min(st().money, t.limit, st().bill - st().money))), pick: 37 }); g.run(21.5);
+      const t = st().tables.filter((x) => x.game === "roulette" && !x.flooded).sort((a, b) => b.limit - a.limit)[0]; if (!t || !st().money) break; // big stakes belong upstairs
+      g.send(turn % players, { t: "bet", table: t.id, amount: Math.max(1, Math.floor(Math.min(st().money, t.limit, Math.max(leastOf(t.limit, t.vip), st().bill - st().money)))), pick: 37 }); g.run(21.5);
     }
     if (st().phase === "round") g.each({ t: "interact", target: "bell" }); // everybody has to want it
     if (!until("payday", 40)) return { reached: round - 1, waits };
