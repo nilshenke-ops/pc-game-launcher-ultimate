@@ -5,7 +5,7 @@ import { LANDMARK_PROCS, rowHouse, sails, upperHouse } from "./houses";
 import { LIFE_ZONES, lifeZone } from "./zones";
 import { BED, boardOf, CITY, STREET, CITY_HOUSES, CLOCK, counterOf, FLATS, GAZEBO, POND, STALLS, TREES, type CityHouse } from "../../shared/city";
 import type { Kit } from "./kit";
-import { gear, house, LEAF, LIGHT, onWall, plinth, resident, tone, windowAt } from "./quarter";
+import { gear, house, LEAF, LIGHT, onWall, plinth, resident, residentArm, residentLeg, tone, windowAt } from "./quarter";
 
 const W = "#FFF2DC", WOOD = "#8A5232", DARK = "#5A3522", GOLD = "#FFC53A", INK = "#17303C", CORAL = "#FF6B57", SEA = "#18A999", STONE = "#8E8494", COPPER = "#C58A50", STEEL = "#AAB4C0";
 const BLOOM = [CORAL, "#FFD36B", "#F4A0C0", W, "#8C7BE0"];
@@ -312,7 +312,7 @@ export const CITY_PROCS: Record<string, (k: Kit) => void> = {
   }])),
   // the rooms are drawn only while somebody is near
   ...Object.fromEntries(CITY_HOUSES.map((h) => [`ci_${h.id}`, (k: Kit) => { room(k, h); INSIDE[h.id](k, h); }])),
-  ...Object.fromEntries(WALKERS.map((w, i) => [`walker${i}`, (k: Kit) => resident(k, 0, 0, 0, w[0], w[1], w[2], w[3])])),
+  ...Object.fromEntries(WALKERS.map((w, i) => [`walker${i}`, (k: Kit) => resident(k, 0, 0, 0, w[0], w[1], w[2], w[3])])), ...Object.fromEntries(WALKERS.flatMap((w, i) => [[`walkbody${i}`, (k: Kit) => resident(k, 0, 0, 0, w[0], w[1], w[2], w[3], false)], [`walkarm${i}`, residentArm(w[0], w[3])]])), walkleg: residentLeg,
   /** a rowing boat on wheels with an awning, a bell and somebody at the helm */
   buggy(k) {
     k.soft(1.3, 0.5, 2.5, 0, 0.55, 0, "#3D6FB5", 0.2).box(1.36, 0.08, 2.4, 0, 0.8, 0, W).soft(0.9, 0.42, 0.5, 0, 0.56, 1.35, "#3D6FB5", 0.18).ball(0.1, 0, 0.78, 1.6, LIGHT, "glow").ring(0.12, 0.025, 0, 0.78, 1.58, GOLD, "brass", 0);
