@@ -10,6 +10,8 @@ import { readJson, writeJson } from "./rpc";
 import { looksSporty, sportsFor, uncoveredAnswer, uncoveredLeague } from "./sports";
 import { groundFor, withContext, worthGrounding } from "./grounding";
 import { webPermission } from "./web-lookup";
+import { askDeviceAi } from "./device-ai";
+import { askReserveAi, RESERVE_NAME } from "./reserve-ai";
 import { askBackupAi, BACKUP_NAME, resetBackupPause } from "./free-ai-backup";
 import { asksWeather, homeFrom, homePlace, setHomePlace, weatherFor } from "./weather";
 import { askFreeAi, buildMessages, cleanAnswer, freeAiConsent, FreeAiError, looksLikePaymentNotice, type Turn } from "./free-ai";
@@ -579,6 +581,13 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
       try { return done(await pol(false), "pollinations", "Beantwortet von Pollinations – kostenloser Dienst ohne Konto"); }
       catch (e) { failed.push((e as Error).message); }
     }
+  }
+  // The AI inside this browser (nothing leaves the device), then – as the last reserve – the free models of our own cloud service.
+  try { const r = await askDeviceAi(asked, history, { signal: o.signal }); return tag({ text: r.text, model: r.model, provider: "local", label: "Beantwortet von der KI auf diesem Gerät" }); }
+  catch (e) { if (o.signal?.aborted) throw new FreeAiError("Abgebrochen."); failed.push((e as Error).message); }
+  if (freeAiConsent() === "yes") {
+    try { const r = await askReserveAi(asked, history, { fetcher: o.fetcher, signal: o.signal }); return tag({ text: r.text, model: r.model, provider: "pollinations", label: `Beantwortet von ${RESERVE_NAME} – kostenlose Reserve (${r.model})` }); }
+    catch (e) { if (o.signal?.aborted) throw new FreeAiError("Abgebrochen."); failed.push((e as Error).message); }
   }
   // Nothing answered at once: the free services allow only one answer every ~45 s, so wait it out (with a countdown) and ask again – a few rounds.
   if (!o.strict && freeAiConsent() === "yes") {

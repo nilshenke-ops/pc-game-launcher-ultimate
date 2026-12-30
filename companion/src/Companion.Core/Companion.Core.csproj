@@ -16,6 +16,7 @@
   <ItemGroup>
     <EmbeddedResource Include="../../../protocol/protocol.json" LogicalName="protocol.json" />
     <!-- What the assistant knows: its own knowledge file plus the shipped troubleshooting and privacy docs. -->
+    <EmbeddedResource Include="Assistant/game-wikis.json" LogicalName="assistant/game-wikis.json" />
     <EmbeddedResource Include="Assistant/knowledge.md" LogicalName="assistant/knowledge.md" />
     <EmbeddedResource Include="../../../TROUBLESHOOTING.md" LogicalName="assistant/TROUBLESHOOTING.md" />
     <EmbeddedResource Include="../../../docs/DATENSCHUTZ.md" LogicalName="assistant/DATENSCHUTZ.md" />

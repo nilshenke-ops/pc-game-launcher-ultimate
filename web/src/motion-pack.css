@@ -1563,3 +1563,12 @@ html[data-isl-anim] .isl-host .isl2-card, html[data-isl-anim] .isl-host .isl2-ca
 .wake-run { width: min(280px, 100%); display: grid; gap: 7px; margin-bottom: 8px; } .wake-run span { height: 6px; border-radius: 6px; background: rgba(var(--primary-rgb), .18); overflow: hidden; } .wake-run i { display: block; height: 100%; border-radius: 6px; background: var(--primary); transition: width 1s linear; } .wake-run .open i { width: 34%; animation: wake-open 1.6s ease-in-out infinite alternate; } .wake-run small { color: var(--muted); font-size: .84rem; }
 @keyframes wake-open { from { transform: translateX(0); } to { transform: translateX(194%); } } @media (prefers-reduced-motion: reduce) { .wake-run .open i { animation: none; width: 100%; opacity: .5; } }
 .wake-hero p.wake-fail { color: var(--text); font-size: .92rem; } .ready-list { list-style: none; margin: 0; padding: 0; display: grid; } .ready-list li { padding: 11px 0; } .ready-list li + li { border-top: 1px solid var(--border); } .ready-list li:first-child { padding-top: 0; } .ready-list b { font-weight: 600; font-size: .95rem; } .ready-list small { display: block; color: var(--muted); font-size: .86rem; line-height: 1.45; margin-top: 3px; }
+
+/* KI-Verwaltung: the AIs everybody has without a key */
+.fa-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.fa-row { display: flex; align-items: center; gap: 12px; }
+.fa-row > svg { flex: none; opacity: .85; }
+.fa-row .grow { min-width: 0; display: grid; gap: 2px; }
+/* The touch rule for buttons (44 px high) made these switches round on phones: the shape stays, only the area to tap grows. */
+button.aim-switch.aim-switch.aim-switch { min-height: 28px; }
+.aim-switch::after { content: ""; position: absolute; inset: -9px -4px; }

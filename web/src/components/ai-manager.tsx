@@ -16,6 +16,7 @@ import { friendlyError } from "../lib/friendly-error";
 import { rememberAiChoice } from "../lib/ai-choice-sync";
 import { saveNow, session } from "../lib/design-account";
 import { AiTiles } from "./ai-tiles";
+import { FreeAis } from "./free-ais";
 import { elevenKeyLooksRight, removeLocalElevenKey, saveLocalElevenKey, testLocalEleven, LOCAL_NAME, LOCAL_PROVIDERS, localAiSupported, deviceKeysSupported, lockKindOf, removeLocalKey, needsAttestation, saveLocalKey, saveLocalSearchKey, removeLocalSearchKey, testLocalSearch, SEARCH_NAME, SEARCH_PROVIDERS, testLocal, transferKeysToPc, unlockLocalAi, useLocalAi, type LocalProvider } from "../lib/free-ai-local";
 
 export interface AiProvider {
@@ -157,6 +158,7 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
           <Switch on={consent === "yes"} label={t("Pollinations ohne PC erlauben")} onChange={(v) => setFreeAiConsent(v ? "yes" : "no")} />
         </div>
         <p className="tiny muted">{t("Gesendet wird nur die Frage mit den letzten Nachrichten – ohne Schlüssel, ohne Daten deines PCs. Der Dienst gehört einem Dritten und kann ausgelastet sein; dann sagt JARVIS das, statt etwas zu erfinden.")}</p>
+        <FreeAis />
         <LocalAiSetup />
         <AiSelfTest providers={[]} online={false} canManage={false} />
       </div>
@@ -282,6 +284,7 @@ export function AiManager({ online, onChanged, roster = true }: { online: boolea
       })}
       {msg.order && !msg.order.ok && <p className="tiny fas-err" role="alert">{msg.order.text}</p>}
       {msg.auto && !msg.auto.ok && <p className="tiny fas-err" role="alert">{msg.auto.text}</p>}
+      <FreeAis />
       {localAiSupported() && <LocalAiSetup online />}
       <AiSelfTest providers={o.providers} online canManage={canManage} />
       {o.costGuard && <details><summary className="tiny">{t("Wie wird sichergestellt, dass es nichts kostet?")}</summary><ul className="tiny">{o.costGuard.rules.map((r) => <li key={r}>{t(r)}</li>)}</ul></details>}

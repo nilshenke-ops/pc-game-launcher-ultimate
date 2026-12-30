@@ -7,6 +7,12 @@ JARVIS fragt kostenlose KI-Dienste in dieser Reihenfolge: **OpenRouter → Groq 
 **JARVIS-Seite → Karte „KI-Verwaltung“ → Anbieter „OpenRouter“ → „Einrichten“ → Feld „OpenRouter-Schlüssel“ → „Speichern & testen“.**
 Dasselbe geht in der Dynamic Island: Reiter **JARVIS** → ganz unten „KI-Verwaltung“. Auf dem iPad, dem iPhone und am Windows-PC sieht es gleich aus.
 
+## Ohne Schlüssel – das hat jeder (seit 3.292.0)
+
+Niemand muss etwas einrichten. JARVIS fragt nacheinander: eigene Schlüssel (falls eingetragen) → Pollinations und LLM7 (direkt vom Gerät) → die KI im Browser (Chrome/Edge auf starken PCs, einmal „Laden“ tippen) → Nexus-KI als letzte Reserve.
+
+Die Nexus-KI läuft über Cloudflare Workers AI im eigenen Cloud-Dienst (`cloud-account-worker/src/ai.js`). Cloudflare schenkt 10.000 „Neurons“ am Tag. Der Dienst bucht jede Frage vorher mit ihrem höchsten Verbrauch und hört bei 9.000 auf, deshalb kann nichts kosten. Grenze: 60 Fragen am Tag und 6 pro Minute je Internetanschluss. Mit eigenem Schlüssel gelten diese Grenzen nicht.
+
 ## Einmal eintragen, überall da (seit 3.291.0)
 
 Angemeldet mit deinem Konto heißt die Karte in der KI-Verwaltung **„Schlüssel in deinem Konto“**. Dort eingetragene Schlüssel (KIs, ElevenLabs, Tavily, Serper) werden auf dem Gerät verschlüsselt und ins Konto gelegt. Jedes Gerät, auf dem du dich anmeldest, hat danach eine eigene Kopie und braucht dafür weder PC noch Cloud. Die Cloud speichert nur den verschlüsselten Block und kann ihn nicht lesen. Der PC bekommt fehlende KI- und Suchschlüssel von selbst, damit JARVIS dort auch arbeiten kann.

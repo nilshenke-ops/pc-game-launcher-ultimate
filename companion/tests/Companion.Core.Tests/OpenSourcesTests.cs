@@ -74,4 +74,37 @@ public class OpenSourcesTests
         a.AiSet("search:tavily", null, "tvly-" + new string('b', 32), null, null, true);
         Assert.Contains("\"keySet\":true", JsonSerializer.Serialize(JsonSerializer.SerializeToElement(a.Status(), Pgl.Core.Infrastructure.Json.Options).GetProperty("search")));
     }
+
+    [Theory]
+    [InlineData("Wie finde ich Diamanten in Minecraft?", "Minecraft")]
+    [InlineData("Welche Waffe ist in Terraria am besten?", "Terraria")]
+    [InlineData("Warum rostet Rust?", null)]
+    public void TheNamedGameHasItsOwnWiki(string q, string? game) => Assert.Equal(game, OpenSources.GameOf(q));
+
+    [Fact]
+    public async Task FittingSourcesAreAskedStraightFromThePc()
+    {
+        var fake = new Fake((u, _) => u.Contains("frankfurter") ? "{\"date\":\"2026-12-29\",\"rates\":{\"USD\":1.1}}" : u.Contains("de.minecraft.wiki") ? "{\"query\":{\"search\":[{\"title\":\"Diamant\",\"snippet\":\"Diamanten erh\u00e4lt man beim Abbau von <span>Diamanterz</span> tief unten in der Welt.\"}]}}" : null);
+        var src = new OpenSources(fake);
+        Assert.Contains("20 EUR = 22.00 USD", (await src.AskAsync("Wie viel sind 20 Euro in Dollar?"))!.Block);
+        var mc = await src.AskAsync("Wie finde ich Diamanten in Minecraft?");
+        Assert.Contains("Diamanterz tief", mc!.Block); Assert.Equal("Minecraft Wiki", mc.Domains);
+        Assert.Contains(fake.Calls, c => c.Url.Contains("site=gaming")); Assert.DoesNotContain(fake.Calls, c => c.Url.Contains("workers.dev"));
+    }
+
+    [Fact]
+    public async Task TheReserveAnswersWhenNobodyElseDoesAndTheCloudComesLast()
+    {
+        using var dir = new TempDir(); await using var s = Fixtures.Services(dir);
+        string Say(string t) => Js(new { model = "m", choices = new[] { new { message = new { content = t } } } });
+        var llm7 = true; var net = new Fake((u, _) => u.Contains("llm7") ? llm7 ? Say("Von LLM7.") : null : Say("Von Nexus."));
+        var paths = new AppPaths(Path.Combine(dir.Path, "r")); var secrets = new GenericPlatform().Secrets; var now = DateTime.UtcNow;
+        var a = new AssistantService(paths, secrets, new NullHub(), new AssistantData(s), freeAi: new FreeAiHub(paths, secrets, new Fake((_, _) => null)), now: () => now) { Reserve = new ReserveAi(net, "https://cloud.test/api/ai/chat") };
+        a.AiSet("pollinations", true, null, null, true, true);
+        async Task<string> Ask(string q) => JsonSerializer.SerializeToElement(await a.AskAsync("d", "Handy", null, q), Pgl.Core.Infrastructure.Json.Options).GetProperty("reply").GetProperty("text").GetString()!;
+        Assert.Contains("Von LLM7.", await Ask("Wie hoch ist der Eiffelturm in Paris?")); Assert.DoesNotContain(net.Calls, c => c.Url.Contains("cloud.test"));
+        llm7 = false; Assert.Contains("Von Nexus.", await Ask("Wie alt ist der Kölner Dom eigentlich?")); Assert.DoesNotContain("system", net.Calls.Last().Body);
+        // Without the consent for keyless services nothing is asked.
+        a.AiSet("pollinations", false, null, null, false, true); var n = net.Calls.Count; await Ask("Wie tief ist der Bodensee an der tiefsten Stelle?"); Assert.Equal(n, net.Calls.Count);
+    }
 }

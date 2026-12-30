@@ -109,7 +109,7 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 const words = (s: string) => norm(s).split(/[^a-z0-9ß]+/).filter((w) => w.length >= 3 && !STOP.has(w));
 
 /** German game words → English, for the English wikis and Arqade (prefix match, longest first). */
-const GLOSSARY: [string, string][] = Object.entries({
+export const GLOSSARY: [string, string][] = Object.entries({
   starkst: "strongest", best: "best", schnellst: "fastest", seltenst: "rarest", teuerst: "most expensive", gefahrlichst: "most dangerous", schwierigst: "hardest", einfachst: "easiest", leichtest: "easiest",
   waffe: "weapon", rustung: "armor", zauber: "spell", schwert: "sword", bogen: "bow", schild: "shield", axt: "axe", dolch: "dagger", hammer: "hammer", magie: "magic", trank: "potion", tranke: "potions",
   erz: "ore", diamant: "diamond", eisen: "iron", gold: "gold", endboss: "final boss", boss: "boss", gegner: "enemy", drache: "dragon", drachen: "dragons", fundort: "location", versteck: "hideout",

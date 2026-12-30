@@ -122,7 +122,7 @@ for (const g of GAMES) for (const a of [g.name, ...g.aliases]) BY_ALIAS.set(norm
 export const gameSources = (name: string | null): GameSources | undefined => (name ? BY_ALIAS.get(normAlias(name)) : undefined);
 
 /** Aliases that are also everyday words – only taken when written after "in/bei/für …", not anywhere in the sentence. */
-const AMBIGUOUS = new Set(["rust", "league", "smash", "mario", "persona", "halo", "apex", "forza", "the crew", "isaac", "hades", "ark", "poe", "cod", "lol", "wow", "dota", "drg", "r6", "sims", "gta", "fifa", "dbd", "aoe", "phasmo", "horizon", "diablo"]);
+export const AMBIGUOUS = new Set(["rust", "league", "smash", "mario", "persona", "halo", "apex", "forza", "the crew", "isaac", "hades", "ark", "poe", "cod", "lol", "wow", "dota", "drg", "r6", "sims", "gta", "fifa", "dbd", "aoe", "phasmo", "horizon", "diablo"]);
 /** A registered game named anywhere in the sentence (longest alias wins). */
 export function gameMentioned(text: string): string | null {
   const s = ` ${normAlias(text).replace(/[?!.,;]/g, " ")} `.replace(/\s+/g, " ");

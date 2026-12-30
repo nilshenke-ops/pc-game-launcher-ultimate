@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.292.0 – 2026-12-30
+
+### Neu
+- JARVIS hat mehr KIs für alle, ohne Schlüssel und ohne Konto. Er fragt sie in dieser Reihenfolge: Pollinations und LLM7 direkt vom Gerät, dann die KI auf dem Gerät selbst, ganz zuletzt die Nexus-KI als Reserve. Auch der PC nutzt LLM7 und die Reserve.
+- KI auf diesem Gerät: In Chrome und Edge auf starken PCs antwortet JARVIS mit der eingebauten KI des Browsers. Nichts verlässt das Gerät, und es geht auch ohne Internet. Laden mit einem Tipp in der KI-Verwaltung.
+- Nexus-KI: mehrere offene Modelle auf dem eigenen Cloud-Dienst. Sie wird nur gefragt, wenn sonst keine KI antwortet, kostet nie etwas und lässt sich abschalten. Fragen werden dort weder gespeichert noch protokolliert.
+- Viel mehr Quellen, je nach Frage: das Wiki des genannten Spiels (über 80), Arqade, Super User, Stack Overflow, Tagesschau, Hacker News, TVmaze für Serien, EZB-Wechselkurse, neueste Programmversionen von GitHub, Wiktionary, Klexikon und Wikivoyage, am PC auch Open Library für Bücher. Alle fragt das Gerät oder der PC direkt, nie über die Cloud.
+
+### Behoben
+- KI-Verwaltung auf dem Handy: Die Schalter waren zu Kreisen verzogen.
+
 ## 3.291.0 – 2026-12-29
 
 ### Neu
