@@ -96,6 +96,8 @@ public sealed class AssistantService
     public OpenSources Open { get; set; } = new();
     /// <summary>Look on the internet for every knowledge question, not only for obviously current ones (switched on by the app at the start, not in tests).</summary>
     public bool AlwaysLook { get; set; }
+    /// <summary>AIs without a key for everybody, asked last (switched on by the app at the start, not in tests).</summary>
+    public ReserveAi? Reserve { get; set; }
     public OpenAiCompatClient Router { get; }
     /// <summary>The free AI services in one fixed order with the cost guard (OpenRouter, Groq, Pollinations, Ollama).</summary>
     public FreeAiHub FreeAi { get; }
@@ -129,7 +131,7 @@ public sealed class AssistantService
     /// </summary>
     public void ApplyKeylessDefaults()
     {
-        AlwaysLook = true;
+        AlwaysLook = true; Reserve ??= new ReserveAi();
         FreeAi.EnableKeylessDefault();
         var changed = _store.Update<bool>(f =>
         {
@@ -777,6 +779,18 @@ public sealed class AssistantService
                 return Tag(reply, a.Label);
             }
             catch (ProviderException e) { failed.Add(only == null ? $"{FreeAiHub.Name(id)}: {Plain(e.Kind)}" : e.Message); if (only != null) throw new RpcException(e.Kind == "key" ? "assistant-key" : e.Kind == "limit" ? "assistant-limit" : "assistant-unavailable", e.Message); }
+        }
+        // Nobody answered: the keyless reserve – only where keyless services are allowed, and not when one certain AI was chosen.
+        if (Reserve != null && only == null && FreeAi.Configured("pollinations"))
+        {
+            EnsureTurn();
+            if (await Reserve.AskAsync(FreeSystem(), history.Select(t => new ChatTurn(t.Role, t.Text)).ToList(), _now(), ct) is { } ra)
+            {
+                history.Add(new ChatTurn("model", ra.Text)); openTurn = false;
+                var reply = new AssistantReply { Text = ra.Text, Mode = "pollinations", Model = ra.Model, CostUsd = 0 };
+                reply.Sources.Add("ohne Live-Daten vom PC");
+                return Tag(reply, ra.Label);
+            }
         }
         if (openTurn && history.Count > 0 && history[^1].Role == "user") history.RemoveAt(history.Count - 1);
         var local = await Local.AnswerAsync(text);

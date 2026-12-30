@@ -1,4 +1,5 @@
 // The free AI without the PC as a chat answer: asked once per device ("Darf ich?"), then it answers general questions.
+import { deviceAiState } from "./device-ai";
 import { t } from "./i18n";
 import type { AssistantReply } from "./assistant";
 import { FREE_AI_NAME, FREE_AI_NOTICE, freeAiConsent, FreeAiError, type Turn } from "./free-ai";
@@ -24,8 +25,8 @@ export async function freeAiAnswer(question: string, history: Turn[], fallback: 
   const own = readyProviders().length > 0;
   const snap = localAiSnapshot();
   const locked = snap.openrouter === "locked" || snap.groq === "locked";
-  if (!own && c === "no") return locked ? base(`${fallback.text}\n\n${t("Dein Schlüssel auf diesem Gerät ist gesperrt – unten in der KI-Verwaltung entsperren, dann antwortet OpenRouter bzw. Groq.")}`, { mode: fallback.mode }) : fallback;
-  if (!own && c === "ask") return freeAiOffer(question, fallback.text);
+  if (!own && c === "no" && (await deviceAiState()) !== "ready") return locked ? base(`${fallback.text}\n\n${t("Dein Schlüssel auf diesem Gerät ist gesperrt – unten in der KI-Verwaltung entsperren, dann antwortet OpenRouter bzw. Groq.")}`, { mode: fallback.mode }) : fallback;
+  if (!own && c === "ask" && (await deviceAiState()) !== "ready") return freeAiOffer(question, fallback.text);
   try {
     const r = await askLocalChain(question, history, { onWait, onPartial });
     return base(r.text, { mode: "free", model: r.model || null, costUsd: 0, sources: [r.provider === "pollinations" ? FREE_AI_NAME : r.label], research: undefined });

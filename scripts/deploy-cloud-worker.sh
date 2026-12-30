@@ -64,7 +64,14 @@ grep -qxF 'wrangler.deploy.json' .gitignore 2>/dev/null || printf '\n# generated
 echo "4/5 Migrationen anwenden und Worker veröffentlichen …"
 # No -y: Wrangler 4 rejects it and skips the confirmation automatically in CI.
 npx --yes wrangler@4 d1 migrations apply "$DB_NAME" --remote --config "$CONFIG"
-npx --yes wrangler@4 deploy --config "$CONFIG"
+# With the free AI (Workers AI, binding "AI", see cloud-account-worker/src/ai.js). It is only added here: "wrangler dev" would need a login for it.
+# A token without the right for it must not stop the website: then the worker goes live without the AI.
+node -e 'const fs=require("fs"),f=process.argv[1],c=JSON.parse(fs.readFileSync(f,"utf8")); c.ai={binding:"AI"}; fs.writeFileSync(f+".ai.json",JSON.stringify(c,null,2))' "$CONFIG"
+if ! npx --yes wrangler@4 deploy --config "$CONFIG.ai.json"; then
+  echo "::warning::Veröffentlichung mit KI-Bindung abgelehnt – ohne KI weiter."
+  npx --yes wrangler@4 deploy --config "$CONFIG"
+fi
+rm -f "$CONFIG.ai.json"
 
 echo "5/5 Health-Check …"
 READY=0

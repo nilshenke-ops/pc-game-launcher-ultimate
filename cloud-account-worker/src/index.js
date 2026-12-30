@@ -7,6 +7,7 @@
 //   POST /api/account/save     { user, key, blob }
 //   POST /api/account/rekey    { user, key, newUser, newKey, blob }  (change user name and/or password; the data is sealed anew by the client)
 //   POST /api/account/delete   { user, key }
+//   POST /api/ai/chat, GET /api/ai/status  -> the AI for everybody (see ai.js)
 //   POST /api/sync/…                       -> automatic sync PC ↔ cloud ↔ devices (see sync.js)
 //   GET  /api/kahoot/session?pin=<PIN>     -> Kahoot session token + challenge for the bots (see kahoot.js)
 //   GET  /api/kahoot/ws?pin=<PIN>&token=…  -> WebSocket relay to kahoot.it for the bots (see kahoot.js)
@@ -25,6 +26,7 @@ import { handleLink, PcLink } from "./link.js";
 import { GameRoom, handlePlay } from "./play.js";
 import { handleKahoot, handleKahootDisconnect, handleKahootQuiz, handleKahootSocket } from "./kahoot.js";
 import { runScheduled } from "./push.js";
+import { handleAi } from "./ai.js";
 import { AbsaufenRoom, handleAbsaufen } from "./absaufen.js";
 import { corsHeaders, fail, json } from "./http.js";
 
@@ -63,6 +65,7 @@ export default {
     if (url.pathname === "/api/kahoot/disconnect") return handleKahootDisconnect(request, env, url);
     if (url.pathname === "/api/kahoot/quiz") return handleKahootQuiz(request, env, url);
     if (url.pathname.startsWith("/api/kahoot/")) return handleKahoot(request, env, url);
+    if (url.pathname.startsWith("/api/ai/")) { const cors = corsHeaders(request, env); return handleAi(request, env, url, cors, { json, fail }).catch((e) => { console.error("nexus-ai failed:", e?.message ?? String(e)); return fail("error", MSG_SERVER, 500, cors); }); }
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     // The hosted build (web/dist-hosted) is served by the platform from the ASSETS binding.
     if (env.ASSETS) return env.ASSETS.fetch(request);
