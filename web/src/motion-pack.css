@@ -1569,3 +1569,6 @@ html[data-isl-anim] .isl-host .isl2-card, html[data-isl-anim] .isl-host .isl2-ca
 .fa-row { display: flex; align-items: center; gap: 12px; }
 .fa-row > svg { flex: none; opacity: .85; }
 .fa-row .grow { min-width: 0; display: grid; gap: 2px; }
+/* The touch rule for buttons (44 px high) made these switches round on phones: the shape stays, only the area to tap grows. */
+button.aim-switch.aim-switch.aim-switch { min-height: 28px; }
+.aim-switch::after { content: ""; position: absolute; inset: -9px -4px; }

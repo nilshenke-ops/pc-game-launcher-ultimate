@@ -12,6 +12,9 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Nexus-KI: mehrere offene Modelle auf dem eigenen Cloud-Dienst. Sie wird nur gefragt, wenn sonst keine KI antwortet, kostet nie etwas und lässt sich abschalten. Fragen werden dort weder gespeichert noch protokolliert.
 - Viel mehr Quellen, je nach Frage: das Wiki des genannten Spiels (über 80), Arqade, Super User, Stack Overflow, Tagesschau, Hacker News, TVmaze für Serien, EZB-Wechselkurse, neueste Programmversionen von GitHub, Wiktionary, Klexikon und Wikivoyage, am PC auch Open Library für Bücher. Alle fragt das Gerät oder der PC direkt, nie über die Cloud.
 
+### Behoben
+- KI-Verwaltung auf dem Handy: Die Schalter waren zu Kreisen verzogen.
+
 ## 3.291.0 – 2026-12-29
 
 ### Neu
