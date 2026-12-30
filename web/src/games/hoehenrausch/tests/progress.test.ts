@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { FEATS, GOODS, buy, earn, newFeats, reachFire, trialDone } from "../client/progress";
+import { FEATS, GOODS, buy, earn, newFeats, reachFire, split, trialDone } from "../client/progress";
 import { DEFAULT_PROFILE, cleanProfile, loadProfile, loadRun, saveProfile, type Profile } from "../client/store";
 import { CHAINS, FINISHES, PATTERNS, TRAILS, cleanSkin } from "../client/skin";
 const store = new Map<string, string>(); let full = false;
@@ -15,6 +15,8 @@ describe("Höhenrausch: Münzen verdienen", () => {
   it("Feuer zahlen nur beim ersten Mal", () => { const p = P(); expect(reachFire(p, 2)).toBe(10); expect(reachFire(p, 2)).toBe(0); expect(reachFire(p, 1)).toBe(0); expect(p.wallet).toBe(10); });
   it("Zeitprüfungen zahlen einmal, danach zählt die Bestzeit", () => { const p = P(); expect(trialDone(p, 3, 50)).toEqual({ first: true, best: true }); expect(trialDone(p, 3, 55)).toEqual({ first: false, best: false }); expect(trialDone(p, 3, 44.44)).toEqual({ first: false, best: true }); expect(p.trials[3]).toBe(44.4); expect(p.wallet).toBe(25); });
   it("Erfolge werden einmal verbucht", () => { const p = P({ world: 2, fire: 9 }); const n = newFeats(p).length; expect(n).toBe(3); const w = p.wallet; expect(newFeats(p)).toHaveLength(0); expect(p.wallet).toBe(w); expect(new Set(FEATS.map((f) => f.id)).size).toBe(FEATS.length); });
+  it("Zwischenzeiten: erst merken, dann vergleichen, nur schneller ersetzt, je Regel getrennt", () => { const p = P(); expect(split(p, "fires", 4, 100)).toBeNull(); expect(split(p, "fires", 4, 110)).toBe(10); expect(p.splits.fires[4]).toBe(100); expect(split(p, "fires", 4, 92.5)).toBe(-7.5); expect(p.splits.fires[4]).toBe(92.5); expect(split(p, "free", 4, 300)).toBeNull(); expect(cleanProfile(JSON.parse(JSON.stringify(p))).splits).toEqual(p.splits); });
+  it("Tiere und Fotos zählen für Erfolge, Unsinn wird aussortiert", () => { const p = P({ pets: ["lion"] }); expect(newFeats(p).map((f) => f.id)).toEqual(["pet"]); expect(cleanProfile({ v: 2, pets: ["lion", "lion", "drache", 4], splits: { fires: { 3: -1, x: 2, 5: 60 }, free: 7 }, stat: { photo: -3, dist: "weit" } })).toMatchObject({ pets: ["lion"], splits: { fires: { 5: 60 }, free: {}, flood: {} }, stat: { photo: 0, dist: 0 } }); });
   it("verdienen nimmt nichts weg", () => { const p = P({ wallet: 5 }); earn(p, -50); expect(p.wallet).toBe(5); });
 });
 describe("Höhenrausch: Speichern", () => {

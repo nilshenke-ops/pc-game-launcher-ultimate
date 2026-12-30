@@ -39,6 +39,14 @@ Acht Welten, eigene Kletterphysik mit Prüfläufer, Abkürzungen und Nebenwege, 
 - Vier neue fertige Looks: Safari, Zuckerwatte, Glutläufer, Mondkadett.
 - Kosten auf „Hoch“ an denselben acht Stellen: 589 auf 609 Zeichenaufrufe, 2,16 auf 2,25 Mio. Dreiecke. Die Kollision blieb unverändert, alle Sprungnachweise gelten weiter.
 
+### Dritte Überarbeitung: Figuren, Tiere, Ziel, Anzeige
+- **Ziel:** Mondstation mit Tor, Podest, Flagge, Landefähre, Kuppel, Rover und Lichtstrahl; Siegerehrung mit Feuerwerk (`client/summit.ts`, Gruppe `z` in `tools/hoehenrausch/models.py`).
+- **Tiere:** Gelenke, Hufe, Mähnen und Schwanzquasten aus Haarbüscheln, Elefant mit Ohren, Stoßzähnen und Hautfalten (`tools/hoehenrausch/animals.py`). Tiere am Rastfeuer lassen sich streicheln.
+- **Figuren:** Kleidung mit Falten und Gewebe, weichere Haut, glänzende Augen, Gurte liegen sauber auf (`client/figure.ts`).
+- **Anzeige:** Prozent bis zum Mond, Fortschritt in der Welt, Rekord, Tempo, Abstand zur eigenen Bestzeit an jedem Feuer; einstellbar auf Alles, Schlank, Aus.
+- **Dazu:** Fotomodus mit Bilddatei, Zahlen in der Pause, Zwischenzeiten im Ergebnis, drei neue Erfolge.
+- Kosten auf „Hoch“ an denselben acht Stellen: Zeichenaufrufe unverändert, Dreiecke 2,25 auf 2,29 Mio.
+
 ## 6. Leistung
 Gemessen wurden Zeichenaufrufe und Dreiecke je Bild entlang des Wegs, **keine Bildraten auf echter Grafikkarte**. Vorher ist die veröffentlichte Fassung.
 
@@ -53,12 +61,12 @@ Mittelwerte über 24 Stellen, nur „Hoch nachher“ über 8. Das Spiel ist also
 ## 7. Ausgeführte Tests
 Alle hier genannten Läufe wurden wirklich ausgeführt.
 
-- **Gesamte App:** 2.384 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 57 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
+- **Gesamte App:** 2.401 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 59 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
 - **Jeder der 1.635 Sprünge** der ausgelieferten Welt ist mit der echten Spielphysik geschafft worden, nach Welten getrennt; der Hauptweg ist von Feuer zu Feuer lückenlos; alle 18 Zeitprüfungen schafft der Prüfläufer unter der Vorgabe.
 - **Mechaniken einzeln:** Schaukel, Aufzug, Förderband, Zeitplatte, Sirup, Butter, Böen, Aufwind.
 - **Boutique und Speichern:** Kauf, Doppelkauf, zu wenig Geld, nie unter null, Neuladen, abgeschnittene und gefälschte Stände, voller Speicher, Übernahme alter Stände.
 - **Online zu dritt und zu viert:** gegenseitige Sicht, Ring und Reihe, zwei Feuer im selben Moment, Abbruch und Rückkehr, Wechsel der Leitung, Sturz an der Kette.
-- **Browser:** 7 Abläufe (`web/e2e-hoehenrausch/play.spec.ts`). Der Ablauf zu zweit überschritt zunächst zweimal die Zeitgrenze. Ursache war unnötige Rechenlast durch unsichtbare Tiere; nach der Korrektur besteht er.
+- **Browser:** 8 Abläufe (`web/e2e-hoehenrausch/play.spec.ts`). Der Ablauf zu zweit überschritt zunächst zweimal die Zeitgrenze. Ursache war unnötige Rechenlast durch unsichtbare Tiere; nach der Korrektur besteht er.
 
 ## 8. Verbleibende Schwächen
 - Die Tiere sind selbst modelliert und einfach animiert, keine Filmqualität.
