@@ -1,5 +1,38 @@
 [
   {
+    "version": "3.298.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.298.0/PCGameLauncherCompanion.exe",
+    "size": 252501730,
+    "sha256": "a02d11b14ef71db973fb9f6004a751ac2f0d429519985a4fbe0f80ee1fe11b19",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.298.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.298.0/PCGameLauncherCompanion-3.298.0-win-x64.zip",
+      "size": 213897705,
+      "sha256": "2e79297be405f9adb6881348b647bca7fadc91dd7469c1f4c061c2c096d30b7c"
+    },
+    "notes": "ABSAUFEN!: Die Hafenstadt ist um die Hälfte länger. Hinter der Nordstraße liegt ein Rummelplatz mit Riesenrad, Karussell und Freiem Fall, alles zum Mitfahren. · ABSAUFEN!: Eine Seilbahn fährt vom Kai über die Dächer bis zum Rummel und zurück. · ABSAUFEN!: Drei neue Läden zum Hineingehen: Kino mit Saal, Süßwaren und Buchladen, alle mit eigener Arbeit am Brett. Dazu vier neue Häuserblocks und mehr Leute auf der Straße.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Die Hafenstadt ist um die Hälfte länger. Hinter der Nordstraße liegt ein Rummelplatz mit Riesenrad, Karussell und Freiem Fall, alles zum Mitfahren.",
+        "ABSAUFEN!: Eine Seilbahn fährt vom Kai über die Dächer bis zum Rummel und zurück.",
+        "ABSAUFEN!: Drei neue Läden zum Hineingehen: Kino mit Saal, Süßwaren und Buchladen, alle mit eigener Arbeit am Brett. Dazu vier neue Häuserblocks und mehr Leute auf der Straße."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Jeder Casinotisch hat eine Hängelampe, einen Lichtkreis und einen runden Teppich und ist so schon von Weitem zu sehen.",
+        "ABSAUFEN!: Die Emporen haben Kassettendecken mit Lampen statt kahler Flächen, bunte Scheinwerfer wandern durch die Hallen und werden bei Gewinnen schneller.",
+        "ABSAUFEN!: In jeder Halle sind mehr Gäste unterwegs."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Bälle, Würfel, Helme und Kisten sinken nicht mehr in den Boden ein, auch nicht beim Rollen.",
+        "ABSAUFEN!: Geworfene Dinge bleiben nicht mehr in Theken, Wänden und Treppen stecken und lassen sich nicht mehr durch Wände halten."
+      ]
+    },
+    "signature": "7QafTjUu26zZHWPN7dk7ftgwEzCr1Mb7raDsr5/n1evNf2XF9ycOMPM31wX4glI5xzYf0ewNshmUCtD+Bmi3uw=="
+  },
+  {
     "version": "3.297.0",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1396,35 +1429,5 @@
       ]
     },
     "signature": "M3X2mKIzAFSHeXnohyJGUPyV0g0tb8fp21olgplMCZS4LmG6lQqHHhO5fVvmhlta/1KKl0haPJJEim+pk+oPzg=="
-  },
-  {
-    "version": "3.248.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.248.0/PCGameLauncherCompanion.exe",
-    "size": 145043204,
-    "sha256": "abff63e94ef36f0cfae032617edab26737e33bbd4ef9d30a4bbad33323f776f5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.248.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.248.0/PCGameLauncherCompanion-3.248.0-win-x64.zip",
-      "size": 139314549,
-      "sha256": "9a3f7218d93d6427062b828232081f9a5088526c55e7ed7b1e88e26961f81ae8"
-    },
-    "notes": "**Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert · **Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher · **Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start",
-    "changes": {
-      "neu": [
-        "**Gezeitenwerk:** Büsche, Farne und Blattpflanzen wachsen als Unterholz zwischen den Bäumen. Sie weichen Gebäuden aus, bestehende Spielstände bleiben unverändert"
-      ],
-      "verbessert": [
-        "**Gezeitenwerk:** Felsen sind rau und geschichtet statt gemustert, Baumstämme haben Rinde, das Laub ist feiner und das Grün natürlicher",
-        "**Gezeitenwerk:** Läuft das Bild mit der Einstellung „Automatisch“ zu langsam, sinkt jetzt nach der Auflösung auch die Qualitätsstufe. Das Spiel merkt sich das für den nächsten Start"
-      ],
-      "behoben": [
-        "**Gezeitenwerk:** Ferne Klippen zeigen keine senkrechten Streifen mehr",
-        "**Gezeitenwerk:** „Automatisch“ in den Bildeinstellungen richtet sich wieder nach deiner Grafikkarte"
-      ]
-    },
-    "signature": "ARlX43zQbYB1yAtcr+JPIYlee/pbV116mF0yFezN15XHG5BQRByeyX1Zl/8NVqrDqxXEe81Gre/l1+aZ3DnaBA=="
   }
 ]

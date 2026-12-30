@@ -1,31 +1,33 @@
 {
-  "version": "3.297.0",
+  "version": "3.298.0",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.297.0/PCGameLauncherCompanion.exe",
-  "size": 252472034,
-  "sha256": "16bd037e3798068e4a4d9fd93b5cb12e0f0e2e297b574a88afeb257626dc07e1",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.298.0/PCGameLauncherCompanion.exe",
+  "size": 252501730,
+  "sha256": "a02d11b14ef71db973fb9f6004a751ac2f0d429519985a4fbe0f80ee1fe11b19",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.297.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.297.0/PCGameLauncherCompanion-3.297.0-win-x64.zip",
-    "size": 213892992,
-    "sha256": "849eba7b9c9f845025ebdd57e1ba346dd7674558a62e70f0c19366d57144cfa6"
+    "fileName": "PCGameLauncherCompanion-3.298.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.298.0/PCGameLauncherCompanion-3.298.0-win-x64.zip",
+    "size": 213897705,
+    "sha256": "2e79297be405f9adb6881348b647bca7fadc91dd7469c1f4c061c2c096d30b7c"
   },
-  "notes": "JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC. · Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen. · Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).",
+  "notes": "ABSAUFEN!: Die Hafenstadt ist um die Hälfte länger. Hinter der Nordstraße liegt ein Rummelplatz mit Riesenrad, Karussell und Freiem Fall, alles zum Mitfahren. · ABSAUFEN!: Eine Seilbahn fährt vom Kai über die Dächer bis zum Rummel und zurück. · ABSAUFEN!: Drei neue Läden zum Hineingehen: Kino mit Saal, Süßwaren und Buchladen, alle mit eigener Arbeit am Brett. Dazu vier neue Häuserblocks und mehr Leute auf der Straße.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "ABSAUFEN!: Die Hafenstadt ist um die Hälfte länger. Hinter der Nordstraße liegt ein Rummelplatz mit Riesenrad, Karussell und Freiem Fall, alles zum Mitfahren.",
+      "ABSAUFEN!: Eine Seilbahn fährt vom Kai über die Dächer bis zum Rummel und zurück.",
+      "ABSAUFEN!: Drei neue Läden zum Hineingehen: Kino mit Saal, Süßwaren und Buchladen, alle mit eigener Arbeit am Brett. Dazu vier neue Häuserblocks und mehr Leute auf der Straße."
+    ],
     "verbessert": [
-      "JARVIS erkennt, wann ein Hilfetext der App nicht zur Frage passt. Statt eines unpassenden Textes fragt er dann die Quellen oder die KI – mit und ohne PC.",
-      "Kein „Ich kümmere mich nur um Gaming“ mehr: JARVIS schreibt auch Einladungen und andere Texte, übersetzt, plant und beantwortet Alltagsfragen.",
-      "Folgefragen: Die KI kennt jetzt auch im direkten Modus das bisherige Gespräch („Und welches davon ist das kürzeste?“).",
-      "„Erinnere mich in 10 Minuten an die Pizza“ stellt einen Timer und sagt am Ende, woran er erinnert. „Übersetze: …“ geht ohne Angabe der Sprache.",
-      "„Was soll ich heute spielen?“ schlägt ein Spiel aus deiner Bibliothek vor.",
-      "JARVIS → KI & Einstellungen ist übersichtlich: aufklappbare Bereiche statt einer sehr langen Seite (am Handy weniger als ein Drittel so lang), jeder Anbieter eine Zeile."
+      "ABSAUFEN!: Jeder Casinotisch hat eine Hängelampe, einen Lichtkreis und einen runden Teppich und ist so schon von Weitem zu sehen.",
+      "ABSAUFEN!: Die Emporen haben Kassettendecken mit Lampen statt kahler Flächen, bunte Scheinwerfer wandern durch die Hallen und werden bei Gewinnen schneller.",
+      "ABSAUFEN!: In jeder Halle sind mehr Gäste unterwegs."
     ],
     "behoben": [
-      "Ist keine KI erreichbar, zeigt JARVIS keine Wikipedia-Funde mehr, die nichts mit der Frage zu tun haben, und wartet kürzer."
+      "ABSAUFEN!: Bälle, Würfel, Helme und Kisten sinken nicht mehr in den Boden ein, auch nicht beim Rollen.",
+      "ABSAUFEN!: Geworfene Dinge bleiben nicht mehr in Theken, Wänden und Treppen stecken und lassen sich nicht mehr durch Wände halten."
     ]
   },
-  "signature": "4x5Wcy1hE4LvTvxv2J0YLHYkq+GoAxaWxZYY3qvuQW6zSCrH5IZX+loHECUxeAlHJQopDjr+szPDbaEwEDNKpg=="
+  "signature": "7QafTjUu26zZHWPN7dk7ftgwEzCr1Mb7raDsr5/n1evNf2XF9ycOMPM31wX4glI5xzYf0ewNshmUCtD+Bmi3uw=="
 }
