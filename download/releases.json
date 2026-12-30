@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.299.1",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.1/PCGameLauncherCompanion.exe",
+    "size": 253626082,
+    "sha256": "4a68fe49fc7fa9a80be8422bb3ae478b7b10d8d43678854c6314b75f05cdc037",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.299.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.1/PCGameLauncherCompanion-3.299.1-win-x64.zip",
+      "size": 214641504,
+      "sha256": "9a5ac9a43a1671ea26ef241162d7d7eb1038147f77813eac4a7152ec02b40e02"
+    },
+    "notes": "Bilderkennung: JARVIS notiert erst für sich, was im Bild steht, und antwortet dann daraus. So verwechselt er zum Beispiel die Werte von Grafikkarte und Prozessor nicht mehr, und gezählt wird nur im ganzen Bild. · Die Nexus-KI beantwortet bis zu 120 Fragen am Tag je Anschluss (vorher 60), weil sie jetzt sofort einspringt. Das kostenlose Tageskontingent bleibt die feste Obergrenze.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Bilderkennung: JARVIS notiert erst für sich, was im Bild steht, und antwortet dann daraus. So verwechselt er zum Beispiel die Werte von Grafikkarte und Prozessor nicht mehr, und gezählt wird nur im ganzen Bild.",
+        "Die Nexus-KI beantwortet bis zu 120 Fragen am Tag je Anschluss (vorher 60), weil sie jetzt sofort einspringt. Das kostenlose Tageskontingent bleibt die feste Obergrenze."
+      ],
+      "behoben": [
+        "War ein einzelnes Bild zu groß, machte die Nexus-KI danach 10 Minuten Pause."
+      ]
+    },
+    "signature": "rjDd5iRQDQn5RvKTW4Zj8+M5B8RRS6GrUzxeVZGYPmKCdRX/syxTWlwsUHoh+krbdqzjV4rbsbimUr3tivcF+g=="
+  },
+  {
     "version": "3.299.0",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1400,37 +1427,5 @@
       "behoben": []
     },
     "signature": "tyjR37WqEk+2zJQ1ZaPMBYOvFtw+ox21G9+x52WKInlrqVSD5nyE9v590cW8xeQsG1V0VE9syXlHQWJmsrBhRA=="
-  },
-  {
-    "version": "3.250.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.250.0/PCGameLauncherCompanion.exe",
-    "size": 167057634,
-    "sha256": "995e69c7d3a2c1727c5343e7d7ec89f13b78e6cf34751cfca1a9c9b0450c6985",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.250.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.250.0/PCGameLauncherCompanion-3.250.0-win-x64.zip",
-      "size": 144092533,
-      "sha256": "1030821af5913628fd72d33f703b03111c9c84257f594eb501dfc108916ccc01"
-    },
-    "notes": "**NULLPEGEL, Werkstatt:** Matches bringen Sterne, mit denen du dir Aussehen gezielt aussuchst. Jede Woche gibt es 2 von 4 Belohnungen. Ohne Geld, ohne Glücksspiel. · **120 Lackierungen** in Sammlungen, jeweils mit einstellbarer Abnutzung und einstellbarem Muster. · **Sechs neue Figuren**, neun neue Messer mit eigenen Bewegungen, neue Handschuhe, Aufnäher, Sprühbilder (Taste V) und sechs Musikpakete.",
-    "changes": {
-      "neu": [
-        "**NULLPEGEL, Werkstatt:** Matches bringen Sterne, mit denen du dir Aussehen gezielt aussuchst. Jede Woche gibt es 2 von 4 Belohnungen. Ohne Geld, ohne Glücksspiel.",
-        "**120 Lackierungen** in Sammlungen, jeweils mit einstellbarer Abnutzung und einstellbarem Muster.",
-        "**Sechs neue Figuren**, neun neue Messer mit eigenen Bewegungen, neue Handschuhe, Aufnäher, Sprühbilder (Taste V) und sechs Musikpakete.",
-        "**Aufkleber** frei setzen, drehen und abkratzen, dazu Anhänger, die mitschwingen, und ein Abschusszähler je Waffe.",
-        "Vorschau an Waffe und Figur im Licht jeder Karte, mit Vergleich, Lieblingen, zufälligem Wechsel und eigener Ausrüstung je Seite."
-      ],
-      "verbessert": [
-        "**Neue Bots in sechs Stufen:** Sie bewegen sich menschlicher, spielen im Team und wissen nur, was sie sehen oder hören.",
-        "Aufgehobene Waffen behalten Aussehen und den Namen der Person, der sie gehören.",
-        "Das Inventar nutzt auf Handy und iPad den ganzen Bildschirm."
-      ],
-      "behoben": []
-    },
-    "signature": "Ncl08vTfQoemUiOoxYRLe5riU1GmPVW+cAkQOIOxntbT0kmZuD/JPVp4NxT71zueEqO4xkdUdZOdUcRsfz2V+g=="
   }
 ]

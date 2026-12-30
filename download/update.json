@@ -1,31 +1,27 @@
 {
-  "version": "3.299.0",
+  "version": "3.299.1",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.0/PCGameLauncherCompanion.exe",
-  "size": 253625058,
-  "sha256": "80a3bffcfc7e3a3c7592f9157902aefdec381c8005ce511d72d646e4e777c14b",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.1/PCGameLauncherCompanion.exe",
+  "size": 253626082,
+  "sha256": "4a68fe49fc7fa9a80be8422bb3ae478b7b10d8d43678854c6314b75f05cdc037",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.299.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.0/PCGameLauncherCompanion-3.299.0-win-x64.zip",
-    "size": 214640797,
-    "sha256": "9819c9bb6d445f6fc6219d0ceceac61f66bcbad2bb5dd9bbcfc5c0546acea78c"
+    "fileName": "PCGameLauncherCompanion-3.299.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.1/PCGameLauncherCompanion-3.299.1-win-x64.zip",
+    "size": 214641504,
+    "sha256": "9a5ac9a43a1671ea26ef241162d7d7eb1038147f77813eac4a7152ec02b40e02"
   },
-  "notes": "Bilder: Ein kopiertes Bild lässt sich mit Strg+V direkt in den Chat einfügen. · JARVIS antwortet schneller: Sind zwei kostenlose KIs ausgelastet, fragt er sofort die nächste, statt 20 Sekunden zu warten. Die Antwort erscheint schon, während sie geschrieben wird. · Nach 20 Sekunden ist im Chat Schluss: Dann steht da, was bis dahin fertig ist, oder ein ehrlicher Hinweis.",
+  "notes": "Bilderkennung: JARVIS notiert erst für sich, was im Bild steht, und antwortet dann daraus. So verwechselt er zum Beispiel die Werte von Grafikkarte und Prozessor nicht mehr, und gezählt wird nur im ganzen Bild. · Die Nexus-KI beantwortet bis zu 120 Fragen am Tag je Anschluss (vorher 60), weil sie jetzt sofort einspringt. Das kostenlose Tageskontingent bleibt die feste Obergrenze.",
   "changes": {
-    "neu": [
-      "Bilder: Ein kopiertes Bild lässt sich mit Strg+V direkt in den Chat einfügen."
-    ],
+    "neu": [],
     "verbessert": [
-      "JARVIS antwortet schneller: Sind zwei kostenlose KIs ausgelastet, fragt er sofort die nächste, statt 20 Sekunden zu warten. Die Antwort erscheint schon, während sie geschrieben wird.",
-      "Nach 20 Sekunden ist im Chat Schluss: Dann steht da, was bis dahin fertig ist, oder ein ehrlicher Hinweis.",
-      "Antworten gehen genau auf die Frage ein: Der erste Satz ist die Antwort. Statt ganzer Hilfe- und Wiki-Absätze kommt der passende Teil, Quellen stehen als Knöpfe darunter.",
-      "Bilderkennung: Große Bilder werden zusätzlich in vergrößerten Ausschnitten angesehen, damit auch kleine Schrift lesbar bleibt. Sind die freien Dienste ausgelastet, sieht sich die Nexus-KI das Bild an. Videos: schärfere Einzelbilder."
+      "Bilderkennung: JARVIS notiert erst für sich, was im Bild steht, und antwortet dann daraus. So verwechselt er zum Beispiel die Werte von Grafikkarte und Prozessor nicht mehr, und gezählt wird nur im ganzen Bild.",
+      "Die Nexus-KI beantwortet bis zu 120 Fragen am Tag je Anschluss (vorher 60), weil sie jetzt sofort einspringt. Das kostenlose Tageskontingent bleibt die feste Obergrenze."
     ],
     "behoben": [
-      "Eine alte Notiz zu einem Thema wurde auch auf ganz andere Fragen zum selben Thema wiederholt."
+      "War ein einzelnes Bild zu groß, machte die Nexus-KI danach 10 Minuten Pause."
     ]
   },
-  "signature": "N7wDdQGnpRSUEby3Q346FTo0/q61RLZlyXCXJ5hPAOZZy1k23A9eQam8zb9TdUK93IK4JPxW3k9XLp2HiBUFfg=="
+  "signature": "rjDd5iRQDQn5RvKTW4Zj8+M5B8RRS6GrUzxeVZGYPmKCdRX/syxTWlwsUHoh+krbdqzjV4rbsbimUr3tivcF+g=="
 }
