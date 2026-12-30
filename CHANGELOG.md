@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.300.0 – 2026-12-30
+
+### Neu
+- ABSAUFEN!: In der Bordmappe gibt es deine eigene Statistik über alle Fahrten: größter Gewinn, größter Verlust, Glückstisch, Pechtisch und deine letzten Runden.
+- ABSAUFEN!: Mit „Fehler melden“ in der Bordmappe schreibst du auf, was nicht geht, und kopierst einen Bericht. Verschickt wird nichts.
+- ABSAUFEN!: Wer am Hafen eine Freundin oder einen Freund durch den Korb wirft, bekommt den Treffer gezählt.
+- ABSAUFEN!: Ein Gummi-Kugelfisch zum Drücken, Werfen und Wegkicken. Er quietscht.
+
+### Verbessert
+- ABSAUFEN!: Der Mindesteinsatz steigt mit jeder Halle. Unten reicht weiter Kleingeld, und die letzten Chips darfst du überall setzen.
+
+### Behoben
+- ABSAUFEN!: Der Verstärker wirkt jetzt wirklich auf alle Gegenstände, auch auf Goldene Auster, Haifischzahn und Saugnapfhandschuh.
+- ABSAUFEN!: Im Spanisch für Lateinamerika und im brasilianischen Portugiesisch standen noch einzelne englische Sätze.
+
 ## 3.299.0 – 2026-12-30
 
 ### Neu

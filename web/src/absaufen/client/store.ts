@@ -21,7 +21,7 @@ export interface Ui {
   hand: string; carrying: boolean; choreHold: boolean; /** the handiwork you are doing right now */ job: { id: string; kind: ChoreId; step: JobStep } | null; underwater: boolean; fps: number; touch: boolean; /** server time of the last photo flash */ flash: number;
   /** Which controller is in use ("" = none) and whether the player is alone without a server. */
   pad: "" | "xbox" | "ps"; solo: boolean; /** the practice trip is running */ tour: boolean; tourSkip: boolean;
-  /** open page of the ship's folder */ folder: "map" | "book" | "help"; /** the settings wait for a new key */ catching: boolean;
+  /** open page of the ship's folder */ folder: "map" | "book" | "stats" | "help" | "report"; /** the settings wait for a new key */ catching: boolean;
   /** Written words for sounds */ captions: { id: number; text: string; side: number; at: number }[];
   /** Feats that still have to be shown */ feats: string[];
   /** lying on the floor after a fall */ down: boolean;

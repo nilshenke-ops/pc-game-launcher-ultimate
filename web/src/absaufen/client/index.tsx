@@ -19,6 +19,7 @@ import { playerName } from "../../lib/play-online";
 import { savedSession } from "./net";
 import { language, reloadProfile, settings, useSettings } from "./settings";
 import { useTextSize } from "./textsize";
+import { trouble, watchTrouble } from "./trouble";
 import { reloadTrips } from "./saves";
 import { pushNote, resetUi, setUi, ui, useUi } from "./store";
 import { Lost } from "./ui/Crew";
@@ -79,7 +80,7 @@ function Pace({ limit }: { limit: number }) {
 class Guard extends Component<{ onError: () => void; children: ReactNode }, { broken: boolean }> {
   state = { broken: false };
   static getDerivedStateFromError() { return { broken: true }; }
-  componentDidCatch() { this.props.onError(); }
+  componentDidCatch(e: unknown) { trouble(e); this.props.onError(); }
   render() { return this.state.broken ? null : this.props.children; }
 }
 
@@ -127,7 +128,7 @@ export default function Absaufen() {
   usePad(root); useFocus(root); useAppIdentity(); useAutoUpdate(); useTextSize(root);
   useEffect(() => { void readKeyboard(); }, []);
   // texts follow the game's own setting, or else the language of the website
-  useLanguageVersion(); useSettings((s) => s.lang);
+  useLanguageVersion(); useSettings((s) => s.lang); useEffect(watchTrouble, []);
   const lang = language(), [spoken, setSpoken] = useState("");
   useEffect(() => { let on = true; void useTexts(lang).then(() => { if (on) { setSpoken(lang); game.world?.placeTables(); } }); return () => { on = false; }; }, [lang]);
   const quality = useSettings((s) => s.quality), smooth = useSettings((s) => s.smooth), limit = useSettings((s) => s.limit), aid = useSettings((s) => s.colorAid);

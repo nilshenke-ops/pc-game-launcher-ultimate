@@ -119,6 +119,12 @@ export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
     dot(0, 0.5, 0); for (const s of [-1, 1]) { dot(s * 0.12, 0.25 + s * 0.12, 0.25); dot(0.25, 0.25 + s * 0.12, s * 0.12); dot(-0.25, 0.25 + 0.13, s * 0.12); dot(-0.25, 0.25 - 0.13, s * 0.12); for (const t of [-0.13, 0, 0.13]) dot(s * 0.11, 0.25 + t, -0.25); } dot(0, 0.25, 0.25); dot(0.25, 0.25, 0);
   },
   cushion(k) { k.ball(0.33, 0, 0.12, 0, "#7B2D8E", "matte", 1, 0.36, 1, 14).ball(0.04, 0, 0.24, 0, GOLD, "matte", 1, 0.6, 1, 8); for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2; k.ball(0.05, Math.sin(a) * 0.32, 0.12, Math.cos(a) * 0.32, GOLD, "matte", 1, 1, 1, 6); } },
+  squeaky(k) { // a rubber pufferfish, looking surprised
+    const B = "#FFC145"; k.ball(0.23, 0, 0.23, 0, B, "matte", 1, 0.96, 1, 18).ball(0.2, 0, 0.17, 0.012, "#FFF3D6", "matte", 1, 0.84, 1.06, 16);
+    for (let i = 0; i < 22; i++) { const a = i * 2.4, h = 0.1 + ((i * 7) % 22) / 26, r = Math.sqrt(Math.max(0, 1 - h * h)), x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 0.55 && h < 0.75) continue; k.ball(0.026, x * 0.232, 0.23 + h * 0.222, z * 0.232, "#E8862E", "matte", 1, 1, 1, 6); }
+    for (const s of [-1, 1]) { k.ball(0.062, s * 0.092, 0.31, 0.178, W, "matte", 1, 1, 0.6, 12).ball(0.03, s * 0.088, 0.312, 0.212, INK, "matte", 1, 1, 0.6, 10).ball(0.085, s * 0.245, 0.21, -0.01, CORAL, "matte", 0.55, 0.75, 0.3, 10); }
+    k.ring(0.036, 0.016, 0, 0.215, 0.226, CORAL).ball(0.09, 0, 0.24, -0.245, CORAL, "matte", 0.28, 1, 0.6, 10);
+  },
   x_frame(k) { // the climbing tower on the pier: nets, a crow's nest and a rope bridge to the slide
     const P = "#B26A3A", R = "#F2CC8B";
     for (const x of [-1.1, 1.1]) for (const z of [-1.1, 1.1]) k.cyl(0.09, 0.11, 5.2, x, 2.6, z, P, "matte", 8).ball(0.15, x, 5.25, z, GOLD, "brass", 1, 1, 1, 10);

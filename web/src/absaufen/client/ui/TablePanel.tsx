@@ -1,7 +1,7 @@
 import { leastOf, wayOf } from "../../shared/spots";
 import { chestFactor, FIELD_ODDS, kenoPick, LANE, laneFactor, towerPays, waysOf } from "../../shared/ways";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { crewOf, BOILER, chipValues, COLORS, EVENTS, ITEMS, MIN_BET, MINES, minesFactor, POKER, TOWER, type GameId } from "../../shared/balance";
+import { ampOf, crewOf, BOILER, chipValues, COLORS, EVENTS, ITEMS, MIN_BET, MINES, minesFactor, POKER, TOWER, type GameId } from "../../shared/balance";
 import type { ActionId, GameState, TableState } from "../../shared/protocol";
 import { canDouble, canSplit, handValue } from "../../server/games/blackjack";
 import { pokerHold, pokerRank } from "../../server/games/poker";
@@ -34,11 +34,11 @@ const Card = ({ c }: { c: number }) => <span className="ab-card" style={{ color:
 
 /** The keypad next to every table: chips, own amount, limit. */
 function Betting({ s, t, you, more }: Props & { more: ReactNode }) {
-  const g = t.game, chips = chipValues(s.bill), me = s.players.find((p) => p.id === you), free = !!me?.armed.includes("oyster") && g !== "allin";
+  const g = t.game, least = leastOf(t.limit, t.vip, t.hall), chips = [...new Set(chipValues(s.bill).map((v) => Math.max(v, least)))], me = s.players.find((p) => p.id === you), free = !!me?.armed.includes("oyster") && g !== "allin";
   const [c, setC] = useState<Choice>(() => startChoice(g)), [wish, setWish] = useState(chips[0]), [all, setAll] = useState(false), [sure, setSure] = useState(false), [own, setOwn] = useState("");
   const mine = t.bets.filter((b) => b.pid === you), taken = mine.map((b) => b.pick), many = g === "crabs" || g === "roulette", blocked = !many && mine.length > 0;
   const lock = s.lockUntil > s.now, cap = Math.min(s.money, t.limit || Infinity, lock ? Math.max(1, Math.floor(s.money * ITEMS.lockRatio)) : Infinity);
-  const n = g === "roulette" ? Math.max(1, c.picks.length) : 1, amount = all ? cap : wish, low = Math.min(leastOf(t.limit, t.vip), s.money), tooMuch = amount * n > s.money || amount > cap, tooLow = amount < low;
+  const n = g === "roulette" ? Math.max(1, c.picks.length) : 1, amount = all ? cap : wish, low = Math.min(least, s.money), tooMuch = amount * n > s.money || amount > cap, tooLow = amount < low;
   const way = wayOf(t), ways = waysOf(g, t.hall ?? 0); useEffect(() => { if (g === "keno") setC((x) => ({ ...x, nums: x.nums.slice(-kenoPick(way)) })); }, [g, way]);
   const ready = !blocked && complete(g, c, way) && (free || (!tooMuch && !tooLow && amount > 0)), last = lastBet(t.id), lastSum = last.reduce((x, b) => x + b.amount, 0);
   const choose = (v: number, a = false) => { game.sound?.play("chips", null, { gain: 0.5 }); setWish(v); setAll(a); setSure(false); setOwn(""); };
@@ -58,7 +58,7 @@ function Betting({ s, t, you, more }: Props & { more: ReactNode }) {
     <><div className="ab-body">
       {ways.length > 1 && <button type="button" className="ab-way" data-testid="way" disabled={t.bets.length > 0} onClick={() => { game.sound?.play("click"); send({ t: "tap", table: t.id, b: "a3", i: (t.desk?.seen?.[you] ?? 0) + 1 }); }}><Icon n="repeat" size={18} /><b>{wayName(g, way)}</b></button>}
       <Picks way={way} g={g} c={c} set={(x) => { setC(x); setSure(false); }} taken={many ? taken : []} />
-      {free ? <p className="ab-happy">{fmt(T.table.free, { amount: Math.max(MIN_BET, t.limit || Math.round(s.bill * 0.6)) })}</p> : <>
+      {free ? <p className="ab-happy">{fmt(T.table.free, { amount: Math.round(Math.max(MIN_BET, t.limit || Math.round(s.bill * 0.6)) * ampOf(s.upgrades.amp)) })}</p> : <>
         <div className="ab-steps" role="radiogroup" aria-label={T.table.bet}>
           {chips.map((v, i) => <button key={v} type="button" role="radio" aria-checked={!all && wish === v && !own} disabled={v > cap} className={`ab-chip ab-chip-${i}`} data-testid={`chip-${i}`} onClick={() => choose(v)}><b className={money(v).length > 4 ? "ab-long" : undefined}>{money(v)}</b></button>)}
           <button type="button" role="radio" aria-checked={all} disabled={cap <= 0} className="ab-chip ab-chip-all" data-testid="chip-all" onClick={() => choose(cap, true)}><b className={T.table.all.length > 6 ? "ab-long" : undefined}>{T.table.all}</b><small>{money(cap)}</small></button>

@@ -86,7 +86,7 @@ export class Play {
     do { const id = this.unbuilt.shift()!, v = this.h.views.get(id); if (v?.spot.game) this.desks.set(id, new DeskView(this.ctx, v.spot.game, v.root, v.spot.vip)); } while (this.unbuilt.length && performance.now() - t0 < 8);
   }
 
-  purseOf(t: TableState): Purse { const s = ui().state!; return purse(s.money, t.limit, s.lockUntil > this.h.now(), ITEMS.lockRatio, t.vip); }
+  purseOf(t: TableState): Purse { const s = ui().state!; return purse(s.money, t.limit, s.lockUntil > this.h.now(), ITEMS.lockRatio, t.vip, t.hall); }
   /** The console with your own presses that the server has not counted yet. */
   deskOf(t: TableState): Desk {
     const s = ui().state!, d = deskOf(t, s.bill, s.money), seen = d.seen?.[ui().you] ?? 0, w = this.waiting.get(t.id); if (!w?.length) return d;

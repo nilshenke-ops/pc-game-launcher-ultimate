@@ -2,7 +2,7 @@
 import { TOUCH } from "../../shared/errands";
 import { isSnack } from "../../shared/things";
 import * as THREE from "three";
-import { BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
+import { ampOf, BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
 import { HALLS, HARBOUR, HOUSES, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
 import { dampness, newBody } from "../../shared/movement";
 import { type ChoreState, type GameState, type ServerMessage } from "../../shared/protocol";
@@ -71,6 +71,7 @@ export abstract class WorldShows extends WorldHands {
       case "pickup": if (you) this.hands?.trigger("grab"); break;
       case "whack": if (at) this.stars(at, 1); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 1; break;
       case "popcorn": if (at) for (const c of ["#FFF3C4", "#FFD766"]) this.fx.burst(at, m.n ? 3 : 14, c, m.n ? 1.4 : 3); if (you) this.hands?.trigger("grab"); break;
+      case "squeak": { let best = 0.7, near = null as { bite?: number } | null; for (const p of this.props.values()) if (p.kind === "squeaky") { if (m.pid && p.held === m.pid) { near = p; break; } const d = m.x === undefined ? 9 : Math.hypot(p.x - m.x, p.y - (m.y ?? p.y), p.z - (m.z ?? p.z)); if (d < best) { best = d; near = p; } } if (near) near.bite = this.time; break; }
       case "eat": case "sip": { for (const p of this.props.values()) if (p.held === m.pid) p.bite = this.time; if (at && m.fx === "eat") this.fx.burst(at, 5, "#FFE9A8", 1.2); break; }
       case "pop": if (at) this.fx.burst(at, 6, PAL.cream, 1.8); break;
       case "push": case "bonk": if (m.n && at) this.stars(at, 0.6); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
@@ -133,7 +134,7 @@ export abstract class WorldShows extends WorldHands {
   protected showItem(item: ItemId, m: { pid?: string; to?: string; table?: string; n?: number }, you: boolean, r?: Remote) {
     const table = this.tableOf(m.table), to = m.to;
     this.gadgets.use(item, this.who(m.pid!), { table, amp: m.n, to: to ? () => (to === ui().you ? this.body : this.remotes.get(to) ?? null) : undefined, hold: you ? (p) => this.hands?.reach(this.camera.worldToLocal(this.v2.copy(p)), true) : (p) => r?.avatar.reach(p) });
-    if (item === "eel" && table) this.gadgets.word(`+${Math.round(ITEMS.eelBonus * 100)} %`, table.setY(table.y + 0.9), this.time);
+    if (item === "eel" && table) this.gadgets.word(`+${Math.round(ITEMS.eelBonus * ampOf(ui().state?.upgrades.amp) * 100)} %`, table.setY(table.y + 0.9), this.time);
     if (item === "lock") this.guests.react("laugh", null, 6, this.time, 1.6); else if (item === "hat" || item === "mic") this.guests.react("cheer", this.posOf(m.pid), 7, this.time, 2);
   }
   /** Somebody bets everything: a red lamp turns above the table. */

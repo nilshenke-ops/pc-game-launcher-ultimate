@@ -42,7 +42,7 @@ export abstract class WorldHands extends WorldMotion {
       case "talk": this.voice.talk(true); return;
       case "talkEnd": this.voice.talk(false); return;
       case "item1": case "item2": this.useItem(a === "item1" ? 0 : 1); return;
-      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else if (isSnack(u.hand)) send({ t: "consume" }); else { this.action("use"); this.action("useEnd"); } return;
+      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else if (isSnack(u.hand) || u.hand === "squeaky") send({ t: "consume" }); else { this.action("use"); this.action("useEnd"); } return;
       case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
       case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); else if (isSnack(u.hand)) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
       case "repeat": { if (this.singing()) { this.sing(); return; } if (!u.table && !isSimple()) { this.play.key("a1"); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }

@@ -5,7 +5,7 @@ import type { Assets } from "./assets";
 import { hasProc, proc } from "./kit";
 
 /** Round things turn about their middle and always touch the floor with their lowest point: radius, or half the edge of a cube. */
-const ROLLS = (kind: string) => (kind === "ball" ? 0.33 : kind === "die" ? 0.255 : kind.startsWith("helm") ? 0.235 : 0);
+const ROLLS = (kind: string) => (kind === "ball" ? 0.33 : kind === "squeaky" ? 0.225 : kind === "die" ? 0.255 : kind.startsWith("helm") ? 0.235 : 0);
 const AXIS = new THREE.Vector3(), TURN = new THREE.Quaternion(), MID = new THREE.Vector3(), UP = new THREE.Vector3();
 /** Puts a thing on the floor at `floor`, moved by dx, dz since the last picture. Nothing may ever reach below the floor. */
 export function layDown(mesh: THREE.Mesh, kind: string, x: number, floor: number, z: number, dx: number, dz: number, dt: number) {

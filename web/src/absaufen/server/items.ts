@@ -31,10 +31,10 @@ export abstract class RoomItems extends RoomDeck {
       case "whistle": this.broadcast({ t: "fx", fx: "ping", x: p.body.x, y: p.body.y + 2, z: p.body.z, pid: p.id }); break;
       case "megaphone": p.megaUntil = this.now + ITEMS.megaphoneSeconds * amp; break;
       case "glove": {
-        const q = this.aimTarget(p, yaw, ITEMS.gloveRange);
+        const q = this.aimTarget(p, yaw, ITEMS.gloveRange * amp);
         if (q) { this.usedOn.to = q.id; const dx = p.body.x - q.body.x, dz = p.body.z - q.body.z, d = Math.hypot(dx, dz) || 1; this.knock(q, (dx / d) * 11, 4, (dz / d) * 11, false); }
         else {
-          const o = this.props.find((x) => !x.held && Math.hypot(x.x - p.body.x, x.z - p.body.z) < ITEMS.gloveRange && Math.abs(x.y - p.body.y) < 2);
+          const o = this.props.find((x) => !x.held && Math.hypot(x.x - p.body.x, x.z - p.body.z) < ITEMS.gloveRange * amp && Math.abs(x.y - p.body.y) < 2);
           if (!o || p.carrying) return this.tell(p, "err.noTarget");
           this.take(p, o);
         }
@@ -58,7 +58,7 @@ export abstract class RoomItems extends RoomDeck {
         const w = p.lastWin;
         if (w <= 0) return this.tell(p, "err.noWin");
         p.lastWin = 0;
-        if (this.rng.float() < ITEMS.toothChance) { this.book(p.id, "tooth", w * 2); this.note("note.toothWon", { name, amount: w * 2 }, "good"); this.fx("jackpot", { pid: p.id }); }
+        if (this.rng.float() < ITEMS.toothChance) { const more = Math.floor(w * 2 * amp); this.book(p.id, "tooth", more); this.note("note.toothWon", { name, amount: more }, "good"); this.fx("jackpot", { pid: p.id }); }
         else { const lost = Math.min(w, this.ledger.money); this.book(p.id, "tooth", -lost); this.note("note.toothLost", { name, amount: lost }, "bad"); this.fx("lose", { pid: p.id }); }
         break;
       }

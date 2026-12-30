@@ -1,6 +1,6 @@
 // Everything at a table that can be pressed, pulled, turned or thrown with the hands: where it is, how big it is and
 // what it does. The picture, the server and the tests read the same list, so nothing can look like a button and be none.
-import { chestFactor, firstWay, laneFactor, towerLevels, towerPays, VIP, waysOf } from "./ways";
+import { chestFactor, firstWay, HALL_STAKES, laneFactor, towerLevels, towerPays, VIP, waysOf } from "./ways";
 import { BOILER, CROSSING, DEPTH, KENO, MIN_BET, MINES, minesFactor, nice, PLINKO, ROULETTE_OUTSIDE, TOWER, type GameId } from "./balance";
 import { deskAt, leanBy } from "./level";
 import type { ActionId, Desk, TableState } from "./protocol";
@@ -33,9 +33,9 @@ export const BIG = { u: 0.295, v: [0.365, 0.23, 0.095], w: 0.13, h: 0.055 };
 
 // ───────────────────────── the stake ─────────────────────────
 export interface Purse { /** the most that can be staked right now */ cap: number; low: number }
-/** The smallest stake of the golden table: a tenth of its limit. */
-export const leastOf = (limit: number, vip?: boolean) => (vip && limit ? Math.max(MIN_BET, nice(limit * VIP.least)) : MIN_BET);
-export const purse = (money: number, limit: number, lock = false, ratio = 1, vip = false): Purse => { const m = lock ? Math.max(1, Math.floor(money * ratio)) : money; return { cap: Math.max(0, limit ? Math.min(limit, m) : m), low: Math.min(leastOf(limit, vip), Math.max(0, m)) }; };
+/** The smallest stake: it grows from hall to hall, and the golden table wants a tenth of its limit. */
+export const leastOf = (limit: number, vip?: boolean, hall = 0) => (limit ? Math.max(MIN_BET, nice(limit * (vip ? VIP.least : HALL_STAKES[hall]?.least ?? 0))) : MIN_BET);
+export const purse = (money: number, limit: number, lock = false, ratio = 1, vip = false, hall = 0): Purse => { const m = lock ? Math.max(1, Math.floor(money * ratio)) : money; return { cap: Math.max(0, limit ? Math.min(limit, m) : m), low: Math.min(leastOf(limit, vip, hall), Math.max(0, m)) }; };
 /** Down to a round amount: 64 → 60, 1.250 → 1.200. */
 const round2 = (x: number) => { const t = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, x))) - 1); return Math.floor(x / t) * t; };
 /** A console nobody has touched yet suggests a tenth of the bill, but never more than a quarter of the money. */
