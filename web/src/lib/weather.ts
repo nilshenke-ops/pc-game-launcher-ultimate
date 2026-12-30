@@ -40,7 +40,7 @@ export function homeFrom(q: string): string | null {
   return p;
 }
 
-export const asksWeather = (q: string) => /\b(wetter|regen\w*|schnee\w*|gewitter\w*|temperatur\w*|sonnig\w*|bewölkt\w*|wärmer|kälter|grad)\b/i.test(q);
+export const asksWeather = (q: string) => /\b(wetter|regen\w*|schnee\w*|gewitter\w*|temperatur\w*|sonnig\w*|bewölkt\w*|wärmer|kälter|grad|regnet|schneit)\b|\bwie (?:warm|kalt|heiß|windig) (?:wird|ist|war) es\b|\bscheint (?:morgen |heute )?die sonne\b/i.test(q);
 
 /** WMO weather code → words. */
 export function weatherText(code: number): string {

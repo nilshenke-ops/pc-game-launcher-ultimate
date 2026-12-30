@@ -25,7 +25,7 @@ public sealed class WeatherClient
     public sealed record Answer(string Block, string Place, bool FromQuestion);
 
     static readonly Regex Place = new(@"\b(?:in|im|für|fuer|bei|nach|aus)\s+([A-ZÄÖÜ][\wäöüß.-]*(?:\s+[A-ZÄÖÜ][\wäöüß.-]*)?)", RegexOptions.CultureInvariant);
-    static readonly Regex Asks = new(@"\b(wetter|regen\w*|schnee\w*|gewitter\w*|temperatur\w*|sonnig\w*|bewölkt\w*|wärmer|kälter|grad)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex Asks = new(@"\b(wetter|regen\w*|schnee\w*|gewitter\w*|temperatur\w*|sonnig\w*|bewölkt\w*|wärmer|kälter|grad|regnet|schneit)\b|\bwie (?:warm|kalt|heiß|windig) (?:wird|ist|war) es\b|\bscheint (?:morgen |heute )?die sonne\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     public static bool AsksWeather(string q) => Asks.IsMatch(q);
 
     public static string? PlaceFrom(string q)

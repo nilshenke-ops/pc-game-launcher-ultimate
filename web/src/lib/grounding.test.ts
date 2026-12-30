@@ -11,7 +11,7 @@ describe("grounding", () => {
     expect(worthGrounding("Wie hoch ist der Mount Everest?")).toBe(true);
   });
   it("builds a block from wikipedia passages", async () => {
-    const f = (async (u: string) => ({ ok: true, json: async () => (String(u).includes("wikipedia") ? { query: { pages: { 1: { title: "Mount Everest", index: 1, extract: "Der Mount Everest ist mit 8849 Metern der höchste Berg der Erde. ".repeat(2) } } } } : {}) })) as unknown as typeof fetch;
+    const f = (async (u: string) => ({ ok: true, json: async () => (String(u).includes("wikipedia") ? { query: { search: [{ title: "Mount Everest", snippet: "" }], pages: { 1: { title: "Mount Everest", index: 1, extract: "Der Mount Everest ist mit 8849 Metern der höchste Berg der Erde. ".repeat(2) } } } } : {}) })) as unknown as typeof fetch;
     const g = await groundFor("Wie hoch ist der Mount Everest?", { fetcher: f });
     expect(g?.block).toContain("8849");
     expect(g?.sources[0].url).toContain("wikipedia.org");

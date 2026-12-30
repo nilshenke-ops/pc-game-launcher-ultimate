@@ -631,6 +631,8 @@ public sealed class AssistantService
     static string? SearchKeyOf(AssistantFile f, string id) => id switch { "serper" => f.SerperKeyProtected, "exa" => f.ExaKeyProtected, "brave" => f.BraveAcknowledged ? f.BraveKeyProtected : null, "searxng" => f.SearxUrl, _ => f.SearchKeyProtected };
     static int SearchUsed(AssistantUsageMonth? m, string id) => m == null ? 0 : id switch { "serper" => m.SerperRequests, "exa" => m.ExaRequests, "brave" => m.BraveRequests, "searxng" => m.SearxRequests, _ => m.SearchRequests };
 
+    static readonly Regex NeedsNow = new(@"\b(wann|aktuell\w*|gerade|derzeit|heute|neu\w*|letzte\w*|erschein\w*|release|gewonnen|preis\w*|kostet|20(2[5-9]|3\d))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     async Task<AssistantReply> SmartChatAsync(AssistantFile f, Conv conv, string text, string who, CancellationToken ct, string? only = null)
     {
         var failed = new List<string>();
@@ -691,6 +693,8 @@ public sealed class AssistantService
             webBlock = webBlock == null ? os.Block : webBlock + "\n\n" + os.Block;
             webSources = webSources == null ? os.Domains : webSources + ", " + os.Domains;
         }
+        // Nothing current was found although the question needs it: say so to the AI, or it sells old plans as news.
+        if (webBlock == null && AlwaysLook && conv.Look && NeedsNow.IsMatch(text)) webBlock = $"[Hinweis: Heute ist der {TimeZoneInfo.ConvertTimeFromUtc(_now(), TimeZoneInfo.Local):dd.MM.yyyy}. Es wurden keine aktuellen Daten gefunden, und dein Wissen ist älter. Nenne, was du sicher weißt, mit dem Zusatz „nach meinem Stand“, und keinen Termin als kommend, der vor heute liegt: War etwas für ein früheres Datum geplant, sag, dass du nicht weißt, ob es so kam.]";
         // A league/sport with no free data source and no web search set up: say so honestly instead of letting a small AI claim "no access".
         if (webBlock == null && !anySearchKey && SportsClient.UncoveredLeague(text) is { } league)
             return new AssistantReply { Text = SportsClient.UncoveredAnswer(league), Sources = { "JARVIS" } };

@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.293.0 – 2026-12-30
+
+### Verbessert
+- JARVIS findet in seinen Quellen jetzt die richtige Stelle. Er sucht nach Namen und Dingen statt nach Füllwörtern, liest mehrere Seiten ganz und nimmt die Absätze, die wirklich antworten. Vorher las er nur die Einleitung. Beispiel: „Wo finde ich Ebenerz in Skyrim?“ nennt jetzt die Minen mit Namen.
+- Unpassende Treffer sortiert er aus, und er gibt nicht mehr auf, wenn eine Quelle nur halb antwortet.
+- Er kennt das Datum besser: Für Vergangenes verkauft er alte Ankündigungen nicht mehr als Neuigkeit und sagt offen, wenn ihm das Ergebnis fehlt.
+- Die Nexus-KI nutzt ihr stärkstes Modell viel öfter und teilt das Tageskontingent über den Tag ein. Hängt ein Modell, antwortet nach 15 Sekunden das nächste.
+- Prozentrechnung stimmt immer genau („Was ist 17 Prozent von 249,99 Euro?“).
+- Deutlich mehr Spielwörter werden für englische Wikis übersetzt.
+
+### Behoben
+- „Wie warm wird es morgen in Lüneburg?“ wird als Wetterfrage erkannt.
+
 ## 3.292.1 – 2026-12-30
 ### Verbessert
 - HÖHENRAUSCH: Figuren, Blender-Modelle, geprüfte Welt aus acht Biomen, Licht und Wetter
