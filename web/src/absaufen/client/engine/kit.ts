@@ -88,7 +88,7 @@ const W = "#FFF8EA", CORAL = "#FF6B57", SEA = "#18A999", GOLD = "#FFC53A", INK =
 function popbag(k: Kit, left: number) {
   const low = left ? 1 : 0.8; for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.box(0.115, 0.3 * low, 0.02, Math.sin(a) * 0.13, 0.15 * low, Math.cos(a) * 0.13, i % 2 ? W : CORAL, "matte", left ? 0 : (i % 3 - 1) * 0.12, a); }
   k.cyl(0.115, 0.105, 0.012, 0, 0.012, 0, "#C9A877", "matte", 8); if (!left) { for (const [x, z] of [[0.04, 0.02], [-0.05, 0.03]]) k.ball(0.018, x, 0.03, z, "#FFD766", "matte", 1, 0.8, 1, 6); return; }
-  const top = 0.05 + left * 0.056; k.cyl(0.112, 0.105, top, 0, top / 2, 0, "#F6E2A2", "matte", 8); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.1 * Math.sqrt(i / 16); k.ball(0.044 + (i % 3) * 0.008, Math.cos(a) * r, top + (left === 5 ? 0.05 + (0.12 - r) * 0.6 : 0), Math.sin(a) * r, i % 4 ? "#FFF3C4" : "#FFD766", "matte", 1, 0.85, 1, 6); }
+  const top = 0.05 + left * 0.045; k.cyl(0.112, 0.105, top, 0, top / 2, 0, "#F6E2A2", "matte", 8); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.1 * Math.sqrt(i / 16); k.ball(0.044 + (i % 3) * 0.008, Math.cos(a) * r, top + (left === 5 ? 0.05 + (0.12 - r) * 0.6 : 0), Math.sin(a) * r, i % 4 ? "#FFF3C4" : "#FFD766", "matte", 1, 0.85, 1, 6); }
 }
 /** Paper cup: a clear window shows how much is left. */
 function soda(k: Kit, left: number) {
