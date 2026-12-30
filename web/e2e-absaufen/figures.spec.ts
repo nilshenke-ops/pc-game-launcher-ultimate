@@ -15,12 +15,13 @@ test("Figuren: Füße auf dem Boden, weiche Landung, jede Geste bleibt heil", as
       const a = make(); let low = 9, both = 0; for (let i = 0; i < 400; i++) { a.update(1 / 60, { ...pose, ...o }); if (i < 90) continue; const s = soles(a); low = Math.min(low, ...s); both = Math.max(both, Math.min(...s)); }
       if (low < -0.05 || both > 0.075) out.feet.push(`${name}: ${low.toFixed(3)} bis ${both.toFixed(3)}`); a.dispose();
     }
-    { const a = make(), bend = () => a.bones.shinL.rotation.x; for (let i = 0; i < 90; i++) a.update(1 / 60, pose); out.knee[0] = bend(); for (let i = 0; i < 40; i++) a.update(1 / 60, { ...pose, flags: 0, vy: 4 - i * 0.24 }); let most = 0; for (let i = 0; i < 90; i++) { a.update(1 / 60, pose); if (i > 3) most = Math.max(most, bend()); } out.knee[1] = most; out.knee[2] = bend();
+    { const a = make(), twin = make(), bend = () => a.bones.shinL.rotation.x; twin.t = a.t; twin.phase = a.phase; // the twin only stands: at the end both must stand alike, whatever moment of shifting their weight it is
+      for (let i = 0; i < 90; i++) a.update(1 / 60, pose); out.knee[0] = bend(); for (let i = 0; i < 40; i++) a.update(1 / 60, { ...pose, flags: 0, vy: 4 - i * 0.24 }); let most = 0; for (let i = 0; i < 90; i++) { a.update(1 / 60, pose); if (i > 3) most = Math.max(most, bend()); } out.knee[1] = most; for (let i = 0; i < 220; i++) twin.update(1 / 60, pose); out.knee[2] = bend() - twin.bones.shinL.rotation.x; twin.dispose();
       const g = a.mesh.geometry.getAttribute("skinWeight"); for (let i = 0; i < g.count; i++) if (Math.abs(g.getX(i) + g.getY(i) + g.getZ(i) + g.getW(i) - 1) > 0.01) out.weights = false; a.dispose(); }
     for (const e of [...EMOTES, "sit", "sleep"]) { const a = make(); for (let i = 0; i < 80; i++) a.update(1 / 60, { ...pose, emote: e }); a.root.updateMatrixWorld(true); for (const [n, b] of Object.entries(a.bones) as [string, { matrixWorld: { elements: number[] } }][]) { const m = b.matrixWorld.elements; if (!m.every(Number.isFinite) || Math.hypot(m[12], m[13] - 0.8, m[14]) > 1.9) out.bad.push(`${e} ${n}`); } a.dispose(); }
     return out;
   });
   expect(r.feet).toEqual([]); expect(r.bad).toEqual([]); expect(r.weights).toBe(true);
-  expect(r.knee[1]).toBeGreaterThan(r.knee[0] + 0.35); expect(Math.abs(r.knee[2] - r.knee[0])).toBeLessThan(0.2);
+  expect(r.knee[1]).toBeGreaterThan(r.knee[0] + 0.35); expect(Math.abs(r.knee[2])).toBeLessThan(0.2);
   expect(errors).toEqual([]); await leaveAll([p]);
 });
