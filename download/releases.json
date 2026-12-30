@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.294.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.294.0/PCGameLauncherCompanion.exe",
+    "size": 240852706,
+    "sha256": "9a478283ef6ff97debb26aaf069fa262812346042c5d0109b216a78754e4212d",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.294.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.294.0/PCGameLauncherCompanion-3.294.0-win-x64.zip",
+      "size": 203988683,
+      "sha256": "a6877f5f99a42c75e8d1cf1989aafc32e9972a8dceb84efc7b5c118aee394749"
+    },
+    "notes": "ABSAUFEN!: Der Wrackweg vor dem Kai – Flöße, morsche Planken, Kranhaken, Luken, ein drehender Balken und eine Brücke fürs Team. Mit Rettungspunkten, Münzen und Bestzeiten. · ABSAUFEN!: Lange Abendschatten in der ganzen Hafenstadt und ein Schatten unter jeder Figur, auf jeder Grafikstufe. · ABSAUFEN!: Die Stadt braucht spürbar weniger Grafikleistung.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Der Wrackweg vor dem Kai – Flöße, morsche Planken, Kranhaken, Luken, ein drehender Balken und eine Brücke fürs Team. Mit Rettungspunkten, Münzen und Bestzeiten."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Lange Abendschatten in der ganzen Hafenstadt und ein Schatten unter jeder Figur, auf jeder Grafikstufe.",
+        "ABSAUFEN!: Die Stadt braucht spürbar weniger Grafikleistung."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Der Blick trifft Knöpfe am Tisch auch auf langsamen Geräten.",
+        "Nach einem Update bleibt keine falsche Datei mehr im Offline-Speicher der Website hängen."
+      ]
+    },
+    "signature": "Qav0mKfIo7u9qxU59c3Vo1LHE+S3RaU/cQYYyxebgNte0bO82j3KXL6thJPRjjxGDuMd41OsCIUxn2vJj3yZ5w=="
+  },
+  {
     "version": "3.293.1",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1419,33 +1449,5 @@
       "behoben": []
     },
     "signature": "Bwi81bWL2dDqmfPqq9X2nQAfUbsjnstj48p7XbMJ07LxafEpVbsi5s+LOYXPPklJVN4FlY8VpVmanBG+NjkIAA=="
-  },
-  {
-    "version": "3.243.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion.exe",
-    "size": 144166375,
-    "sha256": "e95035d9a3678056841ae5ce9e6fcf7d8c5dc4e89dccc2be99ddadb733da636f",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.243.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.243.0/PCGameLauncherCompanion-3.243.0-win-x64.zip",
-      "size": 138436844,
-      "sha256": "77eea0470b9c7112face678da7d335fb7204f6397b4ed6d172ba7da92a584800"
-    },
-    "notes": "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden · **Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Gezeitenwerk:** Dichtere, plastischere Wolken und ein natürlicherer Schlammboden",
-        "**Gezeitenwerk:** Auf dem Handy im Querformat zeigen Baumenü und andere Fenster deutlich mehr Inhalt, die Reiter lassen sich seitlich schieben"
-      ],
-      "behoben": [
-        "**Gezeitenwerk:** Der Riesentang hat wieder eine Blattkrone statt eines abgeschnittenen Stamms",
-        "**Gezeitenwerk:** Becken und Tümpel haben keine zackigen weißen Ränder mehr"
-      ]
-    },
-    "signature": "i0UFhagMgiT/VFRtGSpqsnqB52SS8R4swXlj+eYfKxDwZIp7tKKFTCBksBkWuCQFjoTY2lbqLuQKc34/3VsUjg=="
   }
 ]

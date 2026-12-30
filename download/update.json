@@ -1,32 +1,30 @@
 {
-  "version": "3.293.1",
+  "version": "3.294.0",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.293.1/PCGameLauncherCompanion.exe",
-  "size": 240816866,
-  "sha256": "770ecece3934b061d9f56ba4c7748384ac2cf318b786e84408510f65af2f2b95",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.294.0/PCGameLauncherCompanion.exe",
+  "size": 240852706,
+  "sha256": "9a478283ef6ff97debb26aaf069fa262812346042c5d0109b216a78754e4212d",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.293.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.293.1/PCGameLauncherCompanion-3.293.1-win-x64.zip",
-    "size": 203965299,
-    "sha256": "1de9bbf145ccd1e6d3845a037e4e050874e2b62cdfc2061c73e56f258304aa08"
+    "fileName": "PCGameLauncherCompanion-3.294.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.294.0/PCGameLauncherCompanion-3.294.0-win-x64.zip",
+    "size": 203988683,
+    "sha256": "a6877f5f99a42c75e8d1cf1989aafc32e9972a8dceb84efc7b5c118aee394749"
   },
-  "notes": "JARVIS findet in seinen Quellen jetzt die richtige Stelle. Er sucht nach Namen und Dingen statt nach Füllwörtern, liest mehrere Seiten ganz und nimmt die Absätze, die wirklich antworten. Vorher las er nur die Einleitung. Beispiel: „Wo finde ich Ebenerz in Skyrim?“ nennt jetzt die Minen mit Namen. · Unpassende Treffer sortiert er aus, und er gibt nicht mehr auf, wenn eine Quelle nur halb antwortet. · Er kennt das Datum besser: Für Vergangenes verkauft er alte Ankündigungen nicht mehr als Neuigkeit und sagt offen, wenn ihm das Ergebnis fehlt.",
+  "notes": "ABSAUFEN!: Der Wrackweg vor dem Kai – Flöße, morsche Planken, Kranhaken, Luken, ein drehender Balken und eine Brücke fürs Team. Mit Rettungspunkten, Münzen und Bestzeiten. · ABSAUFEN!: Lange Abendschatten in der ganzen Hafenstadt und ein Schatten unter jeder Figur, auf jeder Grafikstufe. · ABSAUFEN!: Die Stadt braucht spürbar weniger Grafikleistung.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "ABSAUFEN!: Der Wrackweg vor dem Kai – Flöße, morsche Planken, Kranhaken, Luken, ein drehender Balken und eine Brücke fürs Team. Mit Rettungspunkten, Münzen und Bestzeiten."
+    ],
     "verbessert": [
-      "JARVIS findet in seinen Quellen jetzt die richtige Stelle. Er sucht nach Namen und Dingen statt nach Füllwörtern, liest mehrere Seiten ganz und nimmt die Absätze, die wirklich antworten. Vorher las er nur die Einleitung. Beispiel: „Wo finde ich Ebenerz in Skyrim?“ nennt jetzt die Minen mit Namen.",
-      "Unpassende Treffer sortiert er aus, und er gibt nicht mehr auf, wenn eine Quelle nur halb antwortet.",
-      "Er kennt das Datum besser: Für Vergangenes verkauft er alte Ankündigungen nicht mehr als Neuigkeit und sagt offen, wenn ihm das Ergebnis fehlt.",
-      "Die Nexus-KI nimmt für Denkaufgaben öfter ihr stärkstes Modell und für Antworten aus Quellen das, das am genauesten bei den Fakten bleibt. Das Tageskontingent teilt sie über den Tag ein. Hängt ein Modell, antwortet nach 15 Sekunden das nächste.",
-      "Prozentrechnung stimmt immer genau („Was ist 17 Prozent von 249,99 Euro?“).",
-      "Deutlich mehr Spielwörter werden für englische Wikis übersetzt."
+      "ABSAUFEN!: Lange Abendschatten in der ganzen Hafenstadt und ein Schatten unter jeder Figur, auf jeder Grafikstufe.",
+      "ABSAUFEN!: Die Stadt braucht spürbar weniger Grafikleistung."
     ],
     "behoben": [
-      "„Wie warm wird es morgen in Lüneburg?“ wird als Wetterfrage erkannt.",
-      "Wetter: Ist der erste Dienst überlastet, kommen die Daten vom Deutschen Wetterdienst (über Bright Sky)."
+      "ABSAUFEN!: Der Blick trifft Knöpfe am Tisch auch auf langsamen Geräten.",
+      "Nach einem Update bleibt keine falsche Datei mehr im Offline-Speicher der Website hängen."
     ]
   },
-  "signature": "EFVjPC/EbLJhE+HkCZuwI6WG75Jejvp7NV4kNH3BunRSs4/CPLUKQaMkvoI8G/eN3kl+EqxG11OYMcjv/LIwrg=="
+  "signature": "Qav0mKfIo7u9qxU59c3Vo1LHE+S3RaU/cQYYyxebgNte0bO82j3KXL6thJPRjjxGDuMd41OsCIUxn2vJj3yZ5w=="
 }
