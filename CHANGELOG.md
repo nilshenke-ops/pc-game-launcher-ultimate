@@ -4,6 +4,15 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.292.1 – 2026-12-30
+### Verbessert
+- HÖHENRAUSCH: Figuren, Blender-Modelle, geprüfte Welt aus acht Biomen, Licht und Wetter
+- HÖHENRAUSCH: spielbar mit Hub, Skin-Editor, Ton, Händler und Online-Runde
+- HÖHENRAUSCH: in App, Freunde-Einladung, Windows-Programm, Offline-Speicher, Browser-Tests
+- HÖHENRAUSCH: Handy-Bedienung, automatische Auflösung, hellerer Vulkan
+- HÖHENRAUSCH: gescannte Pflanzen, Steine und Oberflächen, Laub am Weltenbaum
+- HÖHENRAUSCH: englische Texte für die Kacheln
+
 ## 3.292.0 – 2026-12-30
 
 ### Neu
