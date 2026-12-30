@@ -18,6 +18,8 @@ export const THINGS: Record<string, Thing> = {
   tophat: { r: 0.24, top: 0.32, bounce: 0.2, weight: 0.2, kick: true },
   die: { r: 0.3, top: 0.5, bounce: 0.5, weight: 0.7, kick: true },
   cushion: { r: 0.32, top: 0.2, bounce: 0.35, weight: 0.3, kick: true },
+  /** a rubber pufferfish that squeaks when it is squeezed, kicked or dropped */
+  squeaky: { r: 0.24, top: 0, bounce: 0.72, weight: 0.3, kick: true },
   can: { r: 0.2, top: 0.26, bounce: 0.35, weight: 0.3 },
   helm: { r: 0.3, top: 0, bounce: 0.6, weight: 0.8, kick: true },
 };
@@ -25,9 +27,9 @@ const PLAIN: Thing = { r: 0.25, top: 0, bounce: 0.4, weight: 0.8 };
 export const thingOf = (kind: string): Thing => THINGS[kind] ?? THINGS[baseOf(kind)?.kind ?? ""] ?? (kind.startsWith("helm") ? THINGS.helm : PLAIN);
 /** What lies about in each hall at the start of a round. */
 export const LITTER: string[][] = [
-  ["ball", "chair", "chair", "pot", "tray", "tophat", "die", "cushion", "crate"],
+  ["ball", "chair", "chair", "pot", "tray", "tophat", "die", "cushion", "crate", "squeaky"],
   ["crate", "crate", "crate", "bottle", "pot", "ball", "die", "chair", "tray"],
-  ["chair", "chair", "chair", "tophat", "tophat", "tray", "cushion", "cushion", "ball"],
+  ["chair", "chair", "chair", "tophat", "tophat", "tray", "cushion", "cushion", "ball", "squeaky"],
   ["crate", "crate", "die", "die", "bottle", "pot", "ball", "cushion", "tophat"],
 ];
 /** Things to eat and drink: the piece of furniture that hands them out and how many bites or sips they last. No alcohol. */

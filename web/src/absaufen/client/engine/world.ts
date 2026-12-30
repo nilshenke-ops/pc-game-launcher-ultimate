@@ -11,7 +11,7 @@ import { harbourLevel, inCabin, lobbyLevel, makeBeds, setGates, type Level } fro
 import { lookOf, type GameState, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing } from "../i18n";
-import { settings, withReward } from "../settings";
+import { addRound, settings, withReward } from "../settings";
 import { fancy, finish } from "../graphics";
 import { canWatch, me as myself, pushNote, walks, setUi, ui } from "../store";
 import { keep, picture } from "../album";
@@ -183,6 +183,7 @@ export class World extends WorldShows {
     if (s.wreck && this.level?.wreck) { this.level.wreck.fell = s.wreck.fell; this.level.wreck.bridge = s.wreck.bridge; }
     this.syncClock(s.now);
     if (!ui().tour) this.countLife(s.stats.won);
+    if (!ui().tour && !s.rules.play && s.day && s.phase !== "round" && s.phase !== "lobby") { const c = settings().career, n = addRound(c, `${savedSession()?.token ?? ""}:${s.day.round}:${Math.round(s.day.from ?? 0)}`, s.day.rows[ui().you], s.day.log ?? [], ui().you); if (n !== c) settings().set({ career: n }); }
     const old = ui().state, you = ui().you;
     const place = sectionOf(s.round);
     if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), "lobby"); else if (s.phase === "harbour") this.setLevel(`harbour-${place}`, harbourLevel(place), "harbour"); else this.setLevel(`run-${s.seed}-${place}`, buildLevel(s.seed, place), "run");

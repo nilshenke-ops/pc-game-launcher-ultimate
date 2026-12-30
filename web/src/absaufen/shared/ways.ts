@@ -104,7 +104,8 @@ export const FIELD_BACK = Object.entries(FIELD_PAYS).reduce((a, [s, f]) => a + (
 
 // ───────────────────────── four halls, four characters ─────────────────────────
 /** Every hall has machines with pictures of its own, plays its own way at first and takes stakes of its own size. */
-export const HALL_STAKES = [{ limit: 0.8 }, { limit: 1 }, { limit: 1.15 }, { limit: 1.3 }] as const;
+/** `least`: the smallest stake of the hall as a share of the limit of the table. The promenade takes any small change. */
+export const HALL_STAKES = [{ limit: 0.8, least: 0 }, { limit: 1, least: 0.02 }, { limit: 1.15, least: 0.04 }, { limit: 1.3, least: 0.06 }] as const;
 /** One table in every hall is laid out in gold: twice the limit, but nobody sits down for small change. */
 export const VIP = { limit: 2, least: 0.1 };
 export const HALL_WAY: Partial<Record<GameId, number>>[] = [{ slots: 2, helm: 2 }, {}, { chests: 1, blackjack: 1, craps: 1 }, { slots: 1, helm: 1, plinko: 1, cannon: 1, crossing: 1, blackjack: 2, chests: 2, tower: 1, keno: 1, dice: 2 }];

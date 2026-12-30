@@ -24,6 +24,9 @@ export function finish(l: Level, s: Pick<Settings, "sharp" | "shadows" | "partic
 const KEY = "pgl.absaufen.graphics", KEEP = 7 * 24 * 3600_000;
 interface Trouble { steps: number; at: number }
 
+let chip = "";
+/** What the last look at the graphics chip said. */
+export const chipOf = () => chip;
 /** Name of the graphics chip ("" = hidden by the browser), or null when no 3D picture can be started. */
 export function probe(): string | null {
   try {
@@ -32,7 +35,7 @@ export function probe(): string | null {
     const info = g.getExtension("WEBGL_debug_renderer_info");
     const name = info ? String(g.getParameter(info.UNMASKED_RENDERER_WEBGL) ?? "") : "";
     g.getExtension("WEBGL_lose_context")?.loseContext();
-    return name;
+    chip = name; return name;
   } catch { return null; }
 }
 

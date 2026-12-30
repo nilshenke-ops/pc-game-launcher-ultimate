@@ -63,6 +63,7 @@ export abstract class RoomThings extends RoomCrowd {
   /** One bite or sip of what is in your hands; after the last one it is gone. */
   protected onConsume(p: Player) {
     const o = this.heldItem(p);
+    if (o?.kind === "squeaky" && p.ragdollUntil <= this.now && this.now >= (this.bitAt.get(p) ?? 0)) { this.bitAt.set(p, this.now + 0.3); this.fx("squeak", { pid: p.id, x: o.x, y: o.y, z: o.z }); return; }
     if (!o || !isSnack(o.kind) || p.ragdollUntil > this.now || this.now < (this.bitAt.get(p) ?? 0)) return;
     this.bitAt.set(p, this.now + BITE_PAUSE);
     o.left = (o.left ?? SNACKS[o.kind].bites) - 1;
@@ -124,7 +125,7 @@ export abstract class RoomThings extends RoomCrowd {
   protected updateProps() {
     for (let i = 0; i < this.swings.length; i++) { const s = this.swings[i]; if (s.at > this.now) continue; this.swings.splice(i--, 1); if (this.players.has(s.p.id)) this.onPush(s.p, s.yaw, s.force); }
     this.updatePulled(); this.updateHelmets();
-    const harbour = this.st.phase === "harbour";
+    const harbour = this.st.phase === "harbour"; if (harbour) this.friendsInHoop();
     for (const [i, o] of this.props.entries()) {
       if (o.held) {
         const p = this.players.get(o.held);
@@ -187,7 +188,7 @@ export abstract class RoomThings extends RoomCrowd {
     }
   }
   protected cansAt = 0;
-  private spill(o: Prop, speed: number) { if (o.kind === "popbag" && speed > 4) this.fx("popcorn", { x: o.x, y: o.y, z: o.z }); else if (speed > 3.5 && o.kind !== "ball") this.fx("clunk", { x: o.x, y: o.y, z: o.z, n: Math.round(thingOf(o.kind).weight * 10) }); }
+  private spill(o: Prop, speed: number) { if (o.kind === "squeaky") { if (speed > 2.4) this.fx("squeak", { x: o.x, y: o.y, z: o.z }); } else if (o.kind === "popbag" && speed > 4) this.fx("popcorn", { x: o.x, y: o.y, z: o.z }); else if (speed > 3.5 && o.kind !== "ball") this.fx("clunk", { x: o.x, y: o.y, z: o.z, n: Math.round(thingOf(o.kind).weight * 10) }); }
   private hitSomebody(o: Prop, speed: number, weight: number) {
     for (const q of this.players.values()) {
       if (Math.hypot(q.body.x - o.x, q.body.z - o.z) > 0.55 || o.y - q.body.y < 0 || o.y - q.body.y > 1.9 || q.carrying === o.id || q.ragdollUntil > this.now - 1 || q.carriedBy.length || (q.body.x - o.x) * o.vx + (q.body.z - o.z) * o.vz <= 0) continue;
@@ -199,11 +200,24 @@ export abstract class RoomThings extends RoomCrowd {
     const p = this.players.get(this.scorer);
     if (p && this.pushGuest(p, o.vx / speed, o.vz / speed, 0.75, weight >= 0.7 ? 8 : 5, o)) { this.spill(o, speed); o.vx *= -0.3; o.vz *= -0.3; }
   }
+  /** A friend who is thrown through the ring counts as well. */
+  protected friendsInHoop() {
+    const h = HARBOUR.hoop;
+    for (const q of this.players.values()) {
+      const y = q.body.y + 0.8, before = this.flown.get(q.id) ?? y; this.flown.set(q.id, y);
+      if (!q.thrownBy || q.ragdollUntil <= this.now || q.carriedBy.length || before <= h.y || y > h.y || Math.hypot(q.body.x - h.x, q.body.z - h.z) > h.r + 0.4 || (this.hoopAt.get(q.id) ?? 0) > this.now) continue;
+      this.score(q.id, q.thrownBy, "note.hoopFriend", { name: q.pub.name });
+    }
+  }
+  private flown = new Map<string, number>();
   private hoop(o: Prop, prevY: number) {
     const h = HARBOUR.hoop;
     if (prevY <= h.y || o.y > h.y || Math.hypot(o.x - h.x, o.z - h.z) > h.r || (this.hoopAt.get(o.id) ?? 0) > this.now) return;
-    this.hoopAt.set(o.id, this.now + 1);
+    this.score(o.id, this.scorer, "note.hoop");
+  }
+  private score(what: string, by: string, note: string, more: Record<string, string> = {}) {
+    const h = HARBOUR.hoop; this.hoopAt.set(what, this.now + 1);
     this.st.hoops++; this.st.bestHoops = Math.max(this.st.bestHoops, this.st.hoops);
-    this.fx("hoop", { pid: this.scorer, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.note("note.hoop", { n: this.st.hoops }, "good"); this.dirty = true;
+    this.fx("hoop", { pid: by, n: this.st.hoops, x: h.x, y: h.y, z: h.z }); this.note(note, { ...more, n: this.st.hoops }, "good"); this.dirty = true;
   }
 }

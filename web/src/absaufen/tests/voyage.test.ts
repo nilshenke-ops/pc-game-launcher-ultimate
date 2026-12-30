@@ -38,7 +38,7 @@ function voyage(players: number, seed: number) {
     // … then red at roulette with exactly what is missing
     for (let turn = 0; turn < 10 && st().phase === "round" && st().money < st().bill; turn++) {
       const t = st().tables.filter((x) => x.game === "roulette" && !x.flooded).sort((a, b) => b.limit - a.limit)[0]; if (!t || !st().money) break; // big stakes belong upstairs
-      g.send(turn % players, { t: "bet", table: t.id, amount: Math.max(1, Math.floor(Math.min(st().money, t.limit, Math.max(leastOf(t.limit, t.vip), st().bill - st().money)))), pick: 37 }); g.run(21.5);
+      g.send(turn % players, { t: "bet", table: t.id, amount: Math.max(1, Math.floor(Math.min(st().money, t.limit, Math.max(leastOf(t.limit, t.vip, t.hall), st().bill - st().money)))), pick: 37 }); g.run(21.5);
     }
     if (st().phase === "round") g.each({ t: "interact", target: "bell" }); // everybody has to want it
     if (!until("payday", 40)) return { reached: round - 1, waits };

@@ -177,7 +177,9 @@ export abstract class RoomTables extends RoomBase {
     if (limit && amount + on > limit || amount <= 0) return no("err.limit");
     if (amount > money) return no("err.notEnough");
     if (amount < MIN_BET && amount < money) return no("err.minBet");
-    if (t.s.vip && amount + on < Math.min(money, leastOf(limit, true))) return no("err.vip");
+    // whoever has less than that, or may not take more out of the till, stakes what there is
+    const there = this.st.lockUntil > this.now ? Math.max(1, Math.floor(money * ITEMS.lockRatio)) : money;
+    if (amount + on < Math.min(there, leastOf(limit, t.s.vip, t.s.hall))) return no(t.s.vip ? "err.vip" : "err.hall");
     return amount;
   }
 
@@ -188,8 +190,8 @@ export abstract class RoomTables extends RoomBase {
     const mod = MODULES[t.s.game];
     if (t.s.state === "betting" && mod.window === 0) return no("err.busy");
     const money = this.ledger.money, limit = this.limitOf(t), free = p.free && t.s.game !== "allin";
-    // the golden oyster stakes the table limit
-    const amount = free ? Math.max(MIN_BET, limit || Math.round(st.bill * 0.6)) : this.fair(p, t, wish, all);
+    // the golden oyster stakes the table limit, with an amplifier even more
+    const amount = free ? Math.round(Math.max(MIN_BET, limit || Math.round(st.bill * 0.6)) * this.amp) : this.fair(p, t, wish, all);
     if (!amount) return false;
     if (!t.s.bets.length) t.s.way = t.s.desk?.way ?? firstWay(t.s.game, t.s.hall ?? 0);
     if (FIELD_ODDS[t.s.game]) pick = (pick % 10) + 10 * t.s.way!; else if (t.s.game === "keno" && !t.s.desk && nums && !t.s.bets.length) t.s.way = Math.max(0, [0, 1, 2].findIndex((w) => kenoPick(w) === nums.length));

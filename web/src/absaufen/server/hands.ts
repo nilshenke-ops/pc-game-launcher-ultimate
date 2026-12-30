@@ -10,7 +10,7 @@ import type { Player } from "./base";
 import { RoomTables } from "./tables";
 
 export abstract class RoomHands extends RoomTables {
-  protected purseOf(t: Table) { return purse(this.ledger.money, this.limitOf(t), this.st.lockUntil > this.now, ITEMS.lockRatio, t.s.vip); }
+  protected purseOf(t: Table) { return purse(this.ledger.money, this.limitOf(t), this.st.lockUntil > this.now, ITEMS.lockRatio, t.s.vip, t.s.hall); }
   private desk(t: Table): Desk { return (t.s.desk ??= newDesk(t.s.game, this.st.bill, this.ledger.money, t.s.hall)); }
 
   protected onTap(p: Player, tableId: string, b: string, i: number) {
