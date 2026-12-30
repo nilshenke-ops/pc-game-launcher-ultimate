@@ -9,6 +9,7 @@ Acht Welten, eigene Kletterphysik mit Prüfläufer, Abkürzungen und Nebenwege, 
 - **Fortschritt konnte verloren gehen:** Nach dem ersten Speichern in einer Runde arbeitete der Hub mit einer alten Kopie des Profils weiter und konnte neuere Werte überschreiben (`Hoehenrausch.tsx`).
 - 0 von 559 Steinen des Hauptwegs bewegten sich; überall dieselben Felsen; außer dem Weg nur Himmel.
 - Ein einziger kleiner Schattenbereich um die Figur.
+- Sichtbare senkrechte Naht im Himmel des Sternenmeers (`client/skies.ts`).
 - Beschädigte Speicherstände setzten alles zurück, falsche Zahlen wurden übernommen.
 - Drei und vier Personen waren nie getestet.
 - Beim Ausbau selbst gefunden und behoben: unsichtbares Förderband (Shaderfehler), Wald und Savanne mit gleicher Mechanik, Knick in den Tierbeinen, überlappende Anzeigen am Handy.
