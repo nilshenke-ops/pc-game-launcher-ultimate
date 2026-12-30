@@ -82,7 +82,7 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 
 **Sinnvolle nächste Schritte:** ein Abend mit echten Freunden und danach Feinschliff an Tempo und Schwierigkeit, Bildraten auf einem echten Handy messen, die zehn Animationen aus Abschnitt 5 umbauen, Computer-Mitspieler auch Jobs erledigen lassen.
 
-## 8. Nachtrag 30.12.2026: Wrackweg und Schatten (3.293.0)
+## 8. Nachtrag 30.12.2026: Wrackweg und Schatten (3.294.0)
 **Neu**
 - **Wrackweg** vor dem Kai (`shared/wreck.ts`, `server/harbour.ts`, `client/engine/wrecks.ts`, `client/ui/Wreck.tsx`): treibende Flöße, morsche Planken, Aufzug, schwingende Kranhaken, Luken im Takt, drehender Balken, Brücke mit Platte. Vier Rettungspunkte, acht Münzen, Bestzeiten. Spätere Abschnitte laufen schneller.
 - **Schatten** (`client/engine/shade.ts`): lange Abendschatten der ganzen Stadt als ein festes Bild (kann nicht flimmern) und ein Schatten unter jeder Figur, auf jeder Grafikstufe.
