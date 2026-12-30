@@ -54,10 +54,10 @@ export function bestParts(text: string, question: string, t: string[], max = 900
   }
   if (!parts.length) return "";
   // What is asked for beyond the topic: "schnellsten", "Werkzeug", "besiegen" – and for "wann" a date, for "wie viel" a number.
-  const extra = question.split(/[^\p{L}\d]+/u).filter((w) => w.length > 4 && !t.includes(w)), when = /^\s*(ab |seit |bis )?wann\b|erschein|release/i.test(question), much = /wie ?viel|wie (hoch|gro|lang|schwer|alt|weit|tief)/i.test(question);
-  const score = (p: string, i: number) => matches(p, t) * 3 + matches(p, extra) * 2 + (when && /\b(19|20)\d\d\b/.test(p) ? 1 : 0) + (much && /\d/.test(p) ? 0.6 : 0) + Math.min(intent(question, p), 2) * 1.2 + (i === 0 ? 0.8 : 0);
+  const extra = question.split(/[^\p{L}\d]+/u).filter((w) => w.length > 4 && !t.includes(w) && !FILLER.has(norm(w))), when = /^\s*(ab |seit |bis )?wann\b|erschein|release/i.test(question), much = /wie ?viel|wie (hoch|gro|lang|schwer|alt|weit|tief)/i.test(question);
+  const score = (p: string, i: number) => matches(p, t) * 3 + matches(p, extra) * 2 + (when && /\b(19|20)\d\d\b/.test(p) ? 1 : 0) + (much && /\d/.test(p) ? 0.6 : 0) + Math.min(intent(question, p), 2) * 1.2 + (i === 0 ? 1.4 : 0);
   const top = parts.map((p, i) => ({ p, i, s: score(p, i) })).sort((a, b) => b.s - a.s).slice(0, 3); const out: typeof top = []; let left = max;
-  for (const x of top) { if (left < 80) break; if (x.s <= 0.8 && out.length) continue; out.push({ ...x, p: x.p.slice(0, left) }); left -= x.p.length; }
+  for (const x of top) { if (left < 80) break; if (x.s <= 1.4 && out.length) continue; out.push({ ...x, p: x.p.slice(0, left) }); left -= x.p.length; }
   return out.sort((a, b) => a.i - b.i).map((x) => x.p).join(" … ");
 }
 /** Plain text of a rendered wiki page (for wikis that have no text service): tables, scripts and notes are left out. */

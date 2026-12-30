@@ -63,13 +63,13 @@ public static class Retrieve
             if (parts.Count > 0 && parts[^1].Length + s.Length < 420) parts[^1] += " " + s; else for (var i = 0; i < s.Length; i += 700) parts.Add(s.Substring(i, Math.Min(700, s.Length - i)));
         }
         if (parts.Count == 0) return "";
-        var extra = Regex.Split(question, @"[^\p{L}\d]+").Where(w => w.Length > 4 && !t.Contains(w)).ToList();
+        var extra = Regex.Split(question, @"[^\p{L}\d]+").Where(w => w.Length > 4 && !t.Contains(w) && !Filler.Contains(Norm(w))).ToList();
         var when = Regex.IsMatch(question, @"^\s*(ab |seit |bis )?wann\b|erschein|release", Rx); var much = Regex.IsMatch(question, @"wie ?viel|wie (hoch|gro|lang|schwer|alt|weit|tief)", Rx);
-        double Score(string p, int i) => Matches(p, t) * 3 + Matches(p, extra) * 2 + (when && Regex.IsMatch(p, @"\b(19|20)\d\d\b") ? 1 : 0) + (much && p.Any(char.IsDigit) ? 0.6 : 0) + Math.Min(Intent(question, p), 2) * 1.2 + (i == 0 ? 0.8 : 0);
+        double Score(string p, int i) => Matches(p, t) * 3 + Matches(p, extra) * 2 + (when && Regex.IsMatch(p, @"\b(19|20)\d\d\b") ? 1 : 0) + (much && p.Any(char.IsDigit) ? 0.6 : 0) + Math.Min(Intent(question, p), 2) * 1.2 + (i == 0 ? 1.4 : 0);
         var found = new List<(int i, string p)>(); var left = max;
         foreach (var (p, i, s) in parts.Select((p, i) => (p, i, s: Score(p, i))).OrderByDescending(x => x.s).Take(3))
         {
-            if (left < 80) break; if (s <= 0.8 && found.Count > 0) continue;
+            if (left < 80) break; if (s <= 1.4 && found.Count > 0) continue;
             found.Add((i, p.Length > left ? p[..left] : p)); left -= p.Length;
         }
         return string.Join(" … ", found.OrderBy(x => x.i).Select(x => x.p));
