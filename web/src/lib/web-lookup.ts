@@ -118,6 +118,10 @@ export const GLOSSARY: [string, string][] = Object.entries({
   treiber: "driver", grafikkarte: "graphics card", prozessor: "cpu", arbeitsspeicher: "ram", festplatte: "hard drive", bildschirm: "monitor", tastatur: "keyboard", maus: "mouse", lufter: "fan",
   netzteil: "power supply", absturz: "crash", sturzt: "crashes", ruckel: "stutter", langsam: "slow", uberhitz: "overheating", heiss: "hot", laut: "loud", fehler: "error", startet: "start",
   installier: "install", deinstallier: "uninstall", mikrofon: "microphone", kopfhorer: "headset", lautsprecher: "speakers", ton: "sound", verbindung: "connection", internet: "internet",
+  dunger: "fertilizer", erdbeer: "strawberry", ernte: "crop", samen: "seed", angel: "fishing", fisch: "fish", geschenk: "gift", heirat: "marriage", ebenerz: "ebony ore", kupfer: "copper", silber: "silver", holz: "wood", kohle: "coal", leder: "leather",
+  feuer: "fire", wasser: "water", gift: "poison", blitz: "lightning", ausdauer: "stamina", hohle: "cave", dorf: "village", burg: "castle", turm: "tower", wald: "forest", wuste: "desert", insel: "island", berg: "mountain", hebel: "lever", ratsel: "puzzle", kiste: "chest", truhe: "chest",
+  handler: "merchant", schmied: "blacksmith", zahm: "tame", zucht: "breeding", handwerk: "crafting", herstell: "crafting", pflanz: "plant", pilz: "mushroom", kartoffel: "potato", weizen: "wheat", kochen: "cooking", werkzeug: "tool", spitzhacke: "pickaxe",
+  levelaufstieg: "level up", erfahrung: "experience", geheimgang: "secret passage", schlacht: "battle", dungeon: "dungeon", stein: "stone", metall: "metal", kristall: "crystal", edelstein: "gem", ring: "ring", helm: "helmet", stiefel: "boots", handschuh: "gloves", pfeil: "arrow",
   regel: "rules", wurfel: "dice", karten: "cards", zug: "turn", punkte: "points", gewinn: "win",
 }).sort((a, b) => b[0].length - a[0].length);
 export function toEnglish(topic: string): string {

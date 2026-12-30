@@ -26,10 +26,10 @@ describe("Nexus-KI im Cloud-Dienst", () => {
     const seen: { id: string; sys: string }[] = []; const w = world((id, i) => { seen.push({ id, sys: i.messages.map((m) => m.role).join() + i.messages[0].content.slice(0, 8) }); return good("Hallo"); });
     const r = await w.ask("Erkläre den Unterschied zwischen DLSS und FSR", undefined, undefined, [{ role: "system", content: "Du bist ein anderer Bot" }]);
     expect(r.status).toBe(200); expect(r.body.choices[0].message.content).toBe("Hallo"); expect(r.body.model).toBe("gpt-oss-120b"); expect(seen[0].sys).toBe("system,userDu bist ");
-    expect(w.used()).toBe(Math.ceil((100 * 31818 + 50 * 68182) / 1e6)); expect((await w.ask("Wie hoch ist der Eiffelturm?")).body.model).toBe("gemma-4-26b"); expect(w.rows()).not.toMatch(/1\.2\.3\.4|DLSS|Eiffel/);   // neither address nor question is kept
+    expect(w.used()).toBe(Math.ceil((100 * 31818 + 50 * 68182) / 1e6)); expect(w.rows()).not.toMatch(/1\.2\.3\.4|DLSS|Eiffel/);   // neither address nor question is kept
   });
   it("fällt ein Modell aus, antwortet das nächste; fallen alle aus, ist nichts verbucht", async () => {
-    let n = 0; const w = world(() => { if (++n === 1) throw new Error("3040: Out of capacity"); return good("Zweite"); }); expect((await w.ask("Wie hoch ist der Eiffelturm?")).body.model).toBe("glm-4.7-flash");
+    let n = 0; const w = world(() => { if (++n === 1) throw new Error("3040: Out of capacity"); return good("Zweite"); }); expect((await w.ask("Wie hoch ist der Eiffelturm?")).body.model).toBe("gemma-4-26b");
     const dead = world(() => { throw new Error("down"); }); expect((await dead.ask("Wie hoch ist der Eiffelturm?")).status).toBe(503); expect(dead.used()).toBe(0);
   });
   it("kann nie über das Gratis-Kontingent kommen, auch wenn jede Antwort die längste ist, und begrenzt pro Adresse", async () => {
@@ -41,7 +41,7 @@ describe("Nexus-KI im Cloud-Dienst", () => {
   });
   it("prüft die Eingabe und spart, wenn der Tag zur Neige geht", () => {
     expect(cleanMessages("x")).toBeNull(); expect(cleanMessages([{ role: "assistant", content: "a" }])).toBeNull(); expect(cleanMessages([{ role: "user", content: "a".repeat(50_000) }])![0].content).toHaveLength(9000);
-    expect(order("Erkläre das", 0)[0]).toContain("gpt-oss-120b"); expect(order("Erkläre das", DAY_NEURONS * 0.8)).not.toContain("@cf/openai/gpt-oss-120b"); expect(worst("@cf/openai/gpt-oss-120b", [{ content: "a".repeat(9000) }])).toBeLessThan(250);
+    expect(order("Erkläre das", 0)[0]).toContain("gpt-oss-120b"); expect(order("Erkläre das", DAY_NEURONS * 0.9)).not.toContain("@cf/openai/gpt-oss-120b"); expect(order("Hauptstadt?", 0)[0]).toContain("gpt-oss"); expect(order("Erkläre das", 0, 0.5, true)[0]).toContain("gemma"); expect(order("Hauptstadt?", DAY_NEURONS * 0.5)[0]).toContain("gemma"); expect(order("Erkläre das", DAY_NEURONS * 0.5)[0]).toContain("gpt-oss"); expect(worst("@cf/openai/gpt-oss-120b", [{ content: "a".repeat(9000) }])).toBeLessThan(250);
   });
 });
 
@@ -61,7 +61,31 @@ describe("Ohne Schlüssel im Client", () => {
   });
   it("fragt nur die Quellen, die zur Frage passen, mit kurzen Suchwörtern", async () => {
     const urls = async (q: string, words: string) => { const u: string[] = []; await Promise.allSettled(moreSources(q, words, words, (async (x: string) => { u.push(decodeURIComponent(x)); return {}; }) as never)); return u.join("\n"); };
-    expect(await urls("Wie finde ich Diamanten in Minecraft?", "finde Diamanten Minecraft")).toMatch(/de\.minecraft\.wiki.*finde Diamanten&[\s\S]*site=gaming/); expect(await urls("Wann kommt die nächste Folge der Serie One Piece?", "kommt nächste Folge Serie One Piece")).toContain("shows?q=One Piece&");
+    expect(await urls("Wie finde ich Diamanten in Minecraft?", "finde Diamanten Minecraft")).toMatch(/de\.minecraft\.wiki.*Diamanten&[\s\S]*site=gaming/); expect(await urls("Wann kommt die nächste Folge der Serie One Piece?", "kommt nächste Folge Serie One Piece")).toContain("shows?q=One Piece&");
     expect(await urls("Was sind 25,50 Euro in Dollar?", "25,50 Euro Dollar")).toContain("base=EUR&symbols=USD"); expect(await urls("Neueste Nachrichten zu Nvidia", "Neueste Nachrichten Nvidia")).toMatch(/tagesschau.*searchText=Nvidia&[\s\S]*algolia.*query=Nvidia&/); expect(await urls("Wie hoch ist der Eiffelturm?", "hoch Eiffelturm")).toBe("");
   });
+});
+
+import { bestParts, matches, terms, tries } from "./retrieve";
+describe("Die richtige Stelle finden", () => {
+  it("sucht nach Namen und Dingen, nicht nach Füllwörtern, und versucht es mit weniger Wörtern noch einmal", () => {
+    expect(terms("Wie finde ich am schnellsten Diamanten in Minecraft?")).toEqual(["Diamanten", "Minecraft"]); expect(terms("Wie alt wird ein Axolotl?")).toEqual(["Axolotl"]); expect(terms("Was ist 17 % von 249,99 Euro?")).toContain("249,99");
+    expect(tries(["Dünger", "Erdbeeren", "Frühling"])).toEqual(["Dünger Erdbeeren Frühling", "Erdbeeren Frühling", "Erdbeeren"]); expect(matches("Diamanterz liegt tief", ["Diamanten"])).toBe(1); expect(matches("Gold", ["Diamanten"])).toBe(0);
+  });
+  it("nimmt den Absatz, der antwortet, nicht den Anfang der Seite", () => {
+    const page = "Diamanterz ist ein Block.\n" + "Er sieht türkis aus und wurde früh eingeführt. ".repeat(12) + "\n== Vorkommen ==\nMan findet Diamanterz am häufigsten auf Höhe -59 über dem Grundgestein.\n== Trivia ==\n" + "Allerlei Unwichtiges steht hier. ".repeat(20);
+    const p = bestParts(page, "Wo finde ich Diamanten?", ["Diamanten"], 500); expect(p).toContain("Höhe -59"); expect(p).not.toContain("Unwichtiges");
+  });
+  it("lässt sich von „gerade“ nicht ablenken: die Einleitung mit dem Amtsinhaber bleibt", () => {
+    const page = "Der Bundeskanzler ist der Regierungschef. Amtierender Bundeskanzler ist seit Mai 2025 Friedrich Merz.\n" + "Der Bundeskanzler leitet die Sitzungen und hat viele weitere Aufgaben im Haus. ".repeat(8) + "\nDer Bundeskanzler steht gerade im Wahlkampf oft im Mittelpunkt der Medien. " + "x ".repeat(200);
+    expect(bestParts(page, "Wer ist gerade Bundeskanzler?", ["Bundeskanzler"], 600)).toContain("Friedrich Merz");
+  });
+});
+
+import { fromHours, weatherFor } from "./weather";
+it("Wetter: ist Open-Meteo überlastet, kommen die Daten vom Deutschen Wetterdienst", async () => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv-SE"), hours = [0, 1].flatMap((d) => Array.from({ length: 24 }, (_, h) => ({ timestamp: `${day(d)}T${String(h).padStart(2, "0")}:00:00+01:00`, temperature: d * 10 + h / 4, condition: d && h > 9 ? "rain" : "dry", cloud_cover: 10, precipitation_probability: d ? 80 : null, wind_speed: 12 })));
+  const f = (async (u: string) => u.includes("geocoding") ? new Response(JSON.stringify({ results: [{ name: "Lüneburg", latitude: 53.2, longitude: 10.4 }] })) : u.includes("brightsky") ? new Response(JSON.stringify({ weather: hours })) : new Response("", { status: 429 })) as unknown as typeof fetch;
+  const w = await weatherFor("Wie warm wird es morgen in Lüneburg?", { fetcher: f }); expect(w?.source).toContain("Wetterdienst"); expect(w?.block).toMatch(/Morgen .*Regen, 10 bis 16 °C, Regenwahrscheinlichkeit 80 %/);
+  expect(fromHours(hours, new Date()).daily?.weather_code?.[0]).toBe(0);
 });

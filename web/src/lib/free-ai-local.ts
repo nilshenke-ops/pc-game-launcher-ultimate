@@ -509,6 +509,7 @@ export async function askLocalChain(question: string, history: Turn[], o: Opts =
   if (key && a.text) { if (answerCache.size > 60) answerCache.delete(answerCache.keys().next().value as string); answerCache.set(key, { at: Date.now(), a }); }
   return a;
 }
+const NEEDS_NOW = /\b(wann|aktuell\w*|gerade|derzeit|heute|neu\w*|letzte\w*|erschein\w*|release|gewonnen|preis\w*|kostet|20(2[5-9]|3\d))\b/i;
 /** Waits for the first answer and then a moment longer: the answer of the strongest model that arrived counts. Rejects when all failed. */
 export async function strongest(asked: Promise<LocalAnswer>[], grace: number): Promise<LocalAnswer> {
   const got: LocalAnswer[] = [];
@@ -531,7 +532,7 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
     const wx = sp ? null : await weatherFor(question, { fetcher: o.fetcher, signal: o.signal, home: homePlace() }).catch(gone);
     if (sp) { asked = `${sp.block}\n\nFrage: ${question}`; via = "Sportdaten: OpenLigaDB"; }
     else if (wx) {
-      asked = `${wx.block}\n\nFrage: ${question}`; via = "Wetterdaten: Open-Meteo";
+      asked = `${wx.block}\n\nFrage: ${question}`; via = `Wetterdaten: ${wx.source ?? "Open-Meteo"}`;
       if (wx.fromQuestion && !homePlace()) { setHomePlace(wx.place); via += ` · Gedächtnis: ${wx.place} gemerkt als dein Ort („Ich wohne in …“ ändert das)`; }
     }
     // Web search (Tavily/Serper) also for football and weather: the free data source gives the exact numbers, the search adds the latest news around them – and answers when the data source has nothing.
@@ -551,6 +552,8 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
     if (o.signal?.aborted) throw new FreeAiError("Abgebrochen.");
     if (g || w) { passages = g?.block ?? ""; asked = `${[w?.block, g?.block].filter(Boolean).join("\n\n")}\n\nFrage: ${question}`; via = [w && `Websuche: ${w.domains}`, g && `Quellen: ${g.domains}`].filter(Boolean).join(" + "); }
   }
+  // Nothing current was found although the question needs it: say so to the AI, or it sells old plans as news.
+  if (!via && NEEDS_NOW.test(question)) asked = `[Hinweis: Heute ist der ${new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}. Es wurden keine aktuellen Daten gefunden, und dein Wissen ist älter. Nenne, was du sicher weißt, mit dem Zusatz „nach meinem Stand“, und keinen Termin als kommend, der vor heute liegt: War etwas für ein früheres Datum geplant, sag, dass du nicht weißt, ob es so kam.]\n\nFrage: ${question}`;
   { const league = !via ? uncoveredLeague(question) : null; if (league && readySearch().length === 0) return { text: uncoveredAnswer(league), model: "", provider: "local", label: "JARVIS – ohne Datenquelle" }; }
   const tag = (a: LocalAnswer): LocalAnswer => via ? { ...a, label: `${a.label} · ${via}` } : a;
   // All own-key services at the same time. The first answer does not win blindly: a stronger model gets a moment longer, nobody waits for a slow or busy one.
