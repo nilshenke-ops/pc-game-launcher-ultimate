@@ -288,7 +288,7 @@ export function JarvisIsland({ floating = false }: { floating?: boolean } = {}) 
     const ev = advanceTimer(now);
     if (!ev) return;
     if (ev.kind === "phase") islandAnswer(ev.pomo.phase === "focus" ? t("Pause vorbei – weiter mit Fokus ({n} geschafft)", { n: ev.pomo.done }) : t(ev.pomo.phase === "long" ? "Vier Fokus-Runden geschafft – lange Pause!" : "Fokus geschafft – kurze Pause!"), true, [], "timer");
-    else islandAnswer(t("Fokuszeit vorbei – kurze Pause?"), true, [], "timer");
+    else islandAnswer(ev.what ? t("⏰ Erinnerung: {w}", { w: ev.what }) : t("Fokuszeit vorbei – kurze Pause?"), true, [], "timer");
     if (prefs.sound) chime(true);
   }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (s.ask && now - s.ask.at >= ASK_TTL) islandClearAsk(); }, [now, s.ask]);

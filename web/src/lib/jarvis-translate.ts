@@ -13,7 +13,13 @@ export function translateIntent(raw: string): TranslateIntent | null {
   const lang = "(" + Object.keys(LANGS).join("|") + ")";
   let m = new RegExp(`^(?:kannst du\\s+)?(?:bitte\\s+)?(?:übersetz\\w*|translate)\\s+(?:mir\\s+)?(?:bitte\\s+)?["„'«]?(.+?)["“'»]?\\s+(?:ins|in\\s+(?:das|die)|in|auf|nach|zu)\\s+(?:das\\s+)?${lang}e?\\b`, "i").exec(q);
   if (!m) m = new RegExp(`^wie\\s+(?:sagt|heißt|schreibt)\\s+man\\s+["„'«]?(.+?)["“'»]?\\s+(?:auf|in|im|ins)\\s+${lang}e?\\b`, "i").exec(q);
-  if (!m) return null;
+  if (!m) {
+    // No language named: German becomes English, English becomes German. "… auf Klingonisch" is a language that is not on offer.
+    const p = /^(?:kannst du\s+)?(?:bitte\s+)?(?:übersetz\w*|translate)(?:\s+mir)?(?:\s+bitte)?\s*:?\s+["„'«]?(.+?)["“'»]?$/i.exec(q);
+    if (!p || p[1].length > MAX_TRANSLATE || /\s(?:ins|auf|in)\s+\S+isch(?:e)?$/i.test(p[1]) || /^(?:das|die|diese\w*|den)\s*(?:text|seite|satz)?$/i.test(p[1])) return null;
+    const english = (p[1].match(/\b(?:the|is|are|you|with|and|my|what|how|to|of|need|this|it)\b/gi) ?? []).length > (p[1].match(/\b(?:der|die|das|ist|und|ich|du|mit|ein|eine|nicht|wie|was|zu|wir|es)\b/gi) ?? []).length;
+    return { text: p[1].trim(), from: english ? "en" : "de", to: english ? "de" : "en" };
+  }
   const to = LANGS[m[2].toLowerCase()];
   const text = m[1].trim();
   if (!to || !text || text.length > MAX_TRANSLATE) return null;

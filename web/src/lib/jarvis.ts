@@ -22,14 +22,6 @@ export function splitSteps(text: string): string[] {
   return parts.length ? parts.slice(0, MAX_STEPS) : [text.trim()];
 }
 
-// ------------------------------------------------------------------------------------------ only gaming
-
-const GAMING = /\b(spiel|game|zock|gaming|steam|epic|xbox|launcher|discord|obs|stream|sound|profil|bingo|challenge|quest|level|xp|fps|ruckel|lag|ping|grafik|gpu|cpu|ram|pc|controller|maus|tastatur|headset|mikro|deck|overlay|backlog|wunschliste|deal|key|mod|server|minecraft|clip|aufnahme|screenshot|turnier|team|koop|mehrspieler|multiplayer|soundboard|dashboard|startseite|widget|kategorie|favorit|bibliothek|nexus|jarvis|app|seite|design|leiste|wiki|journal)/;
-const OFF = /\b(e ?mail|mail schreiben|brief|bewerbung|hausaufgabe|referat|aufsatz|steuer|excel|word dokument|powerpoint|kochen|rezept|wetter|aktie|boerse|krypto|bitcoin|politik|arzt|krankheit|medikament|diaet|abnehmen|reise buchen|flug|hotel|uebersetze|gedicht|liebesbrief|einkaufsliste|bank|ueberweis|versicherung)/;
-
-/** Clearly outside gaming (same rule as on the PC, so the answer is the same with and without the PC). */
-export const offTopic = (text: string) => { const f = fold(text).replace(/[^a-z0-9]+/g, " "); return OFF.test(f) && !GAMING.test(f); };
-
 /** A change to the app's code (new page, new function) – never done at runtime. */
 export const codeRequest = (text: string) => /\b(programmier|entwickle|quellcode|code aender|neue (funktion|seite|komponente|feature)|baue? (eine |ein )?neue[sn]? (funktion|seite|feature))/.test(fold(text));
 

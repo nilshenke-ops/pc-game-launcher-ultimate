@@ -611,7 +611,7 @@ Overlay im Stil der Xbox Game Bar mit frei verschiebbaren Widgets. Aufnahme und 
 
 ## PC verbinden
 Seite: /connect
-Stichworte: verbinden koppeln adresse qr code pc nicht erreichbar abmelden automatisch wieder verbinden neu koppeln ip geändert feste ip
+Stichworte: verbinden koppeln handy tablet adresse qr code pc nicht erreichbar abmelden automatisch wieder verbinden neu koppeln ip geändert feste ip
 Verbindung zu deinem PC herstellen oder wechseln. Bei mehreren PCs: hier umschalten. „Abmelden“ löscht die Kopplung auf diesem Gerät. Einmal koppeln reicht: Das Handy bleibt gekoppelt (auch nach Neustart von Handy oder PC) und verbindet sich von selbst, sobald der PC an ist – bei geöffneter App innerhalb weniger Sekunden. Gespeichert ist die Kopplung für die Adresse, unter der die App geöffnet wurde (z. B. http://192.168.178.20:8787) – am besten als Lesezeichen oder „Zum Home-Bildschirm“. Gibt der Router dem PC eine neue IP, meldet der PC das; dann den QR-Code einmal neu scannen und im Router eine feste IP für den PC einstellen.
 
 ## Geräte
@@ -766,6 +766,11 @@ Steuerung → Automatisierungen → „Vorlagen“ oder „Neue Regel“. Auslö
 
 ## JARVIS: Challenges und Gaming-Gedächtnis
 Challenges im Chat: „Erstelle fünf mittelschwere Minecraft-Challenges“, „sehr schwere Elden-Ring-Challenge ohne Spoiler“, „nur 20 Minuten“, „mit Freunden“, „schwieriger“, „leichter“, „noch eine“, „Challenge geschafft“, „Bewerte … mit 4 Sternen“. Aufgaben aus dem geprüften Katalog des Gaming-Bingos; gespeichert unter Was spiele ich? → Challenges. Gedächtnis: „Merke dir, dass ich als Nächstes … (Spiel im Satz)“, „Wo war ich zuletzt in X?“, „Was sollte ich heute in X machen?“, „Zeig mir alle offenen Projekte“, „Was weißt du über mich als Gamer?“. Spielstände werden nicht ausgelesen.
+
+## Design und Farben ändern
+Seite: /settings
+Stichworte: design ändern farbe farben aussehen hell dunkel hintergrund schrift thema theme umstellen
+Einstellungen → Personalisierung: ein fertiges Design wählen (z. B. Lavendel, Nacht-Blau, Controller Dunkel, Chrom), hell oder dunkel, Farben, Hintergrund und Schrift. Oder sag es mir einfach: „Mach das Design dunkel“, „Cyberpunk-Stil“ – du siehst zuerst eine Vorschau und tippst dann auf „Übernehmen“ oder „Verwerfen“.
 
 ## KI-Design-Editor
 JARVIS: „Mach mein Dashboard etwas heller“, „Cyberpunk-Stil“, „Minecraft-Theme mit grünen Akzenten“, „dunkles Design mit lila Neon-Akzenten“, „Schaltflächen größer für mein iPad“, „minimalistischer“, „runder“, „mehr Abstand“, „keine Schatten“. Erst Vorschau, dann „Übernehmen“ oder „Verwerfen“; „Letzte Designänderung rückgängig“, „Ursprüngliches Design wiederherstellen“. Auch unter Einstellungen → Design. Themes: Neon, Minimal Dark, Cyberpunk, Minecraft, Purple Gaming, Blue Gaming, Schwarz-Weiß, Light Mode u. a.

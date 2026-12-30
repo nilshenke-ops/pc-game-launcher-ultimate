@@ -165,7 +165,7 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       // JARVIS: understands the request, runs named gaming actions and website changes directly, reports the real result.
       const { jarvisAsk } = await import("../lib/jarvis-chat");
       const previousBingo = [...env.turns].reverse().find((x) => x.bingoId)?.bingoId ?? null;
-      const r = await jarvisAsk(question, { online: env.online, conversationId: env.conversationId, previousBingo, bingoProvider: env.bingoProvider, bingoWeb: extra.bingoWeb, lookup: extra.lookup, ai: extra.ai, sources: extra.sources, engine: env.engine, requestId: env.requestId, contextGame: ctx.game, direct: env.direct });
+      const r = await jarvisAsk(question, { online: env.online, conversationId: env.conversationId, previousBingo, bingoProvider: env.bingoProvider, bingoWeb: extra.bingoWeb, lookup: extra.lookup, ai: extra.ai, sources: extra.sources, engine: env.engine, requestId: env.requestId, contextGame: ctx.game, history: ctx.history, direct: env.direct });
       if (!add(r.reply, { bingoId: r.bingoId, undo: r.undo }, r.conversationId)) return;
       hooks.speak(r.reply.text);
       if (r.navigate) hooks.navigate(r.navigate);

@@ -21,7 +21,7 @@ export const wikisFor = (game: string | null): Source[] => gameSources(game)?.wi
 
 // ------------------------------------------------------------------ understanding the question
 
-export type LookupIntent = { kind: "explicit" | "question"; topic: string; game: string | null; raw: string };
+export type LookupIntent = { /** To be written or recommended: only an AI can do that. */ create?: true; kind: "explicit" | "question"; topic: string; game: string | null; raw: string };
 
 const STOP = new Set(["der", "die", "das", "ein", "eine", "einen", "einem", "einer", "den", "dem", "des", "im", "in", "bei", "von", "vom", "zu", "zum", "zur", "und", "oder", "ist", "sind", "war", "mir", "mal", "bitte", "eigentlich", "genau", "man", "ich", "the", "a", "an", "of", "is", "in", "what", "which"]);
 
@@ -49,6 +49,11 @@ export function contextOf(raw: string): string | null {
   return gameSources(name)?.name ?? name;
 }
 
+/** Something to be written, planned or recommended ("Schreib mir eine Einladung", "Empfiehl mir …"): the AI does that; no wiki has it. */
+export const asksToCreate = (raw: string) => /^(?:jarvis[,:]?\s*)?(?:(?:kannst|könntest) du\s+)?(?:bitte\s+)?(?:mir\s+)?(?:schreib|formulier|verfass|dicht|entwirf|reim|empfiehl|empfehl|schlag\w*\s+(?:mir|uns)|gib\s+(?:mir|uns)\s+(?:\S+\s+)?(?:tipps?|ideen|vorschl[äa]g)|was\s+(?:soll|sollte|könnte|kann)\s+ich\s+(?:\S+\s+){0,3}(?:spielen|zocken|kochen|schenken)|hast\s+du\s+(?:\S+\s+)?(?:tipps?|ideen|rezept)|(?:mach|erstell|plan)\w*\s+(?:mir|uns)\s+(?:einen?|ein)\s+(?!bingo|profil|backup|deck|dashboard|startseite|sammlung|liste|kategorie|notiz|termin|screenshot))/i.test(raw.trim());
+/** "Wie baue ich in Minecraft eine Eisenfarm?" – about playing, not about this app. */
+export const asksHowInGame = (raw: string) => { const g = /^(?:wie|wo|womit|warum|wann|was)\b/i.test(raw.trim()) ? gameInText(raw) ?? gameMentioned(raw) : null; return !!g && new RegExp(`\\b(?:in|bei)\\s+${g.split(/[\s:]/)[0].replace(/[^\wäöüß]/gi, ".")}`, "i").test(raw) && !/\b(?:screenshot|clip|aufnahme|aufnehm|backup|sicher|profil|sound|discord|overlay|spielzeit|stehen geblieben|mod|server)/i.test(raw); };
+
 export function lookupIntent(raw: string): LookupIntent | null {
   const q = raw.trim();
   const explicit = /^(?:jarvis[,:]?\s*)?(?:such|schau|guck|sieh)\w*\s+(?:mal\s+)?(?:im internet|online|im web|in der wikipedia|bei wikipedia|im wiki)\b|^(?:jarvis[,:]?\s*)?(?:wikipedia|wiki|nachschlagen)\s*[:\-]/i.test(q);
@@ -64,13 +69,15 @@ export function lookupIntent(raw: string): LookupIntent | null {
 
 /**
  * Anything JARVIS could not answer otherwise ("Ship or Burn", "Hornet Hollow Knight"): looked up as well instead of
- * "Das weiß ich nicht". Not for orders (start, open, close …) and not for long texts.
+ * "Das weiß ich nicht". Not for orders (start, open, close …).
  */
 export function fallbackIntent(raw: string, contextGame: string | null = null): LookupIntent | null {
   const q = raw.trim().replace(/^jarvis[,:]?\s*/i, "").replace(/[?!.]+$/, "").trim();
-  if (q.length < 2 || q.length > 80 || q.split(/\s+/).length > 10) return null;
-  if (/^(?:starte?|öffne|schlie(?:ß|ss)e?|beende|mach|stell|setz|spiel|zeig|leg|lösch|erstell|füg|merk|vergiss|wechsel|aktivier|deaktivier|schalt|spiele?|hallo|hi|hey|danke|ok|ja|nein)\b/i.test(q)) return null;
+  if (q.length < 2 || q.length > 600 || /\S{60,}/.test(q)) return null;
+  if (asksToCreate(q)) return { kind: "question", topic: q, game: null, raw: raw.trim(), create: true };
+  if (/^(?:starte?|öffne|schlie(?:ß|ss)e?|beende|mach|stell|setz|spiel|zeig|leg|lösch|erstell\w*|füg|merk|vergiss|wechsel|aktivier|deaktivier|schalt|spiele?|hallo|hi|hey|danke|ok|ja|nein)\b/i.test(q)) return null;
   if (isFeedback(q)) return null;
+  if (q.length > 80 || q.split(/\s+/).length > 10) return { kind: "question", topic: q, game: null, raw: raw.trim(), create: true };   // a long question is no search term: the AI reads it as a whole
   let game = gameInText(q) ?? gameMentioned(q) ?? contextOf(q) ?? contextGame;
   let topic = topicOf(q, game);
   if (topic.length < 2 && game) { topic = game; game = null; }

@@ -95,7 +95,7 @@ public sealed class KnowledgeBase
         return w;
     }
 
-    static readonly HashSet<string> Weak = new(StringComparer.Ordinal) { "einstell", "einricht", "einschalt", "mach", "funktionier", "geht", "brauch", "find" };
+    static readonly HashSet<string> Weak = new(StringComparer.Ordinal) { "einstell", "einricht", "einschalt", "mach", "funktionier", "geht", "brauch", "find", "leg", "seh", "aender" };
 
     public IReadOnlyList<(KnowledgeSection section, double score)> Search(string query, int max = 3)
     {
@@ -125,6 +125,37 @@ public sealed class KnowledgeBase
             if (score > 0) scored.Add((s, score));
         }
         return scored.OrderByDescending(x => x.Item2).Take(max).ToList();
+    }
+
+    /// <summary>Below this a section is not about the question.</summary>
+    public const double Relevant = 0.42;
+
+    Dictionary<string, int>? _counts;
+
+    /// <summary>
+    /// 0…1: how much of what the question is about does this section deal with? Words found everywhere ("spiel") count little, rare or unknown
+    /// ones ("Skyrim") a lot; title and keywords count fully, a mention in the text a little. Same rule as relevance() in web/src/lib/knowledge.ts.
+    /// </summary>
+    public double Relevance(KnowledgeSection s, string query)
+    {
+        if (_counts == null)
+        {
+            var c = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var x in Sections) foreach (var w in Tokens($"{x.Title} {x.Keywords} {x.Body}").Distinct()) c[w] = c.GetValueOrDefault(w) + 1;
+            _counts = c;
+        }
+        var title = Tokens($"{s.Title} {s.Keywords}").ToHashSet();
+        var body = Tokens(s.Body).ToHashSet();
+        double sum = 0, hit = 0;
+        foreach (var w in Tokens(query).Distinct())
+        {
+            var weight = (Weak.Contains(w) ? 0.3 : 1) * Math.Log((Sections.Count + 1) / (_counts.GetValueOrDefault(w) + 0.5));
+            sum += weight;
+            if (title.Contains(w)) hit += weight;
+            else if (title.Any(k => k.Length >= 4 && w.Length >= 4 && (k.StartsWith(w, StringComparison.Ordinal) || w.StartsWith(k, StringComparison.Ordinal)))) hit += weight * 0.7;
+            else if (body.Contains(w)) hit += weight * 0.25;
+        }
+        return sum > 0 ? hit / sum : 0;
     }
 
     /// <summary>Page title by path, e.g. "/deals" → "Deal Radar".</summary>

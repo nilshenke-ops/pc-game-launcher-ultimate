@@ -34,6 +34,7 @@
   .page-head { margin-bottom: 18px; }
   .page-head .eyebrow { margin-bottom: 4px; }
   /* One action: it stands next to the heading, and the sentence below gets the full width instead of a narrow column. */
+  .page-head:not(:has(> .actions > .btn:only-child)) > .text { flex-basis: 100%; }
   .page-head:has(> .actions > .btn:only-child) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; }
   .page-head:has(> .actions > .btn:only-child) > .text { display: contents; }
   .page-head:has(> .actions > .btn:only-child) > .actions { grid-area: 1 / 2 / span 2 / 3; }
@@ -57,3 +58,21 @@
   /* Stacked: the 320 px of these parts are meant as a width, here they became an empty height. */
   .hs-bottom > .hs-row { flex: none; }
 }
+
+/* 5 – Folded sections (JARVIS → KI & Einstellungen): one line each, the content after a tap. */
+.fold { border: 1px solid var(--border); border-radius: 16px; background: rgba(var(--surface-rgb), .35); min-width: 0; }
+.aim .fold > summary, .fold > summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 60px; cursor: pointer; list-style: none; border-radius: 16px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:hover { background: rgba(var(--primary-rgb), .1); }
+.fold > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fold-icon { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: rgba(var(--primary-rgb), .16); color: color-mix(in srgb, var(--primary) 60%, var(--text)); }
+.fold-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.fold-arrow { flex: 0 0 auto; opacity: .7; transition: transform .18s ease; }
+.fold[open] > summary > .fold-arrow { transform: rotate(180deg); }
+.fold-body { display: grid; gap: 12px; padding: 4px 14px 16px; min-width: 0; }
+.fold .fold { background: rgba(var(--surface-rgb), .45); }
+.aim .fold .fold > summary, .fold .fold > summary { min-height: 48px; padding: 8px 12px; }
+.folds { display: grid; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .fold-arrow { transition: none; } }
+.as-page:not(.as-chat-tab) > :is(.banner, .fold, .card) { margin-top: 12px; }
+@media (max-width: 899px) { .as-chat-tab .page-head.page-head.page-head > .text { flex-basis: auto; } }

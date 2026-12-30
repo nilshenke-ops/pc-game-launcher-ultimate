@@ -81,7 +81,9 @@ test("Echte Stimmen (ElevenLabs): Schlüssel einmal, Stimmen laden, Satz aufnehm
   await p.goto(`${COMPANION}/#admin=${state().adminToken}`);
   // The key is typed once in the AI manager (sealed on this device, and it travels with the account).
   await p.goto(`${COMPANION}/#/assistant?tab=ai`);
+  await p.locator("summary", { hasText: "Eigene Schlüssel" }).click();
   const eleven = p.getByRole("group", { name: "ElevenLabs auf diesem Gerät" });
+  await eleven.locator("summary").click();
   await eleven.getByLabel("ElevenLabs-Schlüssel").fill("sk_" + "a".repeat(32));
   await eleven.getByRole("button", { name: /Speichern & testen/ }).click();
   await expect(eleven).toContainText(/Verbindung steht/, { timeout: 15000 });

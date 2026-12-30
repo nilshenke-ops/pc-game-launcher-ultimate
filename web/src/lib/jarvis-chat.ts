@@ -9,7 +9,7 @@ import { commitPreview, discardPreview, getPrefs, getPreview, previewTheme, rest
 import type { Prefs } from "./prefs-core";
 import { navItems } from "./nav";
 import type { AssistantAction, AssistantReply } from "./assistant";
-import { codeRequest, offTopic, siteIntent, splitSteps } from "./jarvis";
+import { codeRequest, siteIntent, splitSteps } from "./jarvis";
 import { runAuto, runSite, type StepResult } from "./jarvis-run";
 import { ensureJarvis } from "./jarvis-session";
 import { forget, lastLog, logDone, logPageId, memoryIntent, memoryPageId, noteOpenQuestion, recall, remember, type MemoryIntent } from "./jarvis-memory";
@@ -18,11 +18,10 @@ import type { LibraryItem } from "./types";
 export interface JarvisStep { text: string; ok: boolean | null }
 export interface JarvisTurn { reply: AssistantReply; steps: JarvisStep[]; undo?: Prefs; navigate?: string; conversationId?: string | null; bingoId?: string }
 
-const OFF_TOPIC = () => t("Ich bin JARVIS Gaming – ich kümmere mich nur um deine Spiele, deinen Gaming-PC und diese Gaming-Zentrale. Dabei helfe ich gern: Spiele starten, Profile einstellen, Sounds abspielen, Startseite und Bibliothek ordnen, Ruckler untersuchen, Bingos und Challenges erstellen.");
 const CODE = () => t("Neue Funktionen oder Seiten sind Änderungen am Programmcode – die mache ich nicht nebenbei im Chat, und meinen eigenen Code ändere ich nie. Dafür gibt es den Entwicklungsweg mit Versionskontrolle, Tests und einem Update über die Update-Zentrale. Innerhalb der App (Startseiten, Widgets, Leiste, Kategorien, Profile, Design) ändere ich dagegen direkt, was du sagst.");
 const opens = (s: string) => /\b(oeffne|öffne|offne|zeig|zeige|geh|gehe|wechsel)\b/i.test(s);
 
-export interface JarvisCtx { online: boolean; conversationId: string | null; previousBingo: string | null; bingoProvider: string | null; /** Answer to "im Internet nachsehen?" for a bingo. */ bingoWeb?: boolean; /** Answer to "Darf ich nachsehen?" for a question (true = yes this time). */ lookup?: boolean; /** Tapped "In Quellen nachsehen" after an AI answer. */ sources?: boolean; /** Tapped "Gemini fragen (ohne Quelle)". */ ai?: boolean; /** AI chosen in the chat ("auto" = mode at the PC). */ engine?: string; /** For "Abbrechen". */ requestId?: string; /** The game talked about last in this chat (follow-up questions). */ contextGame?: string | null; /** Typed or spoken by the person right now (the island): what is named runs at once, without asking again. */ direct?: boolean }
+export interface JarvisCtx { online: boolean; conversationId: string | null; previousBingo: string | null; bingoProvider: string | null; /** Answer to "im Internet nachsehen?" for a bingo. */ bingoWeb?: boolean; /** Answer to "Darf ich nachsehen?" for a question (true = yes this time). */ lookup?: boolean; /** Tapped "In Quellen nachsehen" after an AI answer. */ sources?: boolean; /** Tapped "Gemini fragen (ohne Quelle)". */ ai?: boolean; /** AI chosen in the chat ("auto" = mode at the PC). */ engine?: string; /** For "Abbrechen". */ requestId?: string; /** The game talked about last in this chat (follow-up questions). */ contextGame?: string | null; /** The last turns of this chat, for follow-up questions to the AI. */ history?: { role: "user" | "bot"; text: string }[]; /** Typed or spoken by the person right now (the island): what is named runs at once, without asking again. */ direct?: boolean }
 
 let vaultSeen: { at: number; on: boolean } | null = null;
 /** True while the PC's JARVIS MEMORY is connected (asked at most every 20 s; any failure counts as "off", so the chat keeps working). */
@@ -35,7 +34,6 @@ async function vaultActive(): Promise<boolean> {
 
 export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<JarvisTurn> {
   const reply = (text: string, actions: AssistantAction[] = [], sources: string[] = ["JARVIS"]): AssistantReply => ({ text, actions, sources, suggestions: [], mode: ctx.online ? "local" : "device" });
-  if (offTopic(question)) return { reply: reply(OFF_TOPIC()), steps: [] };
   if (codeRequest(question)) return { reply: reply(CODE()), steps: [] };
   // "Sei lockerer" / "Sprich wieder sachlich": JARVIS' tone, right away.
   const tone = /^(?:jarvis,?\s*)?(?:sei|sprich|rede|antworte)\b.{0,25}\b(locker(?:er)?|lustig(?:er)?|frech(?:er)?|mit sprüchen)\b/i.test(question) ? "locker"
@@ -305,7 +303,7 @@ async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx
   if (ctx.ai) { const a = await w.aiAnswer(i, { call: (m, p) => client.call(m, p) }); return { text: a.text, ok: a.ok, source: a.source, actions: [] }; }
   const known = w.fromMemory(i);
   const links = (l: { label: string; url: string }[]): AssistantAction[] => l.map((x) => ({ kind: "openUrl", label: x.label, params: { url: x.url } }));
-  if (known) { const a = w.learnedReply(known); return { text: a.text, ok: a.ok, source: a.source, actions: links(a.links) }; }
+  if (known && !i.create) { const a = w.learnedReply(known); return { text: a.text, ok: a.ok, source: a.source, actions: links(a.links) }; }
   // Without the PC and with the free AI on: it answers exactly the question that was asked – no extra question, no pasted wiki text.
   {
     const online0 = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
@@ -313,9 +311,17 @@ async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx
     if (!online0 && ctx.lookup !== false && !ctx.sources && freeAiConsent() === "yes") {
       const { freeAiAnswer } = await import("./free-ai-chat");
       const fb: AssistantReply = { text: "", actions: [], sources: [], suggestions: [], mode: "device" };
-      const f = await freeAiAnswer(i.raw, [], fb);
+      const f = await freeAiAnswer(i.raw, ctx.history ?? [], fb);
       if (f.mode === "free") return { text: f.text, ok: null, source: f.sources[0], actions: [] };
     }
+  }
+  // To be written or recommended: only an AI can – a wiki article would be the wrong answer.
+  if (i.create) {
+    const on = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
+    if (on) { const a = await w.aiAnswer(i, { call: (m, p) => client.call(m, p) }); if (a.aiAnswered) return { text: a.text, ok: a.ok, source: a.source, actions: [] }; }
+    const { freeAiAnswer } = await import("./free-ai-chat");
+    const f = await freeAiAnswer(i.raw, ctx.history ?? [], { text: t("Dafür brauche ich eine KI, und gerade ist keine erreichbar. Versuch es in einer Minute noch einmal."), actions: [], sources: [], suggestions: [], mode: "device" });
+    return { text: f.text, ok: null, source: f.sources[0], actions: f.actions };
   }
   const perm = w.webPermission();
   if (ctx.lookup === false || (perm === "never" && i.kind !== "explicit")) {
@@ -339,7 +345,7 @@ async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx
     if (!pc && a.ok === null && !a.ask) {
       const { freeAiAnswer } = await import("./free-ai-chat");
       const fb: AssistantReply = { text: a.text, actions: [], sources: [], suggestions: [], mode: "device" };
-      const f = await freeAiAnswer(i.raw, [], fb);
+      const f = await freeAiAnswer(i.raw, ctx.history ?? [], fb);
       if (f.mode === "free" || f.actions.length) return { text: f.text, ok: null, source: f.sources[0], actions: f.actions.length ? f.actions : links(a.links) };
     }
     if (a.ok === null && !a.ask && pc && mode === "auto") {

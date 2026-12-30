@@ -49,20 +49,37 @@ public class JarvisTests
     }
 
     [Fact]
-    public async Task Off_topic_and_code_requests_get_an_honest_answer_without_any_action()
+    public async Task Everyday_requests_are_not_declined_and_code_requests_get_an_honest_answer()
     {
         using var dir = new TempDir();
         var (_, admin) = await Setup(dir);
         await admin.Ok("jarvis.session", new { active = true });
         var mail = await admin.Ok("assistant.ask", new { text = "Schreib eine E-Mail an meinen Chef", jarvis = true });
-        Assert.Contains("nur um deine Spiele", mail.GetProperty("reply").GetProperty("text").GetString());
+        // Not declined any more: without an AI the PC says that it has no answer, and the website asks the AI or looks it up.
+        Assert.DoesNotContain("nur um deine Spiele", mail.GetProperty("reply").GetProperty("text").GetString());
+        Assert.True(mail.GetProperty("reply").GetProperty("unsure").GetBoolean());
         Assert.Empty(Actions(mail));
         var code = await admin.Ok("assistant.ask", new { text = "Programmier mir eine neue Seite für Turniere", jarvis = true });
         Assert.Contains("Programmcode", code.GetProperty("reply").GetProperty("text").GetString());
-        // Gaming words keep it in: "Discord" with a mail word is still about gaming.
-        Assert.False(Jarvis.OffTopic("Öffne Discord und starte Minecraft"));
-        Assert.False(Jarvis.OffTopic("Wie ist das Wetter in Minecraft einstellbar?"));
-        Assert.True(Jarvis.OffTopic("Wie wird das Wetter morgen?"));
+    }
+
+    [Theory]
+    [InlineData("Empfiehl mir ein Spiel wie Skyrim")]
+    [InlineData("Wie hoch ist der Eiffelturm und wer hat ihn gebaut?")]
+    [InlineData("Welche Grafikkarte lohnt sich für 1440p?")]
+    [InlineData("Wer hat die Fußball-WM 2014 gewonnen?")]
+    public void Help_texts_that_do_not_deal_with_the_question_are_not_relevant(string q) =>
+        Assert.DoesNotContain(KnowledgeBase.Embedded.Search(q, 5), h => KnowledgeBase.Embedded.Relevance(h.section, q) >= KnowledgeBase.Relevant);
+
+    [Theory]
+    [InlineData("Wie hören andere in Discord meine Sounds?")]
+    [InlineData("Kann ich unterwegs mit 5G auf den PC zugreifen?")]
+    [InlineData("wo stelle ich einen zielpreis ein")]
+    [InlineData("Wie ändere ich das Design?")]
+    public void Help_texts_for_questions_about_the_app_stay_relevant(string q)
+    {
+        var top = KnowledgeBase.Embedded.Search(q, 1)[0].section;
+        Assert.True(KnowledgeBase.Embedded.Relevance(top, q) >= KnowledgeBase.Relevant, top.Title);
     }
 
     [Fact]

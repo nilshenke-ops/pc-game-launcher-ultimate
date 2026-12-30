@@ -59,12 +59,19 @@ export function applyList(i: ListIntent): string {
 
 // ---------------------------------------------------------------- Timer
 
-export type TimerIntent = { kind: "start"; minutes: number } | { kind: "pomodoro" } | { kind: "stop" } | { kind: "status" };
-const NUMW: Record<string, number> = { einer: 1, eine: 1, einen: 1, ein: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, fünfzehn: 15, zwanzig: 20, dreißig: 30, vierzig: 40, fünfundvierzig: 45, sechzig: 60 };
+export type TimerIntent = { kind: "start"; minutes: number; what?: string } | { kind: "tooLong"; minutes: number; what?: string } | { kind: "pomodoro" } | { kind: "stop" } | { kind: "status" };
+const NUMW: Record<string, number> = { einer: 1, eine: 1, einem: 1, einen: 1, ein: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, fünfzehn: 15, zwanzig: 20, dreißig: 30, vierzig: 40, fünfundvierzig: 45, sechzig: 60 };
 
 export function timerIntent(raw: string): TimerIntent | null {
   const q = raw.toLowerCase().trim().replace(/[?!.]+$/, "");
   if (/\bpomodoro\b/.test(q) && /\b(start|los|beginn|mach|setz|stell)\w*/.test(q)) return { kind: "pomodoro" };
+  // "Erinnere mich in 10 Minuten an die Pizza", "Weck mich in 20 min"
+  const re = new RegExp(`\\b(?:erinner\\w*|weck\\w*|sag\\w*\\s+mir)\\b.*?\\bin\\s+(\\d+(?:[.,]\\d+)?|${Object.keys(NUMW).join("|")})\\s*(stunden?|std|h|minuten?|min)\\b\\s*(.*)$`, "i").exec(raw.trim().replace(/[?!.]+$/, ""));
+  if (re) {
+    const n = (/^\d/.test(re[1]) ? parseFloat(re[1].replace(",", ".")) : NUMW[re[1].toLowerCase()] ?? NaN) * (/^(?:stunden?|std|h)$/i.test(re[2]) ? 60 : 1);
+    const what = re[3].replace(/^(?:bescheid\b\s*)?[,:]?\s*(?:daran\b\s*,?\s*(?:dass\b)?|an\b|dass\b|:)?\s*/i, "").trim();
+    if (isFinite(n) && n > 0) return { kind: n > 180 ? "tooLong" : "start", minutes: Math.max(1, Math.round(n)), ...(what ? { what } : {}) };
+  }
   if (!/\b(timer|stoppuhr|wecker|countdown)\b/.test(q)) return null;
   if (/\b(stopp|stop|abbrech|beend|lösch|aus)\w*/.test(q)) return { kind: "stop" };
   if (/\b(wie lange|wie viel|wieviel|noch|rest)\b/.test(q) && !/\b\d/.test(q)) return { kind: "status" };
@@ -78,7 +85,8 @@ export function timerIntent(raw: string): TimerIntent | null {
 
 export async function applyTimer(i: TimerIntent): Promise<string> {
   const tm = await import("./island-timer");
-  if (i.kind === "start") { tm.startCountdown(i.minutes); return t("Timer läuft: {m} Minuten. Er zeigt sich auch in der kleinen Insel und klingelt am Ende.", { m: i.minutes }); }
+  if (i.kind === "tooLong") return t("So lange läuft mein Timer nicht (höchstens 3 Stunden). Sag mir stattdessen eine Uhrzeit, z. B. „Erinnere mich um {u} Uhr an {w}“.", { u: new Date(Date.now() + i.minutes * 60_000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), w: i.what ?? t("den Raid") });
+  if (i.kind === "start") { tm.startCountdown(i.minutes, undefined, i.what); if (i.what) return t("Mach ich: In {m} Minuten erinnere ich dich – „{w}“. Lass die Seite dafür offen, der Timer steht auch in der kleinen Insel.", { m: i.minutes, w: i.what }); return t("Timer läuft: {m} Minuten. Er zeigt sich auch in der kleinen Insel und klingelt am Ende.", { m: i.minutes }); }
   if (i.kind === "pomodoro") { tm.startPomodoro(); return t("Pomodoro gestartet: 25 Minuten Fokus, dann Pause – es läuft von selbst weiter."); }
   if (i.kind === "stop") { const live = tm.timerLive(tm.timerState()); tm.stopCountdown(); return live ? t("Timer gestoppt.") : t("Es lief gerade kein Timer."); }
   const v = tm.countdownView(tm.timerState(), Date.now());
