@@ -22,12 +22,13 @@ test("Bordmappe: eigene Statistik nach der Runde, Bericht ohne Raumcode und Name
   await ctl("put", code, { x: t.x, y: t.y + 0.05, z: t.z + 1.6 }); await p.waitForTimeout(700);
   // a game can give the stake back exactly; what counts here is a round that ends up or down
   await expect.poll(async () => { await p.evaluate((id) => (window as unknown as Win).__absaufen.world.net.send({ t: "bet", table: id, amount: 100 }), t.id); return (await state(p)).book.some((b: { net: number }) => b.net !== 0); }, { timeout: 40_000, intervals: [1500] }).toBe(true);
+  await page("report"); await p.getByTestId("report-text").fill("Der Aufzug klemmt"); await p.locator("[data-testid=report] summary").click();
+  const facts = await p.getByTestId("report-facts").textContent(); expect(facts).toContain("ABSAUFEN"); expect(facts).not.toContain(code); expect(facts).not.toContain("Mia"); expect(facts).not.toContain("://");
+  const [file] = await Promise.all([p.waitForEvent("download"), p.getByTestId("report-save").click()]); expect(file.suggestedFilename()).toBe("absaufen-bericht.txt");
+  await p.getByTestId("book-close").click(); // on payday the folder closes by itself after a while
   const bell = await p.evaluate(() => { const l = (window as unknown as Win).__absaufen.world.level; return { x: l.bell.x, y: l.bell.y, z: l.bell.z }; }); await ctl("put", code, { x: bell.x, y: bell.y + 0.05, z: bell.z + 1 }); await p.waitForTimeout(700);
   await p.evaluate(() => (window as unknown as Win).__absaufen.world.net.send({ t: "interact", target: "bell" })); await phase(p, "payday", 40_000);
   await page("stats"); await expect(p.getByTestId("career-slots")).toBeVisible();
   const career = await p.evaluate(() => JSON.parse(localStorage.getItem("pgl.absaufen.profile")!).career); expect(career.rounds).toBe(1); expect(career.games.slots[0]).toBeGreaterThan(0);
-  await page("report"); await p.getByTestId("report-text").fill("Der Aufzug klemmt"); await p.locator("[data-testid=report] summary").click();
-  const facts = await p.getByTestId("report-facts").textContent(); expect(facts).toContain("ABSAUFEN"); expect(facts).not.toContain(code); expect(facts).not.toContain("Mia"); expect(facts).not.toContain("://");
-  const [file] = await Promise.all([p.waitForEvent("download"), p.getByTestId("report-save").click()]); expect(file.suggestedFilename()).toBe("absaufen-bericht.txt");
   expect(errors).toEqual([]); await leaveAll([p]);
 });

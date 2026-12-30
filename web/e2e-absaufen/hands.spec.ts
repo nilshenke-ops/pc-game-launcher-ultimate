@@ -136,7 +136,7 @@ test("Controller: Steuerkreuz springt, X drückt", async ({ browser }) => {
   for (const n of [15, 15, 13, 15, 12]) { await push(n); seen.add(await hot()); } expect(seen.size, [...seen].join()).toBeGreaterThan(2);
   for (let i = 0; i < 24 && !/^(d\d|dmin|dh|dq)$/.test(await hot()); i++) await push(i % 2 ? 13 : 15);
   const key = await hot(); await push(2); await expect.poll(async () => (await tableOf(p, t.id)).desk?.by, { message: key }).toBeTruthy();
-  const way: string[] = []; for (let i = 0; i < 24 && !/^(go|a1)$/.test(await hot()); i++) { await push([15, 15, 12, 15, 13][i % 5]); way.push(await hot()); }
+  const way: string[] = []; for (let i = 0; i < 24 && !/^(go|a1)$/.test(await hot()); i++) { await push(/^a[23]$/.test(await hot()) ? 12 : (await hot()) === "plate" ? 14 : 15); way.push(await hot()); }
   expect(await hot(), way.join(" ")).toMatch(/^(go|a1)$/); await push(2); await expect.poll(async () => (await state(p)).stats.wagered).toBeGreaterThan(0); expect(errors).toEqual([]); await leaveAll([p]);
 });
 
