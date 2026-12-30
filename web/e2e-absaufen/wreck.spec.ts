@@ -18,7 +18,8 @@ for (const line of ["good", "bad"] as const) test(`${line === "bad" ? "Schlechte
   await expect.poll(() => b.evaluate(() => { const w = (window as unknown as Win).__absaufen.world, r = [...w.remotes.values()][0] as { x: number }; return Math.abs(r.x - w.stage.wrecks.parts[1].position.x); })).toBeLessThan(1.2);
   await expect(a.getByTestId("wreck")).toBeVisible(); await expect(a.getByTestId("wreck")).toHaveAttribute("data-cp", "0");
   await put("Mia", -10.4, 0.95, 31); await expect(a.getByTestId("wreck")).toHaveAttribute("data-cp", "1");
-  await put("Mia", -13, -1, 28.5); await expect.poll(async () => (await look(a)).x).toBeLessThan(-8); expect((await look(a)).y).toBeGreaterThan(0.5); await expect(a.getByTestId("wreck")).toHaveAttribute("data-cp", "1");
+  await put("Mia", -13, -1, 28.5); await a.waitForTimeout(1500); // the fall and the way back take a moment
+  await expect.poll(async () => { const l = await look(a); return l.y > 0.5 && Math.abs(l.x + 10.4) < 1.9; }).toBe(true); await expect(a.getByTestId("wreck")).toHaveAttribute("data-cp", "1");
   const marks = (await state(a)).marks as number;
   for (const [x, y, z, cp] of [[-27.4, 1.15, 31, 2], [-14.6, 4.35, 36, 3], [-1, 4.35, 37.7, 4]] as const) { await put("Mia", x, y, z); await expect(a.getByTestId("wreck")).toHaveAttribute("data-cp", String(cp)); }
   await put("Mia", 6.2, 4.35, 36.6);
