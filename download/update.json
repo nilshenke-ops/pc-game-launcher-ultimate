@@ -1,24 +1,26 @@
 {
-  "version": "3.295.1",
+  "version": "3.296.0",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.1/PCGameLauncherCompanion.exe",
-  "size": 252457186,
-  "sha256": "02fb31177395409b2f9003dd4b6c788bac32ef4b3e213d916391e67af3376cbe",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.296.0/PCGameLauncherCompanion.exe",
+  "size": 252464354,
+  "sha256": "01fc494e71aa4cdb96023a92cde6eeb37865a036c97167875a1d0036c0ceb130",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.295.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.1/PCGameLauncherCompanion-3.295.1-win-x64.zip",
-    "size": 213890065,
-    "sha256": "9f3c2d179e156cebe5733c39806224161458527c27cbed7a19a6d7964542624a"
+    "fileName": "PCGameLauncherCompanion-3.296.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.296.0/PCGameLauncherCompanion-3.296.0-win-x64.zip",
+    "size": 213891700,
+    "sha256": "5a190720ee703f90e5df1474095e92a3be4eccb32b23e2bb96958f676ae33458"
   },
-  "notes": "",
+  "notes": "ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall. · ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte. · ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt.",
   "changes": {
     "neu": [],
-    "verbessert": [],
-    "behoben": [
-      "Startseite auf Handy und Tablet: Die leere Fläche unter „Zuletzt verwendet“ ist weg."
-    ]
+    "verbessert": [
+      "ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall.",
+      "ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte.",
+      "ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt."
+    ],
+    "behoben": []
   },
-  "signature": "3oO+qx+BF+UCO4+2NLneNgTb9FbqdnwKAOnzcxxONbGBlmX1HapVRt4pBH/qddoB5AL3soHWOH9Kwyiz9oWzng=="
+  "signature": "8AtioNL1M+DYysiK4iqXtXqOeu4NJrt6WErGSonp8HFXyLMl2Y2gMNezgzIfGuf6/xy0DI9BRXSwfm7AF7k91A=="
 }

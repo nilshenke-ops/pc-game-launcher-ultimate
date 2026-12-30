@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.296.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.296.0/PCGameLauncherCompanion.exe",
+    "size": 252464354,
+    "sha256": "01fc494e71aa4cdb96023a92cde6eeb37865a036c97167875a1d0036c0ceb130",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.296.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.296.0/PCGameLauncherCompanion-3.296.0-win-x64.zip",
+      "size": 213891700,
+      "sha256": "5a190720ee703f90e5df1474095e92a3be4eccb32b23e2bb96958f676ae33458"
+    },
+    "notes": "ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall. · ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte. · ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Die Figuren haben Ellenbogen und Knie. Sie heben beim Gehen die Füße, legen sich in Kurven, gehen beim Landen in die Knie und haben eigene Haltungen für Absprung und Fall.",
+        "ABSAUFEN!: Alle Gesten sind überarbeitet, die Anzüge zeigen Stoff und Nähte.",
+        "ABSAUFEN!: Die Leute in der Stadt gehen mit Armen und Beinen. Wer neben dir stehen bleibt, winkt."
+      ],
+      "behoben": []
+    },
+    "signature": "8AtioNL1M+DYysiK4iqXtXqOeu4NJrt6WErGSonp8HFXyLMl2Y2gMNezgzIfGuf6/xy0DI9BRXSwfm7AF7k91A=="
+  },
+  {
     "version": "3.295.1",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1402,33 +1428,5 @@
       ]
     },
     "signature": "ElIOOjDGZukrufg/RwpnA1wrim9LoZuG88yY0XIVangDWmx4kQXIN3udtowaAyqnR0yqggohCw5MnSXMyZAC8w=="
-  },
-  {
-    "version": "3.246.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.246.0/PCGameLauncherCompanion.exe",
-    "size": 145031860,
-    "sha256": "d8a88da486528021f93d52da3cb36fa54586cc4a1a42797020bb762e495896a9",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.246.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.246.0/PCGameLauncherCompanion-3.246.0-win-x64.zip",
-      "size": 139303000,
-      "sha256": "6264a5a77604672ebbb7fffecf3b8a2593f53da25de9df6bd9e94362600b791d"
-    },
-    "notes": "**Nullpegel – neuer Modus „Sturmlauf“:** 3 gegen 3 über sieben ausgeloste Arenen, an jedem Ende steht eine Festung. Wer den Turm hält, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde, und die Front rückt eine Arena vor. Fällt die gegnerische Festung, ist das Match gewonnen. Bei 7 zu 7 entscheidet eine Sonderarena. · **Nullpegel – 15 neue Arenen:** Marktplatz, Kuhstall, Seebrücke, Containerhafen, Schmiede, Rohrwerk, Eislager, Hüttendorf, Kohlebunker, Dünenwacht, Speicherhof, Autodeck, Deichfeste, Brandungswerk und Leuchtturmplatz. · **Nullpegel – Frontanzeige:** Unter der Uhr stehen die Reihe der Arenen und der Stand am Turm; Radar und Spielwelt zeigen ihn ebenfalls. Der Modus läuft gegen Bots und online.",
-    "changes": {
-      "neu": [
-        "**Nullpegel – neuer Modus „Sturmlauf“:** 3 gegen 3 über sieben ausgeloste Arenen, an jedem Ende steht eine Festung. Wer den Turm hält, wenn die Gegner aus sind oder die Zeit abläuft, gewinnt die Runde, und die Front rückt eine Arena vor. Fällt die gegnerische Festung, ist das Match gewonnen. Bei 7 zu 7 entscheidet eine Sonderarena.",
-        "**Nullpegel – 15 neue Arenen:** Marktplatz, Kuhstall, Seebrücke, Containerhafen, Schmiede, Rohrwerk, Eislager, Hüttendorf, Kohlebunker, Dünenwacht, Speicherhof, Autodeck, Deichfeste, Brandungswerk und Leuchtturmplatz.",
-        "**Nullpegel – Frontanzeige:** Unter der Uhr stehen die Reihe der Arenen und der Stand am Turm; Radar und Spielwelt zeigen ihn ebenfalls. Der Modus läuft gegen Bots und online."
-      ],
-      "verbessert": [
-        "Nullpegel: Die Punkte neben der Uhr zeigen die wirkliche Teamgröße."
-      ],
-      "behoben": []
-    },
-    "signature": "k5zGzEE9qwQ4ZAeMhoWhyQh4ebTQE1BndR7HWK8YPJM0J0fvk38U+fdcnm0zGZkg7UHGSm3RWneW97pnaGB8GQ=="
   }
 ]
