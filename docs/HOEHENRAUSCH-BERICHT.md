@@ -31,6 +31,14 @@ Acht Welten, eigene Kletterphysik mit Prüfläufer, Abkürzungen und Nebenwege, 
 - Kaskadenschatten ab „Hoch“, weicher Bodenschatten unter Figuren auf allen Stufen.
 - Vier Stufen: Niedrig, Mittel, Hoch, Sehr hoch.
 
+### Zweite Überarbeitung der Designs
+- **Licht und Farbe:** Frühstücksinsel nicht mehr überstrahlt, Wüste mit blauem Himmel und türkisen Kacheln, Vulkan mit mehr Kontrast, Meer ohne harte Kante am Horizont (`client/skies.ts`, `client/nature.ts`).
+- **Schrottstadt:** neue Autos mit Scheiben, Säulen, Felgen, Scheinwerfern, Rost und sieben Lackfarben; Hochhäuser mit Fenstern, Balkonen und Regenspuren (`tools/hoehenrausch/models.py`, `client/materials.ts`).
+- **Natürliche Unterschiede:** Fast jeder Stein und Gegenstand hat eine leicht eigene Färbung.
+- **Eis, Pinguine, Säulen, Zuckerstangen** überarbeitet; Deko behält ihre Form und steckt seltener ineinander.
+- Vier neue fertige Looks: Safari, Zuckerwatte, Glutläufer, Mondkadett.
+- Kosten auf „Hoch“ an denselben acht Stellen: 589 auf 609 Zeichenaufrufe, 2,16 auf 2,25 Mio. Dreiecke. Die Kollision blieb unverändert, alle Sprungnachweise gelten weiter.
+
 ## 6. Leistung
 Gemessen wurden Zeichenaufrufe und Dreiecke je Bild entlang des Wegs, **keine Bildraten auf echter Grafikkarte**. Vorher ist die veröffentlichte Fassung.
 
@@ -45,7 +53,7 @@ Mittelwerte über 24 Stellen, nur „Hoch nachher“ über 8. Das Spiel ist also
 ## 7. Ausgeführte Tests
 Alle hier genannten Läufe wurden wirklich ausgeführt.
 
-- **Gesamte App:** 2.382 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 57 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
+- **Gesamte App:** 2.384 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 57 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
 - **Jeder der 1.635 Sprünge** der ausgelieferten Welt ist mit der echten Spielphysik geschafft worden, nach Welten getrennt; der Hauptweg ist von Feuer zu Feuer lückenlos; alle 18 Zeitprüfungen schafft der Prüfläufer unter der Vorgabe.
 - **Mechaniken einzeln:** Schaukel, Aufzug, Förderband, Zeitplatte, Sirup, Butter, Böen, Aufwind.
 - **Boutique und Speichern:** Kauf, Doppelkauf, zu wenig Geld, nie unter null, Neuladen, abgeschnittene und gefälschte Stände, voller Speicher, Übernahme alter Stände.

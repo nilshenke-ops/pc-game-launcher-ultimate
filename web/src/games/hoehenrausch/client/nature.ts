@@ -3,13 +3,13 @@ import * as THREE from "three";
 import { U, fogged, type Quality } from "./materials";
 const NOISE = "float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}";
 export function sea(q: Quality): THREE.Mesh {
-  const g = new THREE.CircleGeometry(1500, 96, 0, Math.PI * 2); g.rotateX(-Math.PI / 2); const m = new THREE.MeshStandardMaterial({ color: 0x0b3a4c, roughness: .12, metalness: 0, transparent: false });
+  const g = new THREE.CircleGeometry(1500, 96, 0, Math.PI * 2); g.rotateX(-Math.PI / 2); const m = new THREE.MeshStandardMaterial({ color: 0x0b3a4c, roughness: .12, metalness: 0, transparent: true });
   fogged(m, (s) => {
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uTime;" + NOISE + `float wv(vec2 p){float t=uTime;return n1(p*.22+t*vec2(.25,.12))*1.+n1(p*.55-t*vec2(.2,.33))*.5+n1(p*1.4+t*vec2(.5,-.3))*.24+n1(p*3.3+t*.9)*.11;}`)
       .replace("#include <normal_fragment_maps>", `{vec2 p=vFogW.xz;float d=length(vFogW-uCam),k=1./(1.+d*.02);float e=.12+d*.004;float a=wv(p),b=wv(p+vec2(e,0.)),c=wv(p+vec2(0.,e));vec3 w=normalize(vec3((a-b)/e*.55*k,1.,(a-c)/e*.55*k));normal=normalize((viewMatrix*vec4(w,0.)).xyz);
         float r=length(p-vec2(0.,20.));float sh=smoothstep(34.,17.,r+n1(p*.3)*7.);float foam=smoothstep(.62,.95,n1(p*1.3+uTime*.3)*.5+n1(p*4.+uTime*.2)*.3+.55*sin(r*1.1-uTime*1.1+n1(p*.4)*5.)*sh)*sh+smoothstep(1.32,1.6,a)*.35*k;diffuseColor.rgb=mix(mix(vec3(.008,.055,.085),vec3(.02,.2,.21),sh*.9+a*.08),vec3(.85,.93,.95),clamp(foam,0.,1.));roughnessFactor=mix(.09+.12*(1.-k),.8,clamp(foam,0.,1.));}`)
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>");
-  }, "sea"); const o = new THREE.Mesh(g, m); o.receiveShadow = q !== "low"; return o;
+      .replace("#include <opaque_fragment>", "#include <opaque_fragment>\n{float up=uCam.y-vFogW.y;gl_FragColor.a=(1.-smoothstep(120.,250.,up))*(1.-smoothstep(700.,1430.,length(vFogW.xz-uCam.xz)));}"); /* from high up the sea melts into the haze: no hard edge on the horizon */
+  }, "sea"); const o = new THREE.Mesh(g, m); o.receiveShadow = q !== "low"; o.renderOrder = -5; return o;
 }
 /** soft cloud puffs, lit from the sun side; one draw call */
 export class Clouds {
