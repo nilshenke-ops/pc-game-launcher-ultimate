@@ -1,6 +1,7 @@
 // The texts of the current language and everything that turns numbers into words.
+import { BLACK_BACK, chestChance, chestCount, chestFactor, DONT, FIELD_BACK, FIELD_ODDS, HELMS, kenoChance, KENOS, LANE, laneFactor, PLINKOS, POKER_BACK, POKERS, REEL_PAYS, reelOdds, towerChance, towerPays, WAYS } from "../../shared/ways";
 import {
-  ALLIN, BACCARAT, BLACKJACK, BOILER, CANNON, CHESTS, CRABS, CRAPS, CROSSING, crossingFactor, DEPTH, DICE, EVENTS, HELM, ITEMS, KENO, MARKS, MINES, PLINKO, POKER, ROULETTE, ROULETTE_OUTSIDE, SLOTS, TOWER, towerFactor, UPGRADES,
+  ALLIN, BLACKJACK, BOILER, CRAPS, CROSSING, DEPTH, EVENTS, ITEMS, MARKS, MINES, ROULETTE, ROULETTE_OUTSIDE, TOWER, UPGRADES,
   type GameId, type OfferId, type TaskId,
 } from "../../shared/balance";
 import { GAME_WINS, questById, type FeatId, type OtherFeat } from "../../shared/quests";
@@ -102,49 +103,46 @@ export function taskText(t: Pick<TaskState, "id"> & Partial<TaskState>): string 
   const [deck, , room] = (t.at ?? "").split(":");
   return fmt(T.tasks[t.id as TaskId] ?? "", { goal: `${t.goal ?? 2}`, room: T.rooms[room] ?? "…", deck: T.decks[Number(deck)] ?? "" });
 }
-export const pickName = (g: GameId, pick: number): string =>
-  g === "roulette" ? (pick <= 36 ? `${pick}` : T.outside[ROULETTE_OUTSIDE[pick - 37]] ?? "") : g === "depth" ? percent(pick / 100) : g === "mines" ? fmt(T.table.mines, { n: pick }) : g === "plinko" ? fmt(T.table.balls, { n: pick }) : T.picks[g]?.[pick] ?? "";
+/** The word of a way: "Wild", "2 fish" … */
+export const wayName = (g: GameId, way: number): string => { const w = WAYS[g]?.[way]; return w ? fmt(T.ways.word[w.word], { n: w.n === undefined ? "" : short(w.n) }) : ""; };
+export const pickName = (g: GameId, pick: number): string => {
+  if (g === "roulette") return pick <= 36 ? `${pick}` : T.outside[ROULETTE_OUTSIDE[pick - 37]] ?? ""; if (g === "depth") return percent(pick / 100); if (g === "mines") return fmt(T.table.mines, { n: pick }); if (g === "plinko") return fmt(T.table.balls, { n: pick });
+  const way = Math.floor(pick / 10), at = pick % 10; if (!way) return T.picks[g]?.[pick] ?? "";
+  return g === "dice" ? T.ways.fields.dice[(way - 1) * 3 + at] ?? "" : g === "baccarat" ? T.ways.fields.baccarat[at] ?? "" : g === "crabs" ? `${T.picks.crabs![at]}, ${wayName(g, way)}` : T.picks[g]?.[at] ?? "";
+};
 export const taskReward = () => fmt(T.phases.taskReward, { n: MARKS.task });
 export const happyBonus = () => percent(EVENTS.happyBonus);
 
 /** What each choice pays, for the buttons. */
-export const PICK_PAYS: Partial<Record<GameId, number[]>> = { cannon: [CANNON.coralFactor, CANNON.petrolFactor, CANNON.pearlFactor], crabs: CRABS.factors, dice: [DICE.sideFactor, DICE.sideFactor, DICE.exactFactor], baccarat: [BACCARAT.crew, BACCARAT.kraken, BACCARAT.tie] };
+export const pickPays = (g: GameId, way = 0): number[] | undefined => FIELD_ODDS[g]?.[way]?.map((f) => f.pays);
 
-function choose(n: number, k: number) { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return r; }
-/** Chance that `count` dice show exactly `sum`. */
-function diceChance(count: number, test: (sum: number) => boolean): number {
-  let d = [1];
-  for (let i = 0; i < count; i++) { const n = new Array<number>(d.length + 6).fill(0); d.forEach((p, s) => { for (let f = 1; f <= 6; f++) n[s + f] += p / 6; }); d = n; }
-  return d.reduce((a, p, s) => a + (test(s) ? p : 0), 0);
-}
 const p1 = (v: number) => num(v * 100, v < 0.01 ? 2 : 1);
 
 /** The real chances of a table, computed from the same numbers the server plays with. */
-export function odds(g: GameId): string[] {
-  const o = T.odds, c = (what: string, p: number, f: number) => fmt(o.chance, { what, p: p1(p), f: short(f) }), pays = (what: string, f: number) => fmt(o.pays, { what, f: short(f) }), back = (v: number) => fmt(o.back, { p: p1(v) });
+export function odds(g: GameId, way = 0): string[] {
+  const o = T.odds, L = T.ways.line, c = (what: string, p: number, f: number) => fmt(o.chance, { what, p: p1(p), f: short(f) }), pays = (what: string, f: number) => fmt(o.pays, { what, f: short(f) }), back = (v: number) => fmt(o.back, { p: p1(v) });
+  const fields = () => FIELD_ODDS[g]![way].map((f, i) => c(g === "crabs" ? T.picks.crabs![i] : pickName(g, way * 10 + i), f.chance, f.pays));
   switch (g) {
-    case "boiler": return [...[2, 5, 20].map((f) => fmt(o.boiler2, { f: short(f), p: p1(BOILER.edge / f) })), fmt(o.boilerCap, { f: short(BOILER.cap) }), back(BOILER.edge)];
-    case "cannon": { const n = CANNON.coral + CANNON.petrol + CANNON.pearl; return [CANNON.coral, CANNON.petrol, CANNON.pearl].map((k, i) => c(T.picks.cannon![i], k / n, PICK_PAYS.cannon![i])); }
-    case "slots": return [...SLOTS.table.slice(1).map(([p, f], i) => c(fmt(o.three, { what: T.symbols[i] }), p, f)), fmt(o.nothing, { p: p1(SLOTS.table[0][0]) }), back(SLOTS.table.reduce((a, [p, f]) => a + p * f, 0))];
-    case "crabs": return CRABS.chances.map((p, i) => c(T.picks.crabs![i], p, CRABS.factors[i]));
+    case "boiler": { const at = WAYS.boiler![way].n; return [...(at ? [fmt(L.auto, { f: short(at) })] : []), ...(at ? [at] : [2, 5, 20]).map((f) => fmt(o.boiler2, { f: short(f), p: p1(BOILER.edge / f) })), fmt(o.boilerCap, { f: short(BOILER.cap) }), back(BOILER.edge)]; }
+    case "cannon": case "crabs": case "dice": return fields();
+    case "slots": { const r = reelOdds(way); return [L.joker, fmt(o.crapsWin, { p: p1(r.hit) }), fmt(o.mineCap, { f: short(REEL_PAYS[way].three[9]) }), back(r.back)]; }
     case "allin": return [c(o.win, ALLIN.chance, ALLIN.factor), o.once, o.allinMiss];
-    case "dice": { const m = DICE.middle, s = diceChance(DICE.count, (x) => x < m); return [c(T.picks.dice![0], s, DICE.sideFactor), c(T.picks.dice![1], s, DICE.sideFactor), c(T.picks.dice![2], 1 - 2 * s, DICE.exactFactor)]; }
-    case "chests": return [...CHESTS.factors.map((f, i) => c(fmt(o.chest, { n: i + 1 }), (CHESTS.count - 1 - i) / CHESTS.count, f)), o.chestFish];
-    case "blackjack": return [pays(o.bjWin, BLACKJACK.win), pays(o.bj, BLACKJACK.natural), o.push, o.bjDraw, o.bjDouble, fmt(o.backMind, { p: p1(BLACKJACK.measured) })];
+    case "chests": return [fmt(L.chest, { n: way + 1 }), ...Array.from({ length: chestCount(way) }, (_, i) => c(fmt(o.chest, { n: i + 1 }), chestChance(way, i + 1), chestFactor(way, i + 1)))];
+    case "blackjack": return [...(way === 1 ? [L.bjOpen, pays(o.bjWin, BLACKJACK.win)] : way === 2 ? [L.bjFive, pays(o.bjWin, BLACKJACK.win), pays(o.bj, 2.2), o.push] : [pays(o.bjWin, BLACKJACK.win), pays(o.bj, BLACKJACK.natural), o.push]), o.bjDraw, o.bjDouble, fmt(o.backMind, { p: p1(BLACK_BACK[way]) })];
     case "roulette": return [c(o.half, 18 / ROULETTE.fields, ROULETTE.half), c(o.third, 12 / ROULETTE.fields, ROULETTE.third), c(o.number, 1 / ROULETTE.fields, ROULETTE.number), back((18 / ROULETTE.fields) * ROULETTE.half)];
-    case "helm": return [...[...new Set(HELM.fields)].sort((a, b) => b - a).map((f) => fmt(o.helm, { f: short(f), n: HELM.fields.filter((x) => x === f).length })), back(HELM.fields.reduce((a, b) => a + b, 0) / HELM.fields.length)];
-    case "baccarat": return [c(T.picks.baccarat![0], BACCARAT.chances[0], BACCARAT.crew), c(T.picks.baccarat![1], BACCARAT.chances[1], BACCARAT.kraken), c(T.picks.baccarat![2], BACCARAT.chances[2], BACCARAT.tie), o.tieBack];
-    case "poker": return [...POKER_ROWS(), fmt(o.backMind, { p: p1(POKER.measured) })];
-    case "crossing": return [fmt(o.lane, { p: p1(CROSSING.chance) }), ...[1, 3, 5, CROSSING.lanes].map((n) => c(fmt(o.laneAt, { n }), CROSSING.chance ** n, crossingFactor(n))), back(CROSSING.edge)];
-    case "keno": { const all = choose(KENO.fields, KENO.open), hit = (k: number) => (choose(KENO.choose, k) * choose(KENO.fields - KENO.choose, KENO.open - k)) / all; return [...[2, 3, 4, 5].map((k) => c(fmt(o.kenoHit, { n: k }), hit(k), KENO.pays[k])), back([2, 3, 4, 5].reduce((a, k) => a + hit(k) * KENO.pays[k], 0))]; }
-    case "tower": return [fmt(o.level, { p: p1(1 - 1 / TOWER.doors) }), ...[1, 3, 5, TOWER.levels].map((n) => c(fmt(o.levelAt, { n }), (1 - 1 / TOWER.doors) ** n, towerFactor(n))), back(TOWER.edge)];
-    case "plinko": { const half = PLINKO.pays.slice(0, 7); return [fmt(o.pot, { list: half.map((f) => `×${short(f)}`).join(", ") }), ...[0, 1, 2].map((k) => c(`×${short(PLINKO.pays[k])}`, (2 * choose(PLINKO.rows, k)) / 2 ** PLINKO.rows, PLINKO.pays[k])), back(PLINKO.pays.reduce((a, f, k) => a + (f * choose(PLINKO.rows, k)) / 2 ** PLINKO.rows, 0))]; }
+    case "helm": { const w = HELMS[way]; return [...[...new Set(w)].sort((a, b) => b - a).map((f) => fmt(o.helm, { f: short(f), n: w.filter((x) => x === f).length })), back(w.reduce((a, b) => a + b, 0) / w.length)]; }
+    case "baccarat": return way ? fields() : [...fields(), o.tieBack];
+    case "poker": return [...POKER_ROWS(way), fmt(o.backMind, { p: p1(POKER_BACK[way]) })];
+    case "crossing": return [fmt(o.lane, { p: p1(LANE[way]) }), ...[1, 3, 5, CROSSING.lanes].map((n) => c(fmt(o.laneAt, { n }), LANE[way] ** n, laneFactor(way, n))), back(CROSSING.edge)];
+    case "keno": { const l = KENOS[way].map((f, k) => [k, f] as const).filter(([, f]) => f > 0); return [...l.map(([k, f]) => c(fmt(o.kenoHit, { n: k }), kenoChance(way, k), f)), back(l.reduce((a, [k, f]) => a + kenoChance(way, k) * f, 0))]; }
+    case "tower": return [fmt(L.tower, { n: way + 1 }), ...(way ? [1, 2, 3, 5] : [1, 3, 5, 8]).map((n) => c(fmt(o.levelAt, { n }), towerChance(way) ** n, towerPays(way, n))), back(TOWER.edge)];
+    case "plinko": { const half = PLINKOS[way].slice(0, 7), ch = (k: number) => { let r = 1; for (let i = 0; i < k; i++) r = (r * (12 - i)) / (i + 1); return r / 4096; }; return [fmt(o.pot, { list: half.map((f) => `×${short(f)}`).join(", ") }), ...[0, 1, 2].map((k) => c(`×${short(half[k])}`, 2 * ch(k), half[k])), back(PLINKOS[way].reduce((a, f, k) => a + f * ch(k), 0))]; }
     case "depth": return [fmt(o.depth, { e: short(DEPTH.edge) }), fmt(o.depthRange, { a: `${DEPTH.min}`, b: `${DEPTH.max}` }), back(DEPTH.edge)];
-    case "craps": return [fmt(o.crapsWin, { p: p1(CRAPS.chance) }), pays(o.win, CRAPS.factor), back(CRAPS.chance * CRAPS.factor)];
+    case "craps": return way === 2 ? [L.crapsField, back(FIELD_BACK)] : way === 1 ? [L.crapsDont, fmt(o.crapsWin, { p: p1(DONT) }), pays(o.win, CRAPS.factor), back(DONT * 2 + 1 / 36)] : [fmt(o.crapsWin, { p: p1(CRAPS.chance) }), pays(o.win, CRAPS.factor), back(CRAPS.chance * CRAPS.factor)];
     case "mines": return [o.mineFormula, fmt(o.mineCap, { f: short(MINES.cap) }), back(MINES.edge)];
   }
 }
-const POKER_ROWS = () => POKER.pays.map((f, i) => [f, i]).slice(1).reverse().map(([f, i]) => fmt(T.odds.pays, { what: T.pokerHands[i], f: short(f) }));
+const POKER_ROWS = (way: number) => POKERS[way].map((f, i) => [f, i]).slice(1).reverse().map(([f, i]) => fmt(T.odds.pays, { what: T.pokerHands[i], f: short(f) }));
 
 /** What a feat gives, by name. */
 export const rewardText = (id: FeatId): string => { const r = REWARDS[id]; return r ? T.clothes[r[0]][r[1]] : ""; };

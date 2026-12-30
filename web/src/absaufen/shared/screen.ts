@@ -1,8 +1,7 @@
 // What the big screen over a running table shows. Only what is already public: the stakes, the factors printed on the
 // table, and what the server has booked. Nothing about a result that has not been drawn.
-import {
-  ALLIN, BACCARAT, BLACKJACK, CANNON, CHESTS, CRABS, CRAPS, crossingFactor, DICE, depthFactor, HELM, KENO, minesFactor, PLINKO, POKER, SLOTS, towerFactor,
-} from "./balance";
+import { ALLIN, BLACKJACK, CRAPS, depthFactor, minesFactor } from "./balance";
+import { chestFactor, fieldPays, HELMS, KENOS, laneFactor, PLINKOS, POKERS, REEL_PAYS, towerPays } from "./ways";
 import type { BetInfo, TableState } from "./protocol";
 
 export type Screen =
@@ -17,19 +16,16 @@ const most = (xs: readonly number[]) => Math.max(...xs);
 /** The best factor a stake can still reach. */
 function best(t: TableState, b: BetInfo): number {
   switch (t.game) {
-    case "crabs": return CRABS.factors[b.pick] ?? 0;
-    case "cannon": return b.pick === 2 ? CANNON.pearlFactor : b.pick === 0 ? CANNON.coralFactor : CANNON.petrolFactor;
-    case "dice": return b.pick === 2 ? DICE.exactFactor : DICE.sideFactor;
+    case "crabs": case "cannon": case "dice": case "baccarat": return fieldPays(t.game, b.pick);
     case "roulette": return b.pick <= 36 ? 36 : b.pick <= 42 ? 2 : 3;
-    case "baccarat": return b.pick === 2 ? BACCARAT.tie : b.pick === 0 ? BACCARAT.crew : BACCARAT.kraken;
     case "depth": return depthFactor(b.pick);
-    case "slots": return most(SLOTS.table.map((x) => x[1]));
-    case "plinko": return most(PLINKO.pays);
-    case "keno": return most(KENO.pays);
-    case "poker": return most(POKER.pays);
-    case "helm": return most(HELM.fields);
-    case "blackjack": return BLACKJACK.natural;
-    case "craps": return CRAPS.factor;
+    case "slots": return most(REEL_PAYS[t.way ?? 0].three);
+    case "plinko": return most(PLINKOS[t.way ?? 0]);
+    case "keno": return most(KENOS[t.way ?? 0]);
+    case "poker": return most(POKERS[t.way ?? 0]);
+    case "helm": return most(HELMS[t.way ?? 0]);
+    case "blackjack": return t.way === 1 ? BLACKJACK.win : t.way === 2 ? 2.2 : BLACKJACK.natural;
+    case "craps": return t.way === 2 ? 4 : CRAPS.factor;
     case "allin": return ALLIN.factor;
     default: return 0;
   }
@@ -39,10 +35,10 @@ function now(t: TableState): number | undefined {
   const opened = t.opened ?? 0, open = t.open?.length ?? 0;
   switch (t.game) {
     case "boiler": return t.state === "running" ? (t.multiplier ?? 1) : undefined;
-    case "crossing": return opened ? crossingFactor(opened) : 1;
-    case "tower": return open ? towerFactor(open) : 1;
+    case "crossing": return opened ? laneFactor(t.way ?? 0, opened) : 1;
+    case "tower": return open ? towerPays(t.way ?? 0, open) : 1;
     case "mines": return open ? minesFactor(t.mineCount ?? 1, open) : 1;
-    case "chests": return opened ? (CHESTS.factors[opened - 1] ?? 1) : 1;
+    case "chests": return opened ? (chestFactor(t.way ?? 0, opened) || 1) : 1;
     default: return undefined;
   }
 }

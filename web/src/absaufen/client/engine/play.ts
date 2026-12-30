@@ -1,12 +1,13 @@
 // Your hands at the tables: finds the button you look at, puts a bright rim around it, presses it at once in your own
 // picture and tells the server. The answer of the server always wins.
+import { fieldPays, kenoPick, nextWay } from "../../shared/ways";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ITEMS } from "../../shared/balance";
 import { deskAt, LEAN, tablesAt, type Level } from "../../shared/level";
 import type { ClientMessage, Desk, TableState } from "../../shared/protocol";
 import { deskKey, deskOf, FIELD_GAMES, HOLD, PANEL, purse, spotsOf, type Do, type Purse, type Spot } from "../../shared/spots";
-import { gameName, pickName, PICK_PAYS, short, T } from "../i18n";
+import { gameName, pickName, short, wayName, T } from "../i18n";
 import { isSimple } from "../settings";
 import { setUi, ui } from "../store";
 import { DeskView, plateAt } from "./desk";
@@ -82,10 +83,10 @@ export class Play {
     if (!this.unbuilt.length || !this.ctx) return;
     const eye = this.h.camera.position, far = (id: string) => this.h.views.get(id)?.root.position.distanceToSquared(eye) ?? Infinity, t0 = performance.now();
     this.unbuilt.sort((a, b) => far(a) - far(b));
-    do { const id = this.unbuilt.shift()!, v = this.h.views.get(id); if (v?.spot.game) this.desks.set(id, new DeskView(this.ctx, v.spot.game, v.root)); } while (this.unbuilt.length && performance.now() - t0 < 8);
+    do { const id = this.unbuilt.shift()!, v = this.h.views.get(id); if (v?.spot.game) this.desks.set(id, new DeskView(this.ctx, v.spot.game, v.root, v.spot.vip)); } while (this.unbuilt.length && performance.now() - t0 < 8);
   }
 
-  purseOf(t: TableState): Purse { const s = ui().state!; return purse(s.money, t.limit, s.lockUntil > this.h.now(), ITEMS.lockRatio); }
+  purseOf(t: TableState): Purse { const s = ui().state!; return purse(s.money, t.limit, s.lockUntil > this.h.now(), ITEMS.lockRatio, t.vip, t.hall); }
   /** The console with your own presses that the server has not counted yet. */
   deskOf(t: TableState): Desk {
     const s = ui().state!, d = deskOf(t, s.bill, s.money), seen = d.seen?.[ui().you] ?? 0, w = this.waiting.get(t.id); if (!w?.length) return d;
@@ -95,8 +96,9 @@ export class Play {
   private apply(t: TableState, d: Desk, w: Do): Desk {
     if (w.k === "desk") return deskKey(d, w.key, w.v ?? 0, this.purseOf(t));
     if (w.k === "pick") return { ...d, pick: w.v };
+    if (w.k === "way") { const way = nextWay(t.game, t.hall ?? 0, d.way ?? 0); return { ...d, way, ...(d.nums ? { nums: d.nums.slice(-kenoPick(way)) } : {}) }; }
     if (w.k === "deep") return { ...d, deep: !d.deep };
-    if (w.k === "num") { const n = d.nums ?? []; return { ...d, nums: n.includes(w.v) ? n.filter((x) => x !== w.v) : [...n, w.v].slice(-5) }; }
+    if (w.k === "num") { const n = d.nums ?? []; return { ...d, nums: n.includes(w.v) ? n.filter((x) => x !== w.v) : [...n, w.v].slice(-kenoPick(d.way)) }; }
     return d;
   }
   private table(id: string) { return ui().state?.tables.find((t) => t.id === id); }
@@ -140,10 +142,11 @@ export class Play {
 
   label(h: Hot): string {
     const { spot: s, table } = h, t = this.table(table); if (!t) return "";
-    if (s.do.k === "chip") { const f = t.game === "roulette" ? (s.do.pick <= 36 ? 36 : s.do.pick <= 42 ? 2 : 3) : PICK_PAYS[t.game]?.[s.do.pick]; return `${pickName(t.game, s.do.pick)}${f ? `  ×${short(f)}` : ""}`; }
+    if (s.do.k === "chip") { const f = t.game === "roulette" ? (s.do.pick <= 36 ? 36 : s.do.pick <= 42 ? 2 : 3) : fieldPays(t.game, s.do.pick); return `${pickName(t.game, s.do.pick)}${f ? `  ×${short(f)}` : ""}`; }
     if (s.label === "allin") return gameName(t.game);
     if (s.do.k === "num") return String(s.do.v);
     if (s.do.k === "desk" && !s.label) { const v = { min: T.desk.min, max: T.desk.max, quarter: "¼", half: "½", up: "+", c: "C" } as Record<string, string>; return s.do.key === "digit" ? String(s.do.v) : v[s.do.key] ?? ""; }
+    if (s.do.k === "way" && s.label) { const [, g, n] = s.label.split(":"); return wayName(g as never, Number(n)); }
     return `${T.desk[s.label ?? ""] ?? ""}${s.m && s.label !== "mines" && s.label !== "bubble" ? `  ×${short(s.m)}` : s.m ? `  ${s.m}` : ""}`;
   }
 

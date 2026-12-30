@@ -99,7 +99,7 @@ export class GameRoomCore extends RoomMates {
       carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), gameWins: {}, usedAt: { police: -1, hook: -1, camera: -1, fizz: -1 }, askedAt: 0,
     };
   }
-  private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1"),
+  private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1"), this.prop("squeaky", 5.6, 0.5, 10, "sq1"),
     this.prop("ball", HARBOUR.cans.x + 1.6, 0.5, HARBOUR.cans.z - 0.5, "ball3"), this.prop("ball", HARBOUR.cans.x + 1.9, 0.5, HARBOUR.cans.z + 0.6, "ball4"), ...CANS.map((c, i) => this.prop("can", c.x, c.y, c.z, `can${i}`))]; }
 
   // ───────────────────────── connections ─────────────────────────

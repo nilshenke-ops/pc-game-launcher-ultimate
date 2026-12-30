@@ -1,15 +1,15 @@
+import { CANNONS, fieldOf } from "../../shared/ways";
 import { CANNON, TIMING } from "../../shared/balance";
 import { baseReset, once, run, toShow, type GameModule } from "./types";
 
-/** 24 wheel fields: 0 = coral, 1 = petrol, 2 = pearl. */
-export const WHEEL: number[] = Array.from({ length: 24 }, (_, i) => (i === 0 || i === 12 ? 2 : i < 12 ? (i % 2 ? 0 : 1) : i % 2 ? 1 : 0));
-export const cannonFactor = (pick: number, field: number) =>
-  WHEEL[field] !== pick ? 0 : pick === 2 ? CANNON.pearlFactor : pick === 0 ? CANNON.coralFactor : CANNON.petrolFactor;
+/** 24 wheel fields of the usual way: 0 = coral, 1 = petrol, 2 = pearl. */
+export const WHEEL = CANNONS[0].fields;
+export const cannonFactor = (pick: number, at: number) => { const w = CANNONS[Math.floor(pick / 10)]; return w && w.fields[at] === pick % 10 ? w.pays[pick % 10] : 0; };
 
 export const cannon: GameModule = {
   id: "cannon", window: TIMING.betWindow,
   placeBet(t, bet) {
-    if (bet.pick > 2) return "err.pick";
+    if (!fieldOf("cannon", bet.pick)) return "err.pick";
     if (once(t, bet.pid)) return "err.alreadyBet";
     if (!t.s.turn) t.s.turn = bet.pid; // the first bettor volunteers as cannonball
     return null;

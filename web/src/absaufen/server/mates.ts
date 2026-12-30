@@ -2,9 +2,11 @@
 // round they go from table to table and play by themselves; called with the "over here" key they come, stake, carry and fetch.
 import { MIN_BET, PLAYER, type EmoteId, type GameId } from "../shared/balance";
 import { hallOf, inBoat } from "../shared/level";
+import { leastOf } from "../shared/spots";
 import { carriedAlong, newBody, stepBody, type Input } from "../shared/movement";
 import { lookOf, type PlayerState } from "../shared/protocol";
 import { DT, type Player } from "./base";
+import type { Table } from "./games/types";
 
 import { RoomHarbour } from "./harbour";
 
@@ -105,7 +107,7 @@ export abstract class RoomMates extends RoomHarbour {
     const list = this.level.tables.filter((t) => EASY.includes(t.game) && hallOf(t.y) === hall && !this.dry(t) && !taken.has(t.id) && Math.hypot(t.x - lead.body.x, t.z - lead.body.z) > 3.2);
     const t = list[(this.rng.int(list.length || 1) + n) % (list.length || 1)]; if (t) { m.want = { k: "bet", table: t.id, own: true }; m.until = this.now + 40; m.stuck = 0; }
   }
-  private stake() { return Math.max(MIN_BET, Math.round((this.st.bill * MATE_STAKE) / 10) * 10); }
+  private stake(t?: Table) { return Math.max(t ? leastOf(this.limitOf(t), t.s.vip, t.s.hall) : MIN_BET, Math.round((this.st.bill * MATE_STAKE) / 10) * 10); }
   private goal(p: Player, m: Mind, lead: Player, n: number): { x: number; z: number; r: number; look?: { x: number; z: number } } | null {
     const w = m.want, back = () => { m.want = { k: "follow" }; return null; };
     if (this.st.phase === "harbour" && carriedAlong(this.level, lead.body) && !inBoat(lead.body.x, lead.body.z)) return lead.body.z > 20.2 ? { x: 2 + n * 1.3, z: 18.6, r: 0.5, look: lead.body } : { x: p.body.x, z: p.body.z, r: 0.5, look: lead.body }; // they wait at the quay and watch the course
@@ -123,7 +125,7 @@ export abstract class RoomMates extends RoomHarbour {
       const t = this.find(w.table)!;
       if (w.done) { if (this.now > w.done && t.s.state !== "running") { m.want = { k: "follow" }; m.playAt = this.now + 2 + this.rng.int(5); } return; } // stays and watches how it ends
       if (t.s.state !== "idle" && t.s.state !== "betting") return; // wait until the wheel stands still
-      const wish = this.stake(); let ok = false;
+      const wish = this.stake(t); let ok = false;
       for (let k = 0; k < 14 && !ok; k++) ok = this.onBet(p, w.table, wish, false, this.rng.int(t.s.game === "roulette" ? 6 : 4), t.s.game === "keno" ? this.shells() : undefined);
       if (ok && t.s.state === "betting") t.s.until = Math.min(t.s.until, this.now + 3.5);
       if (ok) this.show(p, "point", 1.4); if (ok && w.own) w.done = this.now + 5; else m.want = { k: "follow" };

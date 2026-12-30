@@ -1,10 +1,12 @@
 // The moving parts of the eleven newer games. Felts and scales are printed from shared/balance.ts.
 import * as THREE from "three";
-import { BACCARAT, CRAPS, CROSSING, crossingFactor, HELM, KENO, MINES, PLINKO, POKER, ROULETTE_RED, ROULETTE_WHEEL, TOWER, towerFactor, type GameId } from "../../shared/balance";
+import { CROSSING, HELM, KENO, MINES, PLINKO, ROULETTE_RED, ROULETTE_WHEEL, TOWER, type GameId } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
-import { FELT, rouletteField, rouletteSpot } from "../../shared/spots";
-import { fmt, short, T } from "../i18n";
+import { FELT, rouletteField, rouletteSpot, wayOf } from "../../shared/spots";
+import { fmt, pickName, short, T, wayName } from "../i18n";
+import { fieldPays, HELMS, isArm, KENOS, laneFactor, PLINKOS, POKERS, towerLevels, towerPays } from "../../shared/ways";
+import { pokerRank } from "../../server/games/poker";
 import { primitive } from "./assets";
 import { PAL } from "./materials";
 import { CardSet, clamp01, ease, GOLD, label, rnd, TableView, throwDie, type ViewCtx, type WantedCard } from "./tableview";
@@ -54,48 +56,44 @@ class RouletteView extends TableView {
 }
 
 class HelmView extends TableView {
-  private wheel = this.add("helm_rotor", undefined);
+  private wheel = this.add("helm_rotor", undefined); private faces: THREE.Mesh[];
   private angle = 0; private from = 0;
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.42, 2.4); this.back = 0.9; this.lift = 0.15; this.aim.set(0, 1.75, 0); this.wide = 0.6;
     this.wheel.position.set(0, 1.78, 0.03);
-    const n = HELM.fields.length;
-    const tone = (f: number) => (f >= 5 ? "#F2694B" : f >= 3 ? "#C85C8E" : f >= 2 ? "#D9A441" : f >= 1.5 ? "#3F9E95" : f >= 0.5 ? "#255A66" : "#163944");
-    const face = new THREE.Mesh(c.sheets.geometry(new THREE.CircleGeometry(0.91, 72)), c.sheets.material("helm:face", 768, 768, (g, w) => {
+    const tone = (f: number) => (f >= 5 ? "#F2694B" : f >= 3 ? "#C85C8E" : f >= 2 ? "#D9A441" : f > 1 ? "#3F9E95" : f >= 0.5 ? "#255A66" : "#163944");
+    this.faces = HELMS.map((fields, k) => { const n = fields.length, m = new THREE.Mesh(c.sheets.shared("helm:disc", () => new THREE.CircleGeometry(0.91, 72)), c.sheets.material(`helm:face${k}`, 768, 768, (g, w) => {
       g.translate(w / 2, w / 2);
-      HELM.fields.forEach((f, i) => {
+      fields.forEach((f, i) => {
         const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU; g.fillStyle = tone(f); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, w / 2 - 2, -a1, -a0); g.fill(); g.strokeStyle = "#F6E7C8"; g.lineWidth = 3; g.stroke();
-        g.save(); g.rotate(-(a0 + a1) / 2); g.translate(w * 0.4, 0); g.rotate(Math.PI / 2); label(g, `×${short(f)}`, 0, 0, f >= 3 ? 46 : 36, f === 2 ? PAL.ink : PAL.cream, 92); g.restore();
+        g.save(); g.rotate(-(a0 + a1) / 2); g.translate(w * 0.4, 0); g.rotate(Math.PI / 2); label(g, f ? `×${short(f)}` : "–", 0, 0, f >= 3 ? 46 : 36, f === 2 ? PAL.ink : PAL.cream, 92); g.restore();
       });
-    }));
-    face.position.z = 0.012; this.wheel.add(face);
+    })); m.position.z = 0.012; m.visible = !k; this.wheel.add(m); return m; });
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
+    const way = wayOf(t), fields = HELMS[way]; this.faces.forEach((f, k) => { f.visible = k === way; });
     if (entered && t.state === "running") this.from = this.angle;
     if (t.state === "running" && t.result !== undefined) {
-      const goal = Math.PI / 2 - ((t.result + 0.5) / HELM.fields.length) * TAU, full = 5 * TAU + wrap(goal - this.from);
+      const goal = Math.PI / 2 - ((t.result + 0.5) / fields.length) * TAU, full = 5 * TAU + wrap(goal - this.from);
       this.angle = this.from + full * ease(clamp01((now - t.startedAt) / (HELM.spinSeconds - 0.7)));
     } else if (t.state === "idle" || t.state === "betting") this.angle += dt * 0.08;
     this.wheel.rotation.z = this.angle - this.moved("go") * 0.7; // whoever holds it winds it up
     if (t.state === "betting") this.countdown(t, now); else this.big.visible = t.state === "show" && t.result !== undefined;
-    if (t.state === "show" && t.result !== undefined) { const f = HELM.fields[t.result]; this.big.set(`×${short(f)}`, f > 1 ? GOLD : PAL.cream); if (entered && f > 1) this.c.fx.coins(this.world(0, 1.4, 0.5), Math.min(40, 8 + f * 6)); }
+    if (t.state === "show" && t.result !== undefined) { const f = fields[t.result]; this.big.set(`×${short(f)}`, f > 1 ? GOLD : PAL.cream); if (entered && f > 1) this.c.fx.coins(this.world(0, 1.4, 0.5), Math.min(40, 8 + f * 6)); }
   }
 }
 
 const points = (cards: number[]) => cards.reduce((n, c) => n + ((c % 13) + 1 >= 10 ? 0 : (c % 13) + 1), 0) % 10;
 class BaccaratView extends TableView {
   private cards = this.keep(new CardSet(this.c, this.root, 0.25));
-  private crew = this.text(0.3); private kraken = this.text(0.3);
+  private crew = this.text(0.3); private kraken = this.text(0.3); private cloth = this.board(2.5, 0.62, 1024, 254);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 2.45, 1.95); this.back = 0.25; this.lift = 0.55; this.aim.set(0, 0.95, 0); this.wide = 1.2;
     this.crew.position.set(-0.78, 1.62, -0.36); this.kraken.position.set(0.78, 1.62, -0.36);
-    const f = this.felt("felt", 2.5, 0.62, 1024, (g, w, h) => {
-      const names = T.picks.baccarat!, x = [0, 2, 1], pay = [BACCARAT.crew, BACCARAT.kraken, BACCARAT.tie], back = ["#8E3B2C", "#6B2C52", "#1C5E57"];
-      names.forEach((n, i) => { g.fillStyle = back[i]; g.strokeStyle = PAL.brass; g.lineWidth = 6; g.beginPath(); g.roundRect(x[i] * (w / 3) + 8, 8, w / 3 - 16, h - 16, 24); g.fill(); g.stroke(); label(g, n, (x[i] + 0.5) * (w / 3), h * 0.38, 54, PAL.cream, w / 3 - 50); label(g, `×${short(pay[i])}`, (x[i] + 0.5) * (w / 3), h * 0.7, 40, GOLD); });
-    });
-    f.position.set(0, 1.0, 0.45);
+    this.cloth.mesh.rotation.x = -Math.PI / 2; this.cloth.mesh.position.set(0, 1.0, 0.45);
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
+    const way = wayOf(t); this.cloth.show(String(way), (g, w, h) => { const x = [0, 2, 1], back = ["#8E3B2C", "#6B2C52", "#1C5E57"]; [0, 1, 2].forEach((i) => { g.fillStyle = back[i]; g.strokeStyle = PAL.brass; g.lineWidth = 6; g.beginPath(); g.roundRect(x[i] * (w / 3) + 8, 8, w / 3 - 16, h - 16, 24); g.fill(); g.stroke(); label(g, pickName("baccarat", way * 10 + i), (x[i] + 0.5) * (w / 3), h * 0.38, 54, PAL.cream, w / 3 - 50); label(g, `×${short(fieldPays("baccarat", way * 10 + i))}`, (x[i] + 0.5) * (w / 3), h * 0.7, 44, GOLD); }); });
     const live = t.state === "running" || t.state === "show", e = t.state === "show" ? 99 : now - t.startedAt, want: WantedCard[] = [], order = [0, 1.2, 3.1];
     const side = (cards: number[], x: number, name: string, late: number) => cards.forEach((card, i) => { const at = 0.3 + order[i] + late; want.push({ key: `${name}${i}`, card: e > at + 0.7 ? card : -1, x: x + (i - 0.5) * 0.24, y: 1.2 + i * 0.01, z: -0.28 + i * 0.02, tilt: -0.75 }); if (e < at) want.pop(); });
     if (live) { side(t.hand ?? [], -0.78, "c", 0); side(t.dealer ?? [], 0.78, "k", 0.6); }
@@ -106,38 +104,37 @@ class BaccaratView extends TableView {
     if (t.state === "betting") this.countdown(t, now); else this.big.visible = t.state === "show" && t.result !== undefined;
     if (t.state === "show" && t.result !== undefined) this.big.set(T.picks.baccarat![t.result], GOLD);
     if (entered && t.state === "show") this.c.fx.burst(this.world(t.result === 1 ? 0.78 : t.result === 0 ? -0.78 : 0, 1.4, -0.3), 18, PAL.brass, 3);
-    this.chips(t.state === "idle" ? [] : t.bets.map((b) => ({ x: [-0.83, 0.83, 0][b.pick], y: 1.012, z: 0.62, pid: b.pid, amount: b.amount })));
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => ({ x: [-0.83, 0.83, 0][b.pick % 10], y: 1.012, z: 0.62, pid: b.pid, amount: b.amount })));
   }
 }
 
 class PokerView extends TableView {
-  private cards = this.keep(new CardSet(this.c, this.root, 0.27));
+  private cards = this.keep(new CardSet(this.c, this.root, 0.29)); private list = this.board(1.15, 1.32, 690, 792);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 2.75, 2.05); this.back = 0.15; this.lift = 0.4; this.aim.set(0, 1.05, 0);
-    const f = this.felt("pays", 1.5, 0.36, 1024, (g, w) => {
-      POKER.pays.map((p, i) => [p, i]).slice(1).forEach(([p, i], j) => { const x = (j % 3) * (w / 3) + w / 6, y = 34 + Math.floor(j / 3) * 78; label(g, T.pokerHands[i], x, y, 32, PAL.cream, w / 3 - 20); label(g, `×${short(p)}`, x, y + 32, 28, GOLD); });
-    });
-    f.position.set(0, 0.98, 0.33);
+    this.list.mesh.position.set(-1.62, 1.72, -0.1); this.list.mesh.rotation.y = 0.32;
   }
   update(t: TableState, _now: number, dt: number, entered: boolean) {
-    const live = t.state !== "idle", held = t.held;
+    const live = t.state !== "idle", held = t.held, pays = POKERS[wayOf(t)], rank = live && t.hand ? pokerRank(t.hand) : 0;
+    // the list beside the cards: what every hand pays, and which one you have right now
+    this.list.show(`${wayOf(t)}|${rank}|${t.state}`, (g, w, h) => { g.fillStyle = PAL.night; g.beginPath(); g.roundRect(0, 0, w, h, 34); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 9; g.stroke(); for (let i = 9; i >= 1; i--) { const y = 48 + (9 - i) * 87; if (i === rank) { g.fillStyle = t.state === "show" ? "#D9A441" : "#8A3A1E"; g.beginPath(); g.roundRect(18, y - 38, w - 36, 78, 16); g.fill(); } const ink = i === rank && t.state === "show" ? PAL.ink : PAL.cream; label(g, T.pokerHands[i], w * 0.39, y, 46, ink, w * 0.64); label(g, `×${short(pays[i])}`, w * 0.86, y, 48, i === rank && t.state === "show" ? PAL.ink : GOLD, w * 0.24); } });
     this.cards.sync(live ? (t.hand ?? []).map((card, i) => ({ key: `${i}`, card, x: (i - 2) * 0.3, y: 1.18 + (held?.includes(i) ? 0.06 : 0), z: -0.12, tilt: -0.55 })) : [], dt);
     this.big.visible = t.state === "show" && t.result !== undefined;
-    if (this.big.visible) this.big.set(T.pokerHands[t.result!], POKER.pays[t.result!] > 0 ? GOLD : PAL.cream);
-    if (entered && t.state === "show" && POKER.pays[t.result ?? 0] > 1) this.c.fx.coins(this.world(0, 1.2, 0.2), Math.min(45, 6 + POKER.pays[t.result!] * 2));
+    if (this.big.visible) this.big.set(T.pokerHands[t.result!], pays[t.result!] > 0 ? GOLD : PAL.cream);
+    if (entered && t.state === "show" && pays[t.result ?? 0] > 1) this.c.fx.coins(this.world(0, 1.2, 0.2), Math.min(45, 6 + pays[t.result!] * 2));
   }
 }
 
 class CrossingView extends TableView {
   private boat = this.add("cross_boat");
   private traffic = this.many("cross_boat", CROSSING.lanes);
-  private x = -1.44; private sunk = 0;
+  private x = -1.44; private sunk = 0; private lanes = this.board(2.6, 0.15, 1300, 75);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 2.4, 1.85); this.back = 0.3; this.lift = 0.6; this.aim.set(0, 0.9, 0.05); this.wide = 1.5;
-    const f = this.felt("lanes", 2.6, 0.13, 1300, (g, w, h) => { for (let i = 0; i < CROSSING.lanes; i++) label(g, `×${short(crossingFactor(i + 1))}`, ((i + 0.5) * w) / CROSSING.lanes, h / 2, 34, GOLD, w / CROSSING.lanes - 8); });
-    f.position.set(0, 0.99, 0.61); f.rotation.x = -0.9;
+    this.lanes.mesh.position.set(0, 0.99, 0.61); this.lanes.mesh.rotation.x = -0.9;
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
+    const way = wayOf(t); this.lanes.show(`${way}|${t.state === "idle" ? 0 : t.opened ?? 0}`, (g, _w, h) => { for (let i = 0; i < CROSSING.lanes; i++) { const on = t.state !== "idle" && i < (t.opened ?? 0); g.fillStyle = on ? "#D9A441" : "#123C47"; g.beginPath(); g.roundRect(i * 130 + 4, 4, 122, h - 8, 14); g.fill(); label(g, `×${short(laneFactor(way, i + 1))}`, i * 130 + 65, h / 2, 38, on ? PAL.ink : PAL.cream, 112); } });
     const n = t.state === "idle" ? 0 : t.opened ?? 0, hit = t.state === "show" && t.result === -1, goal = n === 0 ? -1.44 : n >= CROSSING.lanes && !hit ? 1.44 : -1.17 + (n - 1) * 0.26;
     this.x += (goal - this.x) * Math.min(1, dt * (goal < this.x ? 12 : 5));
     if (entered && hit) { this.sunk = 0.001; for (let i = 0; i < 22; i++) this.c.fx.drop(this.world(goal, 1.05, 0), 3); }
@@ -151,17 +148,17 @@ class CrossingView extends TableView {
     }
     this.traffic.instanceMatrix.needsUpdate = true;
     this.big.visible = t.state !== "idle";
-    if (hit) this.big.set(T.shout.hit, PAL.coral); else if (t.state !== "idle") this.big.set(n ? `×${short(crossingFactor(n))}` : "0", t.state === "show" ? GOLD : PAL.cream);
+    if (hit) this.big.set(T.shout.hit, PAL.coral); else if (t.state !== "idle") this.big.set(n ? `×${short(laneFactor(way, n))}` : "0", t.state === "show" ? GOLD : PAL.cream);
     if (entered && t.state === "show" && !hit) this.c.fx.coins(this.world(goal, 1.1, 0), 6 + n * 3);
   }
 }
 
 class KenoView extends TableView {
-  private wall = this.board(2.5, 1.46, 1000, 584);
-  constructor(c: ViewCtx, s: TableSpot) { super(c, s, 2.95, 2.0); this.back = 0.7; this.lift = 0.2; this.aim.set(0, 1.55, 0); this.wide = 0.9; this.wall.mesh.position.set(0, 1.72, -0.335); }
+  private wall = this.board(2.5, 1.46, 1000, 584); private pays = this.board(2.5, 0.2, 1500, 120);
+  constructor(c: ViewCtx, s: TableSpot) { super(c, s, 2.95, 2.0); this.back = 0.7; this.lift = 0.2; this.aim.set(0, 1.55, 0); this.wide = 0.9; this.wall.mesh.position.set(0, 1.72, -0.335); this.pays.mesh.position.set(0, 1.02, 0.62); this.pays.mesh.rotation.x = -0.9; }
   update(t: TableState, now: number, _dt: number, entered: boolean) {
     const drawn = t.state === "idle" ? [] : t.drawn ?? [], n = t.state === "show" ? drawn.length : t.state === "running" ? Math.min(drawn.length, Math.floor(((now - t.startedAt) / (KENO.drawSeconds - 0.6)) * drawn.length)) : 0, open = drawn.slice(0, n);
-    const picks = t.state === "idle" ? [] : t.bets;
+    const picks = t.state === "idle" ? [] : t.bets, way = wayOf(t); this.pays.show(`${way}|${t.state === "show" ? t.result : ""}`, (g, w, h) => { const l = KENOS[way].map((f, k) => [k, f]).filter(([, f]) => f), cw = w / l.length; l.forEach(([k, f], i) => { const on = t.state === "show" && t.result === f; g.fillStyle = on ? "#D9A441" : "#123C47"; g.beginPath(); g.roundRect(i * cw + 5, 4, cw - 10, h - 8, 18); g.fill(); label(g, `${k} ✓`, (i + 0.5) * cw, h * 0.3, 40, on ? PAL.ink : "#8FD6D2", cw - 24); label(g, `×${short(f)}`, (i + 0.5) * cw, h * 0.7, 50, on ? PAL.ink : GOLD, cw - 24); }); });
     this.wall.show(`${open.join()}|${picks.map((b) => b.pid + b.nums?.join(".")).join()}`, (g, w, h) => {
       const cw = w / 8, ch = h / 5;
       for (let i = 0; i < KENO.fields; i++) {
@@ -190,33 +187,33 @@ class TowerView extends TableView {
     this.marks.mesh.position.set(-0.98, 0.3 + TOWER.levels * 0.1425, 0.16);
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
-    const open = t.state === "idle" ? [] : t.open ?? [], bad = t.state === "show" && t.result === -1, arms = t.state === "show" ? t.mines : undefined, D = TOWER.doors;
+    const way = wayOf(t), top = towerLevels(way), open = t.state === "idle" ? [] : t.open ?? [], bad = t.state === "show" && t.result === -1, arms = t.state === "show" ? t.mines : undefined, D = TOWER.doors;
     for (let l = 0; l < TOWER.levels; l++) for (let d = 0; d < D; d++) {
-      const i = l * D + d, next = t.state === "running" && l === open.length, want = open[l] === d ? 1.9 : arms?.[l] === d ? 0.8 : 0;
+      const i = l * D + d, next = t.state === "running" && l === open.length, want = open[l] === d ? 1.9 : arms && l < top && isArm(way, arms[l], d) ? 0.8 : 0;
       this.turn[i] += (want - this.turn[i]) * Math.min(1, dt * 9);
       M.compose(P.set((d - 1) * 0.46, 0.335 + l * 0.285, 0.15), Q.setFromEuler(E.set(this.turn[i] + (next ? Math.sin(now * 9 + d) * 0.04 : 0), 0, 0)), S.setScalar(next ? 1.04 : 1)); this.hatches.setMatrixAt(i, M);
     }
     this.hatches.instanceMatrix.needsUpdate = true;
-    this.marks.show(`${open.length}|${t.state}|${bad}`, (g, w, h) => { for (let l = 0; l < TOWER.levels; l++) { const y = h - (l + 0.5) * (h / TOWER.levels), on = open.length > l; g.fillStyle = on ? (bad && l === open.length - 1 ? "#F2694B" : "#D9A441") : "#123C47"; g.beginPath(); g.roundRect(3, y - 36, w - 6, 72, 14); g.fill(); label(g, `×${short(towerFactor(l + 1))}`, w / 2, y, 34, on ? PAL.ink : PAL.cream, w - 14); } });
+    this.marks.show(`${way}|${open.length}|${t.state}|${bad}`, (g, w, h) => { for (let l = 0; l < TOWER.levels; l++) { const y = h - (l + 0.5) * (h / TOWER.levels), on = open.length > l; g.fillStyle = on ? (bad && l === open.length - 1 ? "#F2694B" : "#D9A441") : "#123C47"; g.beginPath(); g.roundRect(3, y - 36, w - 6, 72, 14); g.fill(); label(g, l < top ? `×${short(towerPays(way, l + 1))}` : "–", w / 2, y, 34, on ? PAL.ink : PAL.cream, w - 14); } });
     this.arm.visible = bad;
     if (bad) { const l = open.length - 1, k = Math.min(1, (now - t.until + 3) * 3); this.arm.position.set((open[l] - 1) * 0.46, 0.36 + l * 0.285, 0.12); this.arm.scale.setScalar(Math.max(0.05, k) * (1 + Math.sin(now * 9) * 0.05)); if (entered) this.c.fx.burst(this.world((open[l] - 1) * 0.46, 0.5 + l * 0.285, 0.3), 16, "#C85C8E", 3); }
     this.big.visible = t.state !== "idle" && (open.length > 0 || bad); this.big.position.z = 0.4;
-    if (this.big.visible) this.big.set(bad ? T.shout.arm : `×${short(towerFactor(open.length))}`, bad ? PAL.coral : t.state === "show" ? GOLD : PAL.cream);
+    if (this.big.visible) this.big.set(bad ? T.shout.arm : `×${short(towerPays(way, open.length))}`, bad ? PAL.coral : t.state === "show" ? GOLD : PAL.cream);
     if (entered && t.state === "show" && !bad) this.c.fx.coins(this.world(0, 1.2, 0.4), 6 + open.length * 5);
   }
 }
 
 class PlinkoView extends TableView {
   private bubbles: THREE.Mesh[] = [];
-  private landed = 0;
+  private landed = 0; private pots = this.board(13 * 0.135, 0.16, 1300, 119);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.1, 1.9); this.back = 0.75; this.lift = 0.2; this.aim.set(0, 1.55, 0); this.wide = 0.5;
     const geo = c.sheets.geometry(new THREE.SphereGeometry(0.052, 14, 10)), mat = this.keep(new THREE.MeshLambertMaterial({ color: "#CFF5EF", emissive: "#4FB3AC", emissiveIntensity: 0.9, transparent: true, opacity: 0.88 }));
     for (let i = 0; i < PLINKO.maxBalls; i++) { const m = new THREE.Mesh(geo, mat); m.visible = false; this.root.add(m); this.bubbles.push(m); }
-    const f = this.felt("pots", 13 * 0.135, 0.15, 1300, (g, w, h) => PLINKO.pays.forEach((p, i) => { const x = (i + 0.5) * (w / 13); g.fillStyle = p >= 8 ? "#F2694B" : p >= 3 ? "#D9A441" : p > 1 ? "#2F7F79" : "#163944"; g.beginPath(); g.roundRect(x - w / 26 + 4, 6, w / 13 - 8, h - 12, 12); g.fill(); label(g, short(p), x, h / 2, 48, p >= 3 && p < 8 ? PAL.ink : PAL.cream, w / 13 - 14); }), true);
-    f.position.set(0, 2.68, 0.1);
+    this.pots.mesh.position.set(0, 2.68, 0.1);
   }
   update(t: TableState, now: number, _dt: number, entered: boolean) {
+    const way = wayOf(t); this.pots.show(String(way), (g, w, h) => PLINKOS[way].forEach((p, i) => { const x = (i + 0.5) * (w / 13); g.fillStyle = p >= 8 ? "#F2694B" : p >= 3 ? "#D9A441" : p > 1 ? "#2F7F79" : "#163944"; g.beginPath(); g.roundRect(x - w / 26 + 4, 6, w / 13 - 8, h - 12, 12); g.fill(); label(g, short(p), x, h / 2, 48, p >= 3 && p < 8 ? PAL.ink : PAL.cream, w / 13 - 14); }));
     const drops = t.state === "idle" ? [] : t.drops ?? [], e = t.state === "show" ? 99 : now - t.startedAt;
     if (entered && t.state === "running") this.landed = 0;
     let done = 0;
@@ -263,18 +260,20 @@ class DepthView extends TableView {
 class CrapsView extends TableView {
   private dice = [this.add("die"), this.add("die")];
   private puck = this.text(0.26, { back: PAL.cream });
-  private rolls = 0; private at = -9;
+  private rolls = 0; private at = -9; private rule = this.board(2.5, 0.5, 1250, 250);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 2.4, 1.95); this.back = 0.2; this.lift = 0.6; this.aim.set(0, 0.9, 0); this.wide = 1.4;
     const f = this.felt("felt", 2.9, 1.25, 1160, (g, w, h) => {
       g.fillStyle = "#1C5E57"; g.fillRect(0, 0, w, h); g.strokeStyle = PAL.brass; g.lineWidth = 6; g.beginPath(); g.roundRect(20, 20, w - 40, h - 40, 60); g.stroke();
       [4, 5, 6, 8, 9, 10].forEach((n, i) => { const x = 130 + i * 180; g.strokeRect(x - 70, 60, 140, 110); label(g, String(n), x, 117, 70, PAL.cream); });
-      label(g, T.games.craps[0], w / 2, h - 170, 58, PAL.cream, w - 200); label(g, `7  11   ×${short(CRAPS.factor)}`, w / 2, h - 90, 46, GOLD);
+      
     });
     f.position.set(0, 0.925, 0);
   }
   update(t: TableState, now: number, _dt: number, entered: boolean) {
-    const n = t.state === "idle" ? 0 : t.rolls ?? 0;
+    const n = t.state === "idle" ? 0 : t.rolls ?? 0, way = wayOf(t);
+    this.rule.mesh.rotation.x = -Math.PI / 2; this.rule.mesh.position.set(0, 0.932, 0.3);
+    this.rule.show(`${way}|${t.point ?? 0}|${t.state === "idle"}`, (g, w) => { const p = t.state === "idle" ? 0 : t.point ?? 0, good = way === 2 ? [2, 3, 4, 9, 10, 11, 12] : way === 1 ? (p ? [7] : [2, 3]) : p ? [p] : [7, 11], bad = way === 2 ? [5, 6, 7, 8] : way === 1 ? (p ? [p] : [7, 11]) : p ? [7] : [2, 3, 12]; label(g, wayName("craps", way), w / 2, 34, 50, "#FFE9A8", w - 100); const row = (l: number[], x: number, c: string, sign: string) => { label(g, sign, x, 100, 64, c); l.forEach((v, i) => { const u = x + (i - (l.length - 1) / 2) * 78; g.fillStyle = c; g.beginPath(); g.roundRect(u - 35, 142, 70, 82, 16); g.fill(); label(g, String(v), u, 184, 54, PAL.ink); }); }; row(good, w * 0.29, "#7FE6B4", "✓"); row(bad, w * 0.75, "#FF9C85", "✗"); });
     if (n !== this.rolls) { this.rolls = n; if (n) this.at = now; }
     const e = now - this.at, k = clamp01(e / 1.7);
     this.dice.forEach((m, i) => {
@@ -285,8 +284,8 @@ class CrapsView extends TableView {
     });
     if (t.point && t.state !== "idle") { this.puck.visible = true; this.puck.set(String(t.point), PAL.ink); this.puck.position.set((130 + [4, 5, 6, 8, 9, 10].indexOf(t.point) * 180) / 400 - 1.45, 1.08, -0.45); } else this.puck.visible = false;
     if (t.state === "betting") this.countdown(t, now);
-    else { this.big.visible = t.state !== "idle" && !!t.dice && k > 0.9; if (this.big.visible) this.big.set(String(t.dice![0] + t.dice![1]), t.state === "show" ? (t.result ? GOLD : PAL.coral) : PAL.cream); }
-    if (entered && t.state === "show" && t.result) this.c.fx.coins(this.world(0, 1.2, 0.1), 20);
+    else { this.big.visible = t.state !== "idle" && !!t.dice && k > 0.9; if (this.big.visible) this.big.set(String(t.dice![0] + t.dice![1]), t.state === "show" ? ((t.multiplier ?? 0) > 1 ? GOLD : PAL.coral) : PAL.cream); }
+    if (entered && t.state === "show" && (t.multiplier ?? 0) > 1) this.c.fx.coins(this.world(0, 1.2, 0.1), 20);
     this.chips(t.state === "idle" ? [] : t.bets.map((b, i) => ({ x: -0.9 + i * 0.16, y: 0.94, z: 0.44, pid: b.pid, amount: b.amount })));
   }
 }

@@ -1,3 +1,4 @@
+import { PLINKOS } from "../../shared/ways";
 import { PLINKO } from "../../shared/balance";
 import { baseReset, run, toShow, type GameModule } from "./types";
 import type { Rng } from "../rng";
@@ -20,9 +21,9 @@ export const plinko: GameModule = {
   onAction() {},
   update(t, ctx) { if (ctx.now >= t.s.until) this.resolve(t, ctx); },
   resolve(t, ctx) {
-    const pays = t.s.drops!.map((d) => PLINKO.pays[slotOf(d)]), f = pays.reduce((a, b) => a + b, 0) / pays.length;
+    const pays = t.s.drops!.map((d) => PLINKOS[t.s.way ?? 0][slotOf(d)]), f = pays.reduce((a, b) => a + b, 0) / pays.length;
     t.s.result = f;
-    ctx.settle(t.s, t.s.bets[0], f, pays.includes(24) ? ["edge"] : []);
+    ctx.settle(t.s, t.s.bets[0], f, pays.includes(PLINKOS[t.s.way ?? 0][0]) ? ["edge"] : []);
     ctx.fx(f >= 8 ? "jackpot" : f > 1 ? "slots_win" : "slots_lose"); toShow(t, ctx);
   },
   reset: baseReset,

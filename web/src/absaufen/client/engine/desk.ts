@@ -1,12 +1,13 @@
 // The console of a table: number pad, the red button under its flap, three big buttons, a bright screen and the brass
 // plate with the odds. What can be pressed and where comes from shared/spots.ts; here it only gets a body.
+import { chestFactor, fieldPays, laneFactor, towerPays } from "../../shared/ways";
 import * as THREE from "three";
 import { slanted } from "./slant";
-import { BOILER, CHESTS, CRABS, COLORS, crossingFactor, minesFactor, towerFactor, type GameId } from "../../shared/balance";
+import { BOILER, COLORS, minesFactor, type GameId } from "../../shared/balance";
 import { deskAt, LEAN } from "../../shared/level";
 import type { Desk, TableState } from "../../shared/protocol";
-import { ALL, BIG, bigs, CRANK, FIELDS, FLAG, FUSE, KEYS, PANEL, POKER_LEVER, PUMP, stakeOf, VALVE, type Purse } from "../../shared/spots";
-import { factor, fmt, gameName, money, odds, PICK_PAYS, T } from "../i18n";
+import { ALL, BIG, bigs, CRANK, FIELDS, FLAG, FUSE, KEYS, PANEL, POKER_LEVER, PUMP, stakeOf, VALVE, wayOf, type Purse } from "../../shared/spots";
+import { factor, fmt, gameName, money, odds, T, wayName } from "../i18n";
 import { merge, primitive, type Part } from "./assets";
 import { PAL } from "./materials";
 import { Board, GOLD, label, TEXT, type ViewCtx } from "./tableview";
@@ -51,8 +52,8 @@ export const DESK_COLOR: Record<GameId, string> = {
   baccarat: "#8C3FA0", poker: "#2A6FB5", crossing: "#1E93A6", keno: "#D0608A", tower: "#5B54B8", plinko: "#2AA7C4", depth: "#23589A", craps: "#C25A34", mines: "#4E7A3A",
 };
 const PLATE = { w: 0.46, h: 0.58, px: 640, y: 0.53 };
-function body(game: GameId): THREE.BufferGeometry {
-  const c = DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
+function body(game: GameId, vip = false): THREE.BufferGeometry {
+  const c = vip ? "#D9A62E" : DESK_COLOR[game], dark = `#${new THREE.Color(c).multiplyScalar(0.45).getHexString()}`, [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H;
   const mid = [0, PANEL.y + PANEL.rise * H / 2, PANEL.front - PANEL.back * H / 2];
   const l: Part[] = [
     box(W + 0.02, 0.1, 0.46, dark, at(0, 0.05, 0.01)), box(W - 0.12, 0.84, 0.36, c, at(0, 0.48, 0)), box(W - 0.02, 0.07, 0.42, PAL.brass, at(0, 0.9, 0.02), "brass"),
@@ -67,16 +68,16 @@ function body(game: GameId): THREE.BufferGeometry {
 /** The brass plate with the odds is screwed to the front of the console: nothing to walk through, and no field of the table behind it. */
 export const plateAt = (game: GameId): [number, number, number] => { const [cx, cz] = deskAt(game); return [cx, PLATE.y, cz + 0.235]; };
 /** The word on the brass plate: name, one sentence, all chances. */
-function plate(g: CanvasRenderingContext2D, w: number, h: number, game: GameId) {
+function plate(g: CanvasRenderingContext2D, w: number, h: number, game: GameId, way = 0) {
   const r = g.createLinearGradient(0, 0, w, h); r.addColorStop(0, "#F3D58A"); r.addColorStop(0.45, "#D9AE55"); r.addColorStop(0.6, "#F0CF80"); r.addColorStop(1, "#C79A44");
   g.fillStyle = r; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 34); g.fill(); g.strokeStyle = "#7A5520"; g.lineWidth = 8; g.beginPath(); g.roundRect(18, 18, w - 36, h - 36, 24); g.stroke();
   g.fillStyle = "#8A6428"; for (const [x, y] of [[40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]]) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
   const ink = "#3A2508", max = w - 92; let px = 68; g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = ink;
   do { g.font = `${px}px AbsaufenDisplay, serif`; px -= 3; } while (g.measureText(gameName(game)).width > max - 40 && px > 24);
   g.fillText(gameName(game), w / 2, 82);
-  let y = 140; y = wrap(g, T.games[game][1], w / 2, y, 36, max, ink) + 14;
+  let y = 140; y = wrap(g, T.games[game][1], w / 2, y, 36, max, ink) + 14; if (wayName(game, way)) { g.fillStyle = "#8A2E1E"; g.beginPath(); g.roundRect(w / 2 - 170, y - 2, 340, 56, 28); g.fill(); label(g, wayName(game, way), w / 2, y + 26, 38, "#FFF3D0", 310); y += 74; }
   g.fillStyle = "rgba(90,60,16,.45)"; g.fillRect(60, y - 8, w - 120, 4); y += 24;
-  const lines = odds(game); let size = 42;
+  const lines = odds(game, way); let size = 42;
   const tall = (s: number) => { g.font = TEXT(s); return lines.reduce((n, t) => n + rows(g, t, max).length * s * 1.24 + s * 0.35, 0); };
   while (size > 15 && y + tall(size) > h - 44) size--;
   for (const t of lines) y = wrap(g, t, w / 2, y, size, max, ink) + size * 0.35;
@@ -136,9 +137,9 @@ export class DeskView {
   /** what the hand holds right now: a lever that is half pulled */
   grip: { id: string; k: number } | null = null;
   /** the brass plate is being read */ reading = false;
-  constructor(private c: ViewCtx, private game: GameId, root: THREE.Group) {
+  constructor(private c: ViewCtx, private game: GameId, root: THREE.Group, private vip = false) {
     const [cx, cz] = deskAt(game), top = PANEL.y + PANEL.rise * H, back = PANEL.front - PANEL.back * H, s = c.sheets;
-    const solid = new THREE.Mesh(s.shared(`desk:${game}`, () => body(game)), c.mat); solid.castShadow = solid.receiveShadow = true;
+    const solid = new THREE.Mesh(s.shared(`desk:${game}:${vip}`, () => body(game, vip)), c.mat); solid.castShadow = solid.receiveShadow = true;
     // the console stays upright, also at a table that is tipped toward the player
     const upright = new THREE.Group();
     if (LEAN[game]) { const at = root.position; upright.matrixAutoUpdate = false; upright.matrix.copy(root.matrix).invert().multiply(new THREE.Matrix4().makeTranslation(at.x, at.y, at.z)); }
@@ -161,6 +162,9 @@ export class DeskView {
     this.group.add(this.keys, this.screen.mesh, this.plate);
   }
   /** Somebody pressed it, here or anywhere else. */
+  private way = -1;
+  /** Another way, another plate: it always shows the chances of the game that is set. */
+  private paper(way: number) { if (way === this.way) return; this.way = way; const m = this.plate.material as THREE.MeshBasicMaterial; m.map = this.c.sheets.material(`plate:${this.game}:${way}`, PLATE.px, Math.round((PLATE.px * PLATE.h) / PLATE.w), (g, w, h) => plate(g, w, h, this.game, way)).map; m.needsUpdate = true; }
   hit(id: string) {
     const k = keyIndex(id); if (k >= 0) this.press[k] = Math.max(this.press[k], 1);
     this.pulse.set(id, 1); this.turns.set(id, (this.turns.get(id) ?? 0) + 1);
@@ -172,7 +176,7 @@ export class DeskView {
     for (const [id, g] of Object.entries(this.gear)) if (id !== "crank" && (id !== "go" || !this.gear.draw || t.state !== "running") && (id !== "draw" || t.state === "running")) g.move(this.moved(id), this.turns.get(id) ?? 0);
     if (this.gear.crank) this.gear.crank.move(this.moved("up") - this.moved("down"), (this.turns.get("up") ?? 0) - (this.turns.get("down") ?? 0));
     if (this.gear.pump) this.gear.pump.move(this.moved("pump"), 0);
-    this.record(t);
+    this.record(t); this.paper(wayOf(t, d));
     if (this.keys.visible) {
       const open = !t.used && (t.state === "idle" || (t.state === "betting" && t.game !== "allin")), b = bigs(t, d);
       this.want.fill(open ? 0 : 0.6); this.want[RED_AT] = open ? 0 : 0.6; for (let i = 0; i < 3; i++) this.want[BIG_AT + i] = b.some((x) => x.id === `a${i + 1}`) ? 0 : 2;
@@ -219,7 +223,7 @@ export class DeskView {
     field(ALL.u, ALL.v, ALL.r, ALL.r, all ? "#FFE27A" : "#E8392E"); label(g, T.desk.all, X(ALL.u), Y(ALL.v), 30, all ? "#B0201A" : "#FFF6E0", ALL.r * 1.5 * PX);
     for (const x of b) {
       const v = BIG.v[Number(x.id[1]) - 1], y = Y(v); field(BIG.u, v, BIG.w, BIG.h, TONES[x.tone]);
-      const text = T.desk[x.label] ?? x.label, max = BIG.w * 2 * PX - 22, sub = x.m === undefined ? "" : x.label === "mines" ? String(x.m) : `×${factor(x.m)}`;
+      const text = x.label.startsWith("way:") ? wayName(this.game, Number(x.label.split(":")[2])) : T.desk[x.label] ?? x.label, max = BIG.w * 2 * PX - 22, sub = x.m === undefined ? "" : x.label === "mines" ? String(x.m) : `×${factor(x.m)}`;
       let px = sub ? 38 : 46; g.font = TEXT(px); while (px > 24 && g.measureText(text).width > max) { px -= 2; g.font = TEXT(px); }
       label(g, text, X(BIG.u), sub ? y - 17 : y, px, "#0E2024", max); if (sub) label(g, sub, X(BIG.u), y + 22, 34, "#0E2024", max);
     }
@@ -237,7 +241,7 @@ export class DeskView {
   private show(t: TableState, d: Desk, p: Purse, now: number) {
     if (now - this.shownAt < 0.12 && t.state === "running") return; this.shownAt = now;
     const stake = stakeOf(d, p), put = t.bets.reduce((n, b) => n + b.amount, 0), paid = t.bets.reduce((n, b) => n + (b.paid ?? 0), 0), left = Math.max(1, Math.ceil(t.until - now)), f = t.state === "running" ? this.chance(t, now) : 0;
-    const hist = this.history.map((h) => h.text).join(), key = [t.state, t.flooded, t.used, stake, d.all, p.low, p.cap, t.limit, t.boosts, put, paid, t.state === "betting" ? left : 0, f.toFixed(2), hist, t.bets.map((b) => `${b.pid}${b.amount}${b.pick}`).join(), T.desk.stake].join("|");
+    const hist = this.history.map((h) => h.text).join(), key = [t.state, t.flooded, t.used, stake, d.all, p.low, p.cap, t.limit, t.boosts, wayOf(t, d), put, paid, t.state === "betting" ? left : 0, f.toFixed(2), hist, t.bets.map((b) => `${b.pid}${b.amount}${b.pick}`).join(), T.desk.stake].join("|");
     this.screen.show(key, (g, w, h) => {
       const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, "#0C3A44"); r.addColorStop(1, "#07222A"); g.fillStyle = r; g.beginPath(); g.roundRect(0, 0, w, h, 26); g.fill();
       if (t.flooded) return label(g, T.desk.wet, w / 2, h / 2, 60, "#8FD8CF", w - 40);
@@ -246,7 +250,7 @@ export class DeskView {
       const past = () => { let x = w - 22; g.textAlign = "right"; g.textBaseline = "middle"; g.font = TEXT(32); for (const e of [...this.history].reverse()) { g.fillStyle = e.good ? "#7FE6B4" : "#9DBDBF"; g.fillText(e.text, x, h - 26); x -= g.measureText(e.text).width + 16; if (x < 70) break; } };
       if (t.state === "idle" || t.state === "betting") {
         const sum = t.state === "betting", n = sum ? put : stake;
-        label(g, d.all && !sum ? T.desk.all : T.desk.stake, w / 2, 40, 38, d.all && !sum ? "#FF8C78" : "#8FD8CF", w * 0.6); label(g, money(n), w / 2, 118, 104, GOLD, w - 40);
+        label(g, d.all && !sum ? T.desk.all : [this.vip ? T.ways.line.vip : T.desk.stake, wayName(this.game, wayOf(t, d))].filter(Boolean).join(" · "), w / 2, 40, 38, d.all && !sum ? "#FF8C78" : this.vip ? "#FFE27A" : "#8FD8CF", w * 0.72); label(g, money(n), w / 2, 118, 104, GOLD, w - 40);
         if (sum) { g.fillStyle = "#F0745A"; g.beginPath(); g.arc(w - 48, 44, 34, 0, 7); g.fill(); label(g, String(left), w - 48, 44, 44, "#FFF6E0"); label(g, `+${money(stake)}`, w / 2, 182, 32, "#8FD8CF", w - 60); people(); }
         else { label(g, fmt(T.desk.range, { a: money(p.low), b: t.limit ? money(t.limit) : "∞" }) + (t.boosts ? ` ${"⚡".repeat(t.boosts)}` : ""), w / 2, this.history.length ? h - 72 : h - 44, 42, t.boosts ? "#FFE27A" : "#CFEDE6", w - 40); past(); }
         return;
@@ -263,8 +267,8 @@ export class DeskView {
     const n = t.opened ?? t.open?.length ?? 0;
     switch (t.game) {
       case "boiler": return Math.floor(Math.min(BOILER.cap, Math.exp(BOILER.growth * Math.max(0, now - t.startedAt))) * 100) / 100;
-      case "crossing": return crossingFactor(Math.max(1, n)); case "tower": return towerFactor(Math.max(1, n)); case "mines": return minesFactor(t.mineCount ?? 1, Math.max(1, n)); case "chests": return CHESTS.factors[Math.max(0, n - 1)];
-      case "crabs": case "cannon": case "dice": case "baccarat": { const b = t.bets; if (!b.length) return 0; const sum = b.reduce((x, y) => x + y.amount, 0), pays = PICK_PAYS[t.game] ?? CRABS.factors; return Math.max(...b.map((x) => (b.filter((y) => y.pick === x.pick).reduce((s, y) => s + y.amount, 0) * (pays[x.pick] ?? 1)) / sum)); }
+      case "crossing": return laneFactor(t.way ?? 0, Math.max(1, n)); case "tower": return towerPays(t.way ?? 0, Math.max(1, n)); case "mines": return minesFactor(t.mineCount ?? 1, Math.max(1, n)); case "chests": return chestFactor(t.way ?? 0, Math.max(1, n));
+      case "crabs": case "cannon": case "dice": case "baccarat": { const b = t.bets; if (!b.length) return 0; const sum = b.reduce((x, y) => x + y.amount, 0); return Math.max(...b.map((x) => (b.filter((y) => y.pick === x.pick).reduce((s, y) => s + y.amount, 0) * (fieldPays(t.game, x.pick) || 1)) / sum)); }
       default: return 0;
     }
   }

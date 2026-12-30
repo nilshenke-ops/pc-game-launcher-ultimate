@@ -1,12 +1,13 @@
 // Everything at a table that can be pressed, pulled, turned or thrown with the hands: where it is, how big it is and
 // what it does. The picture, the server and the tests read the same list, so nothing can look like a button and be none.
-import { BOILER, CHESTS, crossingFactor, CROSSING, DEPTH, KENO, MIN_BET, MINES, minesFactor, nice, PLINKO, ROULETTE_OUTSIDE, TOWER, towerFactor, type GameId } from "./balance";
+import { chestFactor, firstWay, HALL_STAKES, laneFactor, towerLevels, towerPays, VIP, waysOf } from "./ways";
+import { BOILER, CROSSING, DEPTH, KENO, MIN_BET, MINES, minesFactor, nice, PLINKO, ROULETTE_OUTSIDE, TOWER, type GameId } from "./balance";
 import { deskAt, leanBy } from "./level";
 import type { ActionId, Desk, TableState } from "./protocol";
 
 /** `desk` changes the stake, `chip` puts a stake on a field, `pick` sets a dial, `start` stakes if needed and begins at once. */
 export type Do =
-  | { k: "desk"; key: DeskKey; v?: number } | { k: "chip"; pick: number } | { k: "pick"; v: number } | { k: "num"; v: number } | { k: "deep" } | { k: "lucky" }
+  | { k: "desk"; key: DeskKey; v?: number } | { k: "chip"; pick: number } | { k: "pick"; v: number } | { k: "num"; v: number } | { k: "deep" } | { k: "way" } | { k: "lucky" }
   | { k: "start" } | { k: "join" } | { k: "clear" } | { k: "act"; a: ActionId; n?: number } | { k: "climb" };
 export type DeskKey = "digit" | "c" | "min" | "quarter" | "half" | "max" | "flap" | "all" | "up" | "down";
 /** key = small button of the console, big = large one with a word, and then things of the device itself. "hold" things act when let go. */
@@ -32,11 +33,13 @@ export const BIG = { u: 0.295, v: [0.365, 0.23, 0.095], w: 0.13, h: 0.055 };
 
 // ───────────────────────── the stake ─────────────────────────
 export interface Purse { /** the most that can be staked right now */ cap: number; low: number }
-export const purse = (money: number, limit: number, lock = false, ratio = 1): Purse => { const m = lock ? Math.max(1, Math.floor(money * ratio)) : money; return { cap: Math.max(0, limit ? Math.min(limit, m) : m), low: Math.min(MIN_BET, Math.max(0, m)) }; };
+/** The smallest stake: it grows from hall to hall, and the golden table wants a tenth of its limit. */
+export const leastOf = (limit: number, vip?: boolean, hall = 0) => (limit ? Math.max(MIN_BET, nice(limit * (vip ? VIP.least : HALL_STAKES[hall]?.least ?? 0))) : MIN_BET);
+export const purse = (money: number, limit: number, lock = false, ratio = 1, vip = false, hall = 0): Purse => { const m = lock ? Math.max(1, Math.floor(money * ratio)) : money; return { cap: Math.max(0, limit ? Math.min(limit, m) : m), low: Math.min(leastOf(limit, vip, hall), Math.max(0, m)) }; };
 /** Down to a round amount: 64 → 60, 1.250 → 1.200. */
 const round2 = (x: number) => { const t = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, x))) - 1); return Math.floor(x / t) * t; };
 /** A console nobody has touched yet suggests a tenth of the bill, but never more than a quarter of the money. */
-export const newDesk = (game: GameId, bill: number, money = Infinity): Desk => ({ n: Math.max(MIN_BET, round2(Math.min(nice(bill * 0.1), money / 4))), pick: game === "plinko" ? 1 : game === "mines" ? 3 : game === "depth" ? 50 : 0, ...(game === "depth" ? { deep: true } : {}), ...(game === "keno" ? { nums: [] } : {}) });
+export const newDesk = (game: GameId, bill: number, money = Infinity, hall = 0): Desk => ({ ...(firstWay(game, hall) ? { way: firstWay(game, hall) } : {}), n: Math.max(MIN_BET, round2(Math.min(nice(bill * 0.1), money / 4))), pick: game === "plinko" ? 1 : game === "mines" ? 3 : game === "depth" ? 50 : 0, ...(game === "depth" ? { deep: true } : {}), ...(game === "keno" ? { nums: [] } : {}) });
 /** What the console really stakes: never more than there is, never less than the smallest stake. */
 export const stakeOf = (d: Desk, p: Purse) => (d.all ? p.cap : Math.max(p.low, Math.min(p.cap, d.n)));
 /** One turn of the mouse wheel: 10, 20, 30 … 100, 150, 200, 300 … */
@@ -87,7 +90,7 @@ const rouletteHalf = (p: number): [number, number] => (p === 0 ? [0.035, 0.3] : 
 
 /** Places of the three felts of the octopus, the lanes of the crabs, the pedals of the cannon and the areas of baccarat. */
 export const FIELDS: Partial<Record<GameId, { x: number; y: number; z: number; w: number; h: number; kind: SpotKind }[]>> = {
-  dice: [-1, 1, 0].map((i) => ({ x: i * 0.66, y: 0.97, z: 0.86, w: 0.3, h: 0.14, kind: "field" as const })),
+  dice: [-1, 1, 0].map((i) => ({ x: i * 0.66, y: 0.94, z: 1.27, w: 0.31, h: 0.13, kind: "field" as const })),
   baccarat: [-0.83, 0.83, 0].map((x) => ({ x, y: 1.005, z: 0.47, w: 0.38, h: 0.24, kind: "field" as const })),
   crabs: [0, 1, 2, 3, 4].map((i) => ({ x: -1.5, y: 1.0, z: 0.6 - i * 0.29, w: 0.13, h: 0.12, kind: "food" as const })),
   cannon: [0, 1, 2].map((i) => ({ x: -0.62 + i * 0.62, y: 0.14, z: 1.42, w: 0.26, h: 0.16, kind: "pedal" as const })),
@@ -105,7 +108,7 @@ function device(t: TableState, d: Desk): Spot[] {
     for (let p = 0; p < 49; p++) { const [x, z] = rouletteField(p), [w, h] = rouletteHalf(p); list.push({ id: `f${p}`, kind: "field", x, y: FELT.y, z, w: w * FELT.w * 0.94, h: h * FELT.d * 0.92, do: { k: "chip", pick: p } }); }
     list.push(start("wheel", -1, 1.06, 0, 0.3, 0.26));
   }
-  if (open && FIELDS[g]) FIELDS[g]!.forEach((f, i) => list.push({ id: `f${i}`, ...f, do: { k: "chip", pick: i } }));
+  if (open && FIELDS[g]) FIELDS[g]!.forEach((f, i) => list.push({ id: `f${i}`, ...f, do: { k: "chip", pick: i + 10 * wayOf(t, d) } }));
   if (g === "boiler") { if (run) list.push({ id: "valve", kind: "valve", ...VALVE, w: 0.24, h: 0.24, do: { k: "act", a: "cashout" }, label: "out" }); }
   if (g === "blackjack" && run && t.turn && t.hands?.length && (t.may === "double" || t.may === "split")) list.push({ id: "chip", kind: "field", x: blackHand(t.active ?? 0, t.hands.length), y: 0.96, z: BLACK_Z, w: 0.17, h: 0.12, do: { k: "act", a: t.may }, label: t.may });
   if (g === "helm" && open) list.push(start("wheel", HELM.x, HELM.y, HELM.z, HELM.r * 0.8, HELM.r * 0.8));
@@ -125,13 +128,15 @@ function device(t: TableState, d: Desk): Spot[] {
     list.push({ id: "down", kind: "crank", x: CRANK.x, y: CRANK.y - 0.17, z: CRANK.z, w: 0.17, h: 0.15, do: { k: "pick", v: Math.max(DEPTH.min, d.pick - (d.pick <= 10 ? 1 : 5)) }, label: "harder" });
   }
   if (g === "keno" && open) for (let n = 1; n <= KENO.fields; n++) { const [x, y] = kenoCell(n); list.push({ id: `n${n}`, kind: "shell", x, y, z: -0.32, w: 0.14, h: 0.125, do: { k: "num", v: n } }); }
-  if (g === "tower" && run) for (let i = 0; i < TOWER.doors; i++) list.push({ id: `o${i}`, kind: "hatch", x: (i - 1) * 0.46, y: 0.335 + (t.open?.length ?? 0) * 0.285 + 0.12, z: 0.2, w: 0.2, h: 0.13, do: { k: "act", a: "open", n: i }, label: "open", m: towerFactor((t.open?.length ?? 0) + 1) });
+  if (g === "tower" && run) for (let i = 0; i < TOWER.doors; i++) if ((t.open?.length ?? 0) < towerLevels(t.way)) list.push({ id: `o${i}`, kind: "hatch", x: (i - 1) * 0.46, y: 0.335 + (t.open?.length ?? 0) * 0.285 + 0.12, z: 0.2, w: 0.2, h: 0.13, do: { k: "act", a: "open", n: i }, label: "open", m: towerPays(t.way ?? 0, (t.open?.length ?? 0) + 1) });
   if (g === "mines" && run) for (let i = 0; i < MINES.fields; i++) if (!t.open?.includes(i)) list.push({ id: `o${i}`, kind: "lid", x: -0.52 + (i % 5) * 0.26, y: 0.94, z: -0.52 + Math.floor(i / 5) * 0.26, w: 0.11, h: 0.1, do: { k: "act", a: "open", n: i }, label: "open", m: minesFactor(t.mineCount ?? 1, (t.open?.length ?? 0) + 1) });
-  if (g === "chests" && run) { const n = t.opened ?? 0; if (n < 6) list.push({ id: "lid", kind: "lid", x: (n - 2.5) * 0.52, y: 1.05, z: 0.14, w: 0.24, h: 0.2, do: { k: "act", a: "open" }, label: "open", ...(CHESTS.factors[n] ? { m: CHESTS.factors[n] } : {}) }); }
+  if (g === "chests" && run) { const n = t.opened ?? 0; if (n < 6) list.push({ id: "lid", kind: "lid", x: (n - 2.5) * 0.52, y: 1.05, z: 0.14, w: 0.24, h: 0.2, do: { k: "act", a: "open" }, label: "open", ...(chestFactor(t.way ?? 0, n + 1) ? { m: chestFactor(t.way ?? 0, n + 1) } : {}) }); }
   if (g === "allin" && !t.used) list.push(open ? { ...start("beam", ALLIN.x, ALLIN.y, ALLIN.z, 0.72, 0.13), label: "allin" } : { id: "press", kind: "beam", ...ALLIN, w: 0.72, h: 0.13, do: { k: "act", a: "press" }, label: "press" });
   return list;
 }
 
+/** The way that counts now: the one of the game that runs, otherwise the one set on the console. */
+export const wayOf = (t: TableState, d: Desk | undefined = t.desk) => t.way ?? d?.way ?? firstWay(t.game, t.hall ?? 0);
 /** The words and tasks of the three big buttons. */
 export function bigs(t: TableState, d: Desk): { id: string; label: string; m?: number; tone: 0 | 1 | 2; do: Do }[] {
   const g = t.game, some = t.bets.length > 0, go = { id: "a1", label: g === "roulette" || g === "helm" ? "spin" : "start", tone: 0 as const, do: { k: "start" } as Do };
@@ -140,7 +145,7 @@ export function bigs(t: TableState, d: Desk): { id: string; label: string; m?: n
     const two = g === "mines" ? { id: "a2", label: "mines", m: d.pick, tone: 1 as const, do: { k: "pick", v: d.pick >= MINES.max ? MINES.min : d.pick < 5 ? d.pick + 1 : Math.min(MINES.max, d.pick + 5) } as Do }
       : g === "depth" ? { id: "a2", label: d.deep ? "deeper" : "shallower", tone: 1 as const, do: { k: "deep" } as Do } : g === "keno" ? { id: "a2", label: "lucky", tone: 1 as const, do: { k: "lucky" } as Do }
       : !FIELD_GAMES.includes(g) && !ALONE.includes(g) && g !== "allin" ? { id: "a2", label: "join", tone: 1 as const, do: { k: "join" } as Do } : null;
-    return [go, ...(two ? [two] : []), ...(some ? [{ id: "a3", label: "clear", tone: 2 as const, do: { k: "clear" } as Do }] : [])];
+    return [go, ...(two ? [two] : []), ...(!some && waysOf(g, t.hall ?? 0).length > 1 ? [{ id: "a3", label: `way:${g}:${wayOf(t, d)}`, tone: 2 as const, do: { k: "way" } as Do }] : []), ...(some ? [{ id: "a3", label: "clear", tone: 2 as const, do: { k: "clear" } as Do }] : [])];
   }
   const act = (id: string, label: string, a: ActionId, tone: 0 | 1 | 2, m?: number) => ({ id, label, tone, do: { k: "act", a } as Do, ...(m === undefined ? {} : { m }) });
   if (g === "allin") return t.result === undefined && t.state !== "show" ? [act("a1", "press", "press", 0)] : [];
@@ -149,10 +154,10 @@ export function bigs(t: TableState, d: Desk): { id: string; label: string; m?: n
   switch (g) {
     case "boiler": return t.bets.some((b) => b.out === undefined) ? [act("a1", "out", "cashout", 0)] : [];
     case "blackjack": return t.turn ? [act("a1", "hit", "hit", 0), act("a2", "stand", "stand", 1), ...(t.may === "double" || t.may === "split" ? [act("a3", t.may, t.may, 2)] : [])] : [];
-    case "crossing": return [act("a1", "step", "step", 0, crossingFactor(Math.min(CROSSING.lanes, n + 1))), ...(n ? [act("a2", "out", "leave", 1, crossingFactor(n))] : [])];
-    case "tower": return n ? [act("a2", "out", "leave", 1, towerFactor(n))] : [];
+    case "crossing": return [act("a1", "step", "step", 0, laneFactor(t.way ?? 0, Math.min(CROSSING.lanes, n + 1))), ...(n ? [act("a2", "out", "leave", 1, laneFactor(t.way ?? 0, n))] : [])];
+    case "tower": return n ? [act("a2", "out", "leave", 1, towerPays(t.way ?? 0, n))] : [];
     case "mines": return n ? [act("a2", "out", "leave", 1, minesFactor(t.mineCount ?? 1, n))] : [];
-    case "chests": return [act("a1", "open", "open", 0, CHESTS.factors[n]), ...(n ? [act("a2", "out", "leave", 1, CHESTS.factors[n - 1])] : []), act("a3", "pass", "pass", 2)];
+    case "chests": return [act("a1", "open", "open", 0, chestFactor(t.way ?? 0, n + 1)), ...(n ? [act("a2", "out", "leave", 1, chestFactor(t.way ?? 0, n))] : []), act("a3", "pass", "pass", 2)];
     case "poker": return [act("a1", "draw", "draw", 0)];
     case "craps": return [act("a1", "roll", "roll", 0)];
     case "crabs": return [act("a1", "feed", "press", 0)];
@@ -160,7 +165,7 @@ export function bigs(t: TableState, d: Desk): { id: string; label: string; m?: n
   }
 }
 /** The console as the server sees it; before the first press nobody has touched it. */
-export const deskOf = (t: TableState, bill: number, money?: number): Desk => t.desk ?? newDesk(t.game, bill, money);
+export const deskOf = (t: TableState, bill: number, money?: number): Desk => t.desk ?? newDesk(t.game, bill, money, t.hall);
 /** All that can be pressed at this table right now. */
 export function spotsOf(t: TableState, bill: number): Spot[] {
   if (t.flooded && t.state === "idle") return [];

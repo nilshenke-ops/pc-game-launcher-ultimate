@@ -9,7 +9,7 @@ import type { LiftState } from "./level";
 import type { FeatId, QuestState } from "./quests";
 
 /** Goes up with every change that old and new pages could not play together. */
-export const PROTOCOL = 7;
+export const PROTOCOL = 8;
 /** Longest sealed trip a server accepts */
 export const SAVE_MAX = 80_000;
 
@@ -91,9 +91,10 @@ export interface BetInfo {
 }
 export interface Hand { bet: number; cards: number[]; doubled?: boolean; done?: boolean; factor?: number }
 /** The console of a table. Everybody at the table shares it. */
-export interface Desk { n: number; /** digits follow each other */ typed?: true; all?: true; /** the flap over ALL is up */ flap?: true; pick: number; nums?: number[]; deep?: boolean; /** who touched it last, and when */ by?: string; /** the fields of the last game; without n: with what the console shows */ last?: { pid: string; pick: number; n?: number }[]; /** last counted press of every person */ seen?: Record<string, number>; /** cannon: who sits in the barrel before anybody has staked */ ball?: string }
+export interface Desk { /** the way chosen for the next game */ way?: number; n: number; /** digits follow each other */ typed?: true; all?: true; /** the flap over ALL is up */ flap?: true; pick: number; nums?: number[]; deep?: boolean; /** who touched it last, and when */ by?: string; /** the fields of the last game; without n: with what the console shows */ last?: { pid: string; pick: number; n?: number }[]; /** last counted press of every person */ seen?: Record<string, number>; /** cannon: who sits in the barrel before anybody has staked */ ball?: string }
 export interface TableState {
   id: string; game: GameId; state: "idle" | "betting" | "running" | "show";
+  /** the way this game is played (shared/ways.ts), the hall it stands in, and whether it is the golden table */ way?: number; hall?: number; vip?: boolean;
   /** seconds: end of betting window / animation / turn (server clock, see `now`) */
   until: number; startedAt: number; flooded: boolean; bets: BetInfo[];
   /** highest stake per bet; 0 = no limit */
@@ -101,7 +102,7 @@ export interface TableState {
   turn?: string; used?: boolean; go?: string[]; desk?: Desk; /** blackjack: what the hand allows besides card and stand */ may?: "double" | "split";
   // revealed only once decided
   result?: number; reels?: number[]; dice?: number[]; multiplier?: number; hand?: number[]; dealer?: number[]; opened?: number; pressed?: string[];
-  hands?: Hand[]; active?: number; held?: number[]; drawn?: number[]; open?: number[]; mines?: number[]; mineCount?: number; point?: number; drops?: number[][]; target?: number; rolls?: number;
+  hands?: Hand[]; active?: number; held?: number[]; drawn?: number[]; open?: number[]; mines?: number[]; mineCount?: number; point?: number; drops?: number[][]; /** crabs in the order they came in */ order?: number[]; target?: number; rolls?: number;
   /** boiler: the last ten values */ log?: number[];
 }
 export interface TaskState { id: TaskId; done: boolean; progress: number; goal: number; at?: string }

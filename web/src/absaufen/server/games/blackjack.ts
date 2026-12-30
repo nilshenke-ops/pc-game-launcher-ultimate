@@ -17,9 +17,12 @@ export function newDeck(rng: Rng, decks = 1): number[] {
   return d;
 }
 const natural = (h: number[]) => h.length === 2 && handValue(h) === 21;
-export function blackjackFactor(hand: number[], dealer: number[], split = false): number {
+/** way 1: both cards of the kraken lie open, but it wins every tie. way 2: five cards without going over win at once. */
+export function blackjackFactor(hand: number[], dealer: number[], split = false, way = 0): number {
   const p = handValue(hand), d = handValue(dealer);
   if (p > 21) return 0;
+  if (way === 1) return natural(hand) && !split ? BLACKJACK.win : d > 21 || p > d ? BLACKJACK.win : 0;
+  if (way === 2) { if (natural(hand) && !split) return natural(dealer) ? BLACKJACK.push : 2.2; if (hand.length >= 5) return BLACKJACK.win; }
   if (natural(hand) && !split) return natural(dealer) ? BLACKJACK.push : BLACKJACK.natural;
   if (natural(dealer)) return 0;
   if (d > 21 || p > d) return BLACKJACK.win;
@@ -42,7 +45,7 @@ function next(t: Table, ctx: GameCtx) {
 }
 function finish(t: Table, ctx: GameCtx) {
   const dealer = t.secret.dealer as number[];
-  if (t.s.hands!.some((h) => handValue(h.cards) <= 21 && !natural(h.cards)))
+  if (t.s.hands!.some((h) => handValue(h.cards) <= 21 && !natural(h.cards) && !(t.s.way === 2 && h.cards.length >= 5)))
     for (let i = handInfo(dealer); i.sum < BLACKJACK.dealerStands || (i.sum === 17 && i.soft); i = handInfo(dealer)) dealer.push(draw(t));
   t.s.dealer = dealer.slice();
   blackjack.resolve(t, ctx);
@@ -58,7 +61,7 @@ export const blackjack: GameModule = {
     t.s.state = "running"; t.s.startedAt = ctx.now;
     t.s.hands = t.s.bets.map((_, bet) => ({ bet, cards: [draw(t), draw(t)] }));
     for (const h of t.s.hands) if (natural(h.cards)) h.done = true;
-    t.s.dealer = [dealer[0]]; // the second card stays secret
+    t.s.dealer = t.s.way === 1 ? dealer.slice() : [dealer[0]]; // otherwise the second card stays secret
     t.s.active = 0;
     ctx.fx("splash_card");
     if (natural(dealer)) finish(t, ctx); else next(t, ctx);
@@ -69,7 +72,7 @@ export const blackjack: GameModule = {
     const h = s.hands![s.active!], bet = s.bets[h.bet];
     if (action === "hit") {
       h.cards.push(draw(t)); s.until = ctx.now + BLACKJACK.turnSeconds; ctx.fx("splash_card");
-      if (handValue(h.cards) >= 21) { h.done = true; next(t, ctx); } else may(t);
+      if (handValue(h.cards) >= 21 || (s.way === 2 && h.cards.length >= 5)) { h.done = true; next(t, ctx); } else may(t);
     } else if (action === "stand") { h.done = true; next(t, ctx); }
     else if (action === "double" && canDouble(h.cards)) {
       if (!ctx.raise(s, bet, bet.amount)) return;
@@ -90,7 +93,7 @@ export const blackjack: GameModule = {
   resolve(t, ctx) {
     let best = 0;
     for (const h of t.s.hands!) {
-      h.factor = blackjackFactor(h.cards, t.s.dealer!, isSplit(t, h.bet)); best = Math.max(best, h.factor);
+      h.factor = blackjackFactor(h.cards, t.s.dealer!, isSplit(t, h.bet), t.s.way); best = Math.max(best, h.factor);
       const tags = [...(h.doubled ? ["double"] : []), ...(handValue(h.cards) < 15 ? ["low"] : [])];
       ctx.settle(t.s, t.s.bets[h.bet], h.factor, tags);
     }

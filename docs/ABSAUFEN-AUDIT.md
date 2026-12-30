@@ -110,3 +110,10 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 - Beim Bauen gefunden: Beide Seilbahnkabinen hatten zuerst dasselbe Seil und nahmen sich in der Mitte die Fahrgäste ab (`tests/rides.test.ts`).
 - Geprüft in `tests/rides.test.ts` und zu zweit im Browser in `e2e-absaufen/fair.spec.ts`.
 - **Lose Dinge:** Ball (10 cm) und Kiste (17 cm) lagen zu tief, Rundes drehte sich um den untersten Punkt und tauchte beim Rollen ein. Jetzt setzt `layDown` in `client/engine/things.ts` den tiefsten Punkt auf den Boden. `server/things.ts`: echte Größe an Wänden, Oberseiten tragen, Steckengebliebenes rutscht heraus, Fahrgeschäfte und Drehscheiben nehmen Dinge mit. Geprüft in `tests/things.test.ts` mit wilden Würfen in allen Hallen und in der Stadt.
+
+## 11. Nachtrag: Spielarten und Hallen mit Charakter (3.299.0)
+- `shared/ways.ts` enthält alle Spielarten mit Chancen und Auszahlungen, Hallenlimits und Goldtische. Felder sind `10 × Art + Feld`, ein Einsatz sagt also selbst, worauf er liegt. Umgeschaltet wird nur, solange nichts auf dem Tisch liegt.
+- Jede Art zahlt im Schnitt 95 bis 99 % zurück, exakt gerechnet oder am echten Servermodul gespielt (`tests/ways.test.ts`). Der Automat hat drei unabhängige Walzen, das Ergebnis wird nicht vorher in Stufen gezogen.
+- Verteilung der Spiele nach Etagen: Das Vorbild (Übersichten in Spieleratgebern) hat feste Lieblingsspiele je Etage und unten nur Bekanntes. Übernommen ist nur diese Idee.
+- Auf der Empore stehen ruhige und andere Spiele gemischt, weil nur diese Tische bis zum Schluss trocken bleiben (`tests/floor.test.ts`).
+- **Feste Karte:** `tests/solid.test.ts` vergleicht alles Gezeichnete der Stadt mit den Wänden. Fehlende Flächen stehen in `shared/solid-town.ts` und werden mit `BAKE=1` neu berechnet. Beim ersten Lauf waren es rund 300 Stellen.

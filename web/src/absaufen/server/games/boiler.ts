@@ -1,3 +1,4 @@
+import { WAYS } from "../../shared/ways";
 import { BOILER, TIMING } from "../../shared/balance";
 import { baseReset, once, toShow, type GameModule, type Table, type GameCtx } from "./types";
 
@@ -11,6 +12,7 @@ export const boiler: GameModule = {
   placeBet: (t, bet) => once(t, bet.pid),
   start(t, ctx) {
     t.s.state = "running"; t.s.startedAt = ctx.now; t.s.multiplier = 1;
+    const at = WAYS.boiler![t.s.way ?? 0].n; if (at) for (const b of t.s.bets) b.auto = at; // the valve opens by itself
     t.secret.crash = crashPoint(1 - ctx.rng.float());
     ctx.fx("boiler_start");
   },

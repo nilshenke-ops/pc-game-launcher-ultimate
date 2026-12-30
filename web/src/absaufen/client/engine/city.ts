@@ -216,7 +216,7 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
     onWall(k, h, "left", (len) => { k.box(len - 0.6, 2.2, 0.06, 0, 1.75, 0.04, INK).box(len - 0.9, 1.9, 0.04, 0, 1.75, 0.08, "#CFE8F5", "glow").box(1.6, 0.5, 0.03, -0.4, 1.35, 0.11, "#2E7F95").ball(0.34, 0.9, 2.1, 0.1, GOLD, "glow", 1, 1, 0.2); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.cyl(0.09, 0.11, 2.6, s * (len / 2 - 0.18 - i * 0.05), 1.4, 0.16 + i * 0.05, i % 2 ? "#8E2A36" : "#B23A48", "matte", 8); });
     for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = h.x0 + 2.6 + r * 1.15, z = h.z0 + 1.2 + i * 0.95; k.soft(0.6, 0.2, 0.66, x, 0.42, z, "#B23A48", 0.05).soft(0.16, 0.8, 0.66, x + 0.3, 0.72, z, "#8E2A36", 0.05).box(0.5, 0.3, 0.08, x, 0.2, z, INK); }
     onWall(k, h, "right", (len) => { for (let i = 0; i < 4; i++) k.box(0.9, 1.3, 0.05, -len / 2 + 0.8 + i * 1.2, 1.9, 0.04, GOLD, "brass").box(0.78, 1.16, 0.04, -len / 2 + 0.8 + i * 1.2, 1.9, 0.07, [SEA, CORAL, "#8C5BB5", "#3D6FB5"][i]).ball(0.2, -len / 2 + 0.8 + i * 1.2, 2.05, 0.09, [GOLD, W, LIGHT, CORAL][i], "matte", 1, 1, 0.3).box(0.5, 0.07, 0.02, -len / 2 + 0.8 + i * 1.2, 1.5, 0.1, W); });
-    k.box(2.2, 0.02, h.z1 - h.z0 - 0.8, (h.x0 + h.x1) / 2, 0.058, (h.z0 + h.z1) / 2, "#B23A48");
+    k.box(3.04, 0.03, h.z1 - h.z0 - 0.8, (h.x0 + h.x1) / 2, 0.06, (h.z0 + h.z1) / 2, "#B23A48");
   },
   candy(k, h) { // jars, lollies as big as wheels, a fountain of chocolate
     counter(k, h, "#E79BB4"); const c = [CORAL, "#F4A0C0", GOLD, SEA, "#8C7BE0", W, "#7FB24A"];
@@ -361,6 +361,12 @@ export const CITY_PROCS: Record<string, (k: Kit) => void> = {
   croissant(k) { for (let i = 0; i < 7; i++) { const a = -1.15 + i * 0.383, r = 0.045 + 0.035 * Math.cos(a * 1.25); k.ball(r, Math.sin(a) * 0.17, 0.12 - Math.cos(a) * 0.09 + 0.05, 0, i % 2 ? "#D99A55" : "#C07F3C", "matte", 1, 1.2, 1, 10); } },
   cone(k) { k.cyl(0.075, 0.012, 0.2, 0, 0.1, 0, "#D99A55", "matte", 12).ball(0.09, 0, 0.23, 0, "#F7D6E0").ball(0.07, 0, 0.33, 0, "#A9DDB3").ball(0.024, 0.02, 0.41, 0, CORAL, "matte", 1, 1, 1, 8); },
   fishbun(k) { k.ball(0.14, 0, 0.09, 0, "#D99A55", "matte", 1.3, 0.55, 0.9).box(0.3, 0.03, 0.2, 0, 0.13, 0, LEAF[1]).ball(0.12, 0.03, 0.17, 0, "#E7B07C", "matte", 1.5, 0.4, 0.8).cyl(0, 0.06, 0.1, 0.23, 0.17, 0, "#C98442", "matte", 6, 0, 0, Math.PI / 2).ball(0.14, 0, 0.21, 0, "#C98442", "matte", 1.3, 0.5, 0.9); for (let i = 0; i < 6; i++) k.ball(0.01, -0.1 + i * 0.04, 0.277, (i % 2) * 0.05 - 0.02, W, "matte", 1, 1, 1, 5); },
-  bowl(k) { k.cyl(0.17, 0.08, 0.13, 0, 0.07, 0, CORAL, "matte", 18).ring(0.17, 0.012, 0, 0.135, 0, W).cyl(0.155, 0.155, 0.02, 0, 0.13, 0, "#E9B45C", "matte", 18); for (let i = 0; i < 6; i++) k.ring(0.045, 0.011, Math.cos(i) * 0.07, 0.145, Math.sin(i) * 0.07, "#FFE9BE", "matte", Math.PI / 2 - 0.3, i); k.ball(0.035, 0.07, 0.155, 0.04, W).ball(0.018, 0.07, 0.175, 0.04, GOLD).box(0.05, 0.012, 0.08, -0.07, 0.15, 0.03, LEAF[0]); for (const s of [0, 0.03]) k.cyl(0.006, 0.008, 0.3, 0.05 + s, 0.25, -0.05, DARK, "matte", 5, 0.5, 0, -0.3); },
+  bowl: (k) => bowl(k, 4), ...Object.fromEntries([0, 1, 2, 3].map((n) => [`bowl_${n}`, (k: Kit) => bowl(k, n)])),
 };
+/** A bowl of noodles; the soup sinks with every mouthful, in the end only the chopsticks are left. */
+function bowl(k: Kit, left: number) {
+  k.cyl(0.17, 0.08, 0.13, 0, 0.07, 0, CORAL, "matte", 18).ring(0.17, 0.012, 0, 0.135, 0, W).cyl(0.158, 0.158, 0.004, 0, 0.136, 0, left === 4 ? "#E9B45C" : "#7A2F22", "matte", 18);
+  if (left) { const r = 0.09 + left * 0.016; k.cyl(r, r, 0.006, 0, 0.139, 0, "#E9B45C", "matte", 18); for (let i = 0; i < left + 2; i++) k.ring(0.04, 0.011, Math.cos(i) * r * 0.45, 0.145, Math.sin(i) * r * 0.45, "#FFE9BE", "matte", Math.PI / 2 - 0.3, i); if (left > 2) k.ball(0.035, 0.07, 0.155, 0.04, W).ball(0.018, 0.07, 0.175, 0.04, GOLD); }
+  for (const s of [0, 0.03]) k.cyl(0.006, 0.008, 0.3, 0.05 + s, left ? 0.25 : 0.16, -0.05, DARK, "matte", 5, left ? 0.5 : 1.35, 0, -0.3);
+}
 function mark(k: Kit, c: string) { k.cyl(0.11, 0.06, 0.4, 0, 0.42, 0, c, "matte", 12).ball(0.11, 0, 0.62, 0, c).ball(0.085, 0, 0.1, 0, c).ring(0.34, 0.03, 0, 0.36, 0, W, "matte", 0); }

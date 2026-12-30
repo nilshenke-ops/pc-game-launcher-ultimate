@@ -1,6 +1,6 @@
 // Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
 import { partAt } from "../../shared/wreck";
-import { isSnack } from "../../shared/things";
+import { baseOf, isSnack } from "../../shared/things";
 import * as THREE from "three";
 import { layDown, thingGeometry } from "./things";
 import { type ItemId } from "../../shared/balance";
@@ -14,6 +14,8 @@ import { WorldGuests } from "./world-guests";
 
 export abstract class WorldMotion extends WorldGuests {
 
+  /** 0…1: how flat the rubber fish is after it was squeezed. */
+  private squash(at?: number) { const t = at === undefined ? 1 : (this.time - at) / 0.32; return t >= 1 || t < 0 ? 0 : Math.sin(Math.PI * Math.sqrt(t)); }
   protected onPos(now: number, water: number, rows: PosRow[], props: PropRow[], all = true) {
     this.syncClock(now);
     this.waterNow = water;
@@ -29,6 +31,7 @@ export abstract class WorldMotion extends WorldGuests {
     }
     for (const o of props) {
       let p = this.props.get(o[0]);
+      if (p && p.kind !== o[1] && (baseOf(p.kind)?.kind ?? p.kind) === baseOf(o[1])?.kind) { p.mesh.geometry = thingGeometry(this.assets, o[1]); p.kind = o[1]; } // one bite less
       if (!p || p.kind !== o[1]) {
         if (p) p.mesh.removeFromParent();
         const mesh = new THREE.Mesh(o[1] === "guest" ? new THREE.BufferGeometry() : thingGeometry(this.assets, o[1]), this.mat); mesh.castShadow = true; this.scene.add(mesh);
@@ -40,7 +43,7 @@ export abstract class WorldMotion extends WorldGuests {
       p.snaps.push({ t: now, x: o[2], y: o[3], z: o[4] }); if (p.snaps.length > 8) p.snaps.shift();
     }
     if (all) for (const [id, p] of this.props) if (!props.some((o) => o[0] === id) && id !== "stow") { p.mesh.removeFromParent(); this.props.delete(id); }
-    const held = (id: string) => { for (const p of this.props.values()) if (p.held === id) return p.kind; return ""; }, hand = held(you), carrying = hand !== "" || !!this.load();
+    const held = (id: string) => { for (const p of this.props.values()) if (p.held === id) return p.kind; return ""; }, look = held(you), some = baseOf(look), hand = some && some.left ? some.kind : look, carrying = hand !== "" || !!this.load();
     if (carrying !== ui().carrying || hand !== ui().hand) setUi({ carrying, hand });
     for (const [id, r] of this.remotes) r.avatar.hold(held(id));
   }
@@ -114,11 +117,12 @@ export abstract class WorldMotion extends WorldGuests {
       if (p.held === ui().you) { // carried in your own hands: no delay
         const f = this.v.set(0, -0.36, -0.75).applyQuaternion(this.camera.quaternion).add(this.camera.position);
         const item = p.kind.startsWith("i_");
-        if (isSnack(p.kind)) { p.mesh.position.copy(this.v.set(0.13, -0.33, -0.56).applyQuaternion(this.camera.quaternion).add(this.camera.position)); p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.55); } // held up so that you see what you eat
+        if (isSnack(p.kind) || baseOf(p.kind)) { p.mesh.position.copy(this.v.set(0.13, -0.33, -0.56).applyQuaternion(this.camera.quaternion).add(this.camera.position)); p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.55); } // held up so that you see what you eat
         else if (item) { const q = this.v.set(0.17, -0.4, -0.58).applyQuaternion(this.camera.quaternion).add(this.camera.position); p.mesh.position.copy(q); p.mesh.rotation.set(0, this.input.yaw + Math.PI + 0.25, 0); p.mesh.scale.setScalar(0.42); }
         else { p.mesh.position.copy(f); p.mesh.position.y += PROP_Y[p.kind] ?? -0.2; p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.62); }
-        const up = p.bite === undefined ? 0 : Math.sin(Math.PI * Math.min(1, (this.time - p.bite) / 0.5)); // up to the mouth and back
-        if (up > 0) { p.mesh.position.lerp(this.v.set(0, -0.3, -0.42).applyQuaternion(this.camera.quaternion).add(this.camera.position), up); if (p.kind === "soda" || p.kind === "glass") p.mesh.rotateX(up * 0.7); }
+        if (p.kind === "squeaky") { const k = this.squash(p.bite), z = 0.72; p.mesh.position.copy(this.v.set(0.13, -0.33 + k * 0.05, -0.62).applyQuaternion(this.camera.quaternion).add(this.camera.position)); p.mesh.rotation.set(0, this.input.yaw + 0.25, 0); p.mesh.scale.set(z * (1 + k * 0.35), z * (1 - k * 0.5), z * (1 + k * 0.2)); } // held up, so that you see it being squeezed
+        const up = p.bite === undefined || p.kind === "squeaky" ? 0 : Math.sin(Math.PI * Math.min(1, (this.time - p.bite) / 0.5)); // up to the mouth and back
+        if (up > 0) { p.mesh.position.lerp(this.v.set(0, -0.3, -0.42).applyQuaternion(this.camera.quaternion).add(this.camera.position), up); if (/^(soda|glass)/.test(p.kind)) p.mesh.rotateX(up * 0.7); }
         p.mesh.visible = !this.isMenuView();
         if (item && this.gadgets.busy(p.kind.slice(2) as ItemId, true)) p.mesh.visible = false;
         continue;
@@ -128,9 +132,10 @@ export abstract class WorldMotion extends WorldGuests {
       if (p.held) continue;
       if (p.kind === "suitcase") { const run = Math.hypot(dx, dz) > 0.004; if (run) p.mesh.rotation.y = lerpAngle(p.mesh.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10)); p.mesh.position.set(x, y + (run ? Math.abs(Math.sin(this.time * 11)) * 0.06 : 0), z); p.mesh.rotation.z = run ? Math.sin(this.time * 11) * 0.13 : 0; continue; }
       const aboard = this.stage.ride && inBoat(x, z), floor = y - 0.2 + (aboard ? this.stage.bob : 0) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0);
-      if (!p.kind.startsWith("helm") && p.kind !== "ball" && p.kind !== "die" && Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
+      if (!p.kind.startsWith("helm") && p.kind !== "ball" && p.kind !== "die" && p.kind !== "squeaky" && Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
       layDown(p.mesh, p.kind, x, floor, z + (aboard ? this.stage.ride : 0), dx, dz, dt);
-      if (this.waterNow > y - 0.35 && !p.held && p.kind !== "ball" && p.kind !== "die") p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
+      if (p.kind === "squeaky") { const k = this.squash(p.bite); p.mesh.scale.set(1 + k * 0.3, 1 - k * 0.4, 1 + k * 0.3); p.mesh.position.y = Math.max(floor, p.mesh.position.y - k * 0.09); }
+      if (this.waterNow > y - 0.35 && !p.held && p.kind !== "ball" && p.kind !== "die" && p.kind !== "squeaky") p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
     }
   }
 }

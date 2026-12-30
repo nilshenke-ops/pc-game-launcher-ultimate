@@ -1,14 +1,16 @@
 // The moving parts of the first eight games. Every view only plays back what the server already decided.
 import * as THREE from "three";
-import { ALLIN, BOILER, CANNON, CHESTS, CRABS, DICE } from "../../shared/balance";
+import { ALLIN, BOILER, CANNON, CRABS, DICE } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
-import { BLACK_Z, blackHand, FIELDS } from "../../shared/spots";
+import { BLACK_Z, blackHand, FIELDS, wayOf } from "../../shared/spots";
 import { handInfo } from "../../server/games/blackjack";
-import { factor, fmt, short, T } from "../i18n";
+import { factor, fmt, pickName, short, T, wayName } from "../i18n";
+import { CANNONS, chestFactor, fieldPays, JOKER, REEL_PAYS, reelFactor } from "../../shared/ways";
+import { picture, PICTURES } from "./pictures";
 import { merge, primitive } from "./assets";
 import { PAL, TextSprite } from "./materials";
-import { CardSet, clamp01, ease, GOLD, rnd, TableView, throwDie, type ViewCtx, type WantedCard } from "./tableview";
+import { CardSet, clamp01, ease, GOLD, label, rnd, TableView, throwDie, type ViewCtx, type WantedCard } from "./tableview";
 import { NEW_VIEWS } from "./tables2";
 
 export type { TableView, ViewCtx } from "./tableview";
@@ -49,8 +51,10 @@ class CannonView extends TableView {
   private barrel = this.add("cannon_barrel", [0, 0.72, 0.9]);
   private base = this.add("cannon_base");
   private angle = 0; private fired = false; private stop = 0;
+  /** The printed face of the wheel: fields and what they pay, one for every way. */
+  private faces = CANNONS.map((w, k) => { const m = new THREE.Mesh(this.c.sheets.shared("cannon:face", () => new THREE.CircleGeometry(0.98, 72)), this.c.sheets.material(`cannon:face${k}`, 768, 768, (g, s) => { g.translate(s / 2, s / 2); w.fields.forEach((f, i) => { const a = (i / 24) * Math.PI * 2, b = ((i + 1) / 24) * Math.PI * 2; g.fillStyle = [PAL.coral, "#2F8F88", "#FFF3D0"][f]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, s / 2 - 3, a, b); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 3; g.stroke(); g.save(); g.rotate((a + b) / 2); g.translate(s * 0.4, 0); g.rotate(Math.PI / 2); label(g, `×${short(w.pays[f])}`, 0, 0, 34, f === 2 ? PAL.ink : PAL.cream, 82); g.restore(); }); })); m.position.z = 0.075; m.visible = false; this.wheel.add(m); return m; });
   update(t: TableState, now: number, dt: number, entered: boolean) {
-    void this.base;
+    void this.base; const way = wayOf(t); this.faces.forEach((f, k) => { f.visible = k === way; });
     this.passenger = null;
     const e = now - t.startedAt;
     if (entered && t.state === "running") { this.fired = false; this.stop = this.angle; }
@@ -74,49 +78,47 @@ class CannonView extends TableView {
       this.barrel.position.z = 0.9 + (e > 1.2 && e < 1.6 ? Math.sin((e - 1.2) * 7.8) * 0.18 : 0);
     } else if (t.state === "show" && entered && t.result !== undefined) {
       this.big.visible = true;
-      const f = t.result; const kind = f === 0 || f === 12 ? 2 : f < 12 ? (f % 2 ? 0 : 1) : f % 2 ? 1 : 0;
+const kind = CANNONS[way].fields[t.result];
       this.big.set(T.picks.cannon![kind], [PAL.coral, "#6FC7BE", PAL.cream][kind]);
     } else if (t.state === "idle") { this.big.visible = false; this.angle += dt * 0.12; }
     this.wheel.rotation.z = this.angle;
   }
 }
 
+/** Three printed reels behind the window. Every hall has pictures of its own; the table below the reels shows what they pay. */
 class SlotsView extends TableView {
   private lever = this.add("slot_lever", [1.08, 1.2, -0.05]);
-  private reels: THREE.Mesh[][] = [];
-  private offs = [0, 1.7, 3.1];
-  private speeds = [13, 13, 13]; private spin = -1; private mix = false;
+  private reels: THREE.PlaneGeometry[] = []; private offs = [0, 3.7, 7.1]; private speeds = [13, 13, 13]; private spin = -1; private mix = false;
+  private names = PICTURES[this.spot.deck]; private pays = this.board(1.62, 0.44, 1134, 308); private frame = this.board(1.62, 0.5, 810, 250);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.15, 2.62); this.back = 1; this.aim.set(0, 1.5, 0);
-    for (let r = 0; r < 3; r++) this.reels.push([0, 1, 2, 3, 4].map((i) => { const m = this.add(`sym_${i}`); m.scale.setScalar(1.35); m.castShadow = false; return m; }));
+    const mat = c.sheets.material(`slots:reel${s.deck}`, 256, 2560, (g) => { this.names.forEach((n, i) => { const y = 2560 - (i + 0.5) * 256; g.fillStyle = i === JOKER ? "#FFE9A8" : i % 2 ? "#FFF8EA" : "#FFF1D6"; g.fillRect(0, y - 128, 256, 256); g.fillStyle = "#E2CFA6"; g.fillRect(0, y + 125, 256, 5); picture(g, n, 128, y, 92); }); }), map = mat.map!;
+    if (map.wrapT !== THREE.RepeatWrapping) { map.wrapT = THREE.RepeatWrapping; map.needsUpdate = true; }
+    for (let r = 0; r < 3; r++) { const g = this.keep(new THREE.PlaneGeometry(0.48, 0.6)), m = new THREE.Mesh(g, mat); m.position.set(-0.52 + r * 0.52, 1.65, 0.27); this.root.add(m); this.reels.push(g); }
+    this.pays.mesh.position.set(0, 1.03, 0.6); this.pays.mesh.rotation.x = -0.12; this.frame.mesh.position.set(0, 1.65, 0.285); this.frame.mesh.renderOrder = 1;
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
-    const e = now - t.startedAt, spinning = t.state === "running";
-    const pull = spinning && e < 0.7 ? Math.sin(clamp01(e / 0.7) * Math.PI) : 0;
-    this.lever.rotation.x = Math.max(pull, this.moved("go")) * 1.25;
-    if (entered && t.state === "show") {
-      if (t.result) { this.c.fx.coins(this.world(0, 0.9, 0.6), Math.min(40, 8 + t.result * 3)); this.big.visible = true; this.big.set(`×${short(t.result)}`, GOLD); }
-    }
+    const e = now - t.startedAt, spinning = t.state === "running", way = wayOf(t), won = t.state === "show" && t.reels ? reelFactor(t.reels, way) : null;
+    this.lever.rotation.x = Math.max(spinning && e < 0.7 ? Math.sin(clamp01(e / 0.7) * Math.PI) : 0, this.moved("go")) * 1.25;
+    if (entered && t.state === "show" && t.result) { this.c.fx.coins(this.world(0, 0.9, 0.6), Math.min(40, 8 + t.result * 3)); this.big.visible = true; this.big.set(`×${short(t.result)}`, GOLD); }
     if (t.state === "idle") this.big.visible = false;
     // every pull mixes the three reels anew: after a row of three they must not run in step and show the same picture
-    if (spinning && this.spin !== t.startedAt) { this.spin = t.startedAt; this.speeds = [0, 1, 2].map((r) => 10 + r * 2.3 + Math.random() * 3); this.mix = true; }
-    if (this.mix && e > 0.3) { this.mix = false; this.offs = this.offs.map(() => Math.random() * 5); }
+    if (spinning && this.spin !== t.startedAt) { this.spin = t.startedAt; this.speeds = [0, 1, 2].map((r) => 14 + r * 2.7 + Math.random() * 4); this.mix = true; }
+    if (this.mix && e > 0.3) { this.mix = false; this.offs = this.offs.map(() => Math.random() * 10); }
     for (let r = 0; r < 3; r++) {
-      const stop = 1.6 + r * 1.1;
-      const target = t.reels ? t.reels[r] : -1;
+      const stop = 1.6 + r * 1.1, target = t.reels ? t.reels[r] : -1, mod = ((this.offs[r] % 10) + 10) % 10;
       // nothing moves towards the result before its reel stops: it would give the outcome away
       if (spinning && e < stop) { if (e > 0.3) this.offs[r] += dt * this.speeds[r]; }
-      else if (target >= 0) { const d = target - (((this.offs[r] % 5) + 5) % 5); const w = d > 2.5 ? d - 5 : d < -2.5 ? d + 5 : d; this.offs[r] += w * Math.min(1, dt * 11); }
+      else if (target >= 0) { const d = target - mod, w = d > 5 ? d - 10 : d < -5 ? d + 10 : d; this.offs[r] += w * Math.min(1, dt * 11); }
       else this.offs[r] += (Math.round(this.offs[r]) - this.offs[r]) * Math.min(1, dt * 8);
-      for (let i = 0; i < 5; i++) {
-        let y = i - (((this.offs[r] % 5) + 5) % 5); if (y > 2.5) y -= 5; if (y < -2.5) y += 5;
-        const m = this.reels[r][i];
-        m.visible = Math.abs(y) < 0.62;
-        m.position.set(-0.52 + r * 0.52, 1.65 + y * 0.42, 0.19);
-        const squash = 1.35 * (1 - Math.max(0, Math.abs(y) - 0.3) * 1.9); m.scale.set(1.35, Math.max(0.05, squash), 1.35);
-        m.rotation.y = t.state === "show" && t.result ? Math.sin(now * 8) * 0.5 : 0;
-      }
+      const v = (this.offs[r] + 0.5) / 10, half = 0.0625, uv = this.reels[r].getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < 4; i++) uv.setY(i, v + (i < 2 ? half : -half)); uv.needsUpdate = true;
     }
+    const hits = won?.f ? t.reels!.map((x) => x === won.what || x === JOKER) : [], blink = won?.f ? Math.floor(now * 5) % 2 : 0;
+    this.frame.show(`${hits.join()}|${blink}`, (g, w, h) => hits.forEach((x, r) => { if (!x) return; g.strokeStyle = blink ? "#FFE27A" : "#F2694B"; g.lineWidth = 14; g.beginPath(); g.roundRect((r * w) / 3 + 14, 12, w / 3 - 28, h - 24, 22); g.stroke(); }));
+    this.pays.show(`${way}|${won?.what ?? ""}|${won?.n ?? ""}|${T.desk.start}`, (g, w, h) => {
+      const p = REEL_PAYS[way], cw = w / 5, ch = h / 2; g.fillStyle = "#0E2F38"; g.beginPath(); g.roundRect(0, 0, w, h, 26); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 7; g.stroke();
+      for (let k = 0; k < 10; k++) { const s = 9 - k, x = (k % 5) * cw, y = Math.floor(k / 5) * ch, on = won?.f && won.what === s; if (on) { g.fillStyle = "#8A3A1E"; g.fillRect(x + 6, y + 8, cw - 12, ch - 16); } g.fillStyle = "#FFF6E2"; g.beginPath(); g.arc(x + 50, y + ch / 2, 40, 0, 7); g.fill(); picture(g, this.names[s], x + 50, y + ch / 2, 29); label(g, `×${short(p.three[s])}`, x + 158, y + ch / 2 - (p.two[s] ? 24 : 0), 48, on && won.n === 3 ? "#FFE27A" : GOLD, 126); if (p.two[s]) label(g, `2: ×${short(p.two[s])}`, x + 158, y + ch / 2 + 30, 34, on && won.n === 2 ? "#FFE27A" : "#CFEDE6", 126); }
+    });
   }
 }
 
@@ -132,9 +134,9 @@ class CrabsView extends TableView {
     });
   }
   /** Same winner and same race for everybody: the running style is derived from the start time. */
-  private progress(i: number, x: number, winner: number, seed: number): number {
+  private progress(i: number, x: number, order: number[], seed: number): number {
     // everybody gets the same kind of wobble; who is really fastest only shows on the last metre
-    const late = x ** 5, slow = i === winner ? 1 : 1 - (0.05 + 0.13 * rnd(seed + i * 3.3)) * late, hump = Math.sin(x * Math.PI);
+    const place = Math.max(0, order.indexOf(i)), late = x ** 5, slow = 1 - (place ? 0.02 + place * 0.034 + 0.008 * rnd(seed + i * 3.3) : 0) * late, hump = Math.sin(x * Math.PI);
     const w = hump * (0.085 * Math.sin(x * (6 + 3 * rnd(seed + i)) + seed * 1.7 + i * 2.4) + 0.05 * Math.sin(x * 13 + i * 1.9 + seed));
     return clamp01((x + w) * slow);
   }
@@ -142,7 +144,7 @@ class CrabsView extends TableView {
     const running = t.state === "running", x = running ? clamp01((now - t.startedAt) / (CRABS.raceSeconds - 0.7)) : t.state === "show" ? 1 : 0;
     for (let i = 0; i < 5; i++) {
       const m = this.crabs[i];
-      const p = x > 0 ? this.progress(i, x, t.result ?? 0, t.startedAt) : 0;
+      const p = x > 0 ? this.progress(i, x, t.order ?? [t.result ?? 0], t.startedAt) : 0;
       const move = running && x < 1 ? 1 : 0;
       m.position.set(-1.28 + p * 2.56, 0.95 + move * Math.abs(Math.sin(now * 17 + i * 2)) * 0.05, 0.6 - i * 0.29);
       m.rotation.set(0, Math.sin(now * 3 + i) * 0.1, move * Math.sin(now * 17 + i * 2) * 0.16);
@@ -152,7 +154,7 @@ class CrabsView extends TableView {
     if (entered && t.state === "show") { this.c.fx.burst(this.world(1.3, 1.2, 0.6 - (t.result ?? 0) * 0.29), 24, PAL.brass, 3); this.big.visible = true; this.big.set(T.picks.crabs![t.result ?? 0], GOLD); }
     if (t.state === "betting") { this.countdown(t, now); }
     if (running || t.state === "idle") this.big.visible = false;
-    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.crabs![b.pick]; return { x: f.x - 0.2, y: 0.96, z: f.z, pid: b.pid, amount: b.amount }; }));
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.crabs![b.pick % 10]; return { x: f.x - 0.2, y: 0.96, z: f.z, pid: b.pid, amount: b.amount }; }));
   }
   override dispose() { for (const n of this.names) n.dispose(); super.dispose(); }
 }
@@ -160,14 +162,16 @@ class CrabsView extends TableView {
 class DiceView extends TableView {
   private octo = this.add("octopus");
   private dice: THREE.Mesh[] = [];
-  private rattled = 0;
+  private rattled = 0; private cloth = this.board(2.0, 0.34, 1000, 170);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.0, 2.45);
     this.octo.position.set(0, 0.1, -1.75); this.octo.scale.setScalar(1.05);
+    this.cloth.mesh.rotation.x = -0.75; this.cloth.mesh.position.set(0, 0.93, 1.27);
     for (let i = 0; i < DICE.count; i++) this.dice.push(this.add("die"));
   }
   update(t: TableState, now: number, _dt: number, entered: boolean) {
-    const e = now - t.startedAt, rolling = t.state === "running";
+    const e = now - t.startedAt, rolling = t.state === "running", way = wayOf(t);
+    this.cloth.show(`${way}|${t.state === "show" ? t.bets.map((b) => b.pick + ":" + (b.paid ? 1 : 0)).join() : ""}`, (g, w, h) => [0, 2, 1].forEach((k, x) => { const p = way * 10 + k, won = t.state === "show" && t.bets.some((b) => b.pick === p && b.paid); g.fillStyle = won ? "#D9A441" : ["#2A5C86", "#8A5F1E", "#8E3B2C"][k]; g.strokeStyle = PAL.brass; g.lineWidth = 6; g.beginPath(); g.roundRect((x * w) / 3 + 8, 8, w / 3 - 16, h - 16, 24); g.fill(); g.stroke(); label(g, pickName("dice", p), ((x + 0.5) * w) / 3, h * 0.36, 52, PAL.cream, w / 3 - 44); label(g, `×${short(fieldPays("dice", p))}`, ((x + 0.5) * w) / 3, h * 0.72, 44, won ? PAL.ink : GOLD); }));
     this.octo.position.y = 0.1 + Math.sin(now * 1.6) * 0.04 + (rolling && e < 0.8 ? Math.sin(e * 4) * 0.35 : 0);
     this.octo.scale.set(1.05 + Math.sin(now * 1.6) * 0.02, 1.05 - Math.sin(now * 1.6) * 0.03, 1.05); this.octo.rotation.y = Math.sin(now * 0.7) * 0.15;
     if (entered && rolling) this.rattled = 0;
@@ -187,16 +191,16 @@ class DiceView extends TableView {
       const sum = (t.dice ?? []).slice(0, t.state === "show" ? 8 : settled).reduce((p, c) => p + c, 0);
       this.big.set(fmt(T.table.sum, { n: String(sum) }), t.state === "show" ? GOLD : PAL.cream);
     } else if (t.state === "betting") { this.countdown(t, now); } else this.big.visible = false;
-    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.dice![b.pick]; return { x: f.x, y: f.y + 0.015, z: f.z, pid: b.pid, amount: b.amount }; }));
+    this.chips(t.state === "idle" ? [] : t.bets.map((b) => { const f = FIELDS.dice![b.pick % 10]; return { x: f.x, y: f.y + 0.015, z: f.z, pid: b.pid, amount: b.amount }; }));
   }
 }
 
 class ChestsView extends TableView {
   private lids: THREE.Mesh[] = []; private open: number[] = [];
   private puffer = this.add("puffer");
-  private seen = 0; private puff = 0;
+  private seen = 0; private puff = 0; private tags = this.board(3.12, 0.17, 1560, 85);
   constructor(c: ViewCtx, s: TableSpot) {
-    super(c, s, 2.35, 1.95); this.lift = 0.3; this.wide = 1.5;
+    super(c, s, 2.35, 1.95); this.lift = 0.3; this.wide = 1.5; this.tags.mesh.position.set(0, 0.985, 0.42); this.tags.mesh.rotation.x = -0.9;
     for (let i = 0; i < 6; i++) {
       const b = this.add("chest_base"); b.position.set((i - 2.5) * 0.52, 0.86, 0.12);
       const l = this.add("chest_lid", [0, 0.2, -0.17]); l.position.set((i - 2.5) * 0.52, 1.06, -0.05);
@@ -205,7 +209,8 @@ class ChestsView extends TableView {
     this.puffer.visible = false;
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
-    const n = t.opened ?? 0, bad = t.result === -1;
+    const n = t.opened ?? 0, bad = t.result === -1, way = wayOf(t);
+    this.tags.show(`${way}|${n}|${t.state}`, (g, w, h) => { for (let i = 0; i < 6; i++) { const m = chestFactor(way, i + 1), x = ((i + 0.5) * w) / 6; g.fillStyle = !m ? "#3A2A2A" : i < n ? "#D9A441" : i === n && t.state === "running" ? "#F2694B" : "#123C47"; g.beginPath(); g.roundRect(x - 105, 6, 210, h - 12, 18); g.fill(); label(g, m ? `×${short(m)}` : "–", x, h / 2, 50, i < n && m ? PAL.ink : PAL.cream, 190); } });
     if (n > this.seen) { for (let i = this.seen; i < n; i++) this.c.fx.coins(this.world((i - 2.5) * 0.52, 1.2, 0.1), 7); }
     this.seen = n;
     if (entered && t.state === "show" && bad) { this.puff = 1; this.c.fx.burst(this.world((n - 2.5) * 0.52, 1.3, 0.1), 20, "#F1C155", 3); }
@@ -218,35 +223,50 @@ class ChestsView extends TableView {
     this.puffer.visible = this.puff > 0;
     if (this.puff > 0) { this.puff += dt; const k = Math.min(1, (this.puff - 1) * 4); this.puffer.position.set((n - 2.5) * 0.52, 1.15 + Math.sin(now * 6) * 0.05 + k * 0.25, 0.15); this.puffer.scale.setScalar(0.15 + k * 0.75 + Math.sin(now * 20) * 0.02); }
     this.big.visible = t.state !== "idle";
-    if (t.state === "running") this.big.set(n ? `×${short(CHESTS.factors[n - 1])}` : "?"); else if (t.state === "show") this.big.set(bad ? T.shout.puffer : `×${factor(t.result ?? 1)}`, bad ? PAL.coral : GOLD);
+    if (t.state === "running") this.big.set(n ? `×${short(chestFactor(way, n))}` : "?"); else if (t.state === "show") this.big.set(bad ? T.shout.puffer : `×${factor(t.result ?? 1)}`, bad ? PAL.coral : GOLD);
   }
 }
 
 class BlackjackView extends TableView {
   private octo = this.add("octopus");
-  private cards = this.keep(new CardSet(this.c, this.root));
-  private sums = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => this.text(0.17));
+  private cards = this.keep(new CardSet(this.c, this.root, 0.33));
+  private sums = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => this.text(0.24));
+  private who2 = [0, 1, 2, 3, 4, 5, 6, 7].map(() => this.text(0.13));
+  private cloth = this.board(2.86, 1.62, 1430, 810);
   constructor(c: ViewCtx, s: TableSpot) {
-    super(c, s, 2.75, 2.35); this.back = 0.1; this.lift = 0.5; this.aim.set(0, 0.95, 0.1);
+    super(c, s, 2.75, 2.45); this.back = 0.1; this.lift = 0.62; this.aim.set(0, 0.95, 0.1);
     this.octo.position.set(0, 0.15, -1.55); this.octo.scale.setScalar(0.95);
+    this.cloth.mesh.rotation.x = -Math.PI / 2; this.cloth.mesh.position.set(0, 0.968, 0.02);
+  }
+  /** The printed cloth: where the kraken's cards lie, the rule in one line, a place for every hand and what a win brings. */
+  private print(way: number, n: number, active: number) {
+    this.cloth.show(`${way}|${n}|${active}`, (g, w, h) => {
+      const r = g.createRadialGradient(w / 2, h * 0.3, 40, w / 2, h * 0.4, w * 0.62); r.addColorStop(0, "#1F8A6D"); r.addColorStop(1, "#0D4A3F"); g.fillStyle = r; g.beginPath(); g.roundRect(0, 0, w, h, 60); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 10; g.beginPath(); g.roundRect(12, 12, w - 24, h - 24, 50); g.stroke();
+      g.strokeStyle = "rgba(255,246,224,.75)"; g.lineWidth = 6; g.setLineDash([22, 14]); g.beginPath(); g.roundRect(w / 2 - 250, 40, 500, 190, 26); g.stroke(); g.setLineDash([]); label(g, T.table.dealer, w / 2, 258, 40, "#BFE8DC", 460);
+      g.fillStyle = "#0B3B33"; g.beginPath(); g.roundRect(110, 292, w - 220, 128, 34); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 5; g.stroke();
+      label(g, T.ways.line.bjRule, w / 2, 332, 52, "#FFE9A8", w - 280); label(g, `${wayName("blackjack", way)}   ×2   ·   21: ×${short(way === 1 ? 2 : way === 2 ? 2.2 : 2.5)}`, w / 2, 390, 38, GOLD, w - 280);
+      const k = Math.max(1, n || 1), wide = Math.min(400, (w - 60) / k); for (let i = 0; i < k; i++) { const x = w / 2 + (i - (k - 1) / 2) * wide, on = i === active; g.fillStyle = on ? "rgba(255,226,122,.28)" : "rgba(255,255,255,.06)"; g.strokeStyle = on ? "#FFE27A" : "rgba(255,246,224,.6)"; g.lineWidth = on ? 9 : 5; g.beginPath(); g.roundRect(x - wide / 2 + 12, 446, wide - 24, 326, 30); g.fill(); g.stroke(); }
+    });
   }
   update(t: TableState, now: number, dt: number) {
     this.octo.position.y = 0.15 + Math.sin(now * 1.4) * 0.04; this.octo.rotation.z = Math.sin(now * 0.9) * 0.05;
-    const want: WantedCard[] = [], hands = t.state === "idle" ? [] : t.hands ?? [], dealer = t.state === "idle" ? [] : t.dealer ?? [], n = hands.length, wide = Math.min(0.8, 2.7 / Math.max(1, n));
+    const want: WantedCard[] = [], hands = t.state === "idle" ? [] : t.hands ?? [], dealer = t.state === "idle" ? [] : t.dealer ?? [], n = hands.length, wide = Math.min(0.8, 2.7 / Math.max(1, n)), run = t.state === "running";
+    this.print(wayOf(t), n || (t.state === "betting" ? t.bets.length : 0), run ? t.active ?? -1 : -1);
     hands.forEach((h, j) => {
-      const cx = (j - (n - 1) / 2) * wide, step = Math.min(0.24, (wide - 0.2) / Math.max(2, h.cards.length)), on = t.state === "running" && t.active === j;
-      h.cards.forEach((card, i) => want.push({ key: `${j}:${i}`, card, x: cx + (i - (h.cards.length - 1) / 2) * step, y: 1.1 + i * 0.004 + (on ? 0.1 + Math.sin(now * 4) * 0.02 : 0), z: 0.6 + i * 0.006, tilt: -0.95 }));
-      const s = this.sums[j + 1];
-      if (s) { s.visible = true; s.position.set(cx, 1.42, 0.52); s.set(`${this.c.name(t.bets[h.bet]?.pid ?? "")} ${handInfo(h.cards).sum}${h.factor !== undefined ? (h.factor > 1 ? ` ×${short(h.factor)}` : h.factor === 1 ? ` ${T.shout.push}` : "") : ""}`.trim(), h.factor !== undefined ? (h.factor > 1 ? GOLD : h.factor ? PAL.cream : PAL.coral) : on ? GOLD : PAL.cream); }
+      const cx = (j - (n - 1) / 2) * wide, step = Math.min(0.3, (wide - 0.26) / Math.max(1, h.cards.length - 1)), on = run && t.active === j, sum = handInfo(h.cards), win = h.factor !== undefined && h.factor > 1;
+      h.cards.forEach((card, i) => want.push({ key: `${j}:${i}`, card, x: cx + (i - (h.cards.length - 1) / 2) * step, y: 1.14 + i * 0.006 + (on ? 0.07 + Math.sin(now * 4) * 0.015 : 0), z: 0.5 + i * 0.008, tilt: -0.8 }));
+      const s = this.sums[j + 1], who = this.who2[j];
+      if (s) { s.visible = true; s.position.set(cx, 1.55, 0.4); s.set(h.factor !== undefined ? (win ? `${sum.sum} ✓ ×${short(h.factor)}` : h.factor === 1 ? `${sum.sum} =` : `${sum.sum} ✗`) : sum.soft && sum.sum < 21 ? `${sum.sum - 10}/${sum.sum}` : String(sum.sum), h.factor !== undefined ? (win ? "#7FE6B4" : h.factor ? PAL.cream : PAL.coral) : on ? GOLD : PAL.cream); }
+      if (who) { who.visible = true; who.position.set(cx, 1.74, 0.38); who.set(this.c.name(t.bets[h.bet]?.pid ?? "")); }
     });
-    dealer.forEach((card, i) => want.push({ key: `d${i}`, card, x: (i - (dealer.length - 1) / 2) * 0.26, y: 1.16, z: -0.62, tilt: -0.95 }));
-    if (dealer.length === 1) want.push({ key: "d1", card: -1, x: 0.28, y: 1.16, z: -0.62, tilt: -0.95 });
-    for (let j = n + 1; j < this.sums.length; j++) this.sums[j].visible = false;
-    const d = this.sums[0]; d.visible = dealer.length > 0; if (dealer.length) { d.position.set(0, 1.5, -0.72); d.set(String(handInfo(dealer).sum), "#C9E8E2"); }
+    dealer.forEach((card, i) => want.push({ key: `d${i}`, card, x: (i - (Math.max(2, dealer.length) - 1) / 2) * 0.34, y: 1.2, z: -0.5, tilt: -0.75 }));
+    if (dealer.length === 1) want.push({ key: "d1", card: -1, x: 0.17, y: 1.2, z: -0.5, tilt: -0.75 });
+    for (let j = n + 1; j < this.sums.length; j++) this.sums[j].visible = false; for (let j = n; j < this.who2.length; j++) this.who2[j].visible = false;
+    const d = this.sums[0]; d.visible = dealer.length > 0; if (dealer.length) { const v = handInfo(dealer).sum; d.position.set(-0.72, 1.35, -0.5); d.set(dealer.length === 1 ? `${v} + ?` : String(v), v > 21 ? PAL.coral : "#C9E8E2"); }
     this.cards.sync(want, dt, () => { for (let i = 0; i < 5; i++) this.c.fx.drop(this.world((Math.random() - 0.5) * 0.4, 1.1, (Math.random() - 0.5) * 0.4), 2.2); });
     this.big.visible = t.state === "betting"; if (t.state === "betting") this.countdown(t, now);
     // the stakes lie in front of the cards; before they are dealt side by side
-    this.chips(t.state === "idle" ? [] : n ? hands.map((h, j) => ({ x: blackHand(j, n), y: 0.955, z: BLACK_Z, pid: t.bets[h.bet]?.pid ?? "", amount: t.bets[h.bet]?.amount ?? 0 })) : t.bets.map((b, i) => ({ x: (i - (t.bets.length - 1) / 2) * 0.4, y: 0.955, z: BLACK_Z, pid: b.pid, amount: b.amount })));
+    this.chips(t.state === "idle" ? [] : n ? hands.map((h, j) => ({ x: blackHand(j, n), y: 0.98, z: BLACK_Z - 0.25, pid: t.bets[h.bet]?.pid ?? "", amount: t.bets[h.bet]?.amount ?? 0 })) : t.bets.map((b, i) => ({ x: (i - (t.bets.length - 1) / 2) * 0.4, y: 0.98, z: BLACK_Z - 0.25, pid: b.pid, amount: b.amount })));
   }
 }
 

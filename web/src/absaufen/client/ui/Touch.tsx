@@ -33,6 +33,7 @@ export function Touch() {
       <div className="ab-touch" onContextMenu={(e) => e.preventDefault()}>
         <button type="button" className={`ab-t-use ${focus || carrying ? "ab-hot" : ""}`} aria-label={throwing ? T.touch.throw : T.touch.use} onPointerDown={() => (throwing ? act("throw") : game.world?.input.startUse())} onPointerUp={() => game.world?.input.endUse()} onPointerCancel={() => game.world?.input.endUse()}><Icon n={throwing ? "throw" : "hand"} size={36} /></button>
         {isSnack(hand) && <button type="button" className="ab-t-tool" data-testid="consume" aria-label={SNACKS[hand].drink ? T.prompts.drink : T.prompts.eat} onPointerDown={() => act("useHand")}><Icon n={SNACKS[hand].drink ? "cup" : "bite"} size={26} /></button>}
+        {hand === "squeaky" && <button type="button" className="ab-t-tool" data-testid="squeeze" aria-label={T.prompts.squeeze} onPointerDown={() => act("useHand")}><Icon n="hand" size={26} /></button>}
         <button type="button" className="ab-t-jump" aria-label={T.touch.jump} {...hold("touchJump")}><Icon n="jump" size={28} /></button>
         <button type="button" className="ab-t-crouch" aria-label={T.touch.crouch} {...hold("touchCrouch")}><Icon n="crouch" size={26} /></button>
         {tool && <button type="button" className="ab-t-tool" aria-label={T.touch.item} onPointerDown={() => act("useHand")}><Icon n="check" size={26} /></button>}

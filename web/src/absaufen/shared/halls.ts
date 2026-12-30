@@ -1,7 +1,7 @@
 // The four halls of the ship. Each one is a big room of its own, 40 × 30 m and up to 11 m high, with a gallery, stairs and
 // short cuts. The server picks a seed per round; client and server build the same hall from it. x runs across, the lift
 // stands in the middle of the front wall (+z) and everybody who steps out looks along the hall towards -z.
-import type { ChoreId, GameId } from "./balance";
+import { QUIET, type ChoreId, type GameId } from "./balance";
 import { CABIN, FINALE_Y, PIT, GALLERY, GROTTO, HALL_X, HALL_Z, drawTables, hallY, mulberry32, shuffled, solids, type Box, type Block, type BlockLook, type ChoreSpot, type Decor, type Push, type Level, type Platform, type Ramp, type Secret, type TableSpot, type Zone } from "./level";
 
 type At = [x: number, z: number];
@@ -180,7 +180,7 @@ const PLANS: Plan[] = [
 ];
 export const HALL_IDS = PLANS.map((p) => p.id);
 /** How many tables stand in each hall when so many halls are open, and how many of them on the gallery. */
-export const HALL_TABLES: [all: number, upper: number][] = [[12, 4], [9, 3], [8, 3], [7, 3]];
+export const HALL_TABLES: [all: number, upper: number][] = [[11, 4], [11, 4], [10, 4], [10, 4]];
 
 const FINALE_DECOR: Thing[] = [["treasure_pile", -7, -3], ["treasure_pile", 7.2, -6.4], ["globe", -7.4, 2], ["telescope", 7.4, -2, 1.6]];
 
@@ -240,9 +240,17 @@ export function buildLevel(seed: number, section = 0): Level {
     const [count, high] = HALL_TABLES[halls - 1], games = shuffled(drawTables(rnd, deck, count, deck === halls - 1), rnd), big = games.indexOf("allin");
     const low = shuffled(p.floor, rnd), top = shuffled(p.upper, rnd);
     if (big > 0) { games.splice(big, 1); games.unshift("allin"); }
+    { // up on the gallery one or two quiet games and at least one of the others: only these tables stay dry until the end
+      const first = games[0] === "allin" ? 1 : 0, rest = games.splice(first), calm = rnd() < 0.5 ? 1 : 2, kinds = [...new Set(rest)], still = kinds.filter((g) => QUIET.includes(g)).slice(0, calm);
+      const up = [...still, ...kinds.filter((g) => !QUIET.includes(g))].slice(0, high - first); for (const g of up) rest.splice(rest.indexOf(g), 1);
+      // two of a kind on the floor stand next to each other: the second one gets the free place closest to the first
+      const many = (g: GameId) => rest.filter((o) => o === g).length, pairs = [...rest].sort((a, b) => many(b) - many(a) || rest.indexOf(a) - rest.indexOf(b)), free = low.splice(0), step = (a: At, b: At) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 2);
+      pairs.forEach((g, k) => { const next = k && pairs[k - 1] === g ? free.reduce((best, q, n) => (step(q, low[k - 1]) < step(free[best], low[k - 1]) ? n : best), 0) : 0; low.push(...free.splice(next, 1)); });
+      low.push(...free); games.push(...up, ...pairs);
+    }
     games.forEach((game, i) => {
       const n = (copies.get(game) ?? 0) + 1, upper = i < high, [x, z] = upper ? top[i] : low[i - high];
-      copies.set(game, n); tables.push({ id: `${game}${n}`, game, x: x * m, y: y + (upper ? G : 0), z, rot: 0, deck });
+      copies.set(game, n); tables.push({ id: `${game}${n}`, game, ...(i === high && game !== "allin" ? { vip: true } : {}), x: x * m, y: y + (upper ? G : 0), z, rot: 0, deck });
     });
     // … and what is left over gets a place to sit or something to look at
     const nooks = shuffled(p.nooks, rnd);

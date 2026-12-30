@@ -1,5 +1,6 @@
 // Ground floor of the game: players, till, messages out, positions. The other layers build on it:
 // base → tables → deck (jobs, loose things, events) → items → harbour → room.
+import { firstWay, HALL_STAKES, VIP, wayLimit } from "../shared/ways";
 import { riskOf, nice, plainBill,
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
 } from "../shared/balance";
@@ -178,11 +179,11 @@ export abstract class RoomBase {
   protected get amp() { return ampOf(this.st.upgrades.amp); }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(nice(riskOf(this.st.rules).limit * tableLimit(plainBill(this.st.bill, this.st.rules), t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0)))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(nice(riskOf(this.st.rules).limit * HALL_STAKES[t.s.hall ?? 0].limit * (t.s.vip ? VIP.limit : 1) * wayLimit(t.s.game, t.s.way ?? t.s.desk?.way ?? firstWay(t.s.game, t.s.hall ?? 0)) * tableLimit(plainBill(this.st.bill, this.st.rules), t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0)))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {
-      const table: Table = { s: { id: t.id, game: t.game, state: "idle", until: 0, startedAt: 0, flooded: false, bets: [], limit: 0, boosts: 0 }, secret: {} };
+      const table: Table = { s: { id: t.id, game: t.game, state: "idle", until: 0, startedAt: 0, flooded: false, bets: [], limit: 0, boosts: 0, hall: t.deck, ...(t.vip ? { vip: true } : {}) }, secret: {} };
       table.s.limit = this.limitOf(table);
       return table;
     });

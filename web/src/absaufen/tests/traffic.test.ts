@@ -1,4 +1,5 @@
 // The traffic of the town: nobody walks or drives through a wall, and nothing new stands in front of what one needs.
+import { newBody, stepBody } from "../shared/movement";
 import { hasProc } from "../client/engine/kit";
 import { describe, expect, it } from "vitest";
 import { boardOf, CITY_DECOR, CITY_HOUSES, LANDMARKS, SOLIDS, STREET } from "../shared/city";
@@ -33,5 +34,9 @@ describe("Verkehr in der Stadt", () => {
   it("wer im Weg steht, hüpft zur Seite, sonst passiert nichts", () => {
     const c = cartAt(0, 10), to = cartHits(10, c.x, c.z, 0.35)!; expect(Math.hypot(to.x, to.z)).toBeCloseTo(1, 5);
     expect(cartHits(10, 0, 0, 0.35)).toBeNull();
+  });
+  it("durch Leute und Karusselltiere läuft niemand hindurch", () => {
+    const l = harbourLevel(0), still = { mx: 0, yaw: 0, run: false, jump: false, crouch: false };
+    for (const w of WALKS.slice(0, 6)) { let t = 40; const c0 = moverAt(w, t, w.offset), b = newBody(c0.x + 0.2, 0, c0.z + 1.4); let near = 9; for (let n = 0; n < 90; n++) { t += 1 / 60; const c = moverAt(w, t, w.offset); stepBody(l, b, { ...still, seq: n, mz: 1, yaw: Math.atan2(-(c.x - b.x), -(c.z - b.z)) }, { t, water: -1, boots: false, frozen: false, float: false }, 1 / 60); near = Math.min(near, Math.hypot(b.x - moverAt(w, t, w.offset).x, b.z - moverAt(w, t, w.offset).z)); } expect(near).toBeGreaterThan(0.42); }
   });
 });

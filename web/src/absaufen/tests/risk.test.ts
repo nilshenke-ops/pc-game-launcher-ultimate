@@ -1,3 +1,4 @@
+import { firstWay, HALL_STAKES, VIP, wayLimit } from "../shared/ways";
 import { describe, expect, it } from "vitest";
 import { RISK, RULES, firstBill, nice, plainBill, tableLimit, wageNow } from "../shared/balance";
 import { setup } from "./helpers";
@@ -12,7 +13,7 @@ describe("how much is at stake", () => {
     const g = setup(2); g.toHarbour({ risk }); g.sail();
     const s = g.room.state, id = g.table("helm") ?? s.tables[0].id, t = g.st(id);
     expect(s.bill).toBe(nice(firstBill(2) * RISK[risk].bill));
-    expect(t.limit).toBe(nice(RISK[risk].limit * tableLimit(plainBill(s.bill, s.rules), t.game, 1, 2)));
+    expect(t.limit).toBe(nice(RISK[risk].limit * HALL_STAKES[t.hall ?? 0].limit * (t.vip ? VIP.limit : 1) * wayLimit(t.game, firstWay(t.game, t.hall ?? 0)) * tableLimit(plainBill(s.bill, s.rules), t.game, 1, 2)));
     const normal = setup(2); normal.toHarbour(); normal.sail();
     expect(wageNow(s)).toBe(wageNow(normal.room.state));
   });

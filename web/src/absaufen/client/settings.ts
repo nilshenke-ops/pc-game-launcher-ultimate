@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { getLanguage } from "../../lib/i18n";
-import { CLOTH_KINDS, CLOTHES, LOOKS, type ClothKind } from "../shared/balance";
-import { lookOf, type Look } from "../shared/protocol";
+import { CLOTH_KINDS, CLOTHES, LOOKS, type ClothKind, type GameId } from "../shared/balance";
+import { lookOf, type DayEntry, type DayRow, type Look } from "../shared/protocol";
 import type { FeatId } from "../shared/quests";
 import { REWARDS } from "../shared/rewards";
 import type { Language } from "./i18n";
@@ -40,7 +40,20 @@ export interface Settings {
   clothes: string[]; /** feat → when it was earned */ feats: Record<FeatId, number>;
   /** Chips won over all trips, and how much of the running trip is already in it */
   life: number; lifeTrip: { token: string; won: number };
+  career: Career;
   endless: { round: number; money: number; at: number }[]; bestHoops: number;
+}
+/** What you did yourself over all trips, one round after the other. Stays on the device and in your own account. */
+export interface Career { /** the last round that is in it */ key: string; rounds: number; bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number; games: Partial<Record<GameId, [n: number, net: number]>>; /** the last rounds, newest at the end */ last: number[] }
+export const NO_CAREER: Career = { key: "", rounds: 0, bets: 0, net: 0, win: 0, winGame: "", loss: 0, lossGame: "", chores: 0, games: {}, last: [] };
+export const CAREER_LAST = 30;
+const sane = (n: number) => Math.max(-9e15, Math.min(9e15, n));
+/** Adds a finished round once; `key` tells the rounds apart. */
+export function addRound(c: Career, key: string, row: DayRow | undefined, log: DayEntry[], you: string): Career {
+  if (!row || c.key === key) return c;
+  const games = { ...c.games }; for (const [, pid, net, g] of log) if (pid === you && g !== "job") { const o = games[g] ?? [0, 0]; games[g] = [o[0] + 1, sane(o[1] + net)]; }
+  return { key, rounds: c.rounds + 1, bets: c.bets + row.bets, net: sane(c.net + row.net), chores: c.chores + row.chores, games, last: [...c.last, row.net].slice(-CAREER_LAST),
+    ...(row.win > c.win ? { win: row.win, winGame: row.winGame } : { win: c.win, winGame: c.winGame }), ...(row.loss > c.loss ? { loss: row.loss, lossGame: row.lossGame } : { loss: c.loss, lossGame: c.lossGame }) };
 }
 /** The browser asks for a language the website does not have, but the game does. */
 export function browserLanguage(tag = typeof navigator === "undefined" ? "" : navigator.language ?? ""): Language | "" {
@@ -63,11 +76,11 @@ export function randomLook(s: Pick<Settings, "clothes"> = settings()): Look {
 const KEY = "pgl.absaufen.settings";
 /** Clothes, feats and records belong to the person and travel with the account of the website; the rest belongs to the device. */
 export const PROFILE = "pgl.absaufen.profile";
-const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
+const PERSONAL = ["look", "looks", "clothes", "feats", "life", "lifeTrip", "career", "endless", "bestHoops"] as const satisfies readonly (keyof Settings)[];
 const defaults: Settings = {
   music: 0.6, effects: 0.8, voices: 1, mouse: 1, fov: 80, slant: 8, grain: false, invert: false, wheel: 1, quality: "auto", ...FOLLOW, bright: 1, limit: 0,
   lessShake: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, colorAid: false, fps: false, look: null, looks: Array.from({ length: LOOKS }, () => null), hintsSeen: [],
-  simple: "auto", bots: 2, showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, filmSeen: false, filmVoice: true, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
+  simple: "auto", bots: 2, showTime: true, mild: false, easyJobs: false, textSize: 1, captions: false, tourDone: false, filmSeen: false, filmVoice: true, toggles: false, keys: {}, pads: {}, mic: "", openMic: false, talkToggle: false, lang: "", career: NO_CAREER, clothes: [], feats: {}, life: 0, lifeTrip: { token: "", won: 0 }, endless: [], bestHoops: 0,
 };
 const localStorageHas = (k: string) => { try { return localStorage.getItem(k) !== null; } catch { return false; } };
 function load(): Settings {

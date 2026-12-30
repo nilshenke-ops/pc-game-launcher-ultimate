@@ -1,9 +1,10 @@
 // What a place looks like for client and server: floors, walls, tables, things. The halls of the ship are drawn in halls.ts,
 // the lobby and the floating harbour between the rounds stand here.
+import { TOWN_SOLID } from "./solid-town";
 import { CAROUSEL } from "./rides";
 import { WRECK } from "./wreck";
 import { BED, BEDS, CITY, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, SOLIDS } from "./city";
-import { GAME_INFO, MAX_COPIES, SECTION_GAMES, type ChoreId, type GameClass, type GameId } from "./balance";
+import { GAME_INFO, QUIET, SECTION_GAMES, TWICE, type ChoreId, type GameClass, type GameId } from "./balance";
 
 export const HALL_STEP = 14;   // one hall every so many metres; only the one you are in is ever drawn
 export const HALLS = 4;
@@ -27,7 +28,7 @@ export interface Box { x0: number; x1: number; z0: number; z1: number; y0: numbe
 export interface Platform { x0: number; x1: number; z0: number; z1: number; y: number; /** not there right now */ off?: boolean }
 /** Goes evenly from y0 to y1 along x (or z). On a slide everybody goes down. */
 export interface Ramp { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; axis?: "z"; slide?: boolean; deck?: number }
-export interface TableSpot { id: string; game: GameId; x: number; y: number; z: number; rot: number; deck: number }
+export interface TableSpot { /** the golden table of its hall */ vip?: boolean; id: string; game: GameId; x: number; y: number; z: number; rot: number; deck: number }
 export interface ChoreSpot { id: string; kind: ChoreId; x: number; y: number; z: number; deck: number; rot?: number }
 /** A part of a hall that has a name of its own. */
 export interface Zone { id: string; deck: number; x: number; y: number; z: number; r: number }
@@ -104,17 +105,16 @@ export function setGates(level: Level, lift: LiftState | undefined, secretOpen: 
   if (level.secret) level.secret.panel.off = secretOpen;
 }
 
-/** The tables of one hall: every class of table it can offer, then more copies of them. "Alle Mann!" only stands in the newest hall. */
+/** The tables of one hall: some of every class and as many different ones as possible. "Alle Mann!" only stands in the newest hall. */
 export function drawTables(rnd: () => number, hall: number, count: number, newest: boolean): GameId[] {
   const pool = shuffled(SECTION_GAMES[hall], rnd), kinds: GameId[] = [], want: GameClass[] = ["simple", "simple", "shared", "shared", "risky", "risky"];
   const has = (c: GameClass) => kinds.filter((g) => GAME_INFO[g].is.includes(c)).length;
+  if (newest && rnd() < 0.75) kinds.push("allin"); if (rnd() < 0.6 || pool.length + kinds.length < count) kinds.push("dice");
   for (const c of want) if (kinds.length < count && has(c) < 2) { const g = pool.find((x) => !kinds.includes(x) && GAME_INFO[x].is.includes(c)); if (g) kinds.push(g); }
-  for (const g of pool) if (kinds.length < Math.min(8, count - 1) && !kinds.includes(g)) kinds.push(g);
-  if (rnd() < 0.6 && kinds.length < count) kinds.push("dice");
-  const out = kinds.slice();
-  if (newest && out.length < count && rnd() < 0.75) out.push("allin");
-  for (let i = 0, twice = shuffled(kinds, rnd); out.length < count; i = (i + 1) % twice.length) if (out.filter((g) => g === twice[i]).length < MAX_COPIES) out.push(twice[i]);
-  return out;
+  for (const g of pool) if (kinds.length < count && !kinds.includes(g)) kinds.push(g);
+  if (!kinds.some((g) => QUIET.includes(g))) { const g = pool.find((x) => QUIET.includes(x)); if (g) kinds[kinds.length - 1] = g; } // always something for quiet people
+  const twice = [...TWICE.filter((g) => kinds.includes(g)), ...shuffled(kinds.filter((g) => !TWICE.includes(g) && g !== "allin"), rnd)];
+  return [...kinds, ...twice.slice(0, count - kinds.length)];
 }
 
 // Solid footprints (half width, half depth); anything missing here can be walked through.
@@ -161,12 +161,17 @@ export function solids(level: { decor: Decor[]; tables: TableSpot[]; walls: Box[
   for (const d of level.decor) {
     if (d.model === "x_wc") { // a cubicle with an open door
       const f = Math.cos(d.rot) < 0 ? -1 : 1, w = (x0: number, x1: number, z0: number, z1: number) => level.walls.push({ x0: d.x + x0, x1: d.x + x1, z0: d.z + Math.min(z0 * f, z1 * f), z1: d.z + Math.max(z0 * f, z1 * f), y0: d.y, y1: d.y + 2.4 });
-      w(-1.2, 1.2, -1.2, -1.1); w(-1.2, -1.1, -1.2, 1.2); w(1.1, 1.2, -1.2, 1.2); w(-1.2, -0.5, 1.1, 1.2); w(0.5, 1.2, 1.1, 1.2); continue;
+      w(-1.2, 1.2, -1.2, -1.1); w(-1.2, -1.1, -1.2, 1.2); w(1.1, 1.2, -1.2, 1.2); w(-1.2, -0.5, 1.1, 1.2); w(0.5, 1.2, 1.1, 1.2); w(...(f > 0 ? [0.72, 1.14] : [-1.14, -0.72]) as [number, number], 1.2, 2.05); /* the door leaf itself */ continue;
     }
     if (d.model === "x_vent") { // a duct you can only crawl through
       const s = d.x < 0 ? -1 : 1, a = d.x - 0.7 * s, b = d.x + 0.8 * s, x0 = Math.min(a, b), x1 = Math.max(a, b);
       level.walls.push({ x0: Math.min(a, a - 0.08 * s), x1: Math.max(a, a - 0.08 * s), z0: d.z - 2, z1: d.z + 2, y0: d.y, y1: d.y + 1.3 }, { x0, x1, z0: d.z - 2, z1: d.z + 2, y0: d.y + 1.06, y1: d.y + 1.3 });
-      level.platforms.push({ x0, x1, z0: d.z - 2, z1: d.z + 2, y: d.y + 1.3 }); continue;
+      level.platforms.push({ x0, x1, z0: d.z - 2, z1: d.z + 2, y: d.y + 1.3 });
+      const m = d.x - 0.2 * s; level.walls.push({ x0: m - 0.45, x1: m + 0.45, z0: d.z + 2.35, z1: d.z + 2.85, y0: d.y, y1: d.y + 0.9 }); continue; // the cover that leans beside it
+    }
+    if (d.model === "x_exit") { // the wall behind it, and its open door
+      const c = Math.cos(d.rot), s = Math.sin(d.rot); for (const [x, z, r] of [[-0.5, 0, 0.2], [0, 0, 0.2], [0.5, 0, 0.2], [1.2, 0.2, 0.17], [0.98, 0.52, 0.17], [0.76, 0.85, 0.17]]) { const px = d.x + x * c + z * s, pz = d.z - x * s + z * c; level.walls.push({ x0: px - r - 0.06, x1: px + r + 0.06, z0: pz - r - 0.06, z1: pz + r + 0.06, y0: d.y, y1: d.y + 2.2 }); }
+      continue;
     }
     const b = SOLID[d.model];
     if (!b) continue;
@@ -266,6 +271,7 @@ export function harbourLevel(section = 0): Level {
     platforms.push({ x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1, y: top });
   }
   for (const [x0, x1, z0, z1, h] of SOLIDS) { walls.push(wall(x0, x1, z0, z1, h - 0.05)); platforms.push({ x0, x1, z0, z1, y: h }); }
+  for (const [x0, x1, z0, z1, h] of TOWN_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h });
   // beds: the ones nobody needs are switched off (see makeBeds)
   const beds = BEDS.map((q) => wall(q.x - BED.half, q.x + BED.half, q.z - BED.long, q.z + BED.long, BED.y)); walls.push(...beds);
   const mattresses: Platform[] = beds.map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, y: b.y1 })); platforms.push(...mattresses);
