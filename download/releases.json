@@ -1,5 +1,36 @@
 [
   {
+    "version": "3.299.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.0/PCGameLauncherCompanion.exe",
+    "size": 253625058,
+    "sha256": "80a3bffcfc7e3a3c7592f9157902aefdec381c8005ce511d72d646e4e777c14b",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.299.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.299.0/PCGameLauncherCompanion-3.299.0-win-x64.zip",
+      "size": 214640797,
+      "sha256": "9819c9bb6d445f6fc6219d0ceceac61f66bcbad2bb5dd9bbcfc5c0546acea78c"
+    },
+    "notes": "Bilder: Ein kopiertes Bild lässt sich mit Strg+V direkt in den Chat einfügen. · JARVIS antwortet schneller: Sind zwei kostenlose KIs ausgelastet, fragt er sofort die nächste, statt 20 Sekunden zu warten. Die Antwort erscheint schon, während sie geschrieben wird. · Nach 20 Sekunden ist im Chat Schluss: Dann steht da, was bis dahin fertig ist, oder ein ehrlicher Hinweis.",
+    "changes": {
+      "neu": [
+        "Bilder: Ein kopiertes Bild lässt sich mit Strg+V direkt in den Chat einfügen."
+      ],
+      "verbessert": [
+        "JARVIS antwortet schneller: Sind zwei kostenlose KIs ausgelastet, fragt er sofort die nächste, statt 20 Sekunden zu warten. Die Antwort erscheint schon, während sie geschrieben wird.",
+        "Nach 20 Sekunden ist im Chat Schluss: Dann steht da, was bis dahin fertig ist, oder ein ehrlicher Hinweis.",
+        "Antworten gehen genau auf die Frage ein: Der erste Satz ist die Antwort. Statt ganzer Hilfe- und Wiki-Absätze kommt der passende Teil, Quellen stehen als Knöpfe darunter.",
+        "Bilderkennung: Große Bilder werden zusätzlich in vergrößerten Ausschnitten angesehen, damit auch kleine Schrift lesbar bleibt. Sind die freien Dienste ausgelastet, sieht sich die Nexus-KI das Bild an. Videos: schärfere Einzelbilder."
+      ],
+      "behoben": [
+        "Eine alte Notiz zu einem Thema wurde auch auf ganz andere Fragen zum selben Thema wiederholt."
+      ]
+    },
+    "signature": "N7wDdQGnpRSUEby3Q346FTo0/q61RLZlyXCXJ5hPAOZZy1k23A9eQam8zb9TdUK93IK4JPxW3k9XLp2HiBUFfg=="
+  },
+  {
     "version": "3.298.0",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1401,33 +1432,5 @@
       "behoben": []
     },
     "signature": "Ncl08vTfQoemUiOoxYRLe5riU1GmPVW+cAkQOIOxntbT0kmZuD/JPVp4NxT71zueEqO4xkdUdZOdUcRsfz2V+g=="
-  },
-  {
-    "version": "3.249.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.249.0/PCGameLauncherCompanion.exe",
-    "size": 145044827,
-    "sha256": "6e87cbce2d33cd0a3e053ebc5fbf824818a0b1eb47f2b456d0c6f76896b84b8e",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.249.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.249.0/PCGameLauncherCompanion-3.249.0-win-x64.zip",
-      "size": 139316159,
-      "sha256": "f821951a58f7a89b875ee62419f9881ddb9f034546d82f42b48e688362b76c0e"
-    },
-    "notes": "**Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich · **Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser · **Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "**Gezeitenwerk:** Stürme verdunkeln Himmel und Landschaft jetzt deutlich",
-        "**Gezeitenwerk:** Höhlen sind dunkel und felsig, ohne Gras und ohne grell leuchtendes Wasser",
-        "**Gezeitenwerk:** Sand hat feine Körnung und unregelmäßige Rippen, Blätter haben eine Blattform"
-      ],
-      "behoben": [
-        "**Gezeitenwerk:** Am Fuß von Klippen gibt es keine Sandzacken mehr"
-      ]
-    },
-    "signature": "M3X2mKIzAFSHeXnohyJGUPyV0g0tb8fp21olgplMCZS4LmG6lQqHHhO5fVvmhlta/1KKl0haPJJEim+pk+oPzg=="
   }
 ]
