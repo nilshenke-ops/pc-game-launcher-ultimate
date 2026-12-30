@@ -656,7 +656,7 @@ public sealed class AssistantService
                 if (sp != null) { webBlock = sp.Block; webSources = "OpenLigaDB"; webKind = "Sportdaten"; needsWeb = true; }
                 else if (await Weather.AskAsync(text, f.HomePlace, ct) is { } wx)
                 {
-                    webBlock = wx.Block; webSources = "Open-Meteo"; webKind = "Wetterdaten"; needsWeb = true;
+                    webBlock = wx.Block; webSources = wx.Source; webKind = "Wetterdaten"; needsWeb = true;
                     if (wx.FromQuestion && f.HomePlace == null) { _store.Update(x => x.HomePlace ??= wx.Place); homeNote = $"Ich merke mir {wx.Place} als deinen Ort – fragst du nach dem Wetter ohne Ort, sage ich es für {wx.Place}. („Ich wohne in …“ ändert das.)"; }
                 }
             }

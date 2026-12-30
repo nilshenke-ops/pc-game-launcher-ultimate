@@ -119,4 +119,13 @@ public class OpenSourcesTests
 
     [Fact]
     public async Task PercentagesAreCalculatedExactly() => Assert.Contains("17 Prozent von 249,99 = 42,4983", (await new OpenSources(new Fake((_, _) => null)).AskAsync("Was ist 17 Prozent von 249,99 Euro?"))!.Block);
+
+    [Fact]
+    public async Task WeatherComesFromTheGermanServiceWhenTheFirstOneIsOverloaded()
+    {
+        var hours = new[] { 0, 1 }.SelectMany(d => Enumerable.Range(0, 24).Select(h => new { timestamp = $"{DateTime.Now.AddDays(d):yyyy-MM-dd}T{h:00}:00:00+01:00", temperature = d * 10 + h / 4.0, condition = d == 1 && h > 9 ? "rain" : "dry", cloud_cover = 10, precipitation_probability = d == 1 ? 80 : (int?)null, wind_speed = 12 }));
+        var fake = new Fake((u, _) => u.Contains("geocoding") ? "{\"results\":[{\"name\":\"L\u00fcneburg\",\"latitude\":53.2,\"longitude\":10.4}]}" : u.Contains("brightsky") ? Js(new { weather = hours }) : null);
+        var a = await new WeatherClient(fake).AskAsync("Wie warm wird es morgen in Lüneburg?");
+        Assert.Contains("Wetterdienst", a!.Source); Assert.Matches("Morgen .*Regen, 10 bis 16 °C", a.Block);
+    }
 }

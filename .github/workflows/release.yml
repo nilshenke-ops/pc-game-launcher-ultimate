@@ -168,7 +168,7 @@ jobs:
         working-directory: main
         run: |
           check() {
-            for i in 1 2 3 4 5 6; do curl -fsSL -o /tmp/f "$1" && break || sleep 10; done
+            rm -f /tmp/f; for i in $(seq 1 12); do curl -fsSL -C - -o /tmp/f "$1" && break || sleep 15; done   # goes on where a broken download stopped
             [ -f /tmp/f ] && [ "$(stat -c %s /tmp/f)" = "$2" ] || { echo "::error::$1: Größe stimmt nicht"; exit 1; }
             [ "$(sha256sum /tmp/f | cut -d' ' -f1)" = "$3" ] || { echo "::error::$1: Prüfsumme stimmt nicht"; exit 1; }
             echo "OK $1"

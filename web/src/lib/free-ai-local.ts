@@ -532,7 +532,7 @@ async function askLocalChainRaw(question: string, history: Turn[], o: Opts = {})
     const wx = sp ? null : await weatherFor(question, { fetcher: o.fetcher, signal: o.signal, home: homePlace() }).catch(gone);
     if (sp) { asked = `${sp.block}\n\nFrage: ${question}`; via = "Sportdaten: OpenLigaDB"; }
     else if (wx) {
-      asked = `${wx.block}\n\nFrage: ${question}`; via = "Wetterdaten: Open-Meteo";
+      asked = `${wx.block}\n\nFrage: ${question}`; via = `Wetterdaten: ${wx.source ?? "Open-Meteo"}`;
       if (wx.fromQuestion && !homePlace()) { setHomePlace(wx.place); via += ` · Gedächtnis: ${wx.place} gemerkt als dein Ort („Ich wohne in …“ ändert das)`; }
     }
     // Web search (Tavily/Serper) also for football and weather: the free data source gives the exact numbers, the search adds the latest news around them – and answers when the data source has nothing.
