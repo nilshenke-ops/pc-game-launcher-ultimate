@@ -4,7 +4,7 @@ import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/lev
 import { groundAt } from "../shared/movement";
 import { rideAt, rideGround, ridePose } from "../shared/rides";
 import type { Pose } from "../shared/wreck";
-import { BITE_PAUSE, HEALS, isSnack, LITTER, SNACK_MAX, SNACKS, snackFrom, thingOf, type SnackId } from "../shared/things";
+import { BITE_PAUSE, EMPTY, HEALS, isEmpty, lookOf, isSnack, LITTER, SNACK_MAX, SNACKS, snackFrom, thingOf, type SnackId } from "../shared/things";
 import type { PropRow } from "../shared/protocol";
 import { DT, type Player, type Prop } from "./base";
 import { RoomCrowd } from "./crowd";
@@ -39,7 +39,7 @@ export abstract class RoomThings extends RoomCrowd {
   protected propRows(): { o: PropRow[]; all?: true } {
     const r = (v: number) => Math.round(v * 100) / 100, all = this.now >= this.fullAt, o: PropRow[] = [];
     if (all) { this.fullAt = this.now + 1; this.sentProps.clear(); }
-    for (const q of this.props) { const row: PropRow = [q.id, q.kind, r(q.x), r(q.y), r(q.z), q.held], key = row.join(); if (this.sentProps.get(q.id) === key) continue; this.sentProps.set(q.id, key); o.push(row); }
+    for (const q of this.props) { const row: PropRow = [q.id, isSnack(q.kind) && q.left !== undefined ? lookOf(q.kind, q.left) : q.kind, r(q.x), r(q.y), r(q.z), q.held], key = row.join(); if (this.sentProps.get(q.id) === key) continue; this.sentProps.set(q.id, key); o.push(row); }
     return all ? { o, all } : { o };
   }
 
@@ -48,9 +48,11 @@ export abstract class RoomThings extends RoomCrowd {
   /** Popcorn from the cart, lemonade from the counter, a pretzel from the buffet: free, one thing in the hands at a time. */
   protected onSnack(p: Player, i: number) {
     const d = this.level.decor[i], kind = d && snackFrom(d.model);
-    if (!d || !kind || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
+    this.dropEmpty(p); if (!d || !kind || p.carrying || !this.near(p, d.x, d.y, d.z, 2.4)) return;
     this.serve(p, kind);
   }
+  /** An empty bag in the hands is never in the way of the next one. */
+  protected dropEmpty(p: Player) { const o = this.props.find((x) => x.id === p.carrying); if (o && isEmpty(o.kind)) { o.held = ""; o.at = undefined; o.still = 0; p.carrying = ""; } }
   /** A portion straight into the hands, or in front of the feet when they are full. */
   protected serve(p: Player, kind: SnackId) {
     const lying = this.props.filter((o) => isSnack(o.kind) && o.kind !== "glass");
@@ -67,7 +69,10 @@ export abstract class RoomThings extends RoomCrowd {
     this.health(p, HEALS[o.kind] / SNACKS[o.kind].bites);
     this.fx(SNACKS[o.kind].drink ? "sip" : "eat", { pid: p.id, n: o.left });
     if (o.left > 0) return;
-    this.props.splice(this.props.indexOf(o), 1); p.carrying = ""; this.fullAt = 0; this.dirty = true;
+    // a bag, a cup or a bowl stays behind empty, everything else is gone
+    if (EMPTY[o.kind]) { o.kind = EMPTY[o.kind]; o.left = undefined; o.at = this.now + 1.6; const old = this.props.filter((x) => !x.held && isEmpty(x.kind)); if (old.length > SNACK_MAX) this.props.splice(this.props.indexOf(old[0]), 1); }
+    else { this.props.splice(this.props.indexOf(o), 1); p.carrying = ""; }
+    this.fullAt = 0; this.dirty = true;
   }
   /** On the pier a hard fall knocks the helmet off: a ball like any other until its owner has it back. */
   protected loseHelmet(p: Player) {
@@ -124,6 +129,7 @@ export abstract class RoomThings extends RoomCrowd {
       if (o.held) {
         const p = this.players.get(o.held);
         if (!p) { o.held = ""; continue; }
+        if (isEmpty(o.kind) && o.at !== undefined && this.now > o.at) { o.held = ""; o.at = undefined; if (p.carrying === o.id) p.carrying = ""; o.vx = -Math.sin(p.yaw) * 1.6; o.vz = -Math.cos(p.yaw) * 1.6; o.vy = 1.5; o.still = 0; this.dirty = true; continue; } // empty: a look at it, then down it goes, and the hands are free
         o.y = p.body.y + 1.0; const r = Math.min(0.3, thingOf(o.kind).r); // never pushed through a wall by whoever stands in front of it
         for (const d of [0.8, 0.6, 0.4, 0.2, 0]) { o.x = p.body.x - Math.sin(p.yaw) * d; o.z = p.body.z - Math.cos(p.yaw) * d; if (!d || !this.blocked(o.x, o.y, o.z, r)) break; }
         o.vx = o.vy = o.vz = 0; o.still = 0; o.ride = -1;

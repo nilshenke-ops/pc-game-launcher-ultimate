@@ -1,7 +1,8 @@
 // What can be chosen before a stake is placed: colours, numbers, pearls, bubbles, mines, chance.
+import { kenoPick } from "../../shared/ways";
 import { useMemo } from "react";
 import { DEPTH, depthFactor, KENO, MINES, minesFactor, PLINKO, ROULETTE, ROULETTE_OUTSIDE, ROULETTE_RED, type GameId } from "../../shared/balance";
-import { factor, fmt, pickName, PICK_PAYS, short, T } from "../i18n";
+import { factor, fmt, pickName, pickPays, short, T } from "../i18n";
 import { useSettings } from "../settings";
 import { game } from "../game";
 import { Shape } from "./icons";
@@ -12,17 +13,17 @@ export const startChoice = (g: GameId): Choice => ({ picks: g === "plinko" ? [1]
 const PICK_COLORS: Partial<Record<GameId, string[]>> = { cannon: ["#F2694B", "#4FB3AC", "#F6E7C8"], crabs: ["#F2694B", "#D9A441", "#F6E7C8", "#C85C8E", "#8FB8DE"], dice: ["#8FB8DE", "#D9A441", "#F2694B"], baccarat: ["#D9A441", "#C85C8E", "#4FB3AC"] };
 const tap = () => game.sound?.play("click");
 /** Everything chosen that the game needs? */
-export const complete = (g: GameId, c: Choice) => (g === "keno" ? c.nums.length === KENO.choose : PICK_PAYS[g] || g === "roulette" ? c.picks.length > 0 : true);
+export const complete = (g: GameId, c: Choice, way = 0) => (g === "keno" ? c.nums.length === kenoPick(way) : pickPays(g) || g === "roulette" ? c.picks.length > 0 : true);
 
-export function Picks({ g, c, set, taken }: { g: GameId; c: Choice; set: (c: Choice) => void; taken: number[] }) {
-  const aid = useSettings((x) => x.colorAid), pays = PICK_PAYS[g];
+export function Picks({ g, c, set, taken, way = 0 }: { way?: number; g: GameId; c: Choice; set: (c: Choice) => void; taken: number[] }) {
+  const aid = useSettings((x) => x.colorAid), pays = pickPays(g, way);
   if (pays) return (
     <div className={`ab-picks ab-picks-${pays.length}`} role="radiogroup" aria-label={T.table.chooseFirst}>
-      {pays.map((f, i) => <button key={i} type="button" role="radio" aria-checked={c.picks[0] === i} disabled={taken.includes(i)} className="ab-pick" data-testid={`pick-${i}`} onClick={() => { tap(); set({ ...c, picks: [i] }); }}><span className="ab-pick-dot" style={{ background: PICK_COLORS[g]![i] }}>{aid && <Shape n={i} size={16} />}</span><b>{pickName(g, i)}</b><small>×{short(f)}</small></button>)}
+      {pays.map((f, i) => <button key={i} type="button" role="radio" aria-checked={c.picks[0] === i} disabled={taken.includes(way * 10 + i)} className="ab-pick" data-testid={`pick-${i}`} onClick={() => { tap(); set({ ...c, picks: [i] }); }}><span className="ab-pick-dot" style={{ background: PICK_COLORS[g]![i] }}>{aid && <Shape n={i} size={16} />}</span><b>{pickName(g, way * 10 + i)}</b><small>×{short(f)}</small></button>)}
     </div>
   );
   if (g === "roulette") return <RouletteBoard c={c} set={set} taken={taken} />;
-  if (g === "keno") return <KenoBoard c={c} set={set} />;
+  if (g === "keno") return <KenoBoard c={c} set={set} want={kenoPick(way)} />;
   if (g === "plinko") return <div className="ab-balls" role="radiogroup" aria-label={fmt(T.table.balls, { n: c.picks[0] })}>{Array.from({ length: PLINKO.maxBalls }, (_, i) => i + 1).map((n) => <button key={n} type="button" role="radio" aria-checked={c.picks[0] === n} data-testid={`pick-${n}`} onClick={() => { tap(); set({ ...c, picks: [n] }); }}>{Array.from({ length: n }, (_, k) => <i key={k} />)}<b>{n}</b></button>)}</div>;
   if (g === "mines") { const n = c.picks[0]; return (
     <div className="ab-dial"><label><span>{fmt(T.table.mines, { n })}</span><input type="range" min={MINES.min} max={MINES.max} value={n} data-testid="mines" onChange={(e) => set({ ...c, picks: [Number(e.target.value)] })} /></label><p>{fmt(T.table.minesNext, { m: factor(minesFactor(n, 1)) })}</p></div>
@@ -50,13 +51,13 @@ function RouletteBoard({ c, set, taken }: { c: Choice; set: (c: Choice) => void;
     </div>
   );
 }
-function KenoBoard({ c, set }: { c: Choice; set: (c: Choice) => void }) {
+function KenoBoard({ c, set, want }: { want: number; c: Choice; set: (c: Choice) => void }) {
   const all = useMemo(() => Array.from({ length: KENO.fields }, (_, i) => i + 1), []);
-  const random = () => { const pool = [...all], nums: number[] = []; while (nums.length < KENO.choose) nums.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); tap(); set({ ...c, nums }); };
+  const random = () => { const pool = [...all], nums: number[] = []; while (nums.length < want) nums.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); tap(); set({ ...c, nums }); };
   return (
     <>
       <p className="ab-small">{fmt(T.table.kenoPick, { n: c.nums.length })}</p>
-      <div className="ab-keno">{all.map((n) => <button key={n} type="button" aria-pressed={c.nums.includes(n)} data-testid={`keno-${n}`} onClick={() => { tap(); set({ ...c, nums: c.nums.includes(n) ? c.nums.filter((x) => x !== n) : [...c.nums, n].slice(-KENO.choose) }); }}>{n}</button>)}</div>
+      <div className="ab-keno">{all.map((n) => <button key={n} type="button" aria-pressed={c.nums.includes(n)} data-testid={`keno-${n}`} onClick={() => { tap(); set({ ...c, nums: c.nums.includes(n) ? c.nums.filter((x) => x !== n) : [...c.nums, n].slice(-want) }); }}>{n}</button>)}</div>
       <Btn kind="plain" data-testid="keno-random" onClick={random}>{T.table.kenoRandom}</Btn>
     </>
   );

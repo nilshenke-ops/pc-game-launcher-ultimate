@@ -4,6 +4,24 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.299.0 – 2026-12-30
+
+### Neu
+- ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art.
+- ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive.
+- ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.
+
+### Verbessert
+- ABSAUFEN!: Blackjack hat ein bedrucktes Tuch mit Plätzen, große Karten und gut lesbare Punkte. Poker, Hafenwürfel, Truhen, Keno, Würfel, Hafenquerung und Kanonenrad zeigen direkt am Tisch, was gewinnt und was es zahlt.
+- ABSAUFEN!: In den Hallen stehen mehr und verschiedenere Tische, sinnvoll verteilt und mit genug Platz dazwischen.
+
+### Behoben
+- ABSAUFEN!: Die neuen Hängelampen verdecken die Gewinnanzeige über den Tischen nicht mehr.
+- ABSAUFEN!: Der rote Teppich im Kino hat eine saubere Kante.
+- ABSAUFEN!: Auf der ganzen Karte ist jetzt fest, was fest aussieht: Marktstände, Auslagen, Zäune, offene Türen und Leute. Niemand läuft mehr hindurch.
+- ABSAUFEN!: Popcorn, Limo, Suppe und Brötchen werden mit jedem Bissen weniger. Am Ende bleibt eine leere Tüte, ein leerer Becher oder eine leere Schüssel.
+- ABSAUFEN!: Im Ballsaal steht kein goldenes Geländer mehr frei im Raum. Wagen und Spaziergänger gehen nicht mehr durch Auslagen.
+
 ## 3.298.0 – 2026-12-30
 
 ### Neu

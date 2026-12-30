@@ -180,7 +180,7 @@ const PLANS: Plan[] = [
 ];
 export const HALL_IDS = PLANS.map((p) => p.id);
 /** How many tables stand in each hall when so many halls are open, and how many of them on the gallery. */
-export const HALL_TABLES: [all: number, upper: number][] = [[12, 4], [11, 4], [10, 4], [10, 4]];
+export const HALL_TABLES: [all: number, upper: number][] = [[11, 4], [11, 4], [10, 4], [10, 4]];
 
 const FINALE_DECOR: Thing[] = [["treasure_pile", -7, -3], ["treasure_pile", 7.2, -6.4], ["globe", -7.4, 2], ["telescope", 7.4, -2, 1.6]];
 
@@ -250,7 +250,7 @@ export function buildLevel(seed: number, section = 0): Level {
     }
     games.forEach((game, i) => {
       const n = (copies.get(game) ?? 0) + 1, upper = i < high, [x, z] = upper ? top[i] : low[i - high];
-      copies.set(game, n); tables.push({ id: `${game}${n}`, game, x: x * m, y: y + (upper ? G : 0), z, rot: 0, deck });
+      copies.set(game, n); tables.push({ id: `${game}${n}`, game, ...(i === high && game !== "allin" ? { vip: true } : {}), x: x * m, y: y + (upper ? G : 0), z, rot: 0, deck });
     });
     // … and what is left over gets a place to sit or something to look at
     const nooks = shuffled(p.nooks, rnd);

@@ -86,7 +86,7 @@ export abstract class TableView {
     const lean = LEAN[spot.game];
     if (lean) { this.root.matrixAutoUpdate = false; this.root.matrix.set(1, 0, 0, spot.x, 0, 1, -lean, spot.y + lean * TABLE_SOLID[spot.game][1], 0, 0, 1, spot.z, 0, 0, 0, 1); this.root.matrixWorldNeedsUpdate = true; }
     this.sign = new TextSprite({ size: 0.3, font: "AbsaufenDisplay, serif", back: PAL.night, border: PAL.brass, color: PAL.cream });
-    this.sign.position.y = signY; this.sign.set(gameName(spot.game));
+    this.sign.position.y = signY; this.sign.set(spot.vip ? `★ ${gameName(spot.game)} ★` : gameName(spot.game), spot.vip ? "#FFE27A" : undefined);
     this.big = new TextSprite({ size: 0.4, depthTest: false }); this.big.renderOrder = 5;
     this.big.position.y = Math.min(2.15, bigY); this.big.visible = false;
     this.who = new TextSprite({ size: 0.17, depthTest: false }); this.who.renderOrder = 10; this.who.position.set(0, Math.min(2.62, signY - 0.3), 0.1); this.who.visible = false;
@@ -237,10 +237,11 @@ export class CardSet {
   private geo: THREE.PlaneGeometry;
   constructor(private c: ViewCtx, private root: THREE.Group, w = 0.26) { this.geo = new THREE.PlaneGeometry(w, w * 1.46); }
   private mat(card: number) {
-    return this.c.sheets.material(`card:${card}`, 104, 152, (g) => {
+    return this.c.sheets.material(`card:${card}`, 208, 304, (g) => {
+      g.scale(2, 2);
       g.fillStyle = card < 0 ? PAL.sea : PAL.cream; g.beginPath(); g.roundRect(0, 0, 104, 152, 14); g.fill();
       if (card < 0) { g.strokeStyle = PAL.brass; g.lineWidth = 6; g.beginPath(); g.roundRect(10, 10, 84, 132, 8); g.stroke(); drawSuit(g, 3, 52, 76, 26); }
-      else { label(g, cardLabel(card), 52, 38, 48, cardColor(card)); drawSuit(g, cardSuit(card), 52, 104, 27); }
+      else { g.strokeStyle = cardColor(card); g.lineWidth = 4; g.beginPath(); g.roundRect(3, 3, 98, 146, 12); g.stroke(); label(g, cardLabel(card), 52, 47, 74, cardColor(card), 88); drawSuit(g, cardSuit(card), 52, 113, 27); }
     });
   }
   sync(want: WantedCard[], dt: number, splash?: (x: number, y: number, z: number) => void) {

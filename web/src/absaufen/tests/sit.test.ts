@@ -19,7 +19,7 @@ it("the lemonade on the tables can be drunk up", () => {
   const { g, r } = round(1), o = r.props.find((p) => p.kind === "glass")!, me = r.players.get(g.ids[0])!;
   Object.assign(me.body, newBody(o.x, o.y - 0.3, o.z)); g.send(0, { t: "interact", target: `prop:${o.id}` }); expect(me.carrying).toBe(o.id);
   for (let i = 0; i < 3; i++) { g.send(0, { t: "consume" }); g.run(0.8); }
-  expect(me.carrying).toBe(""); expect(r.props.some((p) => p.id === o.id)).toBe(false);
+  expect(o.kind).toBe("glass_0"); g.run(1); expect(me.carrying).toBe(""); expect(r.props.some((p) => p.id === o.id), "the empty glass stays").toBe(true);
 });
 it("whoever stays under water runs out of breath; if everybody does, the round ends, and the next day all are back", () => {
   const { g } = round(2), room = g.room as unknown as { water: () => number }, dry = room.water, deep = () => 3 + Math.max(...[...(g.room as unknown as Inner).players.values()].map((p) => p.body.y));

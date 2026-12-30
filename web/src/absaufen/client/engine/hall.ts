@@ -160,6 +160,12 @@ export class Hall {
     const tipped = new Map<string, THREE.BufferGeometry>(); // the flat tables stand with their top toward the player
     for (const t of this.level.tables) if (t.deck === d) {
       const name = `table_${t.game}`, m = at(t.x, t.y, t.z);
+      if (t.game === "blackjack" && this.assets.has(name)) { // the printed cloth takes the place of the old water basin in the middle
+        for (const half of ["without", "only"] as const) { let g = tipped.get(name + half); const src = this.assets.geometry(name, half); if (!src.index) continue;
+          if (!g) { g = this.own(src.clone()); const v = src.getAttribute("position"), ix = src.index.array, keep: number[] = []; for (let i = 0; i < ix.length; i += 3) { const q = [ix[i], ix[i + 1], ix[i + 2]]; if (!q.every((j) => v.getY(j) > 0.955 && Math.abs(v.getX(j)) < 0.85 && Math.abs(v.getZ(j)) < 0.75 && v.getY(j) < 1.6)) keep.push(...q); } g.setIndex(keep); tipped.set(name + half, g); }
+          if (!g.index!.count) continue; if (half === "only") clear.push({ geo: g, matrix: m }); else put(t.x, t.z, { geo: g, matrix: m }); }
+        continue;
+      }
       if (!LEAN[t.game] || !this.assets.has(name)) { model(name, m, t.x, t.z); continue; }
       for (const half of ["without", "only"] as const) {
         let g = tipped.get(name + half);
@@ -249,12 +255,12 @@ export class Hall {
   private islands(kit: (x: number, z: number, f: (k: Kit) => void) => void, y: number) {
     const L = LOOKS_OF[this.deck], c = L.carpet, spots: [number, number, number, number][] = [];
     for (const t of this.level.tables) if (t.deck === this.deck) {
-      const [hx, hz, dz] = TABLE_SOLID[t.game], r = Math.max(hx, hz) + 1.05, z = t.z + dz, roof = this.level.platforms.some((p) => p.y - t.y > 2 && p.y - t.y < 6 && t.x > p.x0 && t.x < p.x1 && t.z + 1 > p.z0 && t.z + 1 < p.z1), top = roof ? GALLERY - 0.35 : 7.4;
+      const [hx, hz, dz] = TABLE_SOLID[t.game], r = Math.max(hx, hz) + 1.05, z = t.z + dz, roof = this.level.platforms.some((p) => p.y - t.y > 2 && p.y - t.y < 6 && t.x > p.x0 && t.x < p.x1 && z - hz - 0.45 > p.z0 && z - hz - 0.45 < p.z1), top = roof ? GALLERY - 0.35 : 7.4;
       kit(t.x, t.z, (k) => {
         const flat = (from: number, to: number, color: string) => k.add(new THREE.RingGeometry(from, to, 40), color, t.x, t.y + 0.016, z, "matte", -Math.PI / 2); // side by side, not on top of each other: nobody sinks in
         flat(0, r - 0.5, c[0]); flat(r - 0.5, r - 0.42, c[3]); flat(r - 0.42, r - 0.12, c[this.deck === 1 ? 0 : 1]); flat(r - 0.12, r, c[2]);
         for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; k.box(0.17, 0.012, 0.17, t.x + Math.sin(a) * (r - 0.27), t.y + 0.013, z + Math.cos(a) * (r - 0.27), c[2], "matte", 0, a + Math.PI / 4); }
-        const h = 3.3; k.to(t.x, t.y, t.z + 1.05); k.cyl(0.018, 0.018, top - h - 0.2, 0, (top + h + 0.2) / 2, 0, "#27323C", "matte", 5).cyl(0.1, 0.5, 0.32, 0, h + 0.14, 0, L.trim, "matte", 20).ring(0.5, 0.03, 0, h - 0.02, 0, "#FFCB52", "brass").cyl(0.42, 0.42, 0.03, 0, h - 0.01, 0, "#FFF1C4", "glow", 18).ball(0.09, 0, h + 0.34, 0, "#FFCB52", "brass"); k.to();
+        const h = 3.3; k.to(t.x, t.y, z - hz - 0.45); /* behind the display, so that it never hides what one can win */ k.cyl(0.018, 0.018, top - h - 0.2, 0, (top + h + 0.2) / 2, 0, "#27323C", "matte", 5).cyl(0.1, 0.5, 0.32, 0, h + 0.14, 0, L.trim, "matte", 20).ring(0.5, 0.03, 0, h - 0.02, 0, "#FFCB52", "brass").cyl(0.42, 0.42, 0.03, 0, h - 0.01, 0, "#FFF1C4", "glow", 18).ball(0.09, 0, h + 0.34, 0, "#FFCB52", "brass"); k.to();
       });
       spots.push([t.x, t.y, z + 0.35, r * 2.1]);
     }
@@ -346,7 +352,7 @@ export class Hall {
       const from = c.sz > 0 ? (c.sx > 0 ? 0 : 3) : c.sx > 0 ? 1 : 2, tex = wallpaper(d), g = this.own(new THREE.CylinderGeometry(c.r, c.r, 12.6, 20, 1, true, (from * Math.PI) / 2, Math.PI / 2));
       const uv = g.getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * c.r * Math.PI) / 2, uv.getY(i) * 12.6);
       const m = new THREE.Mesh(g, this.lit(tex, { side: THREE.DoubleSide })); (m.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide; m.position.set(c.x, c.y + 6.3, c.z); this.root.add(m);
-      make((k) => { for (const h of [0.15, 1.2, 8.6]) k.ring(c.r - 0.06, 0.07, c.x, c.y + h, c.z, "#FFCB52", "brass", Math.PI / 2, 0, -(Math.PI / 2) * ((c.sz > 0 ? (c.sx > 0 ? 0 : 1) : c.sx > 0 ? 3 : 2)), Math.PI / 2); });
+      make((k) => { for (const h of [0.15, 1.2, 8.6]) k.ring(c.r - 0.06, 0.07, c.x, c.y + h, c.z, "#FFCB52", "brass", Math.PI / 2, 0, (Math.PI / 2) * ((c.sz > 0 ? (c.sx > 0 ? 0 : 1) : c.sx > 0 ? 3 : 2)), Math.PI / 2); });
     }
     for (const p of this.level.push ?? []) if (mine(p.y + 1)) {
       const x = (p.x0 + p.x1) / 2, z = (p.z0 + p.z1) / 2;

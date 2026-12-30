@@ -1,6 +1,7 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
-import { rideAt, rideGround, ridePose } from "./rides";
+import { CAROUSEL, rideAt, rideGround, ridePose } from "./rides";
+import { moverAt, WALKS } from "./traffic";
 import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
 import { partAt, poseAt, wreckGround, WRECK_PARTS, type Pose } from "./wreck";
 import { HARBOUR, hallY, type Box, type Level, type Platform, type Ramp } from "./level";
@@ -60,6 +61,13 @@ export function groundAt(level: Level, x: number, z: number, y: number): number 
   return best;
 }
 
+/** Nobody walks through the people of the town or the animals of the carousel: they push whoever is in the way gently aside. */
+function aside(b: Body, t: number) {
+  const push = (x: number, z: number, r: number) => { const dx = b.x - x, dz = b.z - z, d = Math.hypot(dx, dz); if (d < r && d > 1e-4) { const k = Math.min(r - d, 0.09); b.x += (dx / d) * k; b.z += (dz / d) * k; } };
+  if (b.y > 1.2) return;
+  if (Math.hypot(b.x - CAROUSEL.x, b.z - CAROUSEL.z) < CAROUSEL.r + 0.6) { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 - t * CAROUSEL.spin; push(CAROUSEL.x + Math.sin(a) * 3.3, CAROUSEL.z + Math.cos(a) * 3.3, 0.6); } return; }
+  for (const w of WALKS) { const z = w.pts[0][1]; if (Math.abs(b.z - z) > 0.8) continue; const c = moverAt(w, t, w.offset); push(c.x, c.z, 0.62); }
+}
 function collide(level: Level, b: Body, height: number) {
   const r = PLAYER.radius;
   for (const w of around(level, b.x, b.y, b.z).walls) {
@@ -148,6 +156,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   }
   const rides = level.rides && mods.t && !wreck;
   if (rides && b.grounded && (b.ride ?? -1) >= 0 && Math.abs(t - (b.at ?? 0)) < 2) { ridePose(b.ride!, b.at!, WAS); ridePose(b.ride!, t, IS); b.x += IS.x - WAS.x; b.y += IS.y - WAS.y; b.z += IS.z - WAS.z; }
+  if (rides) aside(b, mods.t!);
   collide(level, b, height);
   if (mods.boat) { const q = HARBOUR.boat; b.x = Math.max(q.x0 + 0.3, Math.min(q.x1 - 0.3, b.x)); b.z = Math.max(q.z0 + 0.3, Math.min(q.z1 - 0.3, b.z)); }
   const wasGrounded = b.grounded;

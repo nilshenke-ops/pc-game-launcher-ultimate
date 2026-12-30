@@ -299,11 +299,11 @@ function dressing(k: Kit) {
   const { x: hx, z: hz } = HARBOUR.half;
   for (let i = 0; i < 38; i++) { const x = -hx + 0.8 + i * 2.33; if ((x > HARBOUR.boat.x0 - 0.6 && x < HARBOUR.boat.x1 + 0.6) || (x > WRECK.gate[0] - 0.2 && x < WRECK.gate[1] + 0.2)) continue; k.cyl(0.14, 0.17, 0.8, x, 0.3, hz - 0.15, DARK).cyl(0.18, 0.18, 0.08, x, 0.72, hz - 0.15, GOLD, "brass"); }
   // strings of lanterns over the square and in the alleys
-  for (const [x0, x1, z, y] of [[-10.2, -8.4, -6.8, 3], [1.6, 3, -6.8, 3], [8.8, 10.8, -6.8, 3], [-7, 7, 1, 3.3], [-17, -8, 9, 3.3], [8, 17, 9, 3.3]] as const) {
+  for (const [x0, x1, z, y] of [[-10.2, -8.4, -6.8, 3], [1.6, 3, -6.8, 3], [8.8, 10.8, -6.8, 3], [-7, 7, 1, 3.3], [-17, -8, 9, 3.3], [8, 15.4, 9, 3.3]] as const) {
     const n = Math.max(2, Math.round((x1 - x0) / 1.3));
     for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, sag = Math.sin(t * Math.PI) * 0.4; if (i < n) k.box((x1 - x0) / n + 0.05, 0.02, 0.02, x + (x1 - x0) / n / 2, y - Math.sin(((i + 0.5) / n) * Math.PI) * 0.4, z, INK); k.ball(0.13, x, y - sag - 0.16, z, [LIGHT, "#FF9F7A", "#8FE3DA"][i % 3], "glow", 1, 1.25, 1); }
   }
-  for (const x of [-7, 7, -17, -8, 8, 17]) k.cyl(0.06, 0.08, 3.3, x, 1.65, x === -7 || x === 7 ? 1 : 9, DARK);
+  for (const x of [-7, 7, -17, -8, 8, 15.4]) k.cyl(0.06, 0.08, 3.3, x, 1.65, x === -7 || x === 7 ? 1 : 9, DARK);
   // washing in the west alley
   k.box(1.8, 0.02, 0.02, -9.3, 2.5, -10.4, INK);
   [CORAL, W, SEA, GOLD].forEach((c, i) => k.box(0.34, 0.45 + (i % 2) * 0.15, 0.03, -9.95 + i * 0.44, 2.22 - (i % 2) * 0.07, -10.4, c));

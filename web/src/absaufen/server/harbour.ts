@@ -184,7 +184,7 @@ export abstract class RoomHarbour extends RoomItems {
     const st = this.st, h = CITY_HOUSES.find((x) => x.id === id); if (st.phase !== "harbour" || !h || this.riding()) return;
     const c = counterOf(h), good = GOODS[h.id], ware = st.wares?.find((w) => w.shop === id), price = good?.price ?? ware?.price;
     if (price === undefined || !this.near(p, c.x, 0, c.z, 3)) return;
-    if (good?.what === "food" && p.carrying) return this.tell(p, "err.hands");
+    this.dropEmpty(p); if (good?.what === "food" && p.carrying) return this.tell(p, "err.hands");
     if (st.marks < price) return this.tell(p, "err.marks");
     if (good?.what === "ball" && this.props.filter((o) => o.kind === "ball").length >= 8) return this.tell(p, "err.balls");
     st.marks -= price;

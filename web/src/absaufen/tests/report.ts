@@ -1,11 +1,12 @@
 // Writes docs/ABSAUFEN-BALANCE.md: 10,000 trips for every way to play and a million games for every table, all on the
 // real table modules. `npm run balance:absaufen`, about a minute and a half on four cores.
+import { reelOdds } from "../shared/ways";
 import { fork } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import {
-  ADVANCE_RATIO, ALLIN, BACCARAT, BLACKJACK, BOILER, CANNON, CHESTS, CRABS, CRAPS, CROSSING, DICE, HELM, KENO, PART_IDS, PLINKO, POKER, ROULETTE, SLOTS, WAGES,
+  ADVANCE_RATIO, ALLIN, BACCARAT, BLACKJACK, BOILER, CANNON, CHESTS, CRABS, CRAPS, CROSSING, DICE, HELM, KENO, PART_IDS, PLINKO, POKER, ROULETTE, WAGES,
   chorePay, RISK, crossingFactor, depthFactor, minesFactor, partBill, towerFactor, type GameId,
 } from "../shared/balance";
 import { play, type Wish } from "./play";
@@ -28,7 +29,7 @@ const mines = (m: number, k: number) => choose(25 - m, k) / choose(25, k);
 const QUOTES: Quote[] = [
   ...[2, 5].map((f) => q(`Ausstieg bei ×${f}`, "boiler", { stop: f }, BOILER.edge / f, f)),
   q("Koralle", "cannon", { pick: 0 }, CANNON.coral / 24, CANNON.coralFactor), q("Perle", "cannon", { pick: 2 }, CANNON.pearl / 24, CANNON.pearlFactor),
-  ["", "slots", {}, 1 - SLOTS.table[0][0], SLOTS.table.reduce((a, [p, f]) => a + p * f, 0)],
+  ["", "slots", {}, reelOdds().hit, reelOdds().back],
   ...CRABS.chances.map((p, i) => q(`Krabbe ${i + 1}`, "crabs", { pick: i }, p, CRABS.factors[i])),
   q("", "allin", {}, ALLIN.chance, ALLIN.factor),
   q("unter 28", "dice", { pick: 0 }, dice, DICE.sideFactor), q("genau 28", "dice", { pick: 2 }, 1 - 2 * dice, DICE.exactFactor),

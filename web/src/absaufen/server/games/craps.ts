@@ -1,3 +1,4 @@
+import { FIELD_PAYS } from "../../shared/ways";
 import { CRAPS, TIMING } from "../../shared/balance";
 import { baseReset, once, run, toShow, type GameModule, type Table, type GameCtx } from "./types";
 
@@ -21,14 +22,16 @@ export const craps: GameModule = {
     if (!t.secret.rolling) { if (ctx.now >= t.s.until || !ctx.awake().includes(t.s.turn!)) roll(t, ctx); return; }
     if (ctx.now < t.s.until) return;
     t.secret.rolling = false;
-    const sum = t.s.dice![0] + t.s.dice![1], r = crapsRoll(sum, t.s.point ?? 0);
+    const sum = t.s.dice![0] + t.s.dice![1]; if (t.s.way === 2) { t.s.result = FIELD_PAYS[sum] ?? 0; return this.resolve(t, ctx); }
+    const r = crapsRoll(sum, t.s.point ?? 0);
     if (r === null) { t.s.point ??= sum; t.s.until = ctx.now + CRAPS.turnSeconds; return ctx.fx("point"); }
     t.s.result = r; this.resolve(t, ctx);
   },
   resolve(t, ctx) {
     const tags = t.s.result ? [t.s.rolls === 1 ? "natural" : "point"] : [];
-    for (const b of t.s.bets) ctx.settle(t.s, b, t.s.result ? CRAPS.factor : 0, tags);
-    ctx.fx(t.s.result ? "slots_win" : "slots_lose"); toShow(t, ctx);
+    const f = t.s.way === 2 ? t.s.result! : t.s.way === 1 ? (t.s.result ? 0 : t.s.rolls === 1 && t.s.dice![0] + t.s.dice![1] === 12 ? 1 : CRAPS.factor) : t.s.result ? CRAPS.factor : 0;
+    for (const b of t.s.bets) ctx.settle(t.s, b, f, t.s.way ? [] : tags);
+    t.s.multiplier = f; ctx.fx(f > 1 ? "slots_win" : "slots_lose"); toShow(t, ctx);
   },
   reset: baseReset,
 };

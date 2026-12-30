@@ -84,20 +84,25 @@ const indexed = (g: THREE.BufferGeometry) => { if (!g.index) g.setIndex([...Arra
 
 const W = "#FFF8EA", CORAL = "#FF6B57", SEA = "#18A999", GOLD = "#FFC53A", INK = "#17303C";
 /** Things without a model file. Same origin rule as the files: middle of the foot, front towards +z. */
+/** Striped paper bag. With every bite the popcorn sinks deeper; the empty one shows its dark bottom and is crumpled. */
+function popbag(k: Kit, left: number) {
+  const low = left ? 1 : 0.8; for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.box(0.115, 0.3 * low, 0.02, Math.sin(a) * 0.13, 0.15 * low, Math.cos(a) * 0.13, i % 2 ? W : CORAL, "matte", left ? 0 : (i % 3 - 1) * 0.12, a); }
+  k.cyl(0.115, 0.105, 0.012, 0, 0.012, 0, "#C9A877", "matte", 8); if (!left) { for (const [x, z] of [[0.04, 0.02], [-0.05, 0.03]]) k.ball(0.018, x, 0.03, z, "#FFD766", "matte", 1, 0.8, 1, 6); return; }
+  const top = 0.05 + left * 0.056; k.cyl(0.112, 0.105, top, 0, top / 2, 0, "#F6E2A2", "matte", 8); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.1 * Math.sqrt(i / 16); k.ball(0.044 + (i % 3) * 0.008, Math.cos(a) * r, top + (left === 5 ? 0.05 + (0.12 - r) * 0.6 : 0), Math.sin(a) * r, i % 4 ? "#FFF3C4" : "#FFD766", "matte", 1, 0.85, 1, 6); }
+}
+/** Paper cup: a clear window shows how much is left. */
+function soda(k: Kit, left: number) {
+  k.cyl(0.13, 0.095, 0.3, 0, 0.15, 0, W, "matte", 14).cyl(0.121, 0.11, 0.1, 0, 0.16, 0, left ? SEA : "#B9C4C4", "matte", 14).cyl(0.14, 0.14, 0.025, 0, 0.31, 0, CORAL, "matte", 14).cyl(0.014, 0.014, 0.22, 0.04, 0.4, 0, CORAL, "matte", 8, 0, 0, left ? -0.2 : -0.7);
+  if (left) k.cyl(0.014, 0.014, 0.09, 0.09, 0.53, 0, W, "matte", 8, 0, 0, -1.2); for (let i = 0; i < 4; i++) k.box(0.05, 0.04, 0.012, 0, 0.075 + i * 0.052, 0.107 + i * 0.006, i < left ? "#F59E3A" : "#DDE5E5", "matte", -0.12);
+}
+function glass(k: Kit, left: number) { const h = 0.04 + left * 0.055; k.cyl(0.088, 0.068, 0.012, 0, 0.006, 0, "#BFE8E2", "matte", 12); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5; k.box(0.05, 0.22, 0.008, Math.sin(a) * 0.08, 0.11, Math.cos(a) * 0.08, "#CDEFEA", "matte", 0.09 * Math.cos(0), a); } if (left) k.cyl(0.074, 0.062, h, 0, h / 2, 0, "#2FB7A8", "matte", 12).ball(0.045, -0.05, h + 0.02, 0.02, GOLD, "matte", 1, 1, 0.5, 8); k.cyl(0.012, 0.012, 0.26, 0.03, 0.2, 0, CORAL, "matte", 6, 0, 0, -0.25); }
 export const PROCS: Record<string, (k: Kit, hall: number) => void> = {
-  popbag(k) { // striped paper bag, heaped with popcorn
-    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.box(0.115, 0.3, 0.02, Math.sin(a) * 0.13, 0.15, Math.cos(a) * 0.13, i % 2 ? W : CORAL, "matte", 0, a); }
-    k.cyl(0.13, 0.11, 0.26, 0, 0.14, 0, W, "matte", 8); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.12 * Math.sqrt(i / 16); k.ball(0.05 + (i % 3) * 0.01, Math.cos(a) * r, 0.33 + (0.12 - r) * 0.6, Math.sin(a) * r, i % 4 ? "#FFF3C4" : "#FFD766", "matte", 1, 0.85, 1, 6); }
-  },
-  soda(k) { // a paper cup of fizzy lemonade with a bent straw
-    k.cyl(0.13, 0.095, 0.3, 0, 0.15, 0, W, "matte", 14).cyl(0.121, 0.11, 0.1, 0, 0.16, 0, SEA, "matte", 14).cyl(0.14, 0.14, 0.025, 0, 0.31, 0, CORAL, "matte", 14).cyl(0.014, 0.014, 0.22, 0.04, 0.4, 0, CORAL, "matte", 8, 0, 0, -0.2).cyl(0.014, 0.014, 0.09, 0.09, 0.53, 0, W, "matte", 8, 0, 0, -1.2);
-  },
+  popbag: (k) => popbag(k, 5), soda: (k) => soda(k, 4), glass: (k) => glass(k, 3),
   pretzel(k) { // a big soft one with coarse salt, standing so that it is seen from the front
     const B = "#B5651D"; for (const x of [-0.085, 0.085]) k.ring(0.095, 0.036, x, 0.13, 0, B, "matte", 0);
     k.cyl(0.033, 0.033, 0.24, 0, 0.2, 0.02, B, "matte", 8, 0, 0, 0.75).cyl(0.033, 0.033, 0.24, 0, 0.2, 0.035, B, "matte", 8, 0, 0, -0.75);
     for (let i = 0; i < 12; i++) { const a = i * 0.9, x = (i % 2 ? -0.085 : 0.085) + Math.cos(a) * 0.095; k.ball(0.011, x, 0.13 + Math.sin(a) * 0.095, 0.037, W, "matte", 1, 1, 1, 6); }
   },
-  glass(k) { k.cyl(0.085, 0.065, 0.22, 0, 0.11, 0, "#8FE3DA", "matte", 12).cyl(0.086, 0.08, 0.05, 0, 0.2, 0, W, "matte", 12).cyl(0.012, 0.012, 0.26, 0.03, 0.24, 0, CORAL, "matte", 6, 0, 0, -0.25).ball(0.045, -0.05, 0.23, 0.02, GOLD, "matte", 1, 1, 0.5, 8); },
   chair(k) {
     for (const x of [-0.24, 0.24]) for (const z of [-0.22, 0.22]) k.cyl(0.032, 0.026, 0.46, x, 0.23, z, "#7A4528", "matte", 8);
     k.soft(0.6, 0.1, 0.56, 0, 0.47, 0, CORAL, 0.05); for (const x of [-0.24, 0.24]) k.cyl(0.03, 0.03, 0.56, x, 0.78, -0.24, "#7A4528", "matte", 8); k.soft(0.6, 0.26, 0.09, 0, 0.94, -0.24, "#B26A3A", 0.05).ball(0.05, -0.24, 1.09, -0.24, GOLD, "brass", 1, 1, 1, 8).ball(0.05, 0.24, 1.09, -0.24, GOLD, "brass", 1, 1, 1, 8);
@@ -189,3 +194,4 @@ export function proc(name: string, hall: number): THREE.BufferGeometry {
   if (!g) { const k = new Kit(hall === FAR); PROCS[name](k, hall); g = k.done(); cache.set(key, g); }
   return g;
 }
+for (let n = 0; n < 5; n++) { PROCS[`popbag_${n}`] = (k) => popbag(k, n); if (n < 4) PROCS[`soda_${n}`] = (k) => soda(k, n); if (n < 3) PROCS[`glass_${n}`] = (k) => glass(k, n); }

@@ -1,4 +1,5 @@
 // How loose things look: a model file, a shape put together in code, or somebody's helmet.
+import { baseOf, SNACKS, type SnackId } from "../../shared/things";
 import * as THREE from "three";
 import type { Assets } from "./assets";
 import { hasProc, proc } from "./kit";
@@ -21,7 +22,14 @@ export function layDown(mesh: THREE.Mesh, kind: string, x: number, floor: number
 }
 const FACES = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]] as const, STILL = new THREE.Quaternion();
 const cache = new Map<string, THREE.BufferGeometry>();
+/** Bread, ice cream and fish rolls get shorter with every bite: whatever lies beyond the bite is left out. */
+function bitten(A: Assets, base: SnackId, left: number): THREE.BufferGeometry {
+  const g = thingGeometry(A, base).clone(), p = g.getAttribute("position"), ix = g.index; g.computeBoundingBox(); const b = g.boundingBox!, tall = base === "cone", lo = tall ? b.min.y : b.min.x, size = (tall ? b.max.y : b.max.x) - lo, end = lo + size * (tall ? 0.35 + (0.65 * left) / SNACKS[base].bites : left / SNACKS[base].bites);
+  if (!ix) return g; const keep: number[] = [], at = (i: number) => (tall ? p.getY(i) : p.getX(i) + Math.sin(p.getY(i) * 60) * 0.012);
+  for (let i = 0; i < ix.count; i += 3) { const q = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; if ((at(q[0]) + at(q[1]) + at(q[2])) / 3 < end) keep.push(...q); } g.setIndex(keep); return g;
+}
 export function thingGeometry(A: Assets, kind: string): THREE.BufferGeometry {
+  const part = hasProc(kind) ? null : baseOf(kind); if (part) { let g = cache.get(kind); if (!g) { g = bitten(A, part.kind, part.left); cache.set(kind, g); } return g; }
   if (!hasProc(kind) && !kind.startsWith("helm_")) return A.geometry(kind);
   let g = cache.get(kind);
   if (!g) {

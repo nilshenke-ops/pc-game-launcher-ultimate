@@ -1,3 +1,4 @@
+import { POKERS } from "../../shared/ways";
 import { POKER } from "../../shared/balance";
 import { newDeck } from "./blackjack";
 import { baseReset, run, toShow, type GameModule } from "./types";
@@ -63,7 +64,7 @@ export const poker: GameModule = {
   },
   update(t, ctx) { if (ctx.now >= t.s.until || !ctx.awake().includes(t.s.turn!)) this.onAction(t, t.s.turn!, "draw", ctx, { nums: t.s.held?.length ? t.s.held : pokerHold(t.s.hand!) }); },
   resolve(t, ctx) {
-    const rank = pokerRank(t.s.hand!), f = POKER.pays[rank];
+    const rank = pokerRank(t.s.hand!), f = POKERS[t.s.way ?? 0][rank];
     t.s.result = rank;
     ctx.settle(t.s, t.s.bets[0], f, [...(t.s.held!.length ? [] : ["nohold"]), ...(rank === 9 ? ["royal"] : [])]);
     ctx.fx(f >= 25 ? "jackpot" : f > 1 ? "octopus_grumble" : "octopus_laugh"); toShow(t, ctx, 3.5);
