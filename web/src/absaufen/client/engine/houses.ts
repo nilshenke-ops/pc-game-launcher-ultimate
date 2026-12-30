@@ -67,7 +67,8 @@ function shingleHouse(k: Kit, w: number, h: number, n: number) {
 const KINDS = [townhouse, timberHouse, warehouse, bayHouse, towerHouse, shingleHouse];
 /** House number `n` of a row: neighbours are never of the same kind. */
 export function rowHouse(k: Kit, w: number, h: number, n: number) {
-  const { x, z } = k.at, turn = k.turn, kind = (n + Math.floor(n / 6) * 2) % 6;
+  const kind = (n + Math.floor(n / 6) * 2) % 6, turn = k.turn, back = [0.2, 0.3, 0.2, 0.75, 0.6, 0.2][kind]; // bays and towers must not reach into the street
+  const x = k.at.x - Math.sin(turn) * back, z = k.at.z - Math.cos(turn) * back;
   k.to(x, 0, z, turn, 0, 0, TALL); KINDS[kind](k, w / TALL, h / TALL, n); k.to(x, 0, z, turn);
   dress(k, w, h, n, kind);
 }
