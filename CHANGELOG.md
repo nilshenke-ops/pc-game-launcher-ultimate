@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.295.0 – 2026-12-30
+
+### Verbessert
+- Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger.
+- Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel.
+- Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.
+- Bibliothek auf dem Handy: Suche und Ansicht teilen sich eine Zeile.
+- Startseite: keine große Lücke mehr zwischen den Bereichen.
+- Seiten laden mit rund 40 % weniger Dateien.
+
 ## 3.293.1 – 2026-12-30
 
 ### Verbessert
