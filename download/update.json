@@ -1,29 +1,29 @@
 {
-  "version": "3.292.0",
+  "version": "3.292.1",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.292.0/PCGameLauncherCompanion.exe",
-  "size": 197488354,
-  "sha256": "f771784ed275b9869ed6da8ec171f1e1ac2d9722db18ae610ae254913f9f215d",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.292.1/PCGameLauncherCompanion.exe",
+  "size": 240775394,
+  "sha256": "62c3e7833107251a2718408318bbaab9b0b9738c5329404a3e519ea26452d805",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.292.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.292.0/PCGameLauncherCompanion-3.292.0-win-x64.zip",
-    "size": 171918781,
-    "sha256": "8f882592251bf8086d1d9bb54b0a7e3a14cef900e5316208ed4d53e72334649b"
+    "fileName": "PCGameLauncherCompanion-3.292.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.292.1/PCGameLauncherCompanion-3.292.1-win-x64.zip",
+    "size": 203959885,
+    "sha256": "852d31b123b58a5a52f2285f81d4fe718239f622186a20a6c178cb6fed8df802"
   },
-  "notes": "JARVIS hat mehr KIs für alle, ohne Schlüssel und ohne Konto. Er fragt sie in dieser Reihenfolge: Pollinations und LLM7 direkt vom Gerät, dann die KI auf dem Gerät selbst, ganz zuletzt die Nexus-KI als Reserve. Auch der PC nutzt LLM7 und die Reserve. · KI auf diesem Gerät: In Chrome und Edge auf starken PCs antwortet JARVIS mit der eingebauten KI des Browsers. Nichts verlässt das Gerät, und es geht auch ohne Internet. Laden mit einem Tipp in der KI-Verwaltung. · Nexus-KI: mehrere offene Modelle auf dem eigenen Cloud-Dienst. Sie wird nur gefragt, wenn sonst keine KI antwortet, kostet nie etwas und lässt sich abschalten. Fragen werden dort weder gespeichert noch protokolliert.",
+  "notes": "HÖHENRAUSCH: Figuren, Blender-Modelle, geprüfte Welt aus acht Biomen, Licht und Wetter · HÖHENRAUSCH: spielbar mit Hub, Skin-Editor, Ton, Händler und Online-Runde · HÖHENRAUSCH: in App, Freunde-Einladung, Windows-Programm, Offline-Speicher, Browser-Tests",
   "changes": {
-    "neu": [
-      "JARVIS hat mehr KIs für alle, ohne Schlüssel und ohne Konto. Er fragt sie in dieser Reihenfolge: Pollinations und LLM7 direkt vom Gerät, dann die KI auf dem Gerät selbst, ganz zuletzt die Nexus-KI als Reserve. Auch der PC nutzt LLM7 und die Reserve.",
-      "KI auf diesem Gerät: In Chrome und Edge auf starken PCs antwortet JARVIS mit der eingebauten KI des Browsers. Nichts verlässt das Gerät, und es geht auch ohne Internet. Laden mit einem Tipp in der KI-Verwaltung.",
-      "Nexus-KI: mehrere offene Modelle auf dem eigenen Cloud-Dienst. Sie wird nur gefragt, wenn sonst keine KI antwortet, kostet nie etwas und lässt sich abschalten. Fragen werden dort weder gespeichert noch protokolliert.",
-      "Viel mehr Quellen, je nach Frage: das Wiki des genannten Spiels (über 80), Arqade, Super User, Stack Overflow, Tagesschau, Hacker News, TVmaze für Serien, EZB-Wechselkurse, neueste Programmversionen von GitHub, Wiktionary, Klexikon und Wikivoyage, am PC auch Open Library für Bücher. Alle fragt das Gerät oder der PC direkt, nie über die Cloud."
+    "neu": [],
+    "verbessert": [
+      "HÖHENRAUSCH: Figuren, Blender-Modelle, geprüfte Welt aus acht Biomen, Licht und Wetter",
+      "HÖHENRAUSCH: spielbar mit Hub, Skin-Editor, Ton, Händler und Online-Runde",
+      "HÖHENRAUSCH: in App, Freunde-Einladung, Windows-Programm, Offline-Speicher, Browser-Tests",
+      "HÖHENRAUSCH: Handy-Bedienung, automatische Auflösung, hellerer Vulkan",
+      "HÖHENRAUSCH: gescannte Pflanzen, Steine und Oberflächen, Laub am Weltenbaum",
+      "HÖHENRAUSCH: englische Texte für die Kacheln"
     ],
-    "verbessert": [],
-    "behoben": [
-      "KI-Verwaltung auf dem Handy: Die Schalter waren zu Kreisen verzogen."
-    ]
+    "behoben": []
   },
-  "signature": "5iDnfDkI08oXejdRYPmWvs3db2CezxZy65Z4oPA0uLIobtLjlDq7zUh0cEMtnNKIAuFhcuj7UXCtb7kqOOcsRw=="
+  "signature": "zoPNXKF8HDd2Pr6YSi28hR7C3teHNG4K5BoFJOXurlKXLQjIPFCOIXFFxdDLvQUpBc4ubElUyDekIOXcpdBcOw=="
 }
