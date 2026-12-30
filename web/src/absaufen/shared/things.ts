@@ -5,8 +5,8 @@ export interface Thing {
   /** running into it kicks it away */ kick?: boolean;
 }
 export const THINGS: Record<string, Thing> = {
-  ball: { r: 0.3, top: 0, bounce: 0.62, weight: 1, kick: true },
-  crate: { r: 0.34, top: 0.55, bounce: 0.3, weight: 1 },
+  ball: { r: 0.33, top: 0, bounce: 0.62, weight: 1, kick: true },
+  crate: { r: 0.42, top: 0.75, bounce: 0.3, weight: 1 },
   bottle: { r: 0.14, top: 0, bounce: 0.4, weight: 0.5, kick: true },
   popbag: { r: 0.18, top: 0, bounce: 0.15, weight: 0.2, kick: true },
   soda: { r: 0.13, top: 0, bounce: 0.35, weight: 0.3, kick: true },

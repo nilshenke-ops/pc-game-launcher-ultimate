@@ -169,7 +169,7 @@ describe("harbour", () => {
   it("stacks crates, hands out popcorn and puts a thrown hat on somebody", () => {
     const g = setup(2); g.startRound(); type O = { id: string; kind: string; x: number; y: number; z: number; vx: number; vy: number; vz: number; held: string };
     const [a, b] = g.ids.map((id) => g.room.player(id)!), props = () => (g.room as unknown as { props: O[] }).props, still = { vx: 0, vy: 0, vz: 0 }, crate = props().find((o) => o.kind === "crate")!, chair = props().find((o) => o.kind === "chair")!, hat = props().find((o) => o.kind === "tophat")!;
-    Object.assign(crate, still, { x: 0, y: 0.2, z: 4 }); Object.assign(chair, still, { x: 0.05, y: 1.4, z: 4 }); g.run(2); expect(crate.y).toBeCloseTo(0.2, 1); expect(chair.y).toBeCloseTo(0.75, 1);
+    Object.assign(crate, still, { x: 0, y: 0.2, z: 4 }); Object.assign(chair, still, { x: 0.05, y: 1.4, z: 4 }); g.run(2); expect(crate.y).toBeCloseTo(0.2, 1); expect(chair.y).toBeCloseTo(0.95, 1);
     const l = g.room.level, i = l.decor.findIndex((d) => d.model === "x_popcorn"), d = l.decor[i];
     for (let n = 0; n < 12; n++) { Object.assign(a.body, { x: d.x, y: d.y, z: d.z + 1.2 }); g.send(0, { t: "interact", target: `popcorn:${i}` }); expect(a.carrying).not.toBe(""); g.send(0, { t: "throw", yaw: 0, pitch: 0.4 }); g.run(0.3); } expect(props().filter((o) => o.kind === "popbag").length).toBe(8);
     Object.assign(b.body, { x: 0, y: 0, z: 8 }); Object.assign(hat, { x: 0, y: 1.4, z: 9, vx: 0, vy: 1, vz: -9 }); g.run(0.3); expect(b.pub.topper).toBeGreaterThan(0); expect(props().includes(hat)).toBe(false);

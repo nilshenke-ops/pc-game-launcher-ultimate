@@ -16,6 +16,10 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Die Emporen haben Kassettendecken mit Lampen statt kahler Flächen, bunte Scheinwerfer wandern durch die Hallen und werden bei Gewinnen schneller.
 - ABSAUFEN!: In jeder Halle sind mehr Gäste unterwegs.
 
+### Behoben
+- ABSAUFEN!: Bälle, Würfel, Helme und Kisten sinken nicht mehr in den Boden ein, auch nicht beim Rollen.
+- ABSAUFEN!: Geworfene Dinge bleiben nicht mehr in Theken, Wänden und Treppen stecken und lassen sich nicht mehr durch Wände halten.
+
 ## 3.296.0 – 2026-12-30
 
 ### Verbessert

@@ -109,3 +109,4 @@ Mit „Friends“ ist „Gamble With Your Friends“ gemeint. Gespielt habe ich 
 - Gewicht: Rückseiten am Stadtrand und Unterseiten der Platten werden nicht mehr gezeichnet, die Fernfassung bleibt unter 300.000 Dreiecken (`tests/weight.test.ts`).
 - Beim Bauen gefunden: Beide Seilbahnkabinen hatten zuerst dasselbe Seil und nahmen sich in der Mitte die Fahrgäste ab (`tests/rides.test.ts`).
 - Geprüft in `tests/rides.test.ts` und zu zweit im Browser in `e2e-absaufen/fair.spec.ts`.
+- **Lose Dinge:** Ball (10 cm) und Kiste (17 cm) lagen zu tief, Rundes drehte sich um den untersten Punkt und tauchte beim Rollen ein. Jetzt setzt `layDown` in `client/engine/things.ts` den tiefsten Punkt auf den Boden. `server/things.ts`: echte Größe an Wänden, Oberseiten tragen, Steckengebliebenes rutscht heraus, Fahrgeschäfte und Drehscheiben nehmen Dinge mit. Geprüft in `tests/things.test.ts` mit wilden Würfen in allen Hallen und in der Stadt.

@@ -2,7 +2,7 @@
 import { partAt } from "../../shared/wreck";
 import { isSnack } from "../../shared/things";
 import * as THREE from "three";
-import { thingGeometry } from "./things";
+import { layDown, thingGeometry } from "./things";
 import { type ItemId } from "../../shared/balance";
 import { hallOf, inBoat } from "../../shared/level";
 import { rideAt } from "../../shared/rides";
@@ -127,10 +127,10 @@ export abstract class WorldMotion extends WorldGuests {
       p.mesh.visible = !p.held; // the figure shows it in its gloves
       if (p.held) continue;
       if (p.kind === "suitcase") { const run = Math.hypot(dx, dz) > 0.004; if (run) p.mesh.rotation.y = lerpAngle(p.mesh.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10)); p.mesh.position.set(x, y + (run ? Math.abs(Math.sin(this.time * 11)) * 0.06 : 0), z); p.mesh.rotation.z = run ? Math.sin(this.time * 11) * 0.13 : 0; continue; }
-      p.mesh.position.set(x, y + (this.stage.ride && inBoat(x, z) ? this.stage.bob : 0) + (PROP_Y[p.kind] ?? -0.2) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0), z + (this.stage.ride && inBoat(x, z) ? this.stage.ride : 0));
-      if (p.kind === "ball" || p.kind === "die" || p.kind.startsWith("helm")) { p.mesh.rotation.x += dz * 3; p.mesh.rotation.z -= dx * 3; }
-      else if (Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
-      if (this.waterNow > y - 0.35 && !p.held) p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
+      const aboard = this.stage.ride && inBoat(x, z), floor = y - 0.2 + (aboard ? this.stage.bob : 0) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0);
+      if (!p.kind.startsWith("helm") && p.kind !== "ball" && p.kind !== "die" && Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
+      layDown(p.mesh, p.kind, x, floor, z + (aboard ? this.stage.ride : 0), dx, dz, dt);
+      if (this.waterNow > y - 0.35 && !p.held && p.kind !== "ball" && p.kind !== "die") p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
     }
   }
 }

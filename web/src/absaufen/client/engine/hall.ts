@@ -251,8 +251,9 @@ export class Hall {
     for (const t of this.level.tables) if (t.deck === this.deck) {
       const [hx, hz, dz] = TABLE_SOLID[t.game], r = Math.max(hx, hz) + 1.05, z = t.z + dz, roof = this.level.platforms.some((p) => p.y - t.y > 2 && p.y - t.y < 6 && t.x > p.x0 && t.x < p.x1 && t.z + 1 > p.z0 && t.z + 1 < p.z1), top = roof ? GALLERY - 0.35 : 7.4;
       kit(t.x, t.z, (k) => {
-        k.cyl(r, r, 0.016, t.x, t.y + 0.012, z, c[2], "matte", 36).cyl(r - 0.12, r - 0.12, 0.018, t.x, t.y + 0.015, z, c[this.deck === 1 ? 0 : 1], "matte", 36).cyl(r - 0.42, r - 0.42, 0.018, t.x, t.y + 0.019, z, c[3], "matte", 36).cyl(r - 0.5, r - 0.5, 0.018, t.x, t.y + 0.023, z, c[0], "matte", 36);
-        for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; k.box(0.17, 0.012, 0.17, t.x + Math.sin(a) * (r - 0.27), t.y + 0.027, z + Math.cos(a) * (r - 0.27), c[2], "matte", 0, a + Math.PI / 4); }
+        const flat = (from: number, to: number, color: string) => k.add(new THREE.RingGeometry(from, to, 40), color, t.x, t.y + 0.016, z, "matte", -Math.PI / 2); // side by side, not on top of each other: nobody sinks in
+        flat(0, r - 0.5, c[0]); flat(r - 0.5, r - 0.42, c[3]); flat(r - 0.42, r - 0.12, c[this.deck === 1 ? 0 : 1]); flat(r - 0.12, r, c[2]);
+        for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; k.box(0.17, 0.012, 0.17, t.x + Math.sin(a) * (r - 0.27), t.y + 0.013, z + Math.cos(a) * (r - 0.27), c[2], "matte", 0, a + Math.PI / 4); }
         const h = 3.3; k.to(t.x, t.y, t.z + 1.05); k.cyl(0.018, 0.018, top - h - 0.2, 0, (top + h + 0.2) / 2, 0, "#27323C", "matte", 5).cyl(0.1, 0.5, 0.32, 0, h + 0.14, 0, L.trim, "matte", 20).ring(0.5, 0.03, 0, h - 0.02, 0, "#FFCB52", "brass").cyl(0.42, 0.42, 0.03, 0, h - 0.01, 0, "#FFF1C4", "glow", 18).ball(0.09, 0, h + 0.34, 0, "#FFCB52", "brass"); k.to();
       });
       spots.push([t.x, t.y, z + 0.35, r * 2.1]);
