@@ -28,11 +28,11 @@ function tex(n: string, c: boolean): THREE.Texture {
 }
 export interface Surf { tex: string; scale?: number; tint?: string; metal?: number; rough?: number; top?: string; topTint?: string; topAmt?: number; topScale?: number; glow?: string | number; bump?: number; kind?: "ice" | "crystal" | "jelly" | "whale" | "solar" | "glass" | "lavacrack" }
 /** metres per picture */
-const SCALE: Record<string, number> = { rock: 3, mossrock: 2.6, grassrock: 4, sandrock: 2.4, bark: 2.4, planks: 1.9, wood: 1.6, forest: 2, snow: 3, metal: 2, steel: 1.2, sand: 2.4, concrete: 3, grass: 2, gravel: 2, brick: 2, ice: 4, basalt: 4.5, lava: 3, cake: 1.4, pancake: 1.6, cream: 2, choco: 2.2, crystal: 2.4, moon: 9, rust: 2, corrugated: 2.4, paint: 3, moss: 1.8, ash: 3, fabric: .8, waffle: 1.6 };
+const SCALE: Record<string, number> = { coastrock: 3.4, dryrock: 3, darkrock: 3.2, facerock: 3.4, rock: 3, mossrock: 2.6, grassrock: 4, sandrock: 2.4, bark: 2.4, planks: 1.9, wood: 1.6, forest: 2, snow: 3, metal: 2, steel: 1.2, sand: 2.4, concrete: 3, grass: 2, gravel: 2, brick: 2, ice: 4, basalt: 4.5, lava: 3, cake: 1.4, pancake: 1.6, cream: 2, choco: 2.2, crystal: 2.4, moon: 9, rust: 2, corrugated: 2.4, paint: 3, moss: 1.8, ash: 3, fabric: .8, waffle: 1.6 };
 /** what a biome puts in place of the bare names used by the models */
 export const GROUND: Surf[] = [
-  { tex: "rock", tint: "d3d0c8", top: "grass", topTint: "c9d6a0", topAmt: .72 }, { tex: "mossrock", tint: "dfe6d2", top: "moss", topTint: "d6e6a8", topAmt: .85 }, { tex: "sandrock", tint: "cfc4b8", top: "sand", topTint: "ffe9c4", topAmt: .7 }, { tex: "concrete", tint: "b9b2a8", top: "gravel", topTint: "b0a090", topAmt: .6 },
-  { tex: "rock", tint: "b4c4d2", top: "snow", topTint: "ffffff", topAmt: .95 }, { tex: "basalt", tint: "fff0ea", top: "ash", topTint: "fff2ee", topAmt: .7, kind: "lavacrack" }, { tex: "choco", tint: "ffffff", top: "cream", topTint: "ffe4ec", topAmt: .95 }, { tex: "moon", tint: "9a86c8", top: "moon", topTint: "d8c8ff", topAmt: .6 },
+  { tex: "coastrock", tint: "f0ece4", top: "grass", topTint: "c9d6a0", topAmt: .72 }, { tex: "mossrock", tint: "dfe6d2", top: "moss", topTint: "d6e6a8", topAmt: .85 }, { tex: "dryrock", tint: "f0e2cc", top: "sand", topTint: "ffe9c4", topAmt: .7 }, { tex: "concrete", tint: "b9b2a8", top: "gravel", topTint: "b0a090", topAmt: .6 },
+  { tex: "darkrock", tint: "c4d4e2", top: "snow", topTint: "ffffff", topAmt: .95 }, { tex: "basalt", tint: "fff0ea", top: "ash", topTint: "fff2ee", topAmt: .7, kind: "lavacrack" }, { tex: "choco", tint: "ffffff", top: "cream", topTint: "ffe4ec", topAmt: .95 }, { tex: "moon", tint: "9a86c8", top: "moon", topTint: "d8c8ff", topAmt: .6 },
 ];
 const SPECIAL: Record<string, Surf> = {
   ICE: { tex: "ice", kind: "ice", rough: .5, top: "snow", topTint: "ffffff", topAmt: .5 }, CRYSTAL: { tex: "crystal", kind: "crystal", rough: .7, bump: .5 }, WHALE: { tex: "moon", tint: "28406a", kind: "whale", scale: 7, bump: .5, rough: .55 }, JELLY: { tex: "cream", tint: "ff3d5a", kind: "jelly", rough: .3 },
@@ -43,7 +43,7 @@ const GAIN: Record<string, number> = { moss: 1.9, bark: 1.45, planks: 1.35, wood
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 export function surface(name: string, biome: number, q: Quality): THREE.MeshStandardMaterial {
   const ground = name === "BASE", k = (ground ? "BASE" + biome : name) + q; let m = mats.get(k); if (m) return m;
-  let f: Surf; if (ground) f = GROUND[biome]; else if (SPECIAL[name]) f = SPECIAL[name]; else { const p = name.split("|"); f = { tex: p[0], tint: p[1], metal: Number(p[2] ?? 0), glow: p[3] === undefined ? undefined : p[3].length === 6 ? p[3] : Number(p[3]) }; if (p[0] === "steel" || p[0] === "metal") f.rough = .75; }
+  let f: Surf; if (ground) f = GROUND[biome]; else if (SPECIAL[name]) f = SPECIAL[name]; else { const p = name.split("|"); f = { tex: p[0], tint: p[1], metal: Number(p[2] ?? 0), glow: p[3] === undefined ? undefined : p[3].length === 6 ? p[3] : Number(p[3]) }; if (p[0] === "steel" || p[0] === "metal") f.rough = .75; if (p[0] === "paint") f.rough = 1.6; }
   if (f.tex === "sandrock" && !ground) f.tint = "#" + new THREE.Color("#" + (f.tint ?? "ffffff")).lerp(new THREE.Color("#a9b4c0"), .38).getHexString(); if (f.tint?.startsWith("#")) f.tint = f.tint.slice(1); if (f.tex === "cream" || f.tex === "snow") f.tint = new THREE.Color("#" + (f.tint ?? "ffffff")).multiplyScalar(.62).getHexString();
   m = build(f, q); m.name = k; mats.set(k, m); return m;
 }

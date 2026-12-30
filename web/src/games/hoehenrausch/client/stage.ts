@@ -9,16 +9,16 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { World, type Level, type Pose } from "../sim/world";
 import type { Shapes } from "../sim/shapes";
-import { U, base, setAniso, surface, texturesReady, disposeMaterials, type Quality } from "./materials";
+import { U, base, fogged, setAniso, surface, texturesReady, disposeMaterials, type Quality } from "./materials";
 import { applySky, makeLive, mixSky, skyDome } from "./skies";
 import { Clouds, Specks, flames, sea, tufts } from "./nature";
-export interface Part { g: THREE.BufferGeometry; m: string }
+export interface Part { g: THREE.BufferGeometry; m: string; /** scanned things bring their own pictures */ std?: THREE.MeshStandardMaterial }
 export type Models = Map<string, Part[]>;
-const FILES = ["common", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"];
+const FILES = ["common", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "scan"];
 export const gltf = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export async function loadModels(progress: (f: number) => void): Promise<Models> {
   const M: Models = new Map(); let n = 0;
-  await Promise.all(FILES.map(async (f) => { const s = (await gltf().loadAsync(`${base()}m_${f}.glb`)).scene; s.updateMatrixWorld(true); s.traverse((o) => { const e = o as THREE.Mesh; if (!e.isMesh) return; let q: THREE.Object3D = e; while (q.parent && q.parent !== s) q = q.parent; const k = (q.name || e.name), l = M.get(k) ?? []; const g = plain(e.geometry, e.matrixWorld); l.push({ g, m: (e.material as THREE.Material).name }); M.set(k, l); }); progress(++n / FILES.length); }));
+  await Promise.all(FILES.map(async (f) => { const s = (await gltf().loadAsync(`${base()}m_${f}.glb`)).scene; s.updateMatrixWorld(true); s.traverse((o) => { const e = o as THREE.Mesh; if (!e.isMesh) return; let q: THREE.Object3D = e; while (q.parent && q.parent !== s) q = q.parent; const k = (q.name || e.name), l = M.get(k) ?? []; const q0 = e.material as THREE.MeshStandardMaterial, g = plain(e.geometry, e.matrixWorld); if (q0.map && e.geometry.attributes.uv) { g.setAttribute("uv", e.geometry.attributes.uv); l.push({ g, m: q0.name, std: q0 }); } else l.push({ g, m: q0.name }); M.set(k, l); }); progress(++n / FILES.length); }));
   return M;
 }
 /** packed numbers back to plain metres, shade as one number per corner */
@@ -34,6 +34,11 @@ const DRESS: [string, number, number][][] = [
   [["crate", .55, 2], ["barrel", .75, 2], ["stone0", .5, 3], ["buoy", .7, 1]], [["mush", .45, 4], ["stump", .5, 1], ["stone1", .5, 2], ["log", .4, 1]], [["pot", .6, 3], ["columnS", .5, 1], ["block2", .35, 2], ["fallen", .4, 1]], [["barrel", .7, 3], ["crate", .6, 2], ["pipe", .35, 1], ["gear", .3, 1]],
   [["icecluster", .5, 4], ["stone2", .5, 2], ["sled", .5, 1]], [["basalt1", .35, 3], ["lavarock", .35, 2]], [["macaronG", .4, 2], ["sugar", .4, 3], ["candy", .25, 2], ["donutP", .35, 1]], [["crystal1", .4, 4], ["meteor0", .25, 2]],
 ];
+/** scans: name, smallest and largest size, number per square metre */
+const SCATTER: [string, number, number, number][][] = [
+  [["sCoast", .35, .6, .012], ["sFlower", .5, .8, .05], ["sDandel", .8, 1.3, .07], ["sFernB", .5, .8, .03]], [["sFernA", .7, 1.2, .13], ["sFernB", .7, 1.2, .12], ["sMossA", .4, .7, .02], ["sStump", .5, .8, .009], ["sRoots", .8, 1.2, .015], ["sDandel", .8, 1.2, .03]], [["sBoulder", .3, .6, .02], ["sSuccul", .7, 1.3, .07], ["sQuiver", .6, .9, .008], ["sFlower", .5, .7, .02]], [["sWeed", .7, 1.3, .08], ["sTrunk", .4, .6, .006]],
+  [["sMossB", .3, .5, .012]], [["sTrunk", .5, .8, .014], ["sQuiver", .5, .8, .01]], [], [["sMoon", .5, 1.4, .06]],
+];
 export class Stage {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(62, 1, .08, 1600); live = makeLive(); private sky = skyDome(); private skyScene = new THREE.Scene(); private envSky = skyDome();
   sun = new THREE.DirectionalLight(0xffffff, 3); hemi = new THREE.HemisphereLight(0xffffff, 0x445566, .6); fill = new THREE.DirectionalLight(0xffffff, .5); fire = new THREE.PointLight(0xff8a3c, 0, 16, 1.8);
@@ -45,6 +50,8 @@ export class Stage {
     this.scene.add(this.sky, this.sun, this.sun.target, this.hemi, this.fire, this.fill, this.fill.target); const s = this.sun, q = set.quality; s.castShadow = set.shadows; s.shadow.mapSize.setScalar({ low: 1024, mid: 1536, high: 2048, ultra: 4096 }[q]); const e = { low: 20, mid: 26, high: 32, ultra: 42 }[q]; Object.assign(s.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 1, far: 190 }); s.shadow.bias = -.0004; s.shadow.normalBias = .045;
     this.build(); this.compose();
   }
+  private scans = new Map<string, THREE.MeshStandardMaterial>();
+  private scan(s: THREE.MeshStandardMaterial) { let m = this.scans.get(s.name); if (!m) { m = s.clone(); if (m.transparent || m.alphaTest > 0) { m.transparent = false; m.alphaTest = .45; m.side = THREE.DoubleSide; } m.color.multiplyScalar(1.25); fogged(m, undefined, "scan"); this.scans.set(s.name, m); } return m; }
   mat(n: string, b: number) { return surface(n, b, this.set.quality); }
   /** a single model as an own object (moving pieces, coins, trader …) */
   object(name: string, b = 0, shadow = true): THREE.Group { const o = new THREE.Group(); for (const p of this.models.get(name) ?? []) { const m = new THREE.Mesh(p.g, this.mat(p.m, b)); m.castShadow = shadow; m.receiveShadow = true; o.add(m); } return o; }
@@ -57,12 +64,14 @@ export class Stage {
     L.pieces.forEach((p, i) => { if (p.k) return; const isle = /^(isle|meteor1)/.test(p.a) && p.hub !== undefined, nat = /^(rock|stone|slab|isle|stump|crag|meteor)/.test(p.a); if (!nat && !isle) return; const rad = this.shapes[p.a].r * p.s;
       if (isle) { const y = w.down(p.x, p.z, p.y + 1, p.y - 1); this.fires[p.hub!] = new THREE.Vector3(p.x, y, p.z); place("fire", p.b, p.x, y, p.z, R() * 6, 1.15);
         let a = R() * 6; for (const [n, s, c] of DRESS[p.b]) for (let k = 0; k < c; k++) { a += 6.28 / 9 + R() * .3; const l = a + p.r, d = this.shapes[p.a].reach(l) * p.s * (.72 + R() * .14), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, h = w.down(x, z, p.y + 1, p.y - 1.4); if (h < -1e8 || L.edges.some((e) => { const o = e.a === i ? e.b : e.b === i ? e.a : -1; if (o < 0) return false; const q = L.pieces[o], u = Math.atan2(q.z - p.z, q.x - p.x) - a; return Math.abs(Math.atan2(Math.sin(u), Math.cos(u))) < .42; })) continue; const top = this.shapes[n]?.min[1] ?? 0; place(n, p.b, x, h - top * s * (n === "candy" ? .35 : .82) , z, R() * 6, s); } }
+      // scanned plants and stones: on every island, now and then on single rocks
+      for (const [n, a0, a1, per] of SCATTER[p.b]) { const N = isle ? Math.round(rad * rad * per * 5 * many) : R() < per * 1.6 * many ? 1 : 0; for (let k = 0; k < N; k++) { const a = R() * 6.28, d = (isle ? .3 + .66 * Math.sqrt(R()) : .55 + R() * .3) * rad, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, o = { ny: 1, i: -1 }, y = w.down(x, z, p.y + 1, p.y - 1.3, o); if (y < -1e8 || o.i !== i || o.ny < .82) continue; place(n, p.b, x, y - .05, z, R() * 6.28, (a0 + R() * (a1 - a0)) * (isle ? 1 : .7)); } }
       const c = Math.min(420, rad * rad * (isle ? 7 : 3.4) * many); for (let k = 0; k < c; k++) { const a = R() * 6.28, d = Math.sqrt(R()) * rad * .97, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (isle && d < 1.5) continue; const o = { ny: 1, i: -1 }, y = this.shapes[p.a].down((x - p.x) / p.s * Math.cos(p.r) - (z - p.z) / p.s * Math.sin(p.r), (x - p.x) / p.s * Math.sin(p.r) + (z - p.z) / p.s * Math.cos(p.r), 1, -1.3, o) * p.s + p.y; if (y < -1e8 || o.ny < .8) continue; const patch = Math.sin(x * .9 + 3) + Math.sin(z * 1.1) + Math.sin((x + z) * .5); if (patch < -.3 + R()) continue; G[p.b].push({ p: new THREE.Vector3(x, y - .02, z), s: .32 + R() * .5, r: R() * 6 }); } });
     const TC: ([string, string, boolean] | null)[] = [["3c4f1e", "a3b05a", false], ["1f3a10", "7fae3c", false], ["8a6a34", "e0c07a", false], ["4a4420", "a89a50", false], ["8fc8e8", "e8faff", true], ["3a1408", "ff6a1c", true], ["d85a9a", "ffd0e8", false], ["5a3ad8", "a8e0ff", true]];
     G.forEach((l, b) => { const t = TC[b]; if (!t || !l.length) return; const by = new Map<number, typeof l>(); for (const e of l) if (!t[2] || R() < .12) { const k = Math.floor(e.p.y / 22); (by.get(k) ?? by.set(k, []).get(k)!).push(e); } for (const g of by.values()) { const o = tufts(g, ...t); this.scene.add(o); this.chunks.push({ y: 0, near: [o], far: [], c: o.boundingSphere!.center, r: Math.min(o.boundingSphere!.radius, 60) }); } });
     // sea stacks on the horizon
     for (let i = 0; i < 26; i++) { const a = i * 2.4 + R(), d = 130 + R() * 560, s = .8 + R() * 1.9; place(i % 3 ? "crag0" : "crag1", 0, Math.cos(a) * d, (i % 3 ? 26 : 17) * s * (.5 + R() * .7), Math.sin(a) * d, R() * 6, s); }
-    for (const e of bins.values()) { const c: Chunk = { y: e.y, near: [], far: [], c: new THREE.Vector3(), r: 0 }; for (const far of [false, true]) { if (e.big && far) continue; for (const p of this.models.get(e.name + (far ? "_far" : "")) ?? []) { const o = new THREE.InstancedMesh(p.g, this.mat(p.m, e.b), e.m.length); e.m.forEach((m, i) => o.setMatrixAt(i, m)); o.computeBoundingSphere(); o.castShadow = !far; o.receiveShadow = !far; o.matrixAutoUpdate = false; o.name = e.name; this.scene.add(o); (far ? c.far : c.near).push(o); c.c.copy(o.boundingSphere!.center); c.r = o.boundingSphere!.radius; } } if (e.big) c.r = 1e9; this.chunks.push(c); }
+    for (const e of bins.values()) { const c: Chunk = { y: e.y, near: [], far: [], c: new THREE.Vector3(), r: 0 }; for (const far of [false, true]) { if (e.big && far) continue; for (const p of this.models.get(e.name + (far ? "_far" : "")) ?? []) { const o = new THREE.InstancedMesh(p.g, p.std ? this.scan(p.std) : this.mat(p.m, e.b), e.m.length); e.m.forEach((m, i) => o.setMatrixAt(i, m)); o.computeBoundingSphere(); o.castShadow = !far; o.receiveShadow = !far; o.matrixAutoUpdate = false; o.name = e.name; this.scene.add(o); (far ? c.far : c.near).push(o); c.c.copy(o.boundingSphere!.center); c.r = o.boundingSphere!.radius; } } if (e.big) c.r = 1e9; this.chunks.push(c); }
     this.scene.add(flames(this.fires.filter(Boolean))); this.sea = sea(this.set.quality); this.scene.add(this.sea); this.clouds = new Clouds(this.set.quality, L.top, L.bands); this.scene.add(this.clouds.mesh); this.specks = new Specks({ low: 250, mid: 700, high: 1400, ultra: 2200 }[this.set.quality]); this.scene.add(this.specks.points);
   }
   private compose() {

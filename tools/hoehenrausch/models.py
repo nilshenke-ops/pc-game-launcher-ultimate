@@ -62,6 +62,13 @@ def b1():
     o += [obj("r", mv(torus(4.35, .05, 64, 6), (0, 0, z)), "metal|333333|1") for z in (35.8, 36.4)] + [obj("p", tube([(cos(a) * 4.35, sin(a) * 4.35, 35.2), (cos(a) * 4.35, sin(a) * 4.35, 36.4)], .04, 6), "metal|333333|1") for a in np.arange(24) * pi / 12] + [obj("w", mv(box(.3, .9, 1.4), (cos(a) * r, sin(a) * r, z), rz=a), "steel|1c2a33|0") for a, r, z in ((.3, 4.35, 9), (2.2, 3.95, 14), (4.1, 3.6, 21), (5.6, 3.35, 29))]
     put(join("lighthouse", o), 260, aod=2.5)
     r = Rng(5); o = [obj("k", lathe([(0, -.9), (.5, -.8), (.75, -.35), (.7, 0), (0, 0)], 24), "paint|c23a2c")] + [obj("p", tube([(cos(a) * .55, sin(a) * .55, 0), (cos(a) * .15, sin(a) * .15, 1.9)], .035, 6), "rust|ffffff|.6") for a in np.arange(4) * pi / 2] + [obj("l", lathe([(0, 1.85), (.16, 1.9), (.16, 2.15), (0, 2.25)], 12), "steel|ffd9a0|0|ffb040")]; put(join("buoy", o), 60)
+def crown(c, k, seed):
+    """foliage: billowing cores with hundreds of leaf cards on them"""
+    r = Rng(int(seed * 10) + 3); a = np.arange(26) / 25 * pi; core = lathe([(max(0, sin(t)) * 2.3 + 1e-4 * (t > 0), -cos(t) * 1.25) for t in a], 30); d = core[0]; p = d * (1 + .34 * fbm(d * .9 + seed, 4) + .1 * ridge(d * 2.3 + seed, 3))[:, None]
+    V = []; F = []; N = 230
+    for i in r.integers(0, len(p), N):
+        n = p[i] / (np.linalg.norm(p[i]) + 1e-6); t = np.cross(n, r.normal(size=3)); t /= np.linalg.norm(t); u = np.cross(n, t); s = .26 + .3 * r.random(); q = p[i] + n * .02; j = len(V); V += [q - t * s * .5, q + n * s * .5 + u * s * .3, q + t * s * .9 + n * s * .35, q + n * s * .22 - u * s * .3]; F += [(j, j + 1, j + 2, j + 3), (j + 3, j + 2, j + 1, j)]
+    return [obj("f", (p * k + c, core[1]), "moss|8fb84c"), obj("g", (np.array(V) * k + c, F), "moss|c4e070", smooth=False)]
 def b2():
     r = Rng(2)
     def bark(p): a = np.arctan2(p[:, 1], p[:, 2]); return a
@@ -85,7 +92,7 @@ def b2():
     f = [(i * m + k, i * m + (k + 1) % m, (i + 1) * m + (k + 1) % m, (i + 1) * m + k) for i in range(n - 1) for k in range(m)]; o = [obj("t", (np.array(v), f), "bark|ffffff")]
     for q in range(16):
         a = q * 2.4; z = 22 + q * 6.4; L = 9 + 5 * r.random(); P = [(cos(a) * (3 + L * t), sin(a) * (3 + L * t), z + 3.2 * t * t + .5 * sin(6 * t)) for t in np.linspace(0, 1, 12)]; o.append(obj("b", tube(P, np.linspace(1.1, .18, 12), 12), "bark|ffffff"))
-        for w in (.55, .8, 1): c = P[int(w * 11)]; o.append(obj("f", (lambda s: (s[0] * (1 + .28 * fbm(s[0] * .9 + q, 3))[:, None] + c, s[1]))(mv(lathe([(0, -1.1), (1.7, -.7), (2.5, .1), (1.9, .9), (0, 1.4)], 18), k=.7 + .5 * r.random())), "moss|9fc65a"))
+        for w in (.55, .8, 1): c = P[int(w * 11)]; o += crown(c, .8 + .5 * r.random(), q * 7 + w)
     put(join("worldtree", o), 900, aod=4)
 def b3():
     fl = lambda a: -.05 * max(0, cos(a * 20)) ** 2

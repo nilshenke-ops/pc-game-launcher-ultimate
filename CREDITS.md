@@ -51,7 +51,7 @@ Neu erzeugen: `web/scripts/gezeitenwerk-stimmen.py de` und `… en`.
 
 ## HÖHENRAUSCH (`web/src/games/hoehenrausch`, Dateien in `web/public/hoehenrausch`)
 - **Figuren und Bewegungen:** erzeugt mit [ara3d](https://www.npmjs.com/package/ara3d) (Programm: MIT) aus MakeHuman-Daten (CC0 1.0: Data Collection AB, Joel Palmius, Jonas Hauquier; Kleidung und Frisuren teils aus den MakeHuman-Community-Paketen, CC0). The motion data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
-- **Oberflächen:** Poly Haven und ambientCG (CC0 1.0): Fels, Moosfels, Sandstein, Rinde, Bretter, Waldboden, Schnee, Metall, Stoff, Sand, Gras, Kies, Ziegel, Beton. Bezogen über das Paket aframe-enviropacks sowie aus dem Bestand von Nullpegel. Eis, Lava, Basalt, Kristall, Gebäck und weitere sind eigene Muster.
+- **Oberflächen:** Poly Haven und ambientCG (CC0 1.0): Fels, Moosfels, Sandstein, Rinde, Bretter, Waldboden, Schnee, Metall, Stoff, Sand, Gras, Kies, Ziegel, Beton. Dazu gescannte Pflanzen und Steine von Poly Haven (Farn, Löwenzahn, Gazanie, Mittagsblume, Baumstumpf, Wurzeln, Findlinge, Mondgestein; Liste in `tools/hoehenrausch/fetch-scans.py`). Teils bezogen über das Paket aframe-enviropacks sowie aus dem Bestand von Nullpegel. Eis, Lava, Basalt, Kristall, Gebäck und weitere sind eigene Muster.
 - **Schritte und Aufprallgeräusche:** dieselben CC0-Aufnahmen wie bei Nullpegel (Liste in `web/public/nullpegel/LICENSE.txt`). Musik, Wind und alle übrigen Klänge entstehen im Spiel.
 - **Schriften:** Barlow und Barlow Condensed (SIL Open Font License 1.1).
 - **Modelle, Welt, Quelltext:** eigens für dieses Spiel gemacht (Blender-Skripte in `tools/hoehenrausch`).
