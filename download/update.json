@@ -1,30 +1,29 @@
 {
-  "version": "3.294.0",
+  "version": "3.295.0",
   "date": "2026-12-30",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.294.0/PCGameLauncherCompanion.exe",
-  "size": 240852706,
-  "sha256": "9a478283ef6ff97debb26aaf069fa262812346042c5d0109b216a78754e4212d",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.0/PCGameLauncherCompanion.exe",
+  "size": 252457186,
+  "sha256": "416b6c9b02045529daa10c19eb438ab5f40f42c21c78cfcdc37a080eb391f698",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.294.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.294.0/PCGameLauncherCompanion-3.294.0-win-x64.zip",
-    "size": 203988683,
-    "sha256": "a6877f5f99a42c75e8d1cf1989aafc32e9972a8dceb84efc7b5c118aee394749"
+    "fileName": "PCGameLauncherCompanion-3.295.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.0/PCGameLauncherCompanion-3.295.0-win-x64.zip",
+    "size": 213888844,
+    "sha256": "88a352a2d5caba8291879f4b97cc339bde3edf7865f72ea5cd2cfe5a17b29c6d"
   },
-  "notes": "ABSAUFEN!: Der Wrackweg vor dem Kai – Flöße, morsche Planken, Kranhaken, Luken, ein drehender Balken und eine Brücke fürs Team. Mit Rettungspunkten, Münzen und Bestzeiten. · ABSAUFEN!: Lange Abendschatten in der ganzen Hafenstadt und ein Schatten unter jeder Figur, auf jeder Grafikstufe. · ABSAUFEN!: Die Stadt braucht spürbar weniger Grafikleistung.",
+  "notes": "Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger. · Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel. · Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.",
   "changes": {
-    "neu": [
-      "ABSAUFEN!: Der Wrackweg vor dem Kai – Flöße, morsche Planken, Kranhaken, Luken, ein drehender Balken und eine Brücke fürs Team. Mit Rettungspunkten, Münzen und Bestzeiten."
-    ],
+    "neu": [],
     "verbessert": [
-      "ABSAUFEN!: Lange Abendschatten in der ganzen Hafenstadt und ein Schatten unter jeder Figur, auf jeder Grafikstufe.",
-      "ABSAUFEN!: Die Stadt braucht spürbar weniger Grafikleistung."
+      "Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger.",
+      "Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel.",
+      "Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.",
+      "Bibliothek auf dem Handy: Suche und Ansicht teilen sich eine Zeile.",
+      "Startseite: keine große Lücke mehr zwischen den Bereichen.",
+      "Seiten laden mit gut einem Drittel weniger Dateien. Auf schnellen Leitungen ändert das wenig, auf langsamen hilft es."
     ],
-    "behoben": [
-      "ABSAUFEN!: Der Blick trifft Knöpfe am Tisch auch auf langsamen Geräten.",
-      "Nach einem Update bleibt keine falsche Datei mehr im Offline-Speicher der Website hängen."
-    ]
+    "behoben": []
   },
-  "signature": "Qav0mKfIo7u9qxU59c3Vo1LHE+S3RaU/cQYYyxebgNte0bO82j3KXL6thJPRjjxGDuMd41OsCIUxn2vJj3yZ5w=="
+  "signature": "B+2+FcPG817lIVM+xWOHaODFiMIwoBFgczPIJfa7+Q1hn/CxOSy7C5VmHL0A1pTKhBx3XWRiSpwwh8tB6/Yj+A=="
 }

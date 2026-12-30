@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.295.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.0/PCGameLauncherCompanion.exe",
+    "size": 252457186,
+    "sha256": "416b6c9b02045529daa10c19eb438ab5f40f42c21c78cfcdc37a080eb391f698",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.295.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.295.0/PCGameLauncherCompanion-3.295.0-win-x64.zip",
+      "size": 213888844,
+      "sha256": "88a352a2d5caba8291879f4b97cc339bde3edf7865f72ea5cd2cfe5a17b29c6d"
+    },
+    "notes": "Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger. · Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel. · Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Alles ist deutlich besser lesbar. Der Hintergrund des Standard-Designs behält seine Stimmung, aber die hellen Bögen laufen nicht mehr durch die Texte; Seitenleiste, Karten und Knöpfe sind dunkler getönt. Gemessen an den echten Bildpunkten lagen am PC vorher 71 % der Texte unter der Norm für gute Lesbarkeit, jetzt unter 4 %. Auch „Chrom Dunkel“ ist ruhiger.",
+        "Keine Schrift in Hinweisen und Etiketten ist mehr kleiner als 12 Pixel.",
+        "Handy: Der Seitenname steht nur noch einmal (oben erscheint er beim Scrollen), „kein PC“ wird einmal statt dreimal gesagt, und der Knopf einer Seite steht neben der Überschrift. So beginnt der Inhalt früher.",
+        "Bibliothek auf dem Handy: Suche und Ansicht teilen sich eine Zeile.",
+        "Startseite: keine große Lücke mehr zwischen den Bereichen.",
+        "Seiten laden mit gut einem Drittel weniger Dateien. Auf schnellen Leitungen ändert das wenig, auf langsamen hilft es."
+      ],
+      "behoben": []
+    },
+    "signature": "B+2+FcPG817lIVM+xWOHaODFiMIwoBFgczPIJfa7+Q1hn/CxOSy7C5VmHL0A1pTKhBx3XWRiSpwwh8tB6/Yj+A=="
+  },
+  {
     "version": "3.294.0",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1420,34 +1449,5 @@
       ]
     },
     "signature": "vVUm+VYjNilpt0duklVpk3BK6f+lNCEnRP9Yovux1eXDRwJYItVR2b6Vxs6VO0PbQOSo4NFZ7nJA6LAtZkA5aw=="
-  },
-  {
-    "version": "3.244.0",
-    "date": "2026-12-24",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion.exe",
-    "size": 144188115,
-    "sha256": "32e8d3ac19b25dc0ff67f07e323e3d6a3167ea1f1cec2671b99013afa008846b",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.244.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.244.0/PCGameLauncherCompanion-3.244.0-win-x64.zip",
-      "size": 138459380,
-      "sha256": "4fc189b55eb1c8ceb10990fa2b3f41d5ebb6b4704a7be84b6c22254c2ab23803"
-    },
-    "notes": "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung. · **Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen. · **Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
-    "changes": {
-      "neu": [
-        "**Nullpegel – neuer Modus „Geiselrettung“:** Die Brandung bewacht zwei Geiseln, die Deichwacht holt eine heraus, trägt sie auf der Schulter und bringt sie in die grüne Zone. Die erste Aufnahme bringt eine Minute mehr Zeit. Fällt der Träger, bleibt die Geisel liegen und jemand anderes kann übernehmen. Läuft die Zeit ab, gewinnt die Brandung.",
-        "**Nullpegel – neue Karte „Kurhaus“:** Seebad mit Ballsaal und Galerie, Gästetrakt, Konzertpavillon, Strandkörben und Badehäuschen.",
-        "**Nullpegel – neue Karte „Fähre“:** Autofähre am Kai mit befahrbarem Autodeck unten und Salon, Kabinen und Restaurant darüber.",
-        "**Nullpegel – Bots können retten:** Sie holen Geiseln heraus, geben dem Träger Deckung, schneiden ihm den Rückweg ab und kommen dem anderen Raum zu Hilfe."
-      ],
-      "verbessert": [
-        "Radar, Hinweise und Hilfe zeigen Geiseln und die sichere Zone."
-      ],
-      "behoben": []
-    },
-    "signature": "Bwi81bWL2dDqmfPqq9X2nQAfUbsjnstj48p7XbMJ07LxafEpVbsi5s+LOYXPPklJVN4FlY8VpVmanBG+NjkIAA=="
   }
 ]
