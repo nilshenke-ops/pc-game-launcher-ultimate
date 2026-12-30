@@ -31,25 +31,25 @@ Acht Welten, eigene Kletterphysik mit Prüfläufer, Abkürzungen und Nebenwege, 
 - Vier Stufen: Niedrig, Mittel, Hoch, Sehr hoch.
 
 ## 6. Leistung
-Gemessen wurden Zeichenaufrufe und Dreiecke in Standbildern, **keine Bildraten auf echter Grafikkarte**.
+Gemessen wurden Zeichenaufrufe und Dreiecke je Bild entlang des Wegs, **keine Bildraten auf echter Grafikkarte**. Vorher ist die veröffentlichte Fassung.
 
-| | Zeichenaufrufe | Dreiecke |
-|---|---|---|
-| Hoch, erste Fassung der Umgebung | bis 1.569 | bis 4,5 Mio. |
-| Hoch, nach Optimierung | rund 365 bis 860 | rund 1,0 bis 4,0 Mio. |
-| Mittel | rund 340 bis 370 | rund 1,2 bis 2,3 Mio. |
+| Stufe | Zeichenaufrufe vorher | nachher | Dreiecke vorher | nachher |
+|---|---|---|---|---|
+| Niedrig | 114 | 185 | 0,49 Mio. | 0,65 Mio. |
+| Mittel | 216 | 294 | 1,12 Mio. | 1,30 Mio. |
+| Hoch | 254 | 589 | 1,28 Mio. | 2,16 Mio. |
 
-Zur vorher veröffentlichten Fassung fehlt ein Vergleichswert. Die Umgebung ist zusätzliche Last, das Spiel zeichnet also mehr als früher. Daten: rund 53 MB statt rund 42 MB.
+Mittelwerte über 24 Stellen, nur „Hoch nachher“ über 8. Das Spiel ist also **aufwendiger** als vorher, auf „Hoch“ deutlich, wegen Umgebung und Kaskadenschatten. Dagegen helfen vereinfachte Fernmodelle, begrenzte Schattenweite, das Weglassen unsichtbarer Tiere und die automatische Auflösung. Die erste Fassung der Umgebung lag noch bei bis zu 1.569 Aufrufen. Daten: rund 53 MB statt rund 42 MB.
 
 ## 7. Ausgeführte Tests
 Alle hier genannten Läufe wurden wirklich ausgeführt.
 
-- **Gesamte App:** 2.380 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 57 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
+- **Gesamte App:** 2.382 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 57 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
 - **Jeder der 1.635 Sprünge** der ausgelieferten Welt ist mit der echten Spielphysik geschafft worden, nach Welten getrennt; der Hauptweg ist von Feuer zu Feuer lückenlos; alle 18 Zeitprüfungen schafft der Prüfläufer unter der Vorgabe.
 - **Mechaniken einzeln:** Schaukel, Aufzug, Förderband, Zeitplatte, Sirup, Butter, Böen, Aufwind.
 - **Boutique und Speichern:** Kauf, Doppelkauf, zu wenig Geld, nie unter null, Neuladen, abgeschnittene und gefälschte Stände, voller Speicher, Übernahme alter Stände.
 - **Online zu dritt und zu viert:** gegenseitige Sicht, Ring und Reihe, zwei Feuer im selben Moment, Abbruch und Rückkehr, Wechsel der Leitung, Sturz an der Kette.
-- **Browser:** 7 Abläufe (`web/e2e-hoehenrausch/play.spec.ts`). Der Ablauf zu zweit überschritt einmal die Wartezeit, während gleichzeitig die gesamte Testreihe lief; allein ausgeführt bestand er.
+- **Browser:** 7 Abläufe (`web/e2e-hoehenrausch/play.spec.ts`). Der Ablauf zu zweit überschritt zunächst zweimal die Zeitgrenze. Ursache war unnötige Rechenlast durch unsichtbare Tiere; nach der Korrektur besteht er.
 
 ## 8. Verbleibende Schwächen
 - Die Tiere sind selbst modelliert und einfach animiert, keine Filmqualität.
