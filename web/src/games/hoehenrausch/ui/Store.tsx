@@ -1,0 +1,29 @@
+// The game always runs in the browser. Who wants to keeps it on the device: files for playing without internet, an icon of its own,
+// or on Windows the small program that opens it in its own window.
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Download, HardDriveDownload, Monitor, Smartphone } from "lucide-react";
+export const CACHE = "pgl-hoehenrausch"; // also known to public/sw.js
+const BASE = import.meta.env.BASE_URL, abs = (f: string) => new URL(BASE + f, document.baseURI).href;
+interface InstallEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
+let now = { stored: false, busy: false, share: 0, failed: false, can: false, app: false }, install: InstallEvent | null = null; const L = new Set<() => void>(), set = (p: Partial<typeof now>) => { now = { ...now, ...p }; for (const f of L) f(); };
+export const installable = typeof window !== "undefined";
+async function store() {
+  if (now.busy) return; set({ busy: true, share: 0, failed: false });
+  try { const r = await fetch(abs("hoehenrausch-files.json"), { cache: "no-store" }); if (!r.ok) throw new Error(String(r.status)); const files = (await r.json() as string[]).map(abs), c = await caches.open(CACHE), q = [...files]; let n = 0; await Promise.all(Array.from({ length: 4 }, async () => { for (let f = q.pop(); f; f = q.pop()) { const a = await fetch(f, { cache: "no-cache" }); if (!a.ok) throw new Error(String(a.status)); await c.put(f, a); set({ share: ++n / files.length }); } })); await c.put(abs("hoehenrausch-ready"), new Response("1")); void navigator.storage?.persist?.().catch(() => false); set({ busy: false, stored: true }); }
+  catch { await caches.delete(CACHE).catch(() => false); set({ busy: false, failed: true, stored: false }); }
+}
+/** while the game is open the page introduces itself as HÖHENRAUSCH, so installing creates an icon for the game */
+export function useIdentity() { useEffect(() => {
+  const swap = (s: string, h: string) => { const l = document.querySelector<HTMLLinkElement>(s), o = l?.getAttribute("href"); l?.setAttribute("href", h); return () => { if (l && o) l.setAttribute("href", o); }; }, undo = [swap('link[rel="manifest"]', `${BASE}hoehenrausch.webmanifest`), swap('link[rel="apple-touch-icon"]', `${BASE}hoehenrausch/icon-192.png`)], title = document.title; document.title = "HÖHENRAUSCH";
+  const ask = (e: Event) => { e.preventDefault(); install = e as InstallEvent; set({ can: true }); }, did = () => set({ can: false, app: true }); window.addEventListener("beforeinstallprompt", ask); window.addEventListener("appinstalled", did); set({ app: matchMedia("(display-mode: standalone)").matches }); if (typeof caches !== "undefined") void caches.match(abs("hoehenrausch-ready")).then((r) => set({ stored: !!r })).catch(() => undefined);
+  return () => { undo.forEach((f) => f()); document.title = title; window.removeEventListener("beforeinstallprompt", ask); window.removeEventListener("appinstalled", did); install = null; set({ can: false }); };
+}, []); }
+export function StorePage() {
+  const d = useSyncExternalStore((f) => { L.add(f); return () => L.delete(f); }, () => now), [exe, setExe] = useState<{ file: string; size: number; version: string } | null>(null), ready = typeof caches !== "undefined" && !!navigator.serviceWorker?.controller, apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && matchMedia("(pointer: coarse)").matches, win = /Windows/.test(navigator.userAgent);
+  useEffect(() => { void fetch(abs("hoehenrausch/app/app.json")).then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? r.json() : null)).then((j) => setExe(j as typeof exe)).catch(() => {}); }, []);
+  return <div className="hr-page"><div className="hr-scroll"><p className="hr-lead">Zum Spielen brauchst du nichts davon. Es läuft immer auch direkt im Browser.</p>
+    {exe && <section className="hr-get"><Monitor size={28} /><div><h3>Programm für Windows</h3><p>Eigenes Fenster, Symbol auf dem Desktop, hält sich selbst aktuell. Keine Administratorrechte nötig. {!win && "Läuft nur auf Windows-PCs."}</p><a className="hr-sign yellow" href={abs("hoehenrausch/app/" + exe.file)} download><span className="hr-sign-t">Für Windows laden<small>Version {exe.version}, {(exe.size / 1048576).toLocaleString("de", { maximumFractionDigits: 1 })} MB</small></span></a></div></section>}
+    <section className="hr-get"><HardDriveDownload size={28} /><div><h3>Ohne Internet spielen</h3><p>{d.stored ? "Gespeichert. Allein klettern geht jetzt auch offline." : "Speichert alle Dateien im Browser, rund 38 MB. Allein klettern geht dann auch offline."}</p>{d.busy ? <div className="hr-bar" role="progressbar" aria-valuenow={Math.round(d.share * 100)}><i style={{ width: `${d.share * 100}%` }} /></div> : d.stored ? <button type="button" className="hr-plain" onClick={() => void caches.delete(CACHE).then(() => set({ stored: false }))}>Wieder löschen</button> : ready ? <button type="button" className="hr-plain" onClick={() => void store()}><Download size={18} /> Speichern</button> : <p className="hr-note">Lade die Seite einmal neu, dann kannst du speichern.</p>}{d.failed && <p role="alert" className="hr-msg">Das hat nicht geklappt. Prüfe Verbindung und Speicherplatz.</p>}</div></section>
+    <section className="hr-get"><Smartphone size={28} /><div><h3>Als App auf Handy oder PC</h3>{d.app ? <p>Läuft bereits als App.</p> : d.can ? <button type="button" className="hr-plain" onClick={() => { const e = install; install = null; if (e) void e.prompt().then(() => e.userChoice).then((c) => set({ can: false, app: c.outcome === "accepted" })); }}>App hinzufügen</button> : <p>{apple ? "In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“." : "Im Menü des Browsers „App installieren“ wählen."}</p>}</div></section>
+  </div></div>;
+}

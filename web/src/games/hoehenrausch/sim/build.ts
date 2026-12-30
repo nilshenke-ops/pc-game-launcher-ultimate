@@ -54,7 +54,7 @@ function route(i: number, j: number, b: number, P: Par, maxSteps: number, lane: 
 const coin = (i: number, v = 1) => { const p = w.pieces[i]; if (p.k === "mv" || p.a.startsWith("donut")) return; coins.push({ x: +p.x.toFixed(2), y: +(p.y + 1.05).toFixed(2), z: +p.z.toFixed(2), v }); };
 // ------------------------------------------------------------------ start island
 const add = (a: string, x: number, y: number, z: number, r = 0, s = 1, b = 0, wy = 3, o: Partial<Piece> = {}) => w.add({ a, x, y, z, r, s, b, w: wy, ...o });
-add("lighthouse", 0, 2, 0, 0, 1.75); add("crag1", 6, 3.5, -7, 1, .9);
+add("lighthouse", 0, -1.5, 0, 0, 1.75); add("crag1", 6, 3.5, -7, 1, .9);
 const start = add("isle2", 0, 2.2, 26, 0, 1.5, 0, 0, { hub: 0 }); hubs.push(start); bands.push(2); let cur = start, last = ""; const spin = 1;
 const mainPath: number[] = [start]; const stat: Record<string, number[]> = {};
 for (let b = 0; b < 8; b++) {

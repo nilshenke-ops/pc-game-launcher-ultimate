@@ -18,7 +18,9 @@
     "absaufen:server": "npm run build:absaufen-node && node dist-server/absaufen-server.mjs",
     "balance:absaufen": "esbuild src/absaufen/tests/report.ts --bundle --format=esm --platform=node --packages=external --external:vitest --outfile=dist-server/absaufen-balance.mjs && node dist-server/absaufen-balance.mjs",
     "test:absaufen": "playwright test -c playwright.absaufen.config.ts",
-    "level:hoehenrausch": "esbuild src/games/hoehenrausch/sim/build.ts --bundle --platform=node --format=esm --outfile=dist-server/hr-level.mjs --log-level=warning && node dist-server/hr-level.mjs public/hoehenrausch"
+    "level:hoehenrausch": "esbuild src/games/hoehenrausch/sim/build.ts --bundle --platform=node --format=esm --outfile=dist-server/hr-level.mjs --log-level=warning && node dist-server/hr-level.mjs public/hoehenrausch",
+    "build:hoehenrausch-server": "esbuild src/games/hoehenrausch/server/worker.ts --bundle --format=esm --platform=neutral --main-fields=module,main --minify --legal-comments=none --outfile=../cloud-account-worker/src/hoehenrausch.js",
+    "hoehenrausch:server": "esbuild src/games/hoehenrausch/server/node.ts --bundle --format=esm --platform=node --packages=external --outfile=dist-server/hoehenrausch-server.mjs && node dist-server/hoehenrausch-server.mjs"
   },
   "dependencies": {
     "@mintplex-labs/piper-tts-web": "^1.0.5",
@@ -40,6 +42,8 @@
   },
   "devDependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
     "@fontsource/limelight": "^5.3.1",
     "@playwright/test": "1.56.1",
     "@types/leaflet": "^1.9.23",

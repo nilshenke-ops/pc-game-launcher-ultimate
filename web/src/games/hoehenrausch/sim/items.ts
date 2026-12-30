@@ -1,0 +1,11 @@
+// What the travelling trader sells. Mostly small helps; the strong things cost a lot.
+export type Item = "springs" | "glide" | "grip" | "rescue" | "light" | "flag" | "rush" | "magnet" | "rewind" | "double";
+export const ITEMS: Record<Item, { name: string; text: string; price: number; icon: string; /** used by a key, otherwise at once */ use?: 1; max: number }> = {
+  springs: { name: "Sprungfedern", text: "3 zusätzliche Sprünge in der Luft (Sprungtaste noch einmal drücken).", price: 5, icon: "spring", max: 9 }, glide: { name: "Sturmschirm", text: "12 Sekunden gleiten: beim Fallen Sprungtaste halten.", price: 6, icon: "umbrella", max: 24 }, grip: { name: "Eiskrallen", text: "Kein Rutschen mehr auf Eis, für den Rest der Runde.", price: 4, icon: "grip", max: 1 }, rescue: { name: "Karabiner", text: "Ein Rettungsgriff mehr.", price: 3, icon: "hook", max: 3 },
+  light: { name: "Federschuhe", text: "Keine Bauchlandung mehr nach tiefen Stürzen.", price: 4, icon: "feather", max: 1 }, flag: { name: "Zeltplatz", text: "Einmal ein eigenes Lager aufschlagen: Der nächste Sturz bringt dich dorthin zurück.", price: 9, icon: "tent", use: 1, max: 1 }, rush: { name: "Energieriegel", text: "20 Sekunden lang schneller laufen und weiter springen.", price: 3, icon: "bolt", use: 1, max: 3 }, magnet: { name: "Münzmagnet", text: "Zieht Münzen im Umkreis von 6 Metern an.", price: 4, icon: "magnet", max: 1 },
+  rewind: { name: "Sanduhr", text: "Dreht die letzten 6 Sekunden zurück. Auch mitten im Sturz.", price: 12, icon: "hourglass", use: 1, max: 1 }, double: { name: "Kompassnadel", text: "Zeigt 60 Sekunden lang die nächste Abkürzung.", price: 3, icon: "compass", use: 1, max: 2 },
+};
+/** three to four fitting things per world */
+export const STOCK: Item[][] = [["rescue", "rush", "magnet"], ["glide", "double", "rescue"], ["glide", "rush", "springs", "rewind"], ["magnet", "light", "springs", "flag"], ["grip", "rescue", "light", "flag"], ["springs", "glide", "light", "rewind"], ["rush", "springs", "double", "flag"], ["rewind", "flag", "springs", "rescue"]];
+/** The balloon comes and goes: there for 80 s, away for 55 s, not everywhere at the same time. 0 = away, 1 = landed */
+export function traderAt(i: number, t: number): number { const T = 135, q = (((t + i * 47) % T) + T) % T; return q < 8 ? q / 8 : q < 72 ? 1 : q < 80 ? 1 - (q - 72) / 8 : 0; }

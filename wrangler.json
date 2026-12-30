@@ -30,6 +30,10 @@
       {
         "name": "ABSAUFEN_ROOM",
         "class_name": "AbsaufenRoom"
+      },
+      {
+        "name": "HOEHENRAUSCH_ROOM",
+        "class_name": "HoehenrauschRoom"
       }
     ]
   },
@@ -50,6 +54,12 @@
       "tag": "v3",
       "new_sqlite_classes": [
         "AbsaufenRoom"
+      ]
+    },
+    {
+      "tag": "v4",
+      "new_sqlite_classes": [
+        "HoehenrauschRoom"
       ]
     }
   ],

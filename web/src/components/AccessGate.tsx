@@ -23,7 +23,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
   // the app, the account or the PC – so the person who gets the link does not need the code.
   // An invitation to a room of the game ABSAUFEN! (#/spiele/absaufen?raum=CODE): shows only the game. Without a room code the page asks as usual.
   // The same for an invitation to the game Nullpegel (#/spiele/nullpegel?room=CODE).
-  if (open || /^#\/spiele\/nullpegel\?room=[A-HJ-NP-Z2-9]{6}$/.test(hash) || /^#\/spiele\/absaufen\?raum=[A-HJKMNP-Z2-9]{5}$/.test(hash) || /^#\/x\/[A-Za-z0-9_.-]+$/.test(hash) || /^#\/w\/[zp][A-Za-z0-9_-]{1,60000}$/.test(hash)) return <>{children}</>;
+  if (open || /^#\/spiele\/nullpegel\?room=[A-HJ-NP-Z2-9]{6}$/.test(hash) || /^#\/spiele\/absaufen\?raum=[A-HJKMNP-Z2-9]{5}$/.test(hash) || /^#\/spiele\/hoehenrausch\?raum=[A-HJKMNP-Z2-9]{5}$/.test(hash) || /^#\/x\/[A-Za-z0-9_.-]+$/.test(hash) || /^#\/w\/[zp][A-Za-z0-9_-]{1,60000}$/.test(hash)) return <>{children}</>;
   const submit = (value: string) => {
     if (value.length !== 4 || wait > 0) return;
     if (unlock(value)) { setOpen(true); return; }

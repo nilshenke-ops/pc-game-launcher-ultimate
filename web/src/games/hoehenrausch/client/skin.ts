@@ -1,0 +1,27 @@
+// What a figure looks like. Plain data, so it can be saved, sent to others and checked.
+export interface Skin { fig: string; top: string; top2: string; bottom: string; shoes: string; jacket: string; bag: string; hair: string; tone: number; pattern: string; finish: string; acc: string[]; trail: string; chain: string }
+export const FIGS: { id: string; name: string; jacket: boolean; h: number; text: string }[] = [
+  { id: "lena", name: "Lena", jacket: false, h: 1.74, text: "Kletterhalle, Zopf, nie außer Atem" }, { id: "jonas", name: "Jonas", jacket: false, h: 1.84, text: "Ruhige Hände, lange Arme" }, { id: "amara", name: "Amara", jacket: false, h: 1.78, text: "Parkour, Braids, Technikjacke" }, { id: "kenji", name: "Kenji", jacket: false, h: 1.75, text: "Bergwacht, feste Stiefel" },
+  { id: "sofia", name: "Sofia", jacket: false, h: 1.7, text: "Weltenbummlerin mit Pferdeschwanz" }, { id: "bjoern", name: "Björn", jacket: true, h: 1.88, text: "Bart, Jacke, Bärenkräfte" }, { id: "tunde", name: "Tunde", jacket: false, h: 1.83, text: "Sprinter in Shorts" }, { id: "yuki", name: "Yuki", jacket: true, h: 1.68, text: "Bob, Rennjacke, furchtlos" },
+];
+export const PATTERNS: [string, string][] = [["none", "Einfarbig"], ["stripes", "Streifen"], ["check", "Karo"], ["camo", "Tarnmuster"], ["fade", "Verlauf"], ["zigzag", "Zickzack"], ["dots", "Punkte"], ["topo", "Höhenlinien"]];
+/** world that has to be reached first; -1 = free from the start */
+export const FINISHES: [string, string, number][] = [["cloth", "Stoff", -1], ["satin", "Satin", -1], ["leather", "Leder", 0], ["metal", "Metall", 3], ["ice", "Eis", 4], ["lava", "Lava", 5], ["gold", "Gold", 6], ["stars", "Sternenhimmel", 7]];
+export const TRAILS: [string, string, number][] = [["none", "Keine", -1], ["dust", "Staub", 0], ["leaves", "Blätter", 1], ["sparks", "Funken", 3], ["snow", "Schnee", 4], ["candy", "Streusel", 6], ["stars", "Sterne", 7]];
+export const CHAINS: [string, string, number][] = [["steel", "Stahl", -1], ["rope", "Kletterseil", -1], ["rust", "Rost", 3], ["ice", "Eis", 4], ["lava", "Lava", 5], ["gold", "Gold", 6]];
+export const ACCS: [string, string][] = [["sunglasses", "Sonnenbrille"], ["headphones", "Kopfhörer"], ["goggles", "Schutzbrille"], ["gloves", "Handschuhe"], ["scarf", "Halstuch"], ["watch", "Uhr"], ["bag", "Rucksack"]];
+export const HAIR: [string, string][] = [["", "Natur"], ["#2a1c14", "Schwarz"], ["#8a5a30", "Braun"], ["#e8c070", "Blond"], ["#c04a20", "Rot"], ["#e8e8f0", "Weiß"], ["#4ab0ff", "Blau"], ["#ff5aa8", "Pink"], ["#5ad07a", "Grün"]];
+export const DEFAULT_SKIN: Skin = { fig: "lena", top: "#d9572f", top2: "#f2c14e", bottom: "#39424e", shoes: "#e9e4da", jacket: "#26527a", bag: "#4b6b4a", hair: "", tone: 0, pattern: "none", finish: "cloth", acc: ["gloves", "bag"], trail: "none", chain: "steel" };
+export const LOOKS: [string, Partial<Skin>][] = [
+  ["Gipfelrot", {}], ["Nordwand", { fig: "bjoern", top: "#e6e2d8", jacket: "#1f3a5c", bottom: "#2b2f36", shoes: "#5a4030", bag: "#c2542e", acc: ["gloves", "bag", "scarf"] }], ["Nachtschicht", { fig: "amara", top: "#1d2230", top2: "#38e0c8", bottom: "#14171f", shoes: "#38e0c8", bag: "#262c3a", pattern: "topo", acc: ["gloves", "headphones"] }],
+  ["Bergwacht", { fig: "kenji", top: "#c8342a", top2: "#f4f0e6", bottom: "#23272e", shoes: "#3a2c22", bag: "#e8b030", acc: ["gloves", "bag", "goggles"] }], ["Wüstenwind", { fig: "sofia", top: "#d8b98a", top2: "#a8643a", bottom: "#7a6244", shoes: "#6a4a30", bag: "#8a5a34", pattern: "zigzag", acc: ["scarf", "sunglasses", "bag"] }], ["Sprint", { fig: "tunde", top: "#f0d020", top2: "#1a1a1a", bottom: "#1a1a1a", shoes: "#f0d020", pattern: "stripes", acc: ["watch"] }],
+  ["Stadtlicht", { fig: "yuki", top: "#f4f4f8", jacket: "#e0508a", bottom: "#2c3050", shoes: "#ffffff", bag: "#5060c0", acc: ["headphones", "bag"] }], ["Waldläufer", { fig: "jonas", top: "#4c6b3a", top2: "#2c3a20", bottom: "#5a4c38", shoes: "#4a3826", bag: "#7a5a34", pattern: "camo", acc: ["gloves", "bag", "watch"] }],
+];
+const HEX = /^#[0-9a-f]{6}$/i;
+/** anything from outside becomes a valid skin */
+export function cleanSkin(x: unknown): Skin {
+  const s = (x && typeof x === "object" ? x : {}) as Record<string, unknown>, D = DEFAULT_SKIN, c = (k: keyof Skin) => (typeof s[k] === "string" && HEX.test(s[k] as string) ? (s[k] as string) : (D[k] as string)), one = (k: keyof Skin, l: [string, ...unknown[]][]) => (l.some((e) => e[0] === s[k]) ? (s[k] as string) : (D[k] as string));
+  return { fig: FIGS.some((f) => f.id === s.fig) ? (s.fig as string) : D.fig, top: c("top"), top2: c("top2"), bottom: c("bottom"), shoes: c("shoes"), jacket: c("jacket"), bag: c("bag"), hair: s.hair === "" || (typeof s.hair === "string" && HEX.test(s.hair)) ? (s.hair as string) : "", tone: Math.max(-1, Math.min(1, Number(s.tone) || 0)), pattern: one("pattern", PATTERNS), finish: one("finish", FINISHES), trail: one("trail", TRAILS), chain: one("chain", CHAINS), acc: Array.isArray(s.acc) ? ACCS.map((a) => a[0]).filter((a) => (s.acc as unknown[]).includes(a)) : D.acc };
+}
+/** only what has been earned */
+export function allowed(s: Skin, best: number): Skin { const ok = (l: [string, string, number][], v: string) => (l.find((e) => e[0] === v)?.[2] ?? -1) <= best; return { ...s, finish: ok(FINISHES, s.finish) ? s.finish : "cloth", trail: ok(TRAILS, s.trail) ? s.trail : "none", chain: ok(CHAINS, s.chain) ? s.chain : "steel" }; }

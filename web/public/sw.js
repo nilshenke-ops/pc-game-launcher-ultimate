@@ -4,7 +4,7 @@
 const CACHE = "pgl-shell-v6";
 const NAV_TIMEOUT_MS = 9000;
 // The 3D games, only when the player stored them on purpose (src/absaufen/client/download.ts, src/games/nullpegel/client/store.ts).
-const GAMES = { "pgl-absaufen": "./absaufen-files.json", "pgl-nullpegel": "./nullpegel-files.json" };
+const GAMES = { "pgl-absaufen": "./absaufen-files.json", "pgl-nullpegel": "./nullpegel-files.json", "pgl-hoehenrausch": "./hoehenrausch-files.json" };
 async function updateGame(name) {
   if (!(await caches.has(name))) return;
   const c = await caches.open(name), have = (await c.keys()).map((r) => r.url), at = (f) => new URL("./" + f, self.registration.scope).href;
