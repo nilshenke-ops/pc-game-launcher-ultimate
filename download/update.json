@@ -1,28 +1,24 @@
 {
-  "version": "3.305.0",
+  "version": "3.305.1",
   "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.0/PCGameLauncherCompanion.exe",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.1/PCGameLauncherCompanion.exe",
   "size": 253756642,
-  "sha256": "5c490faa6709ef7ca7eef5b526c73b41a14e80773218b677d08de954bc2b674f",
+  "sha256": "fbbcc88f8b30545b0e986b21c4e1d3f199d50025d9684e014a7dce7e443030b5",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.305.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.0/PCGameLauncherCompanion-3.305.0-win-x64.zip",
-    "size": 214712329,
-    "sha256": "ec9da228401b300c57ef1e02ee16e1cd6cbc86269e1fcaeb178e1c27f3d4877d"
+    "fileName": "PCGameLauncherCompanion-3.305.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.1/PCGameLauncherCompanion-3.305.1-win-x64.zip",
+    "size": 214710298,
+    "sha256": "be770fb6c884fc2ce0950be17f279a01ee63916fb055ef6440207832f638ff13"
   },
-  "notes": "ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden. · ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen.",
+  "notes": "Android app 1.6.0: updates itself, finds the PC with a VPN running; clearer phone state",
   "changes": {
     "neu": [],
     "verbessert": [
-      "ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden.",
-      "ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen."
+      "Android app 1.6.0: updates itself, finds the PC with a VPN running; clearer phone state"
     ],
-    "behoben": [
-      "ABSAUFEN!: Der Regenschirm auf dem Automaten ist wieder ganz.",
-      "ABSAUFEN!: Die Namen vom Krabbenrennen scheinen nicht mehr durch andere Tische hindurch."
-    ]
+    "behoben": []
   },
-  "signature": "00r/m+ho2PtivWm43nhU6I60letwiVOF8sX5ghI5ythhHOWpeA0MB3uk3qOh0raRihMXwQk6YBN3aJc/cxXQsg=="
+  "signature": "1FwTD0pE5tlhzfPaA6RFP9ekY8V9RpLXKRMqUIILtwoW/vfVvzjNM01q50nsxa/aWgue46xeBBoTQ9YOrVAl3g=="
 }
