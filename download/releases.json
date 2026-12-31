@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.307.0",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.0/PCGameLauncherCompanion.exe",
+    "size": 287680226,
+    "sha256": "15e33ae9a2999a2b664d01fb06e59661a4c95f2d82ec635066075fccf7f40979",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.307.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.0/PCGameLauncherCompanion-3.307.0-win-x64.zip",
+      "size": 246146156,
+      "sha256": "c45cc6a354b2a03e6e455cc60c42ce00caf86163df04f1996b4913717b8cdd89"
+    },
+    "notes": "ABSAUFEN!: Hinter dem Fahrpark gibt es einen Sportpark mit sieben Minispielen: Tennis, Tischtennis, Volleyball, Basketball, Bowling, Bogenschießen und Dosenwerfen. · ABSAUFEN!: Jede Sportart geht gegen die Crew oder gegen den Computer in drei Stärken. Bei Bowling, Bogenschießen, Basketball und Dosenwerfen spielen bis zu vier mit. · ABSAUFEN!: An jeder Tafel steht in drei Sätzen, wie es geht. Gespielt wird mit Maus, Tasten, Finger oder Controller.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Hinter dem Fahrpark gibt es einen Sportpark mit sieben Minispielen: Tennis, Tischtennis, Volleyball, Basketball, Bowling, Bogenschießen und Dosenwerfen.",
+        "ABSAUFEN!: Jede Sportart geht gegen die Crew oder gegen den Computer in drei Stärken. Bei Bowling, Bogenschießen, Basketball und Dosenwerfen spielen bis zu vier mit.",
+        "ABSAUFEN!: An jeder Tafel steht in drei Sätzen, wie es geht. Gespielt wird mit Maus, Tasten, Finger oder Controller.",
+        "ABSAUFEN!: Für den ersten Sieg des Tages in einer Sportart gibt es eine Marke, höchstens drei am Tag."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Die Hafenkarte zeigt den Sportpark mit allen Plätzen."
+      ],
+      "behoben": []
+    },
+    "signature": "AnjQ/pvMdc1S4U9wImOwY2p/GUhve9JOmx9n1igZXu6mFmp92MfC9gxvedfsj79v11+oTKbSetR7ok3LJJi0KA=="
+  },
+  {
     "version": "3.306.0",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1394,30 +1423,5 @@
       "behoben": []
     },
     "signature": "CAPiDhyqLBAam1cGCbdQIik+1bWpaJCHBAjWIYiEzLkXoSdxPHLFkPmKewKiFPIymPj+pcTl78wBbbKC1X3VyA=="
-  },
-  {
-    "version": "3.263.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.263.0/PCGameLauncherCompanion.exe",
-    "size": 175870178,
-    "sha256": "aa718d1499ff150f3d22ba7f794ec935c168f26f8ee94c5c87e75dd1b6e4271a",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.263.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.263.0/PCGameLauncherCompanion-3.263.0-win-x64.zip",
-      "size": 152549408,
-      "sha256": "5a6582d845fb5b0bae4a4438794a08d89ad11b21426f1e9032882935dae2b9d6"
-    },
-    "notes": "ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters. · ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden.",
-    "changes": {
-      "neu": [
-        "ABSAUFEN!: Zahltag findet in Muränes Grotte statt, mit Riesenwaage, Hebel, Konfetti und Falltür statt eines Fensters.",
-        "ABSAUFEN!: Bei der letzten Entscheidung stellt man sich auf einen großen Knopf. Die Enden kann man selbst erkunden."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "IOl5p+ahzLQl7TmxqbVmy86Wk8jFqdbtqtArXenxLAXrnA2+zHVySZyymIZIgBHexv9uWw7eg2Fe5NFSIex31g=="
   }
 ]
