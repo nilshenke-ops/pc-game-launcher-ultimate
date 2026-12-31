@@ -1,5 +1,40 @@
 [
   {
+    "version": "3.302.0",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.302.0/PCGameLauncherCompanion.exe",
+    "size": 253740258,
+    "sha256": "20dcbda408061832be0fcb776edc9baf024725bd559501f1774e5a333fddfaf4",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.302.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.302.0/PCGameLauncherCompanion-3.302.0-win-x64.zip",
+      "size": 214697709,
+      "sha256": "612ffd554d041d439278283983c319f21df61ee4a7c5f7a7efa765fc5afc890c"
+    },
+    "notes": "JARVIS kennt Fußball: „Wie hat Bayern das letzte Spiel gespielt?“ nennt sofort Ergebnis, Halbzeit und Torschützen. Auch das nächste Spiel, Tabelle, Tabellenplatz und Spieltag gehen, ohne KI und ohne Schlüssel. · Exakt statt geschätzt: Rabatte, Download-Zeiten und Minecraft-Rezepte (mit Lage in der Werkbank). · JARVIS sucht immer im Internet, wo es hilft. Den Knopf „Im Internet suchen“ gibt es nicht mehr.",
+    "changes": {
+      "neu": [
+        "JARVIS kennt Fußball: „Wie hat Bayern das letzte Spiel gespielt?“ nennt sofort Ergebnis, Halbzeit und Torschützen. Auch das nächste Spiel, Tabelle, Tabellenplatz und Spieltag gehen, ohne KI und ohne Schlüssel.",
+        "Exakt statt geschätzt: Rabatte, Download-Zeiten und Minecraft-Rezepte (mit Lage in der Werkbank)."
+      ],
+      "verbessert": [
+        "JARVIS sucht immer im Internet, wo es hilft. Den Knopf „Im Internet suchen“ gibt es nicht mehr.",
+        "20 Sekunden bleiben das Ziel. Dauert es länger, sagt JARVIS das und überlegt weiter, bis zu 90 Sekunden, auch bei Bildern.",
+        "Fragen wie „60 oder 144 Hz?“ oder „Hilft mehr RAM?“ bekommen eine Antwort auf die Frage statt einer fertigen Tippliste. Anschlussfragen („Und lohnt sich dann auch 240?“) gehören zum Gespräch.",
+        "Bei Fragen zur App antwortet JARVIS mit dem echten Hilfetext, und Anleitungen kommen immer vollständig statt mit fehlenden Schritten.",
+        "„Alle Bereiche“: Minispiele sind wieder dabei, Ton & Musik hat eine eigene Gruppe. Kalender, Vorschläge, Medien, Audio, Profile, Journal und „Rund ums Spielen“ stehen nicht mehr als Kachel da; sie sind über „Seltener gebraucht“ und die Suche erreichbar."
+      ],
+      "behoben": [
+        "Fragen wie „Welche Spiele kann man zu dritt spielen?“ bekamen Fußballdaten, weil „man“ als Kurzname von Manchester galt (Website und PC).",
+        "Auf manchen Geräten fehlten nach der letzten Änderung Kacheln wie Freunde, weil eine alte Voreinstellung sie weiter ausblendete.",
+        "„Warum ist mein Spiel so dunkel?“ stellt nicht mehr das Design der Website um."
+      ]
+    },
+    "signature": "KjENrv8gk3dyw2dyZiRQ6dY51/HR3Mpg9Cj5qLmfU1FHZ6hZzA0++CYCMrzaNiQ4q45CkPG3LnuBjwkhG+F1kQ=="
+  },
+  {
     "version": "3.301.0",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1395,36 +1430,5 @@
       ]
     },
     "signature": "HFDjnLPtYFWyszd03EavFk11rU8LW+5yE6VG22YWvayZv3spz4z40OJKV7wF1P8CnUvA31XQ4PA6jn8DwQ45/w=="
-  },
-  {
-    "version": "3.256.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion.exe",
-    "size": 175669986,
-    "sha256": "90f7d17eddc70af4150bc09cc14d1bd7215393fd1de0ef63c62e3a2ff5c293a9",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.256.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.256.0/PCGameLauncherCompanion-3.256.0-win-x64.zip",
-      "size": 152457572,
-      "sha256": "a8503f23745e99d16bc25a5ed9df946ac6086c63198ad8bd4bbfa3d3b55c204e"
-    },
-    "notes": "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken. · Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen. · Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
-    "changes": {
-      "neu": [
-        "Gezeitenwerk: Die Landschaft ist neu gebaut, mit geschichteten Felsen, bis zu 40 m hohen Rippenbögen, Schiffswrack, Solebecken und einer Korallenstadt mit Treppen und Brücken.",
-        "Gezeitenwerk: Alle fünf Leuchttürme sehen verschieden aus. Du kannst hineingehen und bis zur Galerie hochsteigen.",
-        "Gezeitenwerk: Bei Sturm gibt es schrägen Regen, Blitze mit verzögertem Donner und Brecher an der Küste.",
-        "Gezeitenwerk: Unter Wasser ziehen Fischschwärme umher. Die Flut trägt Holz und Seegras mit, und unter der Sturmkrone ziehen Wolken."
-      ],
-      "verbessert": [
-        "Gezeitenwerk: Jede der sieben Wetterarten ist jetzt am Himmel zu erkennen.",
-        "Gezeitenwerk: Bäume, Büsche und Gras sind dichter und unterscheiden sich je nach Gebiet.",
-        "Gezeitenwerk: Weiche Schatten in Ecken (ab „Hoch“), Schatten an fernen Hängen und dunklere Innenräume."
-      ],
-      "behoben": []
-    },
-    "signature": "i4VWVC0YwZ0JQG1qqfHbfsXCFlpkbxDuEbciJc68SCInC5bogtjiRgYRm16drXVVKMEyyKIdjoRDYZAoV/ldTw=="
   }
 ]

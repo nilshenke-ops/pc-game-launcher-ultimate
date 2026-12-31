@@ -1,29 +1,35 @@
 {
-  "version": "3.301.0",
+  "version": "3.302.0",
   "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.301.0/PCGameLauncherCompanion.exe",
-  "size": 253716194,
-  "sha256": "02c598d378c58e75dd0726ec3304832c6d97d66775a423b9cb2e77c53839e205",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.302.0/PCGameLauncherCompanion.exe",
+  "size": 253740258,
+  "sha256": "20dcbda408061832be0fcb776edc9baf024725bd559501f1774e5a333fddfaf4",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.301.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.301.0/PCGameLauncherCompanion-3.301.0-win-x64.zip",
-    "size": 214688127,
-    "sha256": "6df3269b01a82b96bba63af04353563d23bc18d73aba6488b8b50bbc2892b592"
+    "fileName": "PCGameLauncherCompanion-3.302.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.302.0/PCGameLauncherCompanion-3.302.0-win-x64.zip",
+    "size": 214697709,
+    "sha256": "612ffd554d041d439278283983c319f21df61ee4a7c5f7a7efa765fc5afc890c"
   },
-  "notes": "ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine. · ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch. · ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst.",
+  "notes": "JARVIS kennt Fußball: „Wie hat Bayern das letzte Spiel gespielt?“ nennt sofort Ergebnis, Halbzeit und Torschützen. Auch das nächste Spiel, Tabelle, Tabellenplatz und Spieltag gehen, ohne KI und ohne Schlüssel. · Exakt statt geschätzt: Rabatte, Download-Zeiten und Minecraft-Rezepte (mit Lage in der Werkbank). · JARVIS sucht immer im Internet, wo es hilft. Den Knopf „Im Internet suchen“ gibt es nicht mehr.",
   "changes": {
-    "neu": [],
+    "neu": [
+      "JARVIS kennt Fußball: „Wie hat Bayern das letzte Spiel gespielt?“ nennt sofort Ergebnis, Halbzeit und Torschützen. Auch das nächste Spiel, Tabelle, Tabellenplatz und Spieltag gehen, ohne KI und ohne Schlüssel.",
+      "Exakt statt geschätzt: Rabatte, Download-Zeiten und Minecraft-Rezepte (mit Lage in der Werkbank)."
+    ],
     "verbessert": [
-      "ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine.",
-      "ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch.",
-      "ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst."
+      "JARVIS sucht immer im Internet, wo es hilft. Den Knopf „Im Internet suchen“ gibt es nicht mehr.",
+      "20 Sekunden bleiben das Ziel. Dauert es länger, sagt JARVIS das und überlegt weiter, bis zu 90 Sekunden, auch bei Bildern.",
+      "Fragen wie „60 oder 144 Hz?“ oder „Hilft mehr RAM?“ bekommen eine Antwort auf die Frage statt einer fertigen Tippliste. Anschlussfragen („Und lohnt sich dann auch 240?“) gehören zum Gespräch.",
+      "Bei Fragen zur App antwortet JARVIS mit dem echten Hilfetext, und Anleitungen kommen immer vollständig statt mit fehlenden Schritten.",
+      "„Alle Bereiche“: Minispiele sind wieder dabei, Ton & Musik hat eine eigene Gruppe. Kalender, Vorschläge, Medien, Audio, Profile, Journal und „Rund ums Spielen“ stehen nicht mehr als Kachel da; sie sind über „Seltener gebraucht“ und die Suche erreichbar."
     ],
     "behoben": [
-      "ABSAUFEN!: Die Figur über dem Pokertisch und anderen Tischen steckt nicht mehr in der Gewinnanzeige.",
-      "ABSAUFEN!: Beim Blackjack stehen Name und Punkte neben den Karten und verdecken die Regel auf dem Tuch nicht mehr."
+      "Fragen wie „Welche Spiele kann man zu dritt spielen?“ bekamen Fußballdaten, weil „man“ als Kurzname von Manchester galt (Website und PC).",
+      "Auf manchen Geräten fehlten nach der letzten Änderung Kacheln wie Freunde, weil eine alte Voreinstellung sie weiter ausblendete.",
+      "„Warum ist mein Spiel so dunkel?“ stellt nicht mehr das Design der Website um."
     ]
   },
-  "signature": "LUFiPArh/ZIH4FcVklUzA0Sy0jeMVxhan3nSH7MpUBF6vp2o9kHbzsYj3NgU2CG1Y/Ur3K7CrJ8AqnY/vJHkcQ=="
+  "signature": "KjENrv8gk3dyw2dyZiRQ6dY51/HR3Mpg9Cj5qLmfU1FHZ6hZzA0++CYCMrzaNiQ4q45CkPG3LnuBjwkhG+F1kQ=="
 }
