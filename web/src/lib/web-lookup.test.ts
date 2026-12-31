@@ -105,7 +105,8 @@ describe("Nachschlagen", () => {
     expect(a.ok).toBe(true);
     expect(a.text).toContain("Daedric or Dragonbone");
     expect(a.text).toMatch(/Beste Quelle: Arqade \(Stack Exchange\) – Antwort von Spieler1, 25 Stimmen, akzeptiert, CC BY-SA/);
-    expect(a.text).toContain("Weitere Quellen: UESP (Elder Scrolls Wiki) („Skyrim:Weapons“)");
+    expect(a.links.some((l) => l.label.includes("Skyrim:Weapons"))).toBe(true);   // the other sources are links, not text
+    expect(a.composed).toBe(false);
     expect(a.text).not.toContain("Rollenspiel von Bethesda"); // the general game article does not answer the question
     expect(a.links[0].url).toBe("https://gaming.stackexchange.com/a/77");
     expect(a.links.map((l) => l.label)).toEqual(expect.arrayContaining(["TikTok-Suche", "Reddit-Suche", "YouTube-Suche", "Instagram #skyrim"]));
@@ -122,8 +123,8 @@ describe("Nachschlagen", () => {
       return { answered: true, answer: "Ohne Tricks sind daedrische Waffen am stärksten [1].", best: 1, provider: "ollama", model: "llama3" } as T;
     } };
     const a = await lookupAnswer(lookupIntent("Was ist die stärkste Waffe in Skyrim?")!, f, pc);
-    expect(a.text).toContain("Ohne Tricks sind daedrische Waffen am stärksten [1].");
-    expect(a.text).toContain("[1] UESP (Elder Scrolls Wiki): Skyrim:Weapons");
+    expect(a.text).toMatch(/^Ohne Tricks sind daedrische Waffen am stärksten\./);   // the answer comes first, without heading and numbers
+    expect(a.text).toContain("UESP (Elder Scrolls Wiki) – Skyrim:Weapons"); expect(a.composed).toBe(true);
     expect(a.text).toContain("Zusammengefasst von deiner lokalen KI nur aus diesen Quellen");
     expect(a.text).toContain("• Skyrim – stärkste Waffe – Kanal");
     expect(sent.find((x) => x.m === "assistant.summarize")!.p).toMatchObject({ question: "Was ist die stärkste Waffe in Skyrim?", passages: [{ source: "UESP (Elder Scrolls Wiki)", url: "https://en.uesp.net/wiki/Skyrim:Weapons" }] });

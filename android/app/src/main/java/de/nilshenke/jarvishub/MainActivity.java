@@ -91,9 +91,61 @@ public class MainActivity extends Activity {
                 whereAsk = () -> cb.invoke(origin, checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED, false);
                 requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, 61);
             }
+            // Without this a file field in a WebView does nothing at all when tapped.
+            @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
+                return pick(cb, Pick.types(p.getAcceptTypes()), p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+            }
         });
         web.loadUrl(start(getIntent()));
         ui.postDelayed(autoCheck, 2500);
+    }
+
+    // ------------------------------------------------------------------ choosing a file (gallery, files, camera)
+
+    private static final int PICK = 62;
+    private android.webkit.ValueCallback<Uri[]> picking;
+    private Uri photo;
+
+    private boolean pick(android.webkit.ValueCallback<Uri[]> cb, String[] types, boolean many) {
+        if (picking != null) picking.onReceiveValue(null);   // the page waits for every answer, also for "nothing chosen"
+        picking = cb;
+        photo = null;
+        Intent open = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(types.length == 1 ? types[0] : "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many);
+        if (types.length > 1) open.putExtra(Intent.EXTRA_MIME_TYPES, types);
+        Intent choose = Intent.createChooser(open, "Auswählen");
+        if (Pick.camera(types)) try {
+            File dir = new File(getCacheDir(), "photos");
+            dir.mkdirs();
+            File[] old = dir.listFiles();
+            if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 24L * 3600_000L) f.delete();
+            photo = FileProvider.getUriForFile(this, getPackageName() + ".files", new File(dir, "foto-" + System.currentTimeMillis() + ".jpg"));
+            Intent cam = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, photo)
+                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            cam.setClipData(android.content.ClipData.newRawUri("", photo));
+            choose.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+        } catch (Exception e) { photo = null; }   // no camera: gallery and files are still there
+        try { startActivityForResult(choose, PICK); return true; }
+        catch (Exception e) { picking = null; Toast.makeText(this, "Keine App zum Auswählen gefunden", Toast.LENGTH_LONG).show(); return false; }
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PICK || picking == null) return;
+        android.webkit.ValueCallback<Uri[]> cb = picking;
+        picking = null;
+        Uri[] got = null;
+        if (result == RESULT_OK) {
+            android.content.ClipData c = data == null ? null : data.getClipData();
+            if (c != null && c.getItemCount() > 0) {
+                java.util.List<Uri> l = new java.util.ArrayList<>();
+                for (int i = 0; i < c.getItemCount(); i++) if (c.getItemAt(i).getUri() != null) l.add(c.getItemAt(i).getUri());
+                if (!l.isEmpty()) got = l.toArray(new Uri[0]);
+            }
+            if (got == null && data != null && data.getData() != null) got = new Uri[]{data.getData()};
+            if (got == null && photo != null) got = new Uri[]{photo};
+        }
+        cb.onReceiveValue(got);
     }
 
     private Runnable whereAsk;
@@ -179,7 +231,10 @@ public class MainActivity extends Activity {
                 String name = o.optString("versionName", "");
                 if (code > BuildConfig.VERSION_CODE) {
                     newer = o;
-                    ui.post(() -> {
+                    String sum = o.optString("sha256", "");
+                    if (Quiet.may(Build.VERSION.SDK_INT, getPackageManager().canRequestPackageInstalls(), Quiet.asked(this), code, sum) && loadQuietly(o.optString("apkUrl", ""), sum, code)) {
+                        if (manual) ui.post(() -> Toast.makeText(this, "Version " + name + " ist geladen und wird eingespielt, sobald du die App verlässt", Toast.LENGTH_LONG).show());
+                    } else ui.post(() -> {
                         barText.setText("Version " + name + " verfügbar");
                         bar.setVisibility(View.VISIBLE);
                         if (manual) Toast.makeText(this, "Update gefunden – oben antippen", Toast.LENGTH_SHORT).show();
@@ -193,6 +248,45 @@ public class MainActivity extends Activity {
                 report("", false);
             }
         }, "update-check").start();
+    }
+
+    // ------------------------------------------------------------------ update without a question (see Quiet.java)
+
+    private volatile File ready;       // checked and waiting until nobody looks
+    private volatile int readyCode;
+
+    /** Loads the new version beside the running one. False: not possible, then the bar with the button is shown. */
+    private synchronized boolean loadQuietly(String url, String sha, int code) {
+        if (ready != null && readyCode == code) return true;
+        File dir = new File(getCacheDir(), CACHE_DIR), out = new File(dir, "quiet.apk");
+        dir.mkdirs();
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(30000);
+            if (c.getResponseCode() / 100 != 2) return false;
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = c.getInputStream(); FileOutputStream fos = new FileOutputStream(out)) {
+                byte[] buf = new byte[64 * 1024];
+                for (int n; (n = in.read(buf)) > 0; ) { fos.write(buf, 0, n); md.update(buf, 0, n); }
+            }
+            if (!sha.equalsIgnoreCase(hex(md.digest()))) { out.delete(); return false; }
+            readyCode = code;
+            ready = out;
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /** The app is left: now the new version may take its place. Not while a picture is being chosen, music plays or a call runs. */
+    @Override protected void onStop() {
+        super.onStop();
+        File apk = ready;
+        if (apk == null || picking != null || isChangingConfigurations()) return;
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null && (am.isMusicActive() || am.getMode() != android.media.AudioManager.MODE_NORMAL)) return;
+        ready = null;
+        int code = readyCode;
+        new Thread(() -> { try { Quiet.install(getApplicationContext(), apk, code); } catch (Exception e) { Quiet.giveUp(getApplicationContext(), code); } }, "update-quiet").start();
     }
 
     /** Tells the page what it found, so the card in the app can show it. */
@@ -417,6 +511,12 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) { web.goBack(); return; }
         super.onBackPressed();
+    }
+
+    /** Back on the screen: listen for the PC with a fresh socket at once, the old one may have slept. */
+    @Override protected void onResume() {
+        super.onResume();
+        if (link != null) link.again();
     }
 
     @Override protected void onPause() {

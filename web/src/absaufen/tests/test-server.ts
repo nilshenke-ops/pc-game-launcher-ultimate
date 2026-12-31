@@ -32,7 +32,7 @@ createServer((req, res) => {
       case "/round": room.state.round = Number(q.get("n")); break;
       case "/marks": room.state.marks = Number(q.get("n")); break;
       // straight into a round of any section; with `game` (one or more, with commas) it deals until those tables are on board
-      case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); /* no history: the bill of a crew that just manages */ { let b = nice(firstBill(r.players.size) * riskOf(room.state.rules).bill); for (let k = 1; k < Number(q.get("n")); k++) b = nextBill(b, 0, k + 1); room.state.bill = b; } r.briefing(); if (!q.get("game") || q.get("game")!.split(",").every((g) => room.level.tables.some((t) => t.game === g))) break; } r.startRound(); break;
+      case "/deal": for (let i = 0; i < 80; i++) { r.toHarbour(Number(q.get("n"))); /* no history: the bill of a crew that just manages */ { let b = nice(firstBill(r.players.size) * riskOf(room.state.rules).bill); for (let k = 1; k < Number(q.get("n")); k++) b = nextBill(b, 0, k + 1); room.state.bill = b; } r.briefing(); if (!q.get("game") || q.get("game")!.split(",").every((g) => room.level.tables.some((t) => t.game === g && !t.vip))) break; /* a golden table alone takes no small stakes */ } r.startRound(); break;
       case "/harbour": r.toHarbour(Number(q.get("n"))); break;
       case "/give": for (const p of who) p.pub.items = (q.get("items") ?? "").split(",").filter(Boolean) as ItemId[]; break;
       case "/knock": for (const p of who) r.knock(p, Number(q.get("vx") ?? 0), 3, Number(q.get("vz") ?? 0), true); break;
@@ -42,7 +42,7 @@ createServer((req, res) => {
       case "/finale": r.startFinale(); break;
     }
     r.dirty = true;
-    out.state = room.state; out.now = r.now; out.tables = room.level.tables.map((t) => ({ id: t.id, game: t.game, x: t.x, y: t.y, z: t.z }));
+    out.state = room.state; out.now = r.now; out.tables = room.level.tables.map((t) => ({ id: t.id, game: t.game, x: t.x, y: t.y, z: t.z, vip: t.vip }));
     out.players = [...r.players.values()].map((p) => ({ name: p.pub.name, x: p.body.x, y: p.body.y, z: p.body.z }));
   }
   res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });

@@ -4,6 +4,161 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.306.0 – 2026-12-31
+
+### Neu
+- ABSAUFEN!: Hinter dem Kino gibt es einen großen Fahrpark mit Achterbahn, Wildwasserbahn, Schiffschaukel und Krake. Man steigt zu Fuß ein und fährt mit.
+- ABSAUFEN!: Eine Karte für Hafen, Innenstadt, Rummelplatz und Fahrpark. Sie zeigt dich, deine Crew und das Ziel (Taste M oder Knopf „Karte“).
+- ABSAUFEN!: Fahrräder und Autos zum Kaufen, für Marken beim Händler am Ende der Hafenstraße. Man fährt selbst, die anderen steigen ein und fahren mit.
+- ABSAUFEN!: Die Stadtwagen halten jetzt an zwei Haltestellen. Dort kann man einsteigen und mitfahren.
+
+### Verbessert
+- ABSAUFEN!: Alle Läden und Häuser sind innen neu in Blender gebaut, mit Tapeten, Holzvertäfelung, Stuck, Parkett und Teppichen. Kleiderkiste, Treibgut-Laden, Büro und Pfandpresse sind komplett neu eingerichtet.
+- ABSAUFEN!: Stadtwagen und Fahrräder in den Straßen sind neu in Blender gebaut.
+- ABSAUFEN!: Riesenrad, Gondeln, Freier Fall, Seilbahn, Karussell und Buden sind in Blender komplett neu gebaut.
+- ABSAUFEN!: Neue Möwen mit richtigen Flügeln: Sie schlagen, gleiten, legen sich in die Kurve und fliegen vom Kai auf, wenn jemand kommt.
+- ABSAUFEN!: Der Leuchtturm steht jetzt am Wasser. An seinem alten Platz ist ein Brunnen.
+
+### Behoben
+- ABSAUFEN!: In der Kleiderkiste kann man Hüte und Kleidung jetzt überall kaufen: am Schrank, am Spiegel, an den Puppen und am Hutständer.
+- ABSAUFEN!: Durch das Geländer vom Freien Fall und durch fahrende Bahnen kann man nicht mehr laufen, und während der Fahrt fällt niemand heraus.
+- ABSAUFEN!: Die Wagen in der Stadt bleiben immer auf der Straße.
+
+## 3.305.1 – 2026-12-31
+### Verbessert
+- Android app 1.6.0: updates itself, finds the PC with a VPN running; clearer phone state
+
+## 3.305.0 – 2026-12-31
+
+### Neu
+- Android-App 1.6.0: Neue Versionen spielen sich von selbst ein. Die App lädt sie still, prüft sie und tauscht sich aus, sobald du sie verlässt; beim nächsten Öffnen ist sie neu (ab Android 12). Diese Version muss noch einmal von Hand installiert werden. Fragt Android doch nach, kommt wie bisher die Leiste „Installieren“.
+
+### Verbessert
+- Beim Öffnen sucht die App den PC im WLAN sofort neu.
+- Am PC steht „Wartet auf Handy-App“ statt „Kein Handy verbunden“, wenn ein Handy gekoppelt, die App dort aber gerade nicht offen ist.
+
+### Behoben
+- Lief auf dem Handy ein VPN wie Tailscale, fand die App den PC im WLAN nicht, und Wecken aus der App ging nicht.
+
+## 3.305.0 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden.
+- ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen.
+
+### Behoben
+- ABSAUFEN!: Der Regenschirm auf dem Automaten ist wieder ganz.
+- ABSAUFEN!: Die Namen vom Krabbenrennen scheinen nicht mehr durch andere Tische hindurch.
+
+## 3.304.0 – 2026-12-31
+
+### Verbessert
+- Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist.
+- Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln.
+
+### Behoben
+- Android-App 1.5.0: Bilder und Dateien lassen sich auswählen (Galerie, Dateien, Kamera), zum Beispiel mit der Büroklammer bei JARVIS. Vorher passierte beim Tippen nichts. Eine ältere App sagt jetzt, dass sie das Update braucht.
+
+## 3.303.0 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Der Muschel-Automat sieht wieder aus wie früher: Die Bilder sind auf gewölbte Walzen gedruckt, die genau in den Fenstern sitzen, ohne schwarze Tafel davor. Bei einem Gewinn leuchtet das Papier golden. Die Gewinne stehen auf einem goldenen Zettel an einem Ständer daneben, im selben Stil wie die Erklärung am Pult.
+- ABSAUFEN!: Auch beim Poker steht die Gewinnliste jetzt auf so einem Zettel.
+- ABSAUFEN!: Am Riesenrad steht ein richtiges Kassenhäuschen mit Schalter, Verkäufer, Markise und Lichtern. Auch die Preisbuden haben jetzt Verkäufer und volle Regale.
+
+### Behoben
+- ABSAUFEN!: Bei einigen Häusern steckte die Fassade hinter einer kahlen Wand. Jetzt sieht man überall Türen und Fenster.
+
+## 3.302.0 – 2026-12-31
+
+### Neu
+- JARVIS kennt Fußball: „Wie hat Bayern das letzte Spiel gespielt?“ nennt sofort Ergebnis, Halbzeit und Torschützen. Auch das nächste Spiel, Tabelle, Tabellenplatz und Spieltag gehen, ohne KI und ohne Schlüssel.
+- Exakt statt geschätzt: Rabatte, Download-Zeiten und Minecraft-Rezepte (mit Lage in der Werkbank).
+
+### Verbessert
+- JARVIS sucht immer im Internet, wo es hilft. Den Knopf „Im Internet suchen“ gibt es nicht mehr.
+- 20 Sekunden bleiben das Ziel. Dauert es länger, sagt JARVIS das und überlegt weiter, bis zu 90 Sekunden, auch bei Bildern.
+- Fragen wie „60 oder 144 Hz?“ oder „Hilft mehr RAM?“ bekommen eine Antwort auf die Frage statt einer fertigen Tippliste. Anschlussfragen („Und lohnt sich dann auch 240?“) gehören zum Gespräch.
+- Bei Fragen zur App antwortet JARVIS mit dem echten Hilfetext, und Anleitungen kommen immer vollständig statt mit fehlenden Schritten.
+- „Alle Bereiche“: Minispiele sind wieder dabei, Ton & Musik hat eine eigene Gruppe. Kalender, Vorschläge, Medien, Audio, Profile, Journal und „Rund ums Spielen“ stehen nicht mehr als Kachel da; sie sind über „Seltener gebraucht“ und die Suche erreichbar.
+
+### Behoben
+- Fragen wie „Welche Spiele kann man zu dritt spielen?“ bekamen Fußballdaten, weil „man“ als Kurzname von Manchester galt (Website und PC).
+- Auf manchen Geräten fehlten nach der letzten Änderung Kacheln wie Freunde, weil eine alte Voreinstellung sie weiter ausblendete.
+- „Warum ist mein Spiel so dunkel?“ stellt nicht mehr das Design der Website um.
+
+## 3.301.0 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine.
+- ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch.
+- ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst.
+
+### Behoben
+- ABSAUFEN!: Die Figur über dem Pokertisch und anderen Tischen steckt nicht mehr in der Gewinnanzeige.
+- ABSAUFEN!: Beim Blackjack stehen Name und Punkte neben den Karten und verdecken die Regel auf dem Tuch nicht mehr.
+
+## 3.300.2 – 2026-12-31
+
+### Verbessert
+- „Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet.
+
+### Behoben
+- Fenster mit Knöpfen am unteren Rand öffneten sich schon heruntergescrollt.
+
+## 3.300.1 – 2026-12-30
+
+### Verbessert
+- Bilderkennung: Spielanzeigen werden richtig gedeutet (Leben, Rüstung und Munition nicht mehr verwechselt). Bei Fragen, die über das Bild hinausgehen („Eignet sich der Hund für Familien?“), antwortet JARVIS mit seinem Wissen, statt auszuweichen.
+
+## 3.300.0 – 2026-12-30
+
+### Neu
+- ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art.
+- ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive.
+- ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.
+- ABSAUFEN!: In der Bordmappe gibt es deine eigene Statistik über alle Fahrten: größter Gewinn, größter Verlust, Glückstisch, Pechtisch und deine letzten Runden.
+- ABSAUFEN!: Mit „Fehler melden“ in der Bordmappe schreibst du auf, was nicht geht, und kopierst einen Bericht. Verschickt wird nichts.
+- ABSAUFEN!: Wer am Hafen eine Freundin oder einen Freund durch den Korb wirft, bekommt den Treffer gezählt.
+- ABSAUFEN!: Ein Gummi-Kugelfisch zum Drücken, Werfen und Wegkicken. Er quietscht.
+
+### Verbessert
+- ABSAUFEN!: Blackjack hat ein bedrucktes Tuch mit Plätzen, große Karten und gut lesbare Punkte. Poker, Hafenwürfel, Truhen, Keno, Würfel, Hafenquerung und Kanonenrad zeigen direkt am Tisch, was gewinnt und was es zahlt.
+- ABSAUFEN!: In den Hallen stehen mehr und verschiedenere Tische, sinnvoll verteilt und mit genug Platz dazwischen.
+- ABSAUFEN!: Der Mindesteinsatz steigt mit jeder Halle. Unten reicht weiter Kleingeld, und die letzten Chips darfst du überall setzen.
+
+### Behoben
+- ABSAUFEN!: Die neuen Hängelampen verdecken die Gewinnanzeige über den Tischen nicht mehr.
+- ABSAUFEN!: Der rote Teppich im Kino hat eine saubere Kante.
+- ABSAUFEN!: Auf der ganzen Karte ist jetzt fest, was fest aussieht: Marktstände, Auslagen, Zäune, offene Türen und Leute. Niemand läuft mehr hindurch.
+- ABSAUFEN!: Popcorn, Limo, Suppe und Brötchen werden mit jedem Bissen weniger. Am Ende bleibt eine leere Tüte, ein leerer Becher oder eine leere Schüssel.
+- ABSAUFEN!: Im Ballsaal steht kein goldenes Geländer mehr frei im Raum. Wagen und Spaziergänger gehen nicht mehr durch Auslagen.
+- ABSAUFEN!: Der Verstärker wirkt jetzt wirklich auf alle Gegenstände, auch auf Goldene Auster, Haifischzahn und Saugnapfhandschuh.
+- ABSAUFEN!: Im Spanisch für Lateinamerika und im brasilianischen Portugiesisch standen noch einzelne englische Sätze.
+
+## 3.299.1 – 2026-12-30
+
+### Verbessert
+- Bilderkennung: JARVIS notiert erst für sich, was im Bild steht, und antwortet dann daraus. So verwechselt er zum Beispiel die Werte von Grafikkarte und Prozessor nicht mehr, und gezählt wird nur im ganzen Bild.
+- Die Nexus-KI beantwortet bis zu 120 Fragen am Tag je Anschluss (vorher 60), weil sie jetzt sofort einspringt. Das kostenlose Tageskontingent bleibt die feste Obergrenze.
+
+### Behoben
+- War ein einzelnes Bild zu groß, machte die Nexus-KI danach 10 Minuten Pause.
+
+## 3.299.0 – 2026-12-30
+
+### Neu
+- Bilder: Ein kopiertes Bild lässt sich mit Strg+V direkt in den Chat einfügen.
+
+### Verbessert
+- JARVIS antwortet schneller: Sind zwei kostenlose KIs ausgelastet, fragt er sofort die nächste, statt 20 Sekunden zu warten. Die Antwort erscheint schon, während sie geschrieben wird.
+- Nach 20 Sekunden ist im Chat Schluss: Dann steht da, was bis dahin fertig ist, oder ein ehrlicher Hinweis.
+- Antworten gehen genau auf die Frage ein: Der erste Satz ist die Antwort. Statt ganzer Hilfe- und Wiki-Absätze kommt der passende Teil, Quellen stehen als Knöpfe darunter.
+- Bilderkennung: Große Bilder werden zusätzlich in vergrößerten Ausschnitten angesehen, damit auch kleine Schrift lesbar bleibt. Sind die freien Dienste ausgelastet, sieht sich die Nexus-KI das Bild an. Videos: schärfere Einzelbilder.
+
+### Behoben
+- Eine alte Notiz zu einem Thema wurde auch auf ganz andere Fragen zum selben Thema wiederholt.
+
 ## 3.298.0 – 2026-12-30
 
 ### Neu

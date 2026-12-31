@@ -11,7 +11,7 @@ import { harbourLevel, inCabin, lobbyLevel, makeBeds, setGates, type Level } fro
 import { lookOf, type GameState, type ServerMessage } from "../../shared/protocol";
 import type { FeatId } from "../../shared/quests";
 import { fmt, gameName, happyBonus, pickName, T, taskText, thing } from "../i18n";
-import { settings, withReward } from "../settings";
+import { addRound, settings, withReward } from "../settings";
 import { fancy, finish } from "../graphics";
 import { canWatch, me as myself, pushNote, walks, setUi, ui } from "../store";
 import { keep, picture } from "../album";
@@ -39,6 +39,8 @@ export class World extends WorldShows {
   }
   /** The rooms of the later sections come after the start. Whoever is faster than them sees the ship without its floors for a moment. */
   protected lateRooms() {
+    void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.stage.addPark(); } }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "inside").then(() => { if (!this.disposed) this.ship?.addRooms(); }, () => undefined);
     this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
       if (this.disposed || !this.ship?.incomplete || !this.level) return;
       const key = this.levelKey; this.levelKey = ""; this.setLevel(key, this.level, this.kind);
@@ -183,6 +185,7 @@ export class World extends WorldShows {
     if (s.wreck && this.level?.wreck) { this.level.wreck.fell = s.wreck.fell; this.level.wreck.bridge = s.wreck.bridge; }
     this.syncClock(s.now);
     if (!ui().tour) this.countLife(s.stats.won);
+    if (!ui().tour && !s.rules.play && s.day && s.phase !== "round" && s.phase !== "lobby") { const c = settings().career, n = addRound(c, `${savedSession()?.token ?? ""}:${s.day.round}:${Math.round(s.day.from ?? 0)}`, s.day.rows[ui().you]); if (n !== c) settings().set({ career: n }); }
     const old = ui().state, you = ui().you;
     const place = sectionOf(s.round);
     if (s.phase === "lobby") this.setLevel("lobby", lobbyLevel(), "lobby"); else if (s.phase === "harbour") this.setLevel(`harbour-${place}`, harbourLevel(place), "harbour"); else this.setLevel(`run-${s.seed}-${place}`, buildLevel(s.seed, place), "run");
@@ -277,7 +280,7 @@ export class World extends WorldShows {
     this.updateChores(s, now, dt);
     this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);
-    this.updateCamera(dt, passenger);
+    this.updateCamera(dt, passenger); this.updateWheels(s, dt);
     this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
     this.updateGulls(dt); this.updateSirens(dt); this.updateHarbour(s, dt);
     this.gadgets.update(this.time, dt, this.camera); if (this.gadgets.thud) { if (!settings().lessShake) this.shake = Math.max(this.shake, this.gadgets.thud); this.gadgets.thud = 0; }
@@ -308,6 +311,8 @@ export class World extends WorldShows {
     }
     if (this.guideMark) { if (at) this.scene.add(this.guideMark); else this.guideMark.removeFromParent(); }
   }
+  /** Where the arrow leads to, for the map. */
+  goal() { return this.guideAt; }
   /** Direction on the screen (0 = straight ahead) and distance. */
   guided(): { turn: number; far: number; floor: number } | null {
     const g = this.guideAt; if (!g) return null;
@@ -328,7 +333,7 @@ export class World extends WorldShows {
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
     for (const p of this.props.values()) p.mesh.removeFromParent(); this.props.clear();
-    for (const g of this.gulls) g.mesh.removeFromParent(); this.gulls = [];
+    for (const g of this.gulls) g.bird.root.removeFromParent(); this.gulls = [];
     this.moments.reset(); this.gadgets.clear(); NEWS.win = NEWS.loss = undefined; NEWS.call = false; setUi({ clips: [], cash: [] });
     this.endParty(); this.hushUntil = this.gloomUntil = this.cheerUntil = 0; this.shotOf = null; this.takePhoto = -1;
     this.duets = []; this.trying = null; this.tumbling = false; this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;

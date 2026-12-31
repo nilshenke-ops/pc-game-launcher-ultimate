@@ -1,8 +1,10 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
+import { WHEELS } from "../../shared/vehicles";
+import { beatOf, Gull } from "./birds";
 import { TOUCH } from "../../shared/errands";
 import { isSnack } from "../../shared/things";
 import * as THREE from "three";
-import { BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
+import { ampOf, BOILER, crewOf, ITEMS, PART_IDS, listing, TIMING, CROWD, EMOTE_TIME, MOMENTS, PLAYER, type DuetId, type ItemId } from "../../shared/balance";
 import { HALLS, HARBOUR, HOUSES, hallOf, hallY, inBoat, onSeat } from "../../shared/level";
 import { dampness, newBody } from "../../shared/movement";
 import { type ChoreState, type GameState, type ServerMessage } from "../../shared/protocol";
@@ -32,6 +34,7 @@ export abstract class WorldShows extends WorldHands {
       for (const h of this.hist) h.seq = -1;
       return;
     }
+    if (m.fx === "aboard") { this.sound.play("seat", you ? null : at, { gain: 0.5 }); if (you && m.n !== undefined) { this.input.yaw = m.n / 100; this.input.pitch = -0.06; } return; }
     if (m.fx === "sit") {
       this.sound.play("seat", you ? null : at, { gain: 0.5 });
       if (you) { const d = this.level.decor[m.n ?? -1]; if (d) this.input.yaw = d.rot + Math.PI; this.myEmote = "sit"; this.myEmoteUntil = this.time + EMOTE_TIME.sit; if (!settings().hintsSeen.includes("sit")) { settings().set({ hintsSeen: [...settings().hintsSeen, "sit"] }); pushNote(T.prompts.sitHint, "info"); } }
@@ -39,8 +42,8 @@ export abstract class WorldShows extends WorldHands {
     }
     if (m.fx === "cast" || m.fx === "bite" || m.fx === "reel") { this.onLine(m.fx, m.pid!); return; }
     if (m.fx === "gull_hat") {
-      const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); this.scene.add(mesh);
-      this.gulls.push({ mesh, t: 0, at: new THREE.Vector3(m.x, m.y, m.z) }); this.sound.play("gull_hat", mesh.position.set(m.x!, m.y! + 2, m.z!), { gain: 0.8 }); return;
+      const bird = new Gull(this.assets, this.mat, 0.8); this.scene.add(bird.root);
+      this.gulls.push({ bird, t: 0, at: new THREE.Vector3(m.x, m.y, m.z) }); this.sound.play("gull_hat", bird.root.position.set(m.x!, m.y! + 2, m.z!), { gain: 0.8 }); return;
     }
     if (m.fx === "ping") {
       this.fx.ring(at!, this.colorOf(m.pid)); this.sound.play("ping", null, { gain: 0.8 });
@@ -71,6 +74,7 @@ export abstract class WorldShows extends WorldHands {
       case "pickup": if (you) this.hands?.trigger("grab"); break;
       case "whack": if (at) this.stars(at, 1); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 1; break;
       case "popcorn": if (at) for (const c of ["#FFF3C4", "#FFD766"]) this.fx.burst(at, m.n ? 3 : 14, c, m.n ? 1.4 : 3); if (you) this.hands?.trigger("grab"); break;
+      case "squeak": { let best = 0.7, near = null as { bite?: number } | null; for (const p of this.props.values()) if (p.kind === "squeaky") { if (m.pid && p.held === m.pid) { near = p; break; } const d = m.x === undefined ? 9 : Math.hypot(p.x - m.x, p.y - (m.y ?? p.y), p.z - (m.z ?? p.z)); if (d < best) { best = d; near = p; } } if (near) near.bite = this.time; break; }
       case "eat": case "sip": { for (const p of this.props.values()) if (p.held === m.pid) p.bite = this.time; if (at && m.fx === "eat") this.fx.burst(at, 5, "#FFE9A8", 1.2); break; }
       case "pop": if (at) this.fx.burst(at, 6, PAL.cream, 1.8); break;
       case "push": case "bonk": if (m.n && at) this.stars(at, 0.6); if (r) r.avatar.trigger("bonk"); if (you) this.shake = 0.5; if (at) this.fx.burst(at, 6, PAL.cream, 2); break;
@@ -133,7 +137,7 @@ export abstract class WorldShows extends WorldHands {
   protected showItem(item: ItemId, m: { pid?: string; to?: string; table?: string; n?: number }, you: boolean, r?: Remote) {
     const table = this.tableOf(m.table), to = m.to;
     this.gadgets.use(item, this.who(m.pid!), { table, amp: m.n, to: to ? () => (to === ui().you ? this.body : this.remotes.get(to) ?? null) : undefined, hold: you ? (p) => this.hands?.reach(this.camera.worldToLocal(this.v2.copy(p)), true) : (p) => r?.avatar.reach(p) });
-    if (item === "eel" && table) this.gadgets.word(`+${Math.round(ITEMS.eelBonus * 100)} %`, table.setY(table.y + 0.9), this.time);
+    if (item === "eel" && table) this.gadgets.word(`+${Math.round(ITEMS.eelBonus * ampOf(ui().state?.upgrades.amp) * 100)} %`, table.setY(table.y + 0.9), this.time);
     if (item === "lock") this.guests.react("laugh", null, 6, this.time, 1.6); else if (item === "hat" || item === "mic") this.guests.react("cheer", this.posOf(m.pid), 7, this.time, 2);
   }
   /** Somebody bets everything: a red lamp turns above the table. */
@@ -304,7 +308,7 @@ export abstract class WorldShows extends WorldHands {
     const fov = u.screen === "game" && !this.isMenuView() ? set.fov : 52;
     const portrait = c.aspect < 1 ? Math.min(100, fov * 1.12) : fov;
     if (Math.abs(c.fov - portrait) > 0.1) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
-    if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you;
+    if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
       const t = this.time * 0.05, hall = Math.floor(this.time / 14) % HALLS;
       c.position.set(Math.sin(t) * 3, hallY(hall) + 2.6 + Math.sin(this.time * 0.6) * 0.05, 11.2);
@@ -337,10 +341,10 @@ export abstract class WorldShows extends WorldHands {
     }
     const k = this.acc / DT, speed = Math.hypot(b.vx, b.vz), calm = set.lessShake;
     const px = lerp(this.prevPos.x, b.x, k) + this.off.x, py = lerp(this.prevPos.y, b.y, k) + this.off.y, pz = lerp(this.prevPos.z, b.z, k) + this.off.z;
-    const wantEye = this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? PLAYER.crouchEye : this.tumbling ? 0.34 : this.myEmote === "sit" && this.time < this.myEmoteUntil ? 1.0 : PLAYER.eye;
+    const cab = this.mine(), wantEye = cab ? WHEELS[cab.v.kind].eye : this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? ((b.ride ?? -1) >= 0 && b.z < 20 && this.kind === "harbour" ? 1.14 : PLAYER.crouchEye) : this.tumbling ? 0.34 : this.myEmote === "sit" && this.time < this.myEmoteUntil ? 1.0 : PLAYER.eye;
     this.eyeY += (wantEye - this.eyeY) * Math.min(1, dt * 11);
     if (b.grounded && speed > 0.4) this.bob += dt * (3.4 + speed * 1.75);
-    const amp = calm ? 0 : Math.min(1, speed / 4) * (b.grounded ? 1 : 0);
+    const amp = calm || cab ? 0 : Math.min(1, speed / 4) * (b.grounded ? 1 : 0);
     if (b.grounded && !this.wasGround) { this.sound.play("land", null, { gain: 0.5 }); if (!calm) this.shake = Math.max(this.shake, 0.18); }
     if (!b.grounded && this.wasGround && b.vy > 2) this.sound.play("jump", null, { gain: 0.6 });
     this.wasGround = b.grounded;
@@ -412,15 +416,14 @@ export abstract class WorldShows extends WorldHands {
       g.t += dt;
       if (g.at) { // the hat thief: round the victim once or twice, then up and away
         const a = g.t * 2.6, r = 0.5 + g.t * 0.6, y = g.at.y + 2.1 + Math.max(0, g.t - 1.2) * 0.9;
-        g.mesh.position.set(g.at.x + Math.cos(a) * r, y, g.at.z + Math.sin(a) * r); g.mesh.rotation.set(0, -a, Math.sin(g.t * 16) * 0.35);
-        if (g.t > 6) { g.mesh.removeFromParent(); this.gulls.splice(this.gulls.indexOf(g), 1); }
+        g.bird.fly(g.t, 1); g.bird.to(g.at.x + Math.cos(a) * r, y, g.at.z + Math.sin(a) * r, dt);
+        if (g.t > 6) { g.bird.root.removeFromParent(); this.gulls.splice(this.gulls.indexOf(g), 1); }
         continue;
       }
       const i = this.gulls.indexOf(g), a = g.t * 1.5 + i * 1.6, r = 1.6 + g.t * 0.45, y = this.body.y + 2.1 + Math.sin(g.t * 5 + i) * 0.25 + Math.max(0, g.t - 6) * 0.6;
-      g.mesh.visible = g.t > 0;
-      g.mesh.position.set(this.body.x + Math.cos(a) * r, y, this.body.z + Math.sin(a) * r);
-      g.mesh.rotation.set(0, -a, Math.sin(g.t * 16) * 0.35);
-      if (g.t > 9) { g.mesh.removeFromParent(); this.gulls.splice(i, 1); }
+      g.bird.root.visible = g.t > 0; g.bird.fly(g.t, 0.5 + 0.5 * beatOf(g.t, i));
+      g.bird.to(this.body.x + Math.cos(a) * r, y, this.body.z + Math.sin(a) * r, dt);
+      if (g.t > 9) { g.bird.root.removeFromParent(); this.gulls.splice(i, 1); }
     }
   }
 

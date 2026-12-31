@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPoint, cleanName, greetingName, homeGames, homeQuick, homeRecent, perfState, sparkPath, totalHours } from "./home-data";
+import { homeArt, addPoint, cleanName, greetingName, homeGames, homeQuick, homeRecent, perfState, sparkPath, totalHours } from "./home-data";
 import type { LibraryItem, MetricsSample } from "./types";
 
 const it_ = (id: string, name: string, kind: "game" | "program" = "game", extra: Partial<LibraryItem> = {}) => ({ id, name, kind, source: "exe", target: "", args: "", processNames: [], categories: [], favorite: false, addedAt: "2026-01-01T00:00:00Z", ...extra }) as LibraryItem;
@@ -8,6 +8,14 @@ const hist = { launches: [{ itemId: "c", at: "2026-11-03T10:00:00Z" }, { itemId:
 
 describe("Startseite: echte Daten", () => {
   it("Deine Spiele: nur Spiele, Favoriten zuerst, dann zuletzt gestartet", () => expect(homeGames(items, hist).map((x) => x.id)).toEqual(["b", "c", "a"]));
+  it("Kachelbild: das große Titelbild, das kleine Symbol nur als Ersatz oder wenn es selbst gewählt wurde", () => {
+    const both = { iconData: "data:image/png;base64,AA", coverUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/1/library_600x900.jpg" };
+    expect(homeArt(it_("x", "X", "game", both), true)).toEqual({ cover: both.coverUrl, icon: both.iconData });
+    expect(homeArt(it_("x", "X", "game", { ...both, iconCustom: true }), true)).toEqual({ icon: both.iconData });
+    // Pictures from Steam's servers switched off: nothing is loaded from there.
+    expect(homeArt(it_("x", "X", "game", both), false)).toEqual({ icon: both.iconData });
+    expect(homeArt(it_("x", "X"), true)).toEqual({});
+  });
   it("Zuletzt verwendet: nur was gestartet wurde, neueste zuerst, Spiele und Programme", () => expect(homeRecent(items, hist).map((x) => x.id)).toEqual(["c", "a", "p"]));
   it("Ohne Verlauf nichts „Zuletzt“, ohne Bibliothek nichts", () => { expect(homeRecent(items, undefined)).toEqual([]); expect(homeGames(undefined, undefined)).toEqual([]); });
   it("Schnellzugriff: favorisierte Programme", () => expect(homeQuick(items).map((x) => x.id)).toEqual(["p"]));

@@ -82,7 +82,7 @@ test("ganze Fahrt über zwölf Runden mit Zahltag, Hafen, Beiboot und Finale", a
     await tap(mia, "marks-close"); // the ship's paper
     if (round === 1) { // shelf, crate, till; the goods arrive with the next round
       await ctl("marks", code, { n: 40 });
-      await mia.keyboard.press("m"); await tap(mia, "tab-shop");
+      await mia.keyboard.press("Tab"); await tap(mia, "tab-shop");
       await mia.getByTestId("offer-0").getByRole("button").click();
       await expect(mia.getByTestId("offer-0")).toHaveAttribute("data-state", "cart");
       const price = Number(await mia.getByTestId("offer-0").getAttribute("data-price"));

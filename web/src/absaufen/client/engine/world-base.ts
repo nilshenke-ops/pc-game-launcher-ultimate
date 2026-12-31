@@ -1,4 +1,5 @@
 // What every part of the world shares: the engine, the state of the game as last heard, clocks and little questions (who, where, when).
+import type { Gull } from "./birds";
 import * as THREE from "three";
 import { TIMING, PLAYER, SONG, TICK_HZ, type DuetId } from "../../shared/balance";
 import { buildLevel } from "../../shared/halls";
@@ -74,7 +75,7 @@ export abstract class WorldBase {
   play: Play;
   protected chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   protected extras: Extras | null = null;
-  protected gulls: { mesh: THREE.Mesh; t: number; at?: THREE.Vector3 }[] = [];
+  protected gulls: { bird: Gull; t: number; at?: THREE.Vector3 }[] = [];
   protected finaleLever: THREE.Group | null = null;
   // prediction
   protected body: Body = newBody(0, 0, 2.5);

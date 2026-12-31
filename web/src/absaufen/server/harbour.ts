@@ -4,7 +4,10 @@ import { CLOTHES, CREW_ITEMS, ERRAND, HEALTH, ITEM_IDS, ITEMS, MARKS, PARTS, PRI
 import { BED, BEDS, bedStands, CITY_HOUSES, counterOf, GOODS, shopAt, type ShopId } from "../shared/city";
 import { bellOf, dealJobs, dealWares, HIDES, PARCEL, PLACES, running, type JobOffer, type Reward } from "../shared/errands";
 import { buildLevel } from "../shared/halls";
-import { cartHits } from "../shared/traffic";
+import { aboard, DEALER, fromMiddle, middleOf, parkingOf, seatAt, WHEELS, type Vehicle, type WheelKind } from "../shared/vehicles";
+import { rideNumber, ridePose } from "../shared/rides";
+import { newBody } from "../shared/movement";
+import { cartAt, cartHits } from "../shared/traffic";
 import { HARBOUR, inBoat, onSeat } from "../shared/level";
 import { QUESTS, questById } from "../shared/quests";
 import type { Offer } from "../shared/protocol";
@@ -184,7 +187,7 @@ export abstract class RoomHarbour extends RoomItems {
     const st = this.st, h = CITY_HOUSES.find((x) => x.id === id); if (st.phase !== "harbour" || !h || this.riding()) return;
     const c = counterOf(h), good = GOODS[h.id], ware = st.wares?.find((w) => w.shop === id), price = good?.price ?? ware?.price;
     if (price === undefined || !this.near(p, c.x, 0, c.z, 3)) return;
-    if (good?.what === "food" && p.carrying) return this.tell(p, "err.hands");
+    this.dropEmpty(p); if (good?.what === "food" && p.carrying) return this.tell(p, "err.hands");
     if (st.marks < price) return this.tell(p, "err.marks");
     if (good?.what === "ball" && this.props.filter((o) => o.kind === "ball").length >= 8) return this.tell(p, "err.balls");
     st.marks -= price;
@@ -193,11 +196,52 @@ export abstract class RoomHarbour extends RoomItems {
     this.fx("buy", { pid: p.id }); this.keepSoon(); this.dirty = true;
   }
 
+  // ───────────────────────── vehicles ─────────────────────────
+  private dealAt = 0;
+  /** Buying, getting in, getting out. What is bought belongs to the whole crew. */
+  protected onWheels(p: Player, what: string) {
+    const st = this.st; if (st.phase !== "harbour" || this.riding() || p.pub.bot || p.pub.off.includes("legs")) return;
+    const own = aboard(st.vehicles, p.id); if (own) return this.getOut(p);
+    if (what === "buy-bike" || what === "buy-car") {
+      const kind = what.slice(4) as WheelKind, w = WHEELS[kind], d = DEALER[kind], have = (st.vehicles ?? []).filter((v) => v.kind === kind); if (!this.near(p, d.x, 0, d.z, 3.6) || this.now < this.dealAt) return;
+      if (have.length >= w.most) return this.tell(p, "err.garage"); if (st.marks < w.price) return this.tell(p, "err.marks");
+      this.dealAt = this.now + 1.5; /* a second press of the key does not buy a second one */ st.marks -= w.price; const slot = Array.from({ length: w.most }, (_, i) => parkingOf(kind, i)).find(([x, z]) => !st.vehicles?.some((v) => Math.hypot(v.x - x, v.z - z) < 1)) ?? parkingOf(kind, have.length);
+      (st.vehicles ??= []).push({ id: `${kind}${st.vehicles.length + 1}`, kind, n: have.length % 3, x: slot[0], z: slot[1], yaw: slot[2], crew: [] });
+      this.note(kind === "bike" ? "note.bike" : "note.car", { name: p.pub.name }, "good"); this.fx("buy", { pid: p.id }); this.keepSoon(); this.dirty = true; return;
+    }
+    const v = st.vehicles?.find((x) => x.id === what); if (!v || p.body.y > 1) return; const at = v.crew.length ? this.wheelsAt(v) : v;
+    if (!this.near(p, at.x, 0, at.z, 3) || v.crew.length >= WHEELS[v.kind].seats.length) return; this.letGo(p);
+    if (!v.crew.length) { const o = fromMiddle(v.yaw, WHEELS[v.kind].seats[0]); Object.assign(p.body, newBody(v.x + o.x, 0, v.z + o.z)); p.yaw = v.yaw; } v.crew.push(p.id); p.emote = ""; this.moveWheels(); this.fx("aboard", { pid: p.id, x: p.body.x, y: 0, z: p.body.z, n: Math.round(v.yaw * 100) }); this.dirty = true;
+  }
+  private wheelsAt(v: Vehicle) { const d = this.players.get(v.crew[0]); return d ? { ...middleOf(v.kind, d.body.x, d.body.z, d.yaw), yaw: d.yaw } : v; }
+  /** Out on the side where there is room; the next one takes the wheel. */
+  protected getOut(p: Player) {
+    const v = aboard(this.st.vehicles, p.id); if (!v) return; const m = this.wheelsAt(v), drove = v.crew[0] === p.id; v.crew = v.crew.filter((x) => x !== p.id); v.x = Math.round(m.x * 100) / 100; v.z = Math.round(m.z * 100) / 100; v.yaw = Math.round(m.yaw * 1000) / 1000;
+    const side = v.kind === "car" ? 1.25 : 0.9, free = [[side, 0], [-side, 0], [0, -2], [0, 2]].map((q) => { const o = fromMiddle(m.yaw, q as [number, number]); return { x: m.x + o.x, z: m.z + o.z }; }).find((q) => !this.level.walls.some((w) => !w.off && w.y0 < 1.2 && w.y1 > 0.45 && q.x > w.x0 - 0.35 && q.x < w.x1 + 0.35 && q.z > w.z0 - 0.35 && q.z < w.z1 + 0.35)) ?? m;
+    Object.assign(p.body, newBody(free.x, 0, free.z)); if (drove && v.crew.length) { const d = this.players.get(v.crew[0]); if (d) { const o = fromMiddle(m.yaw, WHEELS[v.kind].seats[0]); Object.assign(d.body, newBody(m.x + o.x, 0, m.z + o.z)); d.yaw = m.yaw; } } this.fx("aboard", { pid: p.id, x: p.body.x, y: 0, z: p.body.z }); this.dirty = true;
+  }
+  /** Passengers sit where the driver takes them; whoever is no longer fit to ride gets out; people in the way hop aside. */
+  protected moveWheels() {
+    for (const v of this.st.vehicles ?? []) {
+      for (const id of [...v.crew]) { const p = this.players.get(id); if (!p) { v.crew = v.crew.filter((x) => x !== id); this.dirty = true; } else if (p.pub.asleep || p.carriedBy.length || p.ragdollUntil > this.now) this.getOut(p); }
+      const d = this.players.get(v.crew[0] ?? ""); if (!d) continue; const m = this.wheelsAt(v), fast = Math.hypot(d.body.vx, d.body.vz);
+      v.crew.forEach((id, i) => { const p = this.players.get(id); if (!i || !p) return; const q = seatAt(v.kind, i, d.body.x, d.body.z, d.yaw); Object.assign(p.body, { x: q.x, y: d.body.y, z: q.z, vx: d.body.vx, vy: 0, vz: d.body.vz, grounded: true, ride: -1 }); });
+      if (fast > 2) for (const p of this.players.values()) { const b = p.body, dx = b.x - m.x, dz = b.z - m.z, r = Math.hypot(dx, dz); if (v.crew.includes(p.id) || p.carriedBy.length || b.y > 1 || r > (v.kind === "car" ? 1.5 : 0.95) || aboard(this.st.vehicles, p.id)) continue; b.vx = (dx / (r || 1)) * 5; b.vz = (dz / (r || 1)) * 5; b.vy = Math.max(b.vy, 2.6); b.grounded = false; if ((this.rung.get(p.id) ?? 0) < this.now) { this.rung.set(p.id, this.now + 1.5); this.fx("ding", { pid: p.id }); } }
+    }
+  }
+  /** Everything stands in its place again when a new day begins. */
+  protected parkWheels() { const n = { bike: 0, car: 0 }; for (const v of this.st.vehicles ?? []) { const [x, z, yaw] = parkingOf(v.kind, n[v.kind]++); Object.assign(v, { x, z, yaw, crew: [] }); } }
+  /** Onto the bench of a town cart while it waits. */
+  protected onCart(p: Player, n: number) {
+    const i = rideNumber("cart", n); if (this.st.phase !== "harbour" || this.riding() || i < 0 || cartAt(n, this.now).go || p.body.y > 1.2 || p.carriedBy.length) return; const at = ridePose(i, this.now, { x: 0, y: 0, z: 0, on: true }); if (!this.near(p, at.x, 0, at.z, 3)) return;
+    this.letGo(p); Object.assign(p.body, newBody(at.x, at.y, at.z), { ride: i, at: this.now }); this.fx("aboard", { pid: p.id, x: at.x, y: 0, z: at.z, n: Math.round((cartAt(n, this.now).yaw + Math.PI) * 100) });
+  }
+
   /** A cart rings and nobody gets hurt: whoever stands in the way hops aside. */
   private rung = new Map<string, number>();
   protected updateTraffic() {
     for (const p of this.players.values()) {
-      const b = p.body; if (b.z > -20 || b.z < -41 || b.y > 1.2 || p.carriedBy.length || p.emote === "sleep") continue;
+      const b = p.body; if (aboard(this.st.vehicles, p.id) || (b.ride ?? -1) >= 0 || b.z > -20 || b.z < -41 || b.y > 1.2 || p.carriedBy.length || p.emote === "sleep") continue;
       const to = cartHits(this.now, b.x, b.z, 0.35); if (!to) continue;
       b.vx = to.x * 5; b.vz = to.z * 5; b.vy = Math.max(b.vy, 2.6); b.grounded = false;
       if ((this.rung.get(p.id) ?? 0) < this.now) { this.rung.set(p.id, this.now + 1.5); this.fx("ding", { pid: p.id }); }

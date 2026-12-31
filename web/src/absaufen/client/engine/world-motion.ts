@@ -1,11 +1,13 @@
 // Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
+import type { GameState } from "../../shared/protocol";
+import { aboard, parked, seatAt, WHEELS, type Vehicle } from "../../shared/vehicles";
 import { partAt } from "../../shared/wreck";
-import { isSnack } from "../../shared/things";
+import { baseOf, isSnack } from "../../shared/things";
 import * as THREE from "three";
 import { layDown, thingGeometry } from "./things";
 import { type ItemId } from "../../shared/balance";
 import { hallOf, inBoat } from "../../shared/level";
-import { rideAt } from "../../shared/rides";
+import { rideAt, ridePitch, rideYaw } from "../../shared/rides";
 import { carriedAlong, stepBody, waterLevel } from "../../shared/movement";
 import { FLAG, type PosRow, type PropRow } from "../../shared/protocol";
 import { me as myself, setUi, ui } from "../store";
@@ -14,6 +16,8 @@ import { WorldGuests } from "./world-guests";
 
 export abstract class WorldMotion extends WorldGuests {
 
+  /** 0…1: how flat the rubber fish is after it was squeezed. */
+  private squash(at?: number) { const t = at === undefined ? 1 : (this.time - at) / 0.32; return t >= 1 || t < 0 ? 0 : Math.sin(Math.PI * Math.sqrt(t)); }
   protected onPos(now: number, water: number, rows: PosRow[], props: PropRow[], all = true) {
     this.syncClock(now);
     this.waterNow = water;
@@ -29,6 +33,7 @@ export abstract class WorldMotion extends WorldGuests {
     }
     for (const o of props) {
       let p = this.props.get(o[0]);
+      if (p && p.kind !== o[1] && (baseOf(p.kind)?.kind ?? p.kind) === baseOf(o[1])?.kind) { p.mesh.geometry = thingGeometry(this.assets, o[1]); p.kind = o[1]; } // one bite less
       if (!p || p.kind !== o[1]) {
         if (p) p.mesh.removeFromParent();
         const mesh = new THREE.Mesh(o[1] === "guest" ? new THREE.BufferGeometry() : thingGeometry(this.assets, o[1]), this.mat); mesh.castShadow = true; this.scene.add(mesh);
@@ -40,7 +45,7 @@ export abstract class WorldMotion extends WorldGuests {
       p.snaps.push({ t: now, x: o[2], y: o[3], z: o[4] }); if (p.snaps.length > 8) p.snaps.shift();
     }
     if (all) for (const [id, p] of this.props) if (!props.some((o) => o[0] === id) && id !== "stow") { p.mesh.removeFromParent(); this.props.delete(id); }
-    const held = (id: string) => { for (const p of this.props.values()) if (p.held === id) return p.kind; return ""; }, hand = held(you), carrying = hand !== "" || !!this.load();
+    const held = (id: string) => { for (const p of this.props.values()) if (p.held === id) return p.kind; return ""; }, look = held(you), some = baseOf(look), hand = some && some.left ? some.kind : look, carrying = hand !== "" || !!this.load();
     if (carrying !== ui().carrying || hand !== ui().hand) setUi({ carrying, hand });
     for (const [id, r] of this.remotes) r.avatar.hold(held(id));
   }
@@ -54,6 +59,7 @@ export abstract class WorldMotion extends WorldGuests {
     const seq = q[8], b = this.body, h = this.hist[seq % HIST];
     if (h.seq === seq && Math.abs(h.x - q[1]) + Math.abs(h.y - q[2]) + Math.abs(h.z - q[3]) < 0.09 && Math.abs(h.vx - q[9]) + Math.abs(h.vz - q[11]) < 0.6) return;
     if (h.seq === seq) this.corrections++;
+    if ((this.mine()?.seat ?? 0) > 0) return;
     const ox = b.x, oy = b.y, oz = b.z;
     b.x = q[1]; b.y = q[2]; b.z = q[3]; b.vx = q[9]; b.vy = q[10]; b.vz = q[11];
     b.grounded = (q[6] & FLAG.grounded) > 0; b.swimming = (q[6] & FLAG.swimming) > 0;
@@ -74,20 +80,39 @@ export abstract class WorldMotion extends WorldGuests {
   }
   protected record(c: Sent) { const b = this.body; c.x = b.x; c.y = b.y; c.z = b.z; c.vx = b.vx; c.vy = b.vy; c.vz = b.vz; c.coyote = b.coyote; c.jb = b.jumpBuffer; c.grounded = b.grounded; }
 
+  /** The vehicle one is in, and the seat in it. */
+  protected mine(): { v: Vehicle; seat: number } | null { const s = ui().state, v = s?.phase === "harbour" ? aboard(s.vehicles, ui().you) : undefined; return v ? { v, seat: v.crew.indexOf(ui().you) } : null; }
+  private parkedOf = "?"; private wheelYaw: number | null = null;
+  /** Vehicles are drawn where their drivers are; whoever drives sees the own one without delay. */
+  protected updateWheels(s: GameState | null, dt: number) {
+    const g = this.stage.garage; if (!g || this.kind !== "harbour") return; const you = ui().you, b = this.body, k = this.acc / DT;
+    g.update(s?.vehicles, dt, (pid) => { if (pid === you) return { x: lerp(this.prevPos.x, b.x, k) + this.off.x, y: b.y, z: lerp(this.prevPos.z, b.z, k) + this.off.z, yaw: this.input.yaw }; const r = this.remotes.get(pid); return r ? { x: r.x, y: r.y, z: r.z, yaw: r.yaw } : null; });
+  }
+  /** A passenger is taken along by the driver: the place comes from what is drawn. */
+  private takenAlong(): boolean {
+    const m = this.mine(), d = m && m.seat > 0 ? this.remotes.get(m.v.crew[0]) : undefined; if (!m || !d) { this.wheelYaw = null; return false; }
+    const at = seatAt(m.v.kind, m.seat, d.x, d.z, d.yaw), b = this.body; b.x = at.x; b.y = d.y; b.z = at.z; b.vx = b.vy = b.vz = 0; b.grounded = true; b.ride = -1; this.prevPos.set(b.x, b.y, b.z); this.off.set(0, 0, 0);
+    if (this.wheelYaw !== null) this.input.yaw += Math.atan2(Math.sin(d.yaw - this.wheelYaw), Math.cos(d.yaw - this.wheelYaw)); this.wheelYaw = d.yaw; return true;
+  }
+  private rideDir: number | null = null; private rideSteep: number | null = null;
   protected simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
     this.acc += dt;
-    this.mods.water = this.waterForMe();
+    this.mods.water = this.waterForMe(); const seat = this.mine(), along = this.takenAlong(), at = ui().state; this.mods.wheels = seat?.seat === 0 ? seat.v.kind : undefined;
+    if (this.kind === "harbour") { const of = (at?.vehicles ?? []).map((v) => `${v.x},${v.z},${v.crew.length}`).join(); if (of !== this.parkedOf) { this.parkedOf = of; this.mods.parked = parked(at?.vehicles); } this.mods.parked ??= parked(at?.vehicles); } else this.mods.parked = undefined;
+    if (seat?.seat === 0 && !still && i.mx) { const v = -this.body.vx * Math.sin(i.yaw) - this.body.vz * Math.cos(i.yaw); i.yaw -= i.mx * dt * WHEELS[seat.v.kind].turn * Math.max(-1, Math.min(1, v / 2.5)); }
     while (this.acc >= DT) {
       this.acc -= DT;
-      const mx = still ? 0 : i.mx, mz = still ? 0 : i.mz, bits = still ? 0 : (i.run ? 1 : 0) | (i.jump ? 2 : 0) | (i.crouch ? 4 : 0);
+      const mx = still || seat ? 0 : i.mx, mz = still ? 0 : i.mz, bits = still ? 0 : (i.run ? 1 : 0) | (i.jump ? 2 : 0) | (i.crouch ? 4 : 0);
       this.prevPos.set(b.x, b.y, b.z);
       if ((mx || mz || bits & 2) && this.myEmoteUntil > this.time && !this.duetOf(ui().you)) this.myEmoteUntil = 0;
       if (this.tumbling && bits & 2 && !this.jumpWas) this.net?.send({ t: "getup" }); this.jumpWas = (bits & 2) > 0;
       const p = this.inp; p.mx = Math.round(mx * 100) / 100; p.mz = Math.round(mz * 100) / 100; p.yaw = Math.round(i.yaw * 1000) / 1000; p.run = (bits & 1) > 0; p.jump = (bits & 2) > 0; p.crouch = (bits & 4) > 0;
       this.mods.t = Math.round((this.serverNow() - this.acc) * 1000) / 1000; const sea = carriedAlong(this.level, b);
       const wasStill = !sea && Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
-      stepBody(this.level, b, p, this.mods, DT);
+      if (!along) stepBody(this.level, b, p, this.mods, DT);
+      const dir = this.level.rides && b.z < 20 && (b.ride ?? -1) >= 0 ? rideYaw(b.ride!, this.mods.t) : null; if (dir !== null && this.rideDir !== null) i.yaw += Math.atan2(Math.sin(dir - this.rideDir), Math.cos(dir - this.rideDir)); this.rideDir = dir; // the seat turns, and the head with it
+      const steep = dir === null ? null : ridePitch(b.ride!, this.mods.t); if (steep !== null && this.rideSteep !== null) i.pitch = Math.max(-1.45, Math.min(1.45, i.pitch + (steep - this.rideSteep) * 0.9)); this.rideSteep = steep;
       const rest = wasStill && !mx && !mz && !bits && Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.y - this.prevPos.y) < 0.03;
       const looked = Math.abs(p.yaw - this.lastYaw) + Math.abs(i.pitch - this.lastPitch) > 0.02;
       if (rest && !(looked && this.time - this.lookSent > 0.1)) { const h = this.hist[this.seq % HIST]; if (h.seq === this.seq) this.record(h); continue; }
@@ -114,11 +139,12 @@ export abstract class WorldMotion extends WorldGuests {
       if (p.held === ui().you) { // carried in your own hands: no delay
         const f = this.v.set(0, -0.36, -0.75).applyQuaternion(this.camera.quaternion).add(this.camera.position);
         const item = p.kind.startsWith("i_");
-        if (isSnack(p.kind)) { p.mesh.position.copy(this.v.set(0.13, -0.33, -0.56).applyQuaternion(this.camera.quaternion).add(this.camera.position)); p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.55); } // held up so that you see what you eat
+        if (isSnack(p.kind) || baseOf(p.kind)) { p.mesh.position.copy(this.v.set(0.13, -0.33, -0.56).applyQuaternion(this.camera.quaternion).add(this.camera.position)); p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.55); } // held up so that you see what you eat
         else if (item) { const q = this.v.set(0.17, -0.4, -0.58).applyQuaternion(this.camera.quaternion).add(this.camera.position); p.mesh.position.copy(q); p.mesh.rotation.set(0, this.input.yaw + Math.PI + 0.25, 0); p.mesh.scale.setScalar(0.42); }
         else { p.mesh.position.copy(f); p.mesh.position.y += PROP_Y[p.kind] ?? -0.2; p.mesh.rotation.set(0, this.input.yaw, 0); p.mesh.scale.setScalar(0.62); }
-        const up = p.bite === undefined ? 0 : Math.sin(Math.PI * Math.min(1, (this.time - p.bite) / 0.5)); // up to the mouth and back
-        if (up > 0) { p.mesh.position.lerp(this.v.set(0, -0.3, -0.42).applyQuaternion(this.camera.quaternion).add(this.camera.position), up); if (p.kind === "soda" || p.kind === "glass") p.mesh.rotateX(up * 0.7); }
+        if (p.kind === "squeaky") { const k = this.squash(p.bite), z = 0.72; p.mesh.position.copy(this.v.set(0.13, -0.33 + k * 0.05, -0.62).applyQuaternion(this.camera.quaternion).add(this.camera.position)); p.mesh.rotation.set(0, this.input.yaw + 0.25, 0); p.mesh.scale.set(z * (1 + k * 0.35), z * (1 - k * 0.5), z * (1 + k * 0.2)); } // held up, so that you see it being squeezed
+        const up = p.bite === undefined || p.kind === "squeaky" ? 0 : Math.sin(Math.PI * Math.min(1, (this.time - p.bite) / 0.5)); // up to the mouth and back
+        if (up > 0) { p.mesh.position.lerp(this.v.set(0, -0.3, -0.42).applyQuaternion(this.camera.quaternion).add(this.camera.position), up); if (/^(soda|glass)/.test(p.kind)) p.mesh.rotateX(up * 0.7); }
         p.mesh.visible = !this.isMenuView();
         if (item && this.gadgets.busy(p.kind.slice(2) as ItemId, true)) p.mesh.visible = false;
         continue;
@@ -128,9 +154,10 @@ export abstract class WorldMotion extends WorldGuests {
       if (p.held) continue;
       if (p.kind === "suitcase") { const run = Math.hypot(dx, dz) > 0.004; if (run) p.mesh.rotation.y = lerpAngle(p.mesh.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 10)); p.mesh.position.set(x, y + (run ? Math.abs(Math.sin(this.time * 11)) * 0.06 : 0), z); p.mesh.rotation.z = run ? Math.sin(this.time * 11) * 0.13 : 0; continue; }
       const aboard = this.stage.ride && inBoat(x, z), floor = y - 0.2 + (aboard ? this.stage.bob : 0) + (p.kind.startsWith("i_") ? 0.05 + Math.abs(Math.sin(this.time * 2 + p.x)) * 0.05 : 0);
-      if (!p.kind.startsWith("helm") && p.kind !== "ball" && p.kind !== "die" && Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
+      if (!p.kind.startsWith("helm") && p.kind !== "ball" && p.kind !== "die" && p.kind !== "squeaky" && Math.abs(dx) + Math.abs(dz) > 0.02) p.mesh.rotation.y += dt * 7;
       layDown(p.mesh, p.kind, x, floor, z + (aboard ? this.stage.ride : 0), dx, dz, dt);
-      if (this.waterNow > y - 0.35 && !p.held && p.kind !== "ball" && p.kind !== "die") p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
+      if (p.kind === "squeaky") { const k = this.squash(p.bite); p.mesh.scale.set(1 + k * 0.3, 1 - k * 0.4, 1 + k * 0.3); p.mesh.position.y = Math.max(floor, p.mesh.position.y - k * 0.09); }
+      if (this.waterNow > y - 0.35 && !p.held && p.kind !== "ball" && p.kind !== "die" && p.kind !== "squeaky") p.mesh.rotation.z = Math.sin(this.time * 1.7 + p.x) * 0.16;
     }
   }
 }

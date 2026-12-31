@@ -6,7 +6,7 @@ import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Check, ChevronDown, FolderOpen, Minus, Pencil, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { t } from "../lib/i18n";
-import { arrangeNav, hiddenNav, NAV_FIXED, navColor, type NavItem } from "../lib/nav";
+import { arrangeNav, hiddenNav, HUBS, navItems, NAV_FIXED, navColor, type NavItem } from "../lib/nav";
 import { setPrefs, usePrefs } from "../lib/prefs";
 import { TIDY_HIDDEN, type NavPrefs } from "../lib/prefs-core";
 import { readJson, writeJson } from "../lib/rpc";
@@ -121,6 +121,12 @@ export function SheetNav({ items, edit }: { items: NavItem[]; edit: boolean }) {
           <div className="sheet-grid">{shown.filter((i) => (i.gid ?? i.group) === gid).map((i) => tile(i, edit && !NAV_FIXED.has(i.path) ? "remove" : null))}</div>
         </section>
       ))}
+      {!edit && (
+        <section className="sheet-more" aria-label={t("Seltener gebraucht")}>
+          <h3>{t("Seltener gebraucht")}</h3>
+          <div className="chips">{navItems().filter((i) => i.path in HUBS).map((i) => <NavLink key={i.path} to={i.path} className="chip"><i.icon size={14} aria-hidden /> {i.label}</NavLink>)}</div>
+        </section>
+      )}
       {(extra.length > 0 || edit) && (
         <section className="sheet-group sheet-folder" aria-label={t("Weitere Funktionen")}>
           <h3><FolderOpen size={14} style={{ verticalAlign: -2 }} /> {t("Weitere Funktionen")} · {extra.length}</h3>

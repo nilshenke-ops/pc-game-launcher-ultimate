@@ -76,3 +76,35 @@
 @media (prefers-reduced-motion: reduce) { .fold-arrow { transition: none; } }
 .as-page:not(.as-chat-tab) > :is(.banner, .fold, .card) { margin-top: 12px; }
 @media (max-width: 899px) { .as-chat-tab .page-head.page-head.page-head > .text { flex-basis: auto; } }
+
+/* 6 – "Alle Bereiche": more areas at a glance, so the tiles are smaller; the three buttons below share one line. */
+.modal:has(.sheet-group) .sheet-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 9px; }
+@media (max-width: 699px) { .modal:has(.sheet-group) .sheet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.modal:has(.sheet-group) .sheet-grid a { gap: 6px; padding: 10px 3px 9px; border-radius: 16px; font-size: .76rem; line-height: 1.2; text-align: center; hyphens: auto; }
+.modal:has(.sheet-group) .sheet-grid .nav-tile { width: 40px; height: 40px; border-radius: 13px; }
+@media (max-width: 699px) {
+  .modal:has(.sheet-group) > footer, .modal:has(.sheet-group) .modal-foot { flex-wrap: nowrap; gap: 6px; padding: 10px 12px; }
+  .modal:has(.sheet-group) > footer .btn, .modal:has(.sheet-group) .modal-foot .btn { flex: 1 1 auto; padding-inline: 8px; font-size: .78rem; gap: 5px; white-space: nowrap; }
+}
+@media (min-width: 900px) { .modal:has(.sheet-group) { width: min(800px, 92vw); max-width: none; } .modal:has(.sheet-group) .sheet-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.sheet-more { margin-top: 16px; } .sheet-more h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); margin: 0 0 8px 2px; }
+.sheet-more .chips { display: flex; flex-wrap: wrap; gap: 8px; } .sheet-more .chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+
+/* "Deine Spiele": the picture is the tile. One dark foot carries the name, so it reads on every cover and in every design. */
+.home-showcase .hs-tile.game { aspect-ratio: 1; min-height: 0; padding: 0; background: #15161a; border-color: rgba(255, 255, 255, .16); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hs-cover, .hs-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.hs-cover > img.blur { filter: blur(22px) saturate(1.2) brightness(.7); transform: scale(1.4); }
+.hs-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 42%, rgba(8, 9, 12, .62) 72%, rgba(8, 9, 12, .92)); }
+.hs-cover-ic { position: absolute; left: 50%; top: 40%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 22%; overflow: hidden; display: grid; place-items: center; color: #fff; font-size: 1.7rem; font-weight: 700; }
+.hs-cover-ic img { width: 100%; height: 100%; object-fit: cover; } .home-showcase .hs-cover .hs-cover-ic .tile-brand { color: #fff; display: grid; place-items: center; width: 100%; height: 100%; }
+.home-showcase .hs-tile.game .hs-tile-name { left: 14px; right: 56px; bottom: 13px; color: #fff; font-weight: 600; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.home-showcase .hs-tile.game .hs-tile-go { right: 11px; bottom: 11px; width: 34px; height: 34px; color: #111217; background: #fff; border: 0; }
+.home-showcase .hs-tile.add { background: rgba(var(--surface-rgb), .35); border-style: dashed; box-shadow: none; }
+@media (max-width: 899px) {
+  .home-showcase .hs-tile.game { min-height: 0 !important; border-radius: 22px; }
+  /* three tiles: the last one closes the row instead of leaving a hole */
+  .home-showcase .hs-tile.add:nth-child(3) { grid-column: 1 / -1; min-height: 64px !important; } .hs-tile.add:nth-child(3) .hs-tile-art { left: 30px; top: 50%; } .home-showcase .hs-tile.add:nth-child(3) .hs-tile-name { left: 54px; bottom: 50%; transform: translateY(50%); }
+  .home-showcase .hs-all { padding: 8px 14px; background: transparent; border-color: transparent; }
+  /* the bright metal of this picture ran straight through the tiles */
+  :root[data-home="chrome"] .app-bg .img::after { opacity: max(.68, var(--bg-dim)); }
+}

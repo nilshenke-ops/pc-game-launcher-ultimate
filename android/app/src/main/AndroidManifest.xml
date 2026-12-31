@@ -8,6 +8,8 @@
     <!-- Only for "Genauen Ort anzeigen" and asked only then; the approximate position is enough for the name of the place. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: the app may update itself without asking each time (Quiet.java). -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
         android:allowBackup="true"
@@ -56,6 +58,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_list" />
         </receiver>
+        <receiver android:name=".Quiet$Done" android:exported="false" />
         <receiver android:name=".Widgets$Tap" android:exported="false" />
         <service android:name=".Widgets$Look" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 

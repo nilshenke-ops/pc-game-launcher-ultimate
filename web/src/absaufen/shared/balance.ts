@@ -159,13 +159,17 @@ export const GAME_INFO: Record<GameId, { is: GameClass[]; limit: number; high?: 
   poker: { is: ["risky"], limit: 1 }, mines: { is: ["risky"], limit: 0.5 }, tower: { is: ["risky"], limit: 0.5, high: true }, chests: { is: ["simple", "risky"], limit: 1 },
   baccarat: { is: ["simple", "shared"], limit: 1 }, dice: { is: ["simple", "shared"], limit: 1 }, allin: { is: ["shared"], limit: 1, high: true },
 };
+/** Which games stand in which hall. Below the well-known tables, then machines that swing, then nerves and cards, and at the top nearly everything. */
 export const SECTION_GAMES: GameId[][] = [
-  ["blackjack", "slots", "roulette", "helm", "crabs", "craps"],
-  ["boiler", "cannon", "depth", "crossing", "plinko", "keno"],
-  ["poker", "mines", "tower", "helm", "craps", "depth", "crossing", "chests"],
-  ["baccarat", "roulette", "blackjack", "tower", "mines", "keno", "plinko", "boiler", "cannon", "crabs", "crossing", "craps"],
+  ["blackjack", "slots", "roulette", "helm", "crabs", "craps", "chests"],
+  ["boiler", "cannon", "depth", "crossing", "plinko", "keno", "slots", "roulette", "blackjack"],
+  ["poker", "mines", "tower", "helm", "craps", "depth", "crossing", "chests", "blackjack", "slots"],
+  ["baccarat", "roulette", "blackjack", "tower", "mines", "keno", "plinko", "boiler", "cannon", "crabs", "crossing", "slots", "poker"],
 ];
-export const MAX_COPIES = 3;
+/** When a hall has more places than kinds, these come twice: rows of machines and card tables, as in any casino. */
+export const TWICE: readonly GameId[] = ["slots", "blackjack", "roulette"];
+/** Games one thinks about: one or two of them always stand up on the gallery, away from the loud machines. */
+export const QUIET: readonly GameId[] = ["blackjack", "poker", "baccarat", "mines", "chests", "keno", "depth"];
 /** The newest hall takes the highest stakes; the further below, the quieter and cheaper it gets. */
 export const HALL_LIMIT = [1, 0.7, 0.5, 0.4];
 export const tableLimit = (bill: number, game: GameId, difficulty = 1, players = 3, below = 0) => Math.max(MIN_BET, nice(easeOf(bill, difficulty, players, "limit") * LIMIT_SHARE * GAME_INFO[game].limit * HALL_LIMIT[below]));
@@ -174,7 +178,7 @@ export const tableLimit = (bill: number, game: GameId, difficulty = 1, players =
 export const CRABS = { chances: [0.35, 0.25, 0.18, 0.13, 0.09], factors: [2.8, 3.9, 5.4, 7.5, 10.8], raceSeconds: 12 };
 export const CANNON = { coral: 11, petrol: 11, pearl: 2, coralFactor: 2.1, petrolFactor: 2.1, pearlFactor: 11.8, flightSeconds: 7 };
 export const BOILER = { edge: 0.97, cap: 50, growth: 0.18 };
-export const SLOTS = { table: [[0.68, 0], [0.2, 1.5], [0.09, 3], [0.025, 8], [0.005, 40]] as [number, number][], spinSeconds: 4.5 };
+export const SLOTS = { spinSeconds: 4.5 }; // what the reels pay: shared/ways.ts
 export const BLACKJACK = { win: 2, natural: 2.5, push: 1, dealerStands: 17, turnSeconds: 20, seats: 4, decks: 6, doubleFrom: 9, doubleTo: 11, /** share that comes back with sensible play, measured over 1.5 million hands */ measured: 0.991 };
 export const CHESTS = { factors: [1.16, 1.45, 1.94, 2.91, 5.82], count: 6, turnSeconds: 15 };
 export const DICE = { count: 8, middle: 28, sideFactor: 2.1, exactFactor: 12, rollSeconds: 6 };

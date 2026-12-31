@@ -1,5 +1,6 @@
 // Playing with the hands: one message per press on something at a table. Which things there are, and what they do, is
 // written in shared/spots.ts. The console of a table belongs to everybody who stands there.
+import { kenoPick, nextWay } from "../shared/ways";
 import { DEPTH, ITEMS, KENO, MINES, PLINKO } from "../shared/balance";
 import type { ActionId, Desk } from "../shared/protocol";
 import { ALONE, deskKey, FIELD_GAMES, newDesk, purse, spotsOf, stakeOf, type Do } from "../shared/spots";
@@ -9,8 +10,8 @@ import type { Player } from "./base";
 import { RoomTables } from "./tables";
 
 export abstract class RoomHands extends RoomTables {
-  protected purseOf(t: Table) { return purse(this.ledger.money, this.limitOf(t), this.st.lockUntil > this.now, ITEMS.lockRatio); }
-  private desk(t: Table): Desk { return (t.s.desk ??= newDesk(t.s.game, this.st.bill, this.ledger.money)); }
+  protected purseOf(t: Table) { return purse(this.ledger.money, this.limitOf(t), this.st.lockUntil > this.now, ITEMS.lockRatio, t.s.vip, t.s.hall); }
+  private desk(t: Table): Desk { return (t.s.desk ??= newDesk(t.s.game, this.st.bill, this.ledger.money, t.s.hall)); }
 
   protected onTap(p: Player, tableId: string, b: string, i: number) {
     const t = this.find(tableId), deskBefore = t?.s.desk;
@@ -34,9 +35,12 @@ export abstract class RoomHands extends RoomTables {
         if (w.key === "all") this.fx("siren", { pid: p.id, table: t.s.id });
         return true;
       case "pick": return set({ pick: g === "depth" ? Math.max(DEPTH.min, Math.min(DEPTH.max, w.v)) : g === "mines" ? Math.max(MINES.min, Math.min(MINES.max, w.v)) : Math.max(1, Math.min(PLINKO.maxBalls, w.v)) });
+      case "way": { // another way to play: only while nothing lies on the table
+        if (t.s.bets.length || t.s.state !== "idle") return false;
+        const way = nextWay(g, t.s.hall ?? 0, d.way ?? 0), o: Partial<Desk> = { way }; if (g === "keno") o.nums = (d.nums ?? []).slice(-kenoPick(way)); set(o); if (t.s.desk) delete t.s.desk.last; t.s.limit = this.limitOf(t); return true; }
       case "deep": return set({ deep: !d.deep });
-      case "num": { const n = d.nums ?? []; return set({ nums: n.includes(w.v) ? n.filter((x) => x !== w.v) : [...n, w.v].slice(-KENO.choose) }); }
-      case "lucky": return set({ nums: this.fill([]) });
+      case "num": { const n = d.nums ?? []; return set({ nums: n.includes(w.v) ? n.filter((x) => x !== w.v) : [...n, w.v].slice(-kenoPick(d.way)) }); }
+      case "lucky": return set({ nums: this.fill([], kenoPick(d.way)) });
       case "chip": return this.chip(p, t, w.pick, stakeOf(d, this.purseOf(t)), !!d.all);
       case "join": return this.chip(p, t, 0, stakeOf(d, this.purseOf(t)), !!d.all);
       case "climb": return this.climb(p, t);
@@ -45,10 +49,10 @@ export abstract class RoomHands extends RoomTables {
       case "act": return this.actFor(p, t, w.a, w.n, only);
     }
   }
-  /** Five different shells: what was chosen, the rest by chance. */
-  private fill(n: number[]): number[] {
-    const out = n.slice(0, KENO.choose);
-    while (out.length < KENO.choose) { const x = 1 + this.rng.int(KENO.fields); if (!out.includes(x)) out.push(x); }
+  /** Different shells: what was chosen, the rest by chance. */
+  private fill(n: number[], want: number): number[] {
+    const out = n.slice(0, want);
+    while (out.length < want) { const x = 1 + this.rng.int(KENO.fields); if (!out.includes(x)) out.push(x); }
     return out;
   }
   /** A stake on a field. The same field again: the pile grows. Another field where only one is allowed: the chips move. */
@@ -90,7 +94,7 @@ export abstract class RoomHands extends RoomTables {
         for (const x of list) some = this.chip(p, t, x.pick, x.n === undefined ? pay() : Math.min(x.n, this.purseOf(t).cap), !!d.all) || some;
         if (!some) return false;
       } else {
-        const nums = g === "keno" ? this.fill(d.nums ?? []) : g === "depth" ? [d.deep ? 1 : 0] : undefined;
+        const nums = g === "keno" ? this.fill(d.nums ?? [], kenoPick(d.way)) : g === "depth" ? [d.deep ? 1 : 0] : undefined;
         if (nums && g === "keno") t.s.desk = { ...d, nums };
         if (!this.onBet(p, t.s.id, pay(), !!d.all, d.pick, nums)) return false;
         if (ALONE.includes(g)) return true;

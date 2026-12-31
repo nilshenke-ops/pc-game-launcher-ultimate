@@ -17,7 +17,7 @@ const front = (h: { x0: number; x1: number; z1: number }): Spot => ({ x: (h.x0 +
 /** Everywhere a job can send you. The names are in the texts. */
 export const PLACES = {
   ...(Object.fromEntries(SHOP_IDS.map((id) => [id, front(CITY_HOUSES.find((h) => h.id === id)!)])) as Record<ShopId, Spot>),
-  office: front(HOUSES[0]), press: front(HOUSES[3]), lighthouse: { x: HARBOUR.lighthouse.x, z: HARBOUR.lighthouse.z + 2.9 }, jetty: { x: HARBOUR.fishing.x, z: HARBOUR.fishing.z - 1.2 },
+  office: front(HOUSES[0]), press: front(HOUSES[3]), lighthouse: { x: HARBOUR.lighthouse.x, z: HARBOUR.lighthouse.z - 3.7 }, jetty: { x: HARBOUR.fishing.x, z: HARBOUR.fishing.z - 1.2 },
   clock: { x: CLOCK.x, z: CLOCK.z + 2.4 }, gazebo: { x: GAZEBO.x, z: GAZEBO.z },
 } satisfies Record<string, Spot>;
 export type PlaceId = keyof typeof PLACES;
@@ -26,7 +26,7 @@ export const PLACE_IDS = Object.keys(PLACES) as PlaceId[];
 export const TOUCH: readonly Spot[] = [...HARBOUR.touch, ...SHOP_IDS.map((id) => { const c = counterOf(CITY_HOUSES.find((h) => h.id === id)!); return { x: c.x + 1.05, z: c.z }; })];
 export const bellOf = (id: ShopId) => 4 + SHOP_IDS.indexOf(id);
 /** Where lost things may lie. */
-export const HIDES: readonly Spot[] = [[-39, 13.5], [-23, 13], [-36.6, -2.6], [-21.4, -8], [-42.4, -19], [-22, -17], [-8, -19], [8.4, -18.6], [21.8, -16], [42.4, -18], [23, -10.6], [22.4, 0], [40, 14], [32.4, 11], [11.4, -30], [22.6, -30], [-42.3, -36], [-28.4, -46], [-14, -39], [11.6, -47], [25, -46], [40.6, -40], [-22.4, -30], [34.4, -37.6], [-41, -54.6], [-17.6, -74.6], [41, -55.6], [24.6, -72], [-30.4, -61.6], [9.6, -69]].map(([x, z]) => ({ x, z }));
+export const HIDES: readonly Spot[] = [[-39, 13.5], [-23, 13], [-36.6, -2.6], [-21.4, -8], [-42.4, -19], [-22, -17], [-8, -19], [8.4, -18.6], [21.8, -16], [42.4, -18], [23, -10.6], [22.4, 0], [40, 14], [32.4, 11], [11.4, -30], [22.6, -30], [-42.3, -36], [-28.4, -46], [-14, -39], [11.6, -47], [25, -46], [40.6, -40], [-22.4, -30], [34.4, -37.6], [-41, -54.6], [-17.6, -74.6], [41, -55.6], [24.6, -72], [-31.6, -64.2], [9.6, -69]].map(([x, z]) => ({ x, z }));
 
 export type Reward = { k: "marks"; n: number } | { k: "cloth"; kind: ClothKind; i: number } | { k: "items"; ids: ItemId[] } | { k: "food"; food: "croissant" | "cone" | "fishbun" | "bowl" };
 export interface JobOffer { shop: ShopId; work: Work; stars: 1 | 2 | 3; seconds: number; pay: Reward[]; /** where to, in turn */ places: PlaceId[]; /** things to find: numbers of HIDES */ hides: number[] }

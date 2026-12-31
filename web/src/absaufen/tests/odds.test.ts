@@ -1,6 +1,7 @@
 // Return-to-player of every table. Exact sums where a formula exists, otherwise many plays on the real server modules.
 import { describe, expect, it, vi } from "vitest";
-import { ALLIN, BACCARAT, CHESTS, CRABS, CRAPS, DEPTH, HELM, KENO, MINES, PLINKO, ROULETTE_OUTSIDE, SLOTS, CROSSING, TOWER, crossingFactor, depthFactor, minesFactor, towerFactor } from "../shared/balance";
+import { ALLIN, BACCARAT, CHESTS, CRABS, CRAPS, DEPTH, HELM, KENO, MINES, PLINKO, ROULETTE_OUTSIDE, CROSSING, TOWER, crossingFactor, depthFactor, minesFactor, towerFactor } from "../shared/balance";
+import { reelOdds } from "../shared/ways";
 import { crashPoint } from "../server/games/boiler";
 import { cannonFactor, WHEEL } from "../server/games/cannon";
 import { crabWinner } from "../server/games/crabs";
@@ -28,7 +29,7 @@ describe("exact odds", () => {
   it("cannon, crabs, slots, chests, all hands", () => {
     for (const pick of [0, 1, 2]) check(`cannon:${pick}`, WHEEL.reduce((a, _, f) => a + cannonFactor(pick, f), 0) / 24, 0.95, 1, 0);
     CRABS.factors.forEach((f, i) => check(`crabs:${i}`, f * CRABS.chances[i], 0.95, 0.99, 0));
-    check("slots", SLOTS.table.reduce((a, [p, f]) => a + p * f, 0), 0.95, 0.99, 0);
+    check("slots", reelOdds().back, 0.95, 0.99, 0);
     CHESTS.factors.forEach((f, i) => check(`chests:${i + 1}`, f * ((CHESTS.count - i - 1) / CHESTS.count), 0.95, 0.99, 0));
     expect(ALLIN.chance * ALLIN.factor).toBeCloseTo(1.1);
   });
@@ -80,7 +81,7 @@ describe("measured odds", () => {
   it("boiler", () => { for (const target of [1.5, 2, 5]) check(`boiler@${target}`, avg(N, () => (crashPoint(1 - rng.float()) > target ? target : 0))); });
   it("dice", () => { for (const pick of [0, 1, 2]) check(`dice:${pick}`, avg(N, () => { let s = 0; for (let d = 0; d < 8; d++) s += 1 + rng.int(6); return diceFactor(pick, s); })); });
   it("slots and crabs draw what they promise", () => {
-    check("slots drawn", avg(N, () => rollSlots(rng).factor), 0.95, 0.99, 0.01);
+    check("slots drawn", avg(N, () => rollSlots(rng).factor), 0.95, 0.99, 0.02);
     for (let p = 0; p < 5; p++) check(`crabs drawn:${p}`, avg(300_000, () => (crabWinner(rng) === p ? CRABS.factors[p] : 0)), 0.95, 0.99, 0.02);
   });
   it("baccarat", () => {

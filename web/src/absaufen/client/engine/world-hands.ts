@@ -1,4 +1,7 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { aboard, DEALER, WHEEL_KINDS, WHEELS } from "../../shared/vehicles";
+import { cartAt, CARTS } from "../../shared/traffic";
+import { Gull } from "./birds";
 import { placesOn } from "../../shared/guests";
 import { BED, BEDS, bedStands, boardOf, CITY_HOUSES, counterOf, GOODS, type ShopId } from "../../shared/city";
 import { bellOf, running } from "../../shared/errands";
@@ -22,7 +25,7 @@ export abstract class WorldHands extends WorldMotion {
   protected floats = new Map<string, { group: THREE.Group; bite: boolean; from: THREE.Vector3 }>();
   private talked: number[] = [];
   protected releaseGulls() {
-    for (let i = 0; i < 4; i++) { const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); mesh.castShadow = true; this.scene.add(mesh); this.gulls.push({ mesh, t: -i * 0.8 }); }
+    for (let i = 0; i < 4; i++) { const bird = new Gull(this.assets, this.mat, 0.8, true); this.scene.add(bird.root); this.gulls.push({ bird, t: -i * 0.8 }); }
   }
   action(a: Action) {
     const u = ui(), s = u.state;
@@ -42,12 +45,12 @@ export abstract class WorldHands extends WorldMotion {
       case "talk": this.voice.talk(true); return;
       case "talkEnd": this.voice.talk(false); return;
       case "item1": case "item2": this.useItem(a === "item1" ? 0 : 1); return;
-      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else if (isSnack(u.hand)) send({ t: "consume" }); else { this.action("use"); this.action("useEnd"); } return;
+      case "useHand": if (u.hand.startsWith("i_")) this.useItem(2); else if (isSnack(u.hand) || u.hand === "squeaky") send({ t: "consume" }); else { this.action("use"); this.action("useEnd"); } return;
       case "hand1": case "hand2": send({ t: "hand", slot: a === "hand1" ? 0 : 1 }); return;
       case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); else if (isSnack(u.hand)) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
       case "repeat": { if (this.singing()) { this.sing(); return; } if (!u.table && !isSimple()) { this.play.key("a1"); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
       case "book": case "map": case "help": {
-        const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
+        const harbour = s.phase === "harbour" && a === "book", open = harbour ? "plan" : "book";
         if (u.overlay === "book" || u.overlay === "plan") { if (u.overlay === "book" && a !== "book" && u.folder !== a) setUi({ folder: a }); else { setUi({ overlay: "none" }); this.input.lock(); } }
         else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: open, ...(a === "book" ? {} : { folder: a }) }); }
         return;
@@ -79,7 +82,7 @@ export abstract class WorldHands extends WorldMotion {
           case "horn": send({ t: "interact", target: "horn" }); return;
           case "sit": send({ t: "interact", target: `sit:${f.id}` }); return;
           case "errand": send({ t: "errand", id: f.id }); return;
-          case "buy": case "bed": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
+          case "wheels": case "cart": case "buy": case "bed": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
           case "touch": send({ t: "interact", target: `touch:${f.id}` }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
@@ -135,6 +138,12 @@ export abstract class WorldHands extends WorldMotion {
 
   /** The town: work on the boards, goods on the counters, bells that belong to a job, beds. */
   private townFocus(s: GameState, test: (x: number, y: number, z: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => void) {
+    const W = T.wheels, own = aboard(s.vehicles, ui().you); if (own) return;
+    if (!ui().state?.players.find((p) => p.id === ui().you)?.off.includes("legs")) {
+      for (const k of WHEEL_KINDS) { const d = DEALER[k]; test(d.x, 0, d.z, 2.6, 0.6, 1, 1.2, () => ({ kind: "wheels", id: `buy-${k}`, label: fmt(T.prompts.shelf, { item: W.names[k], n: WHEELS[k].price }), hint: W.hint })); }
+      for (const v of s.vehicles ?? []) { const d = v.crew[0] ? this.remotes.get(v.crew[0]) : undefined; if (v.crew.length >= WHEELS[v.kind].seats.length || (v.crew.length && !d)) continue; test(d?.x ?? v.x, 0, d?.z ?? v.z, 2.3, 0.4, 0.4, 1.15, () => ({ kind: "wheels", id: v.id, label: v.crew.length ? W.join : fmt(W.drive, { name: W.names[v.kind] }) })); }
+    }
+    const now = this.serverNow(); if ((this.body.ride ?? -1) < 0) for (const i of CARTS) { const c = cartAt(i, now); if (!c.go) test(c.x, 0, c.z, 2.4, 0.7, 0.7, 1.1, () => ({ kind: "cart", id: String(i), label: W.cart })); }
     const e = s.errand, job = running(e), bells = e?.state === "run" && (job?.work === "tour" || job?.work === "recall"), crew = s.players.length;
     for (const h of CITY_HOUSES) {
       if (Math.abs(this.body.x - (h.x0 + h.x1) / 2) > 13 || Math.abs(this.body.z - (h.z0 + h.z1) / 2) > 9) continue;
@@ -169,6 +178,7 @@ export abstract class WorldHands extends WorldMotion {
     if (out) { if (u.focus?.id !== out.table || u.focus.label !== out.label) setUi({ focus: { kind: "table", id: out.table, label: out.label } }); return; }
     const hot = this.play.hot;
     if (hot && u.hand !== "i_eel") { const label = this.play.label(hot); if (u.focus?.id !== hot.table || u.focus.label !== label) setUi({ focus: { kind: "table", id: hot.table, label } }); return; }
+    const cab = aboard(s.phase === "harbour" ? s.vehicles : undefined, u.you); if (cab) { const label = T.wheels.out, hint = cab.crew[0] === u.you ? T.wheels.how : undefined; if (u.focus?.kind !== "wheels" || u.focus.id !== "out" || u.focus.hint !== hint) setUi({ focus: { kind: "wheels", id: "out", label, ...(hint ? { hint } : {}) } }); return; }
     const P = T.prompts, free = !u.carrying, load = this.load();
     if (s.phase === "round" && this.timeLeft() > 0) {
       for (const t of this.level.tables) {
@@ -208,11 +218,11 @@ export abstract class WorldHands extends WorldMotion {
     if (s.phase === "lobby") test(0, 0, -4.4, 1.6, 0.3, 0.3, 1, () => ({ kind: "horn", id: "1", label: P.horn }));
     if (s.phase === "harbour") {
       const H = HARBOUR, win = (id: Overlay, x: number, z: number, hx: number, label: string) => test(x, 0, z, 1.8, hx, 0.5, 1.1, () => ({ kind: "window", id, label }));
-      win("office", H.office.x, H.office.z, 1.3, P.office); if (!u.tour) win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); if (load ? Math.hypot(x - H.press.x, z - H.press.z) < 2.6 : !onSeat(x, y, z)) { if (load) best = { kind: "press", id: "put", label: fmt(P.pressPut, { name: load.name }) }; else test(H.press.x, 0, H.press.z, 1.9, 0.9, 0.5, 1.1, () => ({ kind: "press", id: "sit", label: P.press })); } win("board", H.board.x, H.board.z, 0.2, P.board);
+      win("office", H.office.x, H.office.z, 1.3, P.office); if (!u.tour) { win("wardrobe", H.wardrobe.x, H.wardrobe.z, 1.1, P.wardrobe); for (const [dx, dz] of [[-1.7, 1.6], [2.4, 1.2], [2.4, 3], [2.5, -0.4]]) win("wardrobe", H.wardrobe.x + dx, H.wardrobe.z + dz, 0.4, P.wardrobe); /* mirror and dressed dummies as well */ } if (load ? Math.hypot(x - H.press.x, z - H.press.z) < 2.6 : !onSeat(x, y, z)) { if (load) best = { kind: "press", id: "put", label: fmt(P.pressPut, { name: load.name }) }; else test(H.press.x, 0, H.press.z, 1.9, 0.9, 0.5, 1.1, () => ({ kind: "press", id: "sit", label: P.press })); } win("board", H.board.x, H.board.z, 0.2, P.board);
       const cart = s.offers.filter((o) => o.state === "cart").reduce((n, o) => n + o.price, 0);
       test(H.till.x, 0, H.till.z, 1.7, 0.8, 0.5, 1.15, () => (cart ? { kind: "till", id: "1", label: fmt(P.till, { n: cart }) } : { kind: "window", id: "shop", label: P.tillEmpty }));
       s.offers.forEach((o, i) => { const at = H.shelf[i]; if (at && o.state !== "sold") test(at.x, 0, at.z, 2.1, 0.1, 0.5, 1.5, () => ({ kind: "shelf", id: String(i), label: o.state === "cart" ? fmt(P.shelfBack, { item: thing(o.id)[0] }) : fmt(P.shelf, { item: thing(o.id)[0], n: o.price }), hint: thing(o.id)[1] })); });
-      H.touch.forEach((at, i) => test(at.x, 0, at.z, 1.7, 0.35, 0.35, 1.15, () => ({ kind: "touch", id: String(i), label: P.touch[i] })));
+      H.touch.forEach((at, i) => i === 2 && !u.tour ? win("wardrobe", at.x, at.z, 0.35, P.wardrobe) /* the hats are for sale */ : test(at.x, 0, at.z, 1.7, 0.35, 0.35, 1.15, () => ({ kind: "touch", id: String(i), label: P.touch[i] })));
       this.townFocus(s, test);
       test(H.horn.x, 0, H.horn.z, 1.5, 0.2, 0.2, 0.9, () => ({ kind: "horn", id: "1", label: P.horn }));
       if (this.body.y < 1) RESIDENTS.forEach((r, i) => test(r.x, 0, r.z, i === 0 ? 3.3 : 1.9, 0.3, 0.3, 1.2, () => ({ kind: "talk", id: String(i), label: fmt(P.neighbour, { name: T.quarter.names[i] }) })));

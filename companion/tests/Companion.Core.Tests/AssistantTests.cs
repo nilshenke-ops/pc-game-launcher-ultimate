@@ -121,7 +121,9 @@ public class AssistantTests
 
         var r = await local.AnswerAsync("Wie lange habe ich heute Rocket League gespielt?");
         // Shortly after midnight only the part since then counts as today.
-        Assert.Contains(start.ToLocalTime().Date == DateTime.Now.Date ? "1 Std. 30 Min." : "Rocket League heute", r.Text);
+        // Around midnight the session lies partly or (within five minutes after it) wholly in yesterday – then "today" is honestly empty.
+        var ended = DateTime.UtcNow.AddMinutes(-5).ToLocalTime().Date == DateTime.Now.Date;
+        Assert.Contains(start.ToLocalTime().Date == DateTime.Now.Date ? "1 Std. 30 Min." : ended ? "Rocket League heute" : "Für heute habe ich keine", r.Text);
         Assert.Contains("Gaming-Verlauf", r.Sources);
         r = await local.AnswerAsync("wie viel habe ich insgesamt gespielt");
         Assert.Contains("1 Std. 30 Min.", r.Text);

@@ -173,7 +173,7 @@ function Prompt() {
   if (u.watch) return null;
   if (!locked && !touch && !pad && walks(u) && !focus) return <p className="ab-prompt ab-soft">{T.prompts.click}</p>;
   if (isSnack(u.hand) && !touch) return <p className="ab-prompt" data-testid="snack"><kbd>{focus ? cap("hand") : key}</kbd>{SNACKS[u.hand].drink ? T.prompts.drink : T.prompts.eat}<kbd>{cap("throw")}</kbd>{T.prompts.throw}{focus && <><kbd>{key}</kbd><b>{focus.label}</b></>}</p>;
-  if (carrying && !focus) return touch ? null : <p className="ab-prompt"><kbd>{key}</kbd>{T.prompts.putdown}<kbd>{cap("throw")}</kbd>{T.prompts.throw}</p>;
+  if (carrying && !focus) return touch ? null : <p className="ab-prompt">{u.hand === "squeaky" && <><kbd>{cap("hand")}</kbd>{T.prompts.squeeze}</>}<kbd>{key}</kbd>{T.prompts.putdown}<kbd>{cap("throw")}</kbd>{T.prompts.throw}</p>;
   if (!focus) return null;
   return (
     <p className={`ab-prompt ${focus.blocked ? "ab-soft" : ""}`} data-testid="prompt" data-kind={focus.kind} data-id={focus.id}>

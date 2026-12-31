@@ -1,5 +1,6 @@
 // Wire format between browser and game server. The client only sends intentions; every client
 // message is validated on the server with these schemas.
+import type { Vehicle } from "./vehicles";
 import type { WreckState } from "./wreck";
 import type { ErrandState } from "./errands";
 import type { ShopId } from "./city";
@@ -9,7 +10,7 @@ import type { LiftState } from "./level";
 import type { FeatId, QuestState } from "./quests";
 
 /** Goes up with every change that old and new pages could not play together. */
-export const PROTOCOL = 7;
+export const PROTOCOL = 8;
 /** Longest sealed trip a server accepts */
 export const SAVE_MAX = 80_000;
 
@@ -91,9 +92,10 @@ export interface BetInfo {
 }
 export interface Hand { bet: number; cards: number[]; doubled?: boolean; done?: boolean; factor?: number }
 /** The console of a table. Everybody at the table shares it. */
-export interface Desk { n: number; /** digits follow each other */ typed?: true; all?: true; /** the flap over ALL is up */ flap?: true; pick: number; nums?: number[]; deep?: boolean; /** who touched it last, and when */ by?: string; /** the fields of the last game; without n: with what the console shows */ last?: { pid: string; pick: number; n?: number }[]; /** last counted press of every person */ seen?: Record<string, number>; /** cannon: who sits in the barrel before anybody has staked */ ball?: string }
+export interface Desk { /** the way chosen for the next game */ way?: number; n: number; /** digits follow each other */ typed?: true; all?: true; /** the flap over ALL is up */ flap?: true; pick: number; nums?: number[]; deep?: boolean; /** who touched it last, and when */ by?: string; /** the fields of the last game; without n: with what the console shows */ last?: { pid: string; pick: number; n?: number }[]; /** last counted press of every person */ seen?: Record<string, number>; /** cannon: who sits in the barrel before anybody has staked */ ball?: string }
 export interface TableState {
   id: string; game: GameId; state: "idle" | "betting" | "running" | "show";
+  /** the way this game is played (shared/ways.ts), the hall it stands in, and whether it is the golden table */ way?: number; hall?: number; vip?: boolean;
   /** seconds: end of betting window / animation / turn (server clock, see `now`) */
   until: number; startedAt: number; flooded: boolean; bets: BetInfo[];
   /** highest stake per bet; 0 = no limit */
@@ -101,7 +103,7 @@ export interface TableState {
   turn?: string; used?: boolean; go?: string[]; desk?: Desk; /** blackjack: what the hand allows besides card and stand */ may?: "double" | "split";
   // revealed only once decided
   result?: number; reels?: number[]; dice?: number[]; multiplier?: number; hand?: number[]; dealer?: number[]; opened?: number; pressed?: string[];
-  hands?: Hand[]; active?: number; held?: number[]; drawn?: number[]; open?: number[]; mines?: number[]; mineCount?: number; point?: number; drops?: number[][]; target?: number; rolls?: number;
+  hands?: Hand[]; active?: number; held?: number[]; drawn?: number[]; open?: number[]; mines?: number[]; mineCount?: number; point?: number; drops?: number[][]; /** crabs in the order they came in */ order?: number[]; target?: number; rolls?: number;
   /** boiler: the last ten values */ log?: number[];
 }
 export interface TaskState { id: TaskId; done: boolean; progress: number; goal: number; at?: string }
@@ -112,7 +114,7 @@ export interface Note { key: string; p?: Record<string, string | number> }
 export interface BookRow { n: number; name: string; game: GameId | ""; net: number; at: number }
 export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "sold"; pid?: string }
 /** What one person did in one round. */
-export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number }
+export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number; /** table → how many games, and what came of them */ games?: Partial<Record<GameId, [n: number, net: number]>> }
 /** One booking of the day: seconds since the round began, who, how much up or down, and at which table. */
 export type DayEntry = [number, string, number, GameId | "job"];
 export const DAY_ENTRIES = 120;
@@ -128,6 +130,7 @@ export interface GameState {
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: Offer[]; rerolls: number; line: number;
   quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number; /** the work the shops have today */ errand?: ErrandState; /** harbour: the wreck course */ wreck?: WreckState; /** harbour: everybody lies in bed, the new day begins then */ nightUntil?: number; /** harbour: the night is over */ slept?: true; /** harbour: what lies in the windows of the florist, the tailor and the workshop today */ wares?: Ware[];
+  /** what the crew has bought to drive in the town */ vehicles?: Vehicle[];
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
   levers: string[]; /** payday: the bill is settled and the grotto celebrates */ paidAt?: number; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };

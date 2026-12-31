@@ -3,7 +3,8 @@ import { FAIR_PROCS, fairGround } from "./fair";
 import { WRECK_PROCS } from "./wrecks";
 import * as THREE from "three";
 import { LANDMARK_PROCS, rowHouse, sails, upperHouse } from "./houses";
-import { LIFE_ZONES, lifeZone } from "./zones";
+import { LIVED, lifeZone } from "./zones";
+import { ROADS } from "../../shared/traffic";
 import { BED, boardOf, CITY, STREET, CITY_HOUSES, CLOCK, counterOf, FLATS, GAZEBO, POND, STALLS, TREES, type CityHouse } from "../../shared/city";
 import type { Kit } from "./kit";
 import { gear, house, LEAF, LIGHT, onWall, plinth, resident, residentArm, residentLeg, tone, windowAt } from "./quarter";
@@ -35,8 +36,7 @@ function streets(k: Kit) {
     }
     for (const s of [0, 1]) k.box(long ? x1 - x0 : 0.18, 0.07, long ? 0.18 : z1 - z0, long ? (x0 + x1) / 2 : s ? x1 : x0, 0.02, long ? (s ? z1 : z0) : (z0 + z1) / 2, "#C9BBAF");
   };
-  lane(-44, -20.4, -21.6, -16); lane(20.4, 44, -21.6, -16); lane(-44, 44, -40.8, -37.2);
-  for (const x of [-11, 11, -22.6, 22.2]) lane(x - 1.1, x + 1.1, -37, -26.6);
+  for (const [x0, x1, z0, z1] of ROADS) lane(x0, x1, z0, z1);
   k.edge = true; fairGround(k); k.edge = false;
   // crossings
   for (const [x, z] of [[-21.6, -18.8], [21.4, -18.8], [-14, -39], [14, -39]] as const) for (let i = 0; i < 6; i++) k.box(1.7, 0.012, 0.4, x, 0.036, z - (z < -30 ? 1.4 : 2.3) + i * (z < -30 ? 0.56 : 0.92), W);
@@ -88,7 +88,7 @@ function streetlife(k: Kit, zone: number) {
     else if (kind === "post") k.cyl(0.24, 0.26, 1.05, 0, 0.55, 0, "#D9402F", "matte", 18).ball(0.25, 0, 1.08, 0, "#D9402F", "matte", 1, 0.55, 1, 18).box(0.26, 0.05, 0.04, 0, 0.92, 0.235, INK).box(0.2, 0.14, 0.03, 0, 0.7, 0.245, W).cyl(0.29, 0.31, 0.09, 0, 0.05, 0, INK, "matte", 18);
     else if (kind === "bin") { k.cyl(0.24, 0.2, 0.66, 0, 0.38, 0, "#2F5A4E", "matte", 14).cyl(0.26, 0.26, 0.06, 0, 0.73, 0, GOLD, "brass", 14).cyl(0.2, 0.2, 0.03, 0, 0.75, 0, INK, "matte", 14); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.box(0.03, 0.56, 0.02, Math.sin(a) * 0.23, 0.38, Math.cos(a) * 0.23, "#3F7565", "matte", 0, a); } }
     else if (kind === "hydrant") { k.cyl(0.12, 0.14, 0.5, 0, 0.27, 0, GOLD, "brass", 12).ball(0.14, 0, 0.54, 0, CORAL, "matte", 1, 0.8, 1).cyl(0.17, 0.17, 0.06, 0, 0.05, 0, INK, "matte", 12); for (const q of [-1, 1]) k.cyl(0.06, 0.06, 0.12, q * 0.16, 0.38, 0, CORAL, "matte", 10, 0, 0, Math.PI / 2); }
-    else if (kind === "bike") { const col = [CORAL, SEA, "#3D6FB5", GOLD, "#8C5BB5"][n % 5]; for (const q of [-0.5, 0.5]) { k.ring(0.32, 0.028, q, 0.34, 0, INK, "matte", 0); for (let i = 0; i < 4; i++) k.box(0.012, 0.62, 0.012, q, 0.34, 0, STEEL, "brass", 0, 0, (i * Math.PI) / 4); } k.cyl(0.025, 0.025, 0.62, -0.08, 0.52, 0, col, "matte", 8, 0, 0, -0.95).cyl(0.025, 0.025, 0.6, 0.05, 0.68, 0, col, "matte", 8, 0, 0, Math.PI / 2).cyl(0.025, 0.025, 0.5, -0.24, 0.55, 0, col, "matte", 8, 0, 0, 0.3).cyl(0.025, 0.025, 0.62, 0.42, 0.62, 0, col, "matte", 8, 0, 0, 0.26).soft(0.24, 0.07, 0.14, -0.32, 0.86, 0, DARK, 0.03).box(0.03, 0.03, 0.46, 0.34, 0.95, 0, INK).box(0.3, 0.22, 0.3, 0.56, 0.86, 0, "#C79A62"); k.ball(0.07, 0.5, 1.0, 0.05, FLOWERS[n % 5]).ball(0.07, 0.6, 1.02, -0.06, FLOWERS[(n + 2) % 5]); }
+    else if (kind === "bike") return; // from Blender, see fair.ts
     else if (kind === "cart") { k.soft(1.2, 0.4, 0.8, 0, 0.55, 0, "#9C6238", 0.04); for (const q of [-1, 1]) k.ring(0.32, 0.04, -0.15, 0.32, q * 0.46, DARK, "matte", 0).cyl(0.05, 0.05, 0.1, -0.15, 0.32, q * 0.46, GOLD, "brass", 8, Math.PI / 2).box(0.8, 0.05, 0.05, 0.85, 0.72, q * 0.3, WOOD, "matte", 0, 0, 0.1); for (let i = 0; i < 9; i++) k.ball(0.13, -0.42 + (i % 4) * 0.27, 0.82 + (i > 7 ? 0.14 : 0), -0.22 + Math.floor(i / 4) * 0.22, [CORAL, "#F59E3A", "#7FB24A"][(i + n) % 3], "matte", 1, 0.95, 1, 8); }
     else if (kind === "crates") { k.soft(0.7, 0.5, 0.62, -0.36, 0.26, 0, "#B67B45", 0.03).soft(0.62, 0.44, 0.6, 0.36, 0.23, 0.05, "#C58A50", 0.03).soft(0.5, 0.4, 0.5, -0.2, 0.7, 0, "#A2653C", 0.03, "matte", 0, 0.3); for (const y of [0.12, 0.4]) k.box(0.74, 0.06, 0.03, -0.36, y, 0.32, DARK).box(0.66, 0.05, 0.03, 0.36, y - 0.02, 0.36, DARK); k.ring(0.16, 0.04, 0.4, 0.5, 0.1, "#D9B16A"); }
     else { k.box(1.3, 0.9, 0.8, 0, 0.5, 0, CORAL); for (let i = 0; i < 6; i++) k.box(0.22, 0.05, 1.0, -0.55 + i * 0.22, 2.0, 0.02, i % 2 ? W : CORAL, "matte", 0.15); for (const q of [-0.6, 0.6]) k.cyl(0.03, 0.03, 1.1, q, 1.45, -0.3, DARK); k.box(1.36, 0.06, 0.86, 0, 0.97, 0, W); for (let i = 0; i < 8; i++) k.box(0.2, 0.02, 0.28, -0.48 + (i % 4) * 0.32, 1.01 + Math.floor(i / 4) * 0.02, i > 3 ? 0.18 : -0.16, [W, "#BFD9E6", "#F4D9B0"][i % 3], "matte", 0, 0.1 * (i % 3)); }
@@ -120,19 +120,19 @@ function clockTower(k: Kit) {
   k.to(CLOCK.x, 0, CLOCK.z); k.soft(1.0, 2.0, 0.14, 0, 1.45, 1.24, DARK, 0.05).ring(0.5, 0.07, 0, 2.45, 1.28, GOLD, "brass", 0, 0, 0, Math.PI); k.to();
 }
 /** The rows of houses that close the town, and two blocks of flats. */
-const north = (k: Kit) => { k.edge = true; for (let i = 0; i < 36; i++) { k.to(-CITY.x + 1.25 + i * 2.44, 0, CITY.north + 0.35); rowHouse(k, 2.4, 5.6 + ((i * 37) % 7) * 0.7, i); } k.to(); };
+const north = (k: Kit) => { k.edge = true; for (let i = 0; i < 20; i++) { k.to(-CITY.x + 2.2 + i * 4.4, 0, CITY.north + 0.35); rowHouse(k, 4.34, 7.6 + ((i * 37) % 7) * 0.6, i); } k.to(); };
 const flank = (side: 1 | -1) => (k: Kit) => {
   k.edge = true;
-  for (let i = 0; i < 40; i++) { const z = CITY.north + 1.8 + i * 2.6; if (z > 11) continue; k.to(side * (CITY.x - 0.05), 0, z, (-side * Math.PI) / 2); rowHouse(k, 2.54, 4.4 + ((i * 29 + side * 5 + 9) % 6) * 0.7, i * 3 + (side > 0 ? 2 : 0)); }
+  for (let i = 0; i < 38; i++) { const z = CITY.north + 2.6 + i * 4.4; if (z > 11 || z < -84.4) continue; k.to(side * (CITY.x - 0.05), 0, z, (-side * Math.PI) / 2); rowHouse(k, 4.34, 6.6 + ((i * 29 + side * 5 + 9) % 6) * 0.6, i * 5 + (side > 0 ? 2 : 0)); }
   k.to();
 };
 function flats(k: Kit, one: number) {
   FLATS.forEach(([x0, x1, z0, z1, h], n) => {
     if (n !== one) return; k.least = 0.5; const hid = (a: number, wall: number) => Math.abs(a - wall) < 3; // sides close to the edge of the town are never seen
-    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, count = Math.round(w / 2.3), wide = w / count;
-    k.box(w - 0.6, h - 0.2, d - 0.6, cx, h / 2 - 0.1, cz, "#5A4A5E").box(w, 0.16, d, cx, h, cz, "#4A3B52");
+    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, count = Math.round(w / 4.1), wide = w / count;
+    k.box(w - 2.2, h - 0.2, d - 2.2, cx, h / 2 - 0.1, cz, "#5A4A5E").box(w, 0.16, d, cx, h, cz, "#4A3B52");
     for (let i = 0; i < count; i++) { k.to(x0 + (i + 0.5) * wide, 0, z1 - 0.05); rowHouse(k, wide - 0.06, h - 0.2, i * 2 + n); if (hid(z0, CITY.north)) continue; k.to(x0 + (i + 0.5) * wide, 0, z0 + 0.05, Math.PI); rowHouse(k, wide - 0.06, h - 0.2, i * 2 + n + 5); }
-    const sides = Math.round(d / 2.3), deep = d / sides; for (const s of [-1, 1]) if (!hid(s < 0 ? x0 : x1, s * CITY.x)) for (let i = 0; i < sides; i++) { k.to(s < 0 ? x0 + 0.05 : x1 - 0.05, 0, z0 + (i + 0.5) * deep, (s * Math.PI) / 2); rowHouse(k, deep - 0.06, h - 0.2, i + n * 3 + (s > 0 ? 4 : 1)); }
+    const sides = Math.round(d / 4.1), deep = d / sides; for (const s of [-1, 1]) if (!hid(s < 0 ? x0 : x1, s * CITY.x)) for (let i = 0; i < sides; i++) { k.to(s < 0 ? x0 + 0.05 : x1 - 0.05, 0, z0 + (i + 0.5) * deep, (s * Math.PI) / 2); rowHouse(k, deep - 0.06, h - 0.2, i + n * 3 + (s > 0 ? 4 : 1)); }
     k.to();
   });
 }
@@ -144,8 +144,19 @@ function shopSign(k: Kit, h: CityHouse) {
   const y0 = h.h;
   for (const s of [-1, 1]) { const x = s < 0 ? h.x0 + 0.5 : h.x1 - 0.5, y = y0 + 0.75, z = h.z1; k.box(0.05, 0.05, 1.15, x, y + 0.72, z + 0.58, INK).box(0.04, 0.7, 0.04, x, y + 0.5, z + 0.05, INK).cyl(0.02, 0.02, 0.62, x, y + 0.52, z + 0.35, INK, "matte", 6, 0.9); k.cyl(0.5, 0.5, 0.06, x, y + 0.12, z + 0.68, W, "matte", 26, 0, 0, Math.PI / 2).ring(0.5, 0.035, x, y + 0.12, z + 0.68, GOLD, "brass", 0, Math.PI / 2); for (const f of [-1, 1]) { k.to(x + f * 0.05, y - 0.16, z + 0.68, (f * Math.PI) / 2, 0, 0, 0.42); SIGNS[h.id](k); k.to(); } if (h.x1 - h.x0 < 12) break; }
 }
+/** What the owners put out in front: baskets with flowers beside the door, and ivy up one corner. */
+function frontage(k: Kit, h: CityHouse) {
+  const n = CITY_HOUSES.indexOf(h), mx = (h.x0 + h.x1) / 2, side = n % 2 ? 1 : -1, z = h.z1;
+  for (const s of [-1, 1]) {
+    const x = mx + s * (h.door / 2 + 0.62); if (x < h.x0 + 0.3 || x > h.x1 - 0.3) continue;
+    k.box(0.04, 0.04, 0.44, x, 2.74, z + 0.22, INK).cyl(0.012, 0.012, 0.3, x, 2.58, z + 0.4, INK, "matte", 5).cyl(0.2, 0.1, 0.18, x, 2.36, z + 0.4, WOOD, "matte", 12);
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; k.ball(0.095, x + Math.cos(a) * 0.15, 2.46 - (i % 3) * 0.06, z + 0.4 + Math.sin(a) * 0.15, LEAF[i % 3], "matte", 1, 0.9, 1, 7); if (i % 2) k.ball(0.05, x + Math.cos(a) * 0.2, 2.51 - (i % 3) * 0.05, z + 0.4 + Math.sin(a) * 0.2, BLOOM[(i + n) % 5], "matte", 1, 1, 1, 6); }
+  }
+  if (n % 3 !== 1) for (let i = 0, top = h.h + (n % 3 ? 0.4 : 1.8); i < 26; i++) { const t = i / 25, x = (side < 0 ? h.x0 + 0.16 : h.x1 - 0.16) - side * Math.abs(Math.sin(i * 2.4)) * 0.3 * (1 - t * 0.5); k.ball(0.15 - t * 0.04, x, 0.2 + t * top, z + 0.14, LEAF[(i * 2 + n) % 3], "matte", 1.15, 0.9, 0.55, 7); }
+}
 function storeys(k: Kit, h: CityHouse) {
   const w = h.x1 - h.x0, d = h.z1 - h.z0, mx = (h.x0 + h.x1) / 2, mz = (h.z0 + h.z1) / 2, y0 = h.h, n = Math.max(1, Math.round((h.top - y0) / 2.9)), each = (h.top - y0) / n, pale = tone(h.wall, 1.18), shutter = tone(h.roof, 1.05);
+  frontage(k, h);
   if (h.style > 3) { upperHouse(k, h); shopSign(k, h); return; }
   k.box(w, h.top - y0, d, mx, (h.top + y0) / 2, mz, h.wall);
   for (let f = 0; f < n; f++) {
@@ -216,7 +227,7 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
     onWall(k, h, "left", (len) => { k.box(len - 0.6, 2.2, 0.06, 0, 1.75, 0.04, INK).box(len - 0.9, 1.9, 0.04, 0, 1.75, 0.08, "#CFE8F5", "glow").box(1.6, 0.5, 0.03, -0.4, 1.35, 0.11, "#2E7F95").ball(0.34, 0.9, 2.1, 0.1, GOLD, "glow", 1, 1, 0.2); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.cyl(0.09, 0.11, 2.6, s * (len / 2 - 0.18 - i * 0.05), 1.4, 0.16 + i * 0.05, i % 2 ? "#8E2A36" : "#B23A48", "matte", 8); });
     for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = h.x0 + 2.6 + r * 1.15, z = h.z0 + 1.2 + i * 0.95; k.soft(0.6, 0.2, 0.66, x, 0.42, z, "#B23A48", 0.05).soft(0.16, 0.8, 0.66, x + 0.3, 0.72, z, "#8E2A36", 0.05).box(0.5, 0.3, 0.08, x, 0.2, z, INK); }
     onWall(k, h, "right", (len) => { for (let i = 0; i < 4; i++) k.box(0.9, 1.3, 0.05, -len / 2 + 0.8 + i * 1.2, 1.9, 0.04, GOLD, "brass").box(0.78, 1.16, 0.04, -len / 2 + 0.8 + i * 1.2, 1.9, 0.07, [SEA, CORAL, "#8C5BB5", "#3D6FB5"][i]).ball(0.2, -len / 2 + 0.8 + i * 1.2, 2.05, 0.09, [GOLD, W, LIGHT, CORAL][i], "matte", 1, 1, 0.3).box(0.5, 0.07, 0.02, -len / 2 + 0.8 + i * 1.2, 1.5, 0.1, W); });
-    k.box(2.2, 0.02, h.z1 - h.z0 - 0.8, (h.x0 + h.x1) / 2, 0.058, (h.z0 + h.z1) / 2, "#B23A48");
+    k.box(3.04, 0.03, h.z1 - h.z0 - 0.8, (h.x0 + h.x1) / 2, 0.06, (h.z0 + h.z1) / 2, "#B23A48");
   },
   candy(k, h) { // jars, lollies as big as wheels, a fountain of chocolate
     counter(k, h, "#E79BB4"); const c = [CORAL, "#F4A0C0", GOLD, SEA, "#8C7BE0", W, "#7FB24A"];
@@ -303,10 +314,8 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
   },
 };
 /** What every room has: a panelled wall, a ceiling with beams, and the mark of the house behind the counter. */
+/** The mark of the shop behind the counter; walls, ceiling, floor and carpet come from Blender (inside.py). */
 function room(k: Kit, h: CityHouse) {
-  const w = h.x1 - h.x0 - 0.6, d = h.z1 - h.z0 - 0.6, mx = (h.x0 + h.x1) / 2, mz = (h.z0 + h.z1) / 2, dado = tone(h.wall, 0.62);
-  k.box(w, 0.05, d, mx, h.h - 0.13, mz, "#F0DDBE"); for (let i = 0; i <= w / 1.5; i++) k.box(0.16, 0.14, d, h.x0 + 0.5 + i * 1.5, h.h - 0.2, mz, WOOD);
-  for (const side of ["left", "right", "back"] as const) onWall(k, h, side, (len) => { const n = Math.round(len / 0.7), one = len / n; k.box(len, 0.08, 0.06, 0, 1.05, 0.03, W).box(len, 0.14, 0.05, 0, 0.08, 0.025, W).box(len, 0.1, 0.06, 0, h.h - 0.24, 0.03, W); for (let i = 0; i < n; i++) k.box(one - 0.12, 0.7, 0.03, -len / 2 + (i + 0.5) * one, 0.56, 0.015, dado).box(one - 0.26, 0.54, 0.03, -len / 2 + (i + 0.5) * one, 0.56, 0.025, tone(dado, 1.2)); });
   if (h.id !== "ice" && h.id !== "hotel" && h.id !== "home") { k.to(h.cx, 0, h.z0 + 0.3); k.cyl(0.92, 0.92, 0.06, 0, 2.15, 0.03, GOLD, "brass", 30, Math.PI / 2).cyl(0.84, 0.84, 0.05, 0, 2.15, 0.06, tone(h.roof, 0.95), "matte", 30, Math.PI / 2); k.to(h.cx, 1.68, h.z0 + 0.46, 0, 0, 0, 0.66); SIGNS[h.id](k); k.to(); for (const s of [-1.5, 1.5]) k.box(0.7, 0.05, 0.3, h.cx + s, 1.75, h.z0 + 0.46, WOOD).ball(0.12, h.cx + s - 0.16, 1.9, h.z0 + 0.46, [CORAL, SEA][s > 0 ? 1 : 0]).cyl(0.08, 0.1, 0.3, h.cx + s + 0.14, 1.93, h.z0 + 0.46, GOLD, "brass", 12); }
 }
 const SIGNS: Record<CityHouse["id"], (k: Kit) => void> = {
@@ -336,7 +345,7 @@ function noticeboard(k: Kit, h: CityHouse) {
 }
 
 export const CITY_PROCS: Record<string, (k: Kit) => void> = {
-  ...LANDMARK_PROCS, ...WRECK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIFE_ZONES.map((_, i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_grove: grove, c_clock: clockTower, c_north: north, c_west: flank(-1), c_east: flank(1), ...Object.fromEntries(FLATS.map((_, i) => [`c_flats${i}`, (k: Kit) => flats(k, i)])), ...FAIR_PROCS,
+  ...LANDMARK_PROCS, ...WRECK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIVED.map((i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_grove: grove, c_clock: clockTower, c_north: north, c_west: flank(-1), c_east: flank(1), ...Object.fromEntries(FLATS.map((_, i) => [`c_flats${i}`, (k: Kit) => flats(k, i)])), ...FAIR_PROCS,
   ...Object.fromEntries(CITY_HOUSES.map((h) => [`c_${h.id}`, (k: Kit) => {
     k.least = 0.33; house(k, h, (x, y, z) => { k.to(x, y, z + 0.12); SIGNS[h.id](k); k.to(); }, () => {}, true); k.to(); storeys(k, h); if (h.id !== "home") noticeboard(k, h);
   }])),
@@ -361,6 +370,12 @@ export const CITY_PROCS: Record<string, (k: Kit) => void> = {
   croissant(k) { for (let i = 0; i < 7; i++) { const a = -1.15 + i * 0.383, r = 0.045 + 0.035 * Math.cos(a * 1.25); k.ball(r, Math.sin(a) * 0.17, 0.12 - Math.cos(a) * 0.09 + 0.05, 0, i % 2 ? "#D99A55" : "#C07F3C", "matte", 1, 1.2, 1, 10); } },
   cone(k) { k.cyl(0.075, 0.012, 0.2, 0, 0.1, 0, "#D99A55", "matte", 12).ball(0.09, 0, 0.23, 0, "#F7D6E0").ball(0.07, 0, 0.33, 0, "#A9DDB3").ball(0.024, 0.02, 0.41, 0, CORAL, "matte", 1, 1, 1, 8); },
   fishbun(k) { k.ball(0.14, 0, 0.09, 0, "#D99A55", "matte", 1.3, 0.55, 0.9).box(0.3, 0.03, 0.2, 0, 0.13, 0, LEAF[1]).ball(0.12, 0.03, 0.17, 0, "#E7B07C", "matte", 1.5, 0.4, 0.8).cyl(0, 0.06, 0.1, 0.23, 0.17, 0, "#C98442", "matte", 6, 0, 0, Math.PI / 2).ball(0.14, 0, 0.21, 0, "#C98442", "matte", 1.3, 0.5, 0.9); for (let i = 0; i < 6; i++) k.ball(0.01, -0.1 + i * 0.04, 0.277, (i % 2) * 0.05 - 0.02, W, "matte", 1, 1, 1, 5); },
-  bowl(k) { k.cyl(0.17, 0.08, 0.13, 0, 0.07, 0, CORAL, "matte", 18).ring(0.17, 0.012, 0, 0.135, 0, W).cyl(0.155, 0.155, 0.02, 0, 0.13, 0, "#E9B45C", "matte", 18); for (let i = 0; i < 6; i++) k.ring(0.045, 0.011, Math.cos(i) * 0.07, 0.145, Math.sin(i) * 0.07, "#FFE9BE", "matte", Math.PI / 2 - 0.3, i); k.ball(0.035, 0.07, 0.155, 0.04, W).ball(0.018, 0.07, 0.175, 0.04, GOLD).box(0.05, 0.012, 0.08, -0.07, 0.15, 0.03, LEAF[0]); for (const s of [0, 0.03]) k.cyl(0.006, 0.008, 0.3, 0.05 + s, 0.25, -0.05, DARK, "matte", 5, 0.5, 0, -0.3); },
+  bowl: (k) => bowl(k, 4), ...Object.fromEntries([0, 1, 2, 3].map((n) => [`bowl_${n}`, (k: Kit) => bowl(k, n)])),
 };
+/** A bowl of noodles; the soup sinks with every mouthful, in the end only the chopsticks are left. */
+function bowl(k: Kit, left: number) {
+  k.cyl(0.17, 0.08, 0.13, 0, 0.07, 0, CORAL, "matte", 18).ring(0.17, 0.012, 0, 0.135, 0, W).cyl(0.158, 0.158, 0.004, 0, 0.136, 0, left === 4 ? "#E9B45C" : "#7A2F22", "matte", 18);
+  if (left) { const r = 0.09 + left * 0.016; k.cyl(r, r, 0.006, 0, 0.139, 0, "#E9B45C", "matte", 18); for (let i = 0; i < left + 2; i++) k.ring(0.04, 0.011, Math.cos(i) * r * 0.45, 0.145, Math.sin(i) * r * 0.45, "#FFE9BE", "matte", Math.PI / 2 - 0.3, i); if (left > 2) k.ball(0.035, 0.07, 0.155, 0.04, W).ball(0.018, 0.07, 0.175, 0.04, GOLD); }
+  for (const s of [0, 0.03]) k.cyl(0.006, 0.008, 0.3, 0.05 + s, left ? 0.25 : 0.16, -0.05, DARK, "matte", 5, left ? 0.5 : 1.35, 0, -0.3);
+}
 function mark(k: Kit, c: string) { k.cyl(0.11, 0.06, 0.4, 0, 0.42, 0, c, "matte", 12).ball(0.11, 0, 0.62, 0, c).ball(0.085, 0, 0.1, 0, c).ring(0.34, 0.03, 0, 0.36, 0, W, "matte", 0); }

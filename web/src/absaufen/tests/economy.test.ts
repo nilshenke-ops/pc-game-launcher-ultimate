@@ -1,3 +1,4 @@
+import { HALL_STAKES } from "../shared/ways";
 import { describe, expect, it } from "vitest";
 import { Ledger } from "../server/economy";
 import { TIMING, BILLS, PARTS, advanceFor, chipValues, firstBill, nextBill, nice, surplusMarks, tableLimit } from "../shared/balance";
@@ -52,7 +53,7 @@ describe("shared cash box", () => {
   it("keeps the table limit, the smallest bet and unknown messages in check", () => {
     const g = setup(1, { level: L1 }); g.startRound(); g.setMoney(5000);
     const id = g.table("roulette"), limit = g.st(id).limit;
-    expect(limit).toBe(nice(g.room.state.bill * 0.6));
+    expect(limit).toBe(nice(nice(g.room.state.bill * 0.6) * HALL_STAKES[0].limit)); // the promenade is the hall of small stakes
     g.send(0, { t: "bet", table: id, amount: limit + 1, pick: 37 }); expect(g.notes(0)).toContain("err.limit");
     g.send(0, { t: "bet", table: id, amount: 9, pick: 37 }); expect(g.notes(0)).toContain("err.minBet");
     g.send(0, { t: "bet", table: id, amount: -5, pick: 37 }); g.send(0, { t: "money", amount: 5000 }); g.send(0, { t: "bet", table: id, amount: 1.5, pick: 37 });

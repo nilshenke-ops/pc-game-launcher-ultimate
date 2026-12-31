@@ -61,7 +61,7 @@ export function AndroidAppCard() {
           <a className="btn sm" href={APK} target="_blank" rel="noreferrer">{t("APK herunterladen")}</a>
         </div>
         {text && <p className="tiny muted" style={{ margin: 0 }}>{text}</p>}
-        <p className="tiny muted" style={{ margin: 0 }}>{t("Android fragt beim Installieren einmal nach – ein stilles Selbst-Update erlaubt Android ohne Systemrechte nicht.")}</p>
+        <p className="tiny muted" style={{ margin: 0 }}>{t("Ab App 1.6.0 und Android 12 spielt sich eine neue Version von selbst ein, sobald du die App verlässt. Sonst fragt Android einmal nach.")}</p>
       </div>
     </Card>
   );

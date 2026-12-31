@@ -98,7 +98,7 @@ final class Lan {
         boolean ok = false;
         try (DatagramSocket s = new DatagramSocket()) {
             s.setBroadcast(true);
-            if (n != null) n.bindSocket(s);
+            if (n != null) try { n.bindSocket(s); } catch (Exception e) { /* a VPN (Tailscale) forbids choosing: the usual way leads there too */ }
             for (int i = 0; i < count; i++) {
                 for (InetAddress a : to) {
                     // 9 is the usual port, some devices listen at 7
@@ -125,7 +125,7 @@ final class Lan {
         try {
             for (final int p : ports) done.submit(() -> {
                 try (Socket s = new Socket()) {
-                    if (net != null) net.bindSocket(s);
+                    if (net != null) try { net.bindSocket(s); } catch (Exception e) { /* as above */ }
                     s.connect(new InetSocketAddress(a, p), 900);
                     return ms(t0);
                 } catch (ConnectException e) { return String.valueOf(e.getMessage()).contains("ECONNREFUSED") ? ms(t0) : -1; }

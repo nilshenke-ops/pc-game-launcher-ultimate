@@ -1,3 +1,6 @@
+import { watchFilePicks } from "./lib/nexus-app";
+import { toast } from "./lib/hooks";
+import { t } from "./lib/i18n";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -35,6 +38,7 @@ try {
 declare const __BUILD_ID__: string;
 
 trackVisibleHeight();
+watchFilePicks(() => toast(t("Zum Auswählen von Bildern braucht die Nexus-App das neue Update – tippe oben auf „Installieren“."), "error"));
 captureAdminToken();
 captureHandoff();
 if (DEMO_BUILD || demoRequested()) client.startDemo();

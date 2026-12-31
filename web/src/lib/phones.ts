@@ -7,8 +7,8 @@ export function phoneState(devices: { name: string; online?: boolean }[] | undef
   const online = (devices ?? []).filter((d) => d.online).map((d) => d.name), paired = devices?.length ?? 0;
   return {
     local: true, online, paired, ok: online.length > 0, to: paired ? "/devices" : "/pair",
-    title: online.length > 1 ? t("{n} Geräte verbunden", { n: online.length }) : online.length ? t("Handy verbunden") : t("Kein Handy verbunden"),
-    text: online.length ? online.join(", ") : paired ? t("Öffne die App auf dem Handy") : t("Jetzt Handy koppeln"),
+    title: online.length > 1 ? t("{n} Geräte verbunden", { n: online.length }) : online.length ? t("Handy verbunden") : paired ? t("Wartet auf Handy-App") : t("Kein Handy verbunden"),
+    text: online.length ? online.join(", ") : paired ? t("Öffne die App auf dem Handy – sie verbindet sich von selbst") : t("Jetzt Handy koppeln"),
   };
 }
 /** null everywhere but in the window on the PC. */

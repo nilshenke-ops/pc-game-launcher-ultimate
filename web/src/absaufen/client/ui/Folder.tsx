@@ -10,15 +10,18 @@ import { setUi, ui, useUi } from "../store";
 import { game } from "../game";
 import { GameIcon, Icon, ItemIcon, Shape } from "./icons";
 import { Book } from "./Overlays";
+import { Career, Report } from "./Career";
 import { Btn, inkOn, Plate } from "./parts";
 import { Keys } from "./Settings";
+import { TownMap } from "./TownMap";
 import type { GameState } from "../../shared/protocol";
 
 const close = () => { setUi({ overlay: "none" }); if (ui().screen === "game") game.world?.input.lock(); };
-const PAGES = ["map", "book", "help"] as const;
+const PAGES = ["map", "book", "stats", "help", "report"] as const, ASHORE = ["stats", "help", "report"] as const;
+const PAGE_ICON = { map: "map", book: "mark", stats: "crown", help: "book", report: "chat" } as const;
 
 export function Folder() {
-  const { folder, state, screen } = useUi(), cap = useCaps(), t = T.folder, pages = state && state.phase !== "lobby" ? PAGES : (["help"] as const), now = (pages as readonly string[]).includes(folder) ? folder : "help";
+  const { folder, state, screen } = useUi(), cap = useCaps(), t = T.folder, pages = state && state.phase !== "lobby" ? PAGES : ASHORE, now = (pages as readonly string[]).includes(folder) ? folder : "help";
   useEffect(() => {
     if (screen === "game") return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
@@ -27,9 +30,9 @@ export function Folder() {
   return (
     <div className="ab-shade" onClick={close}><div className="ab-folder-box" onClick={(e) => e.stopPropagation()}>
       <Plate className="ab-folder" label={t.title}>
-        <header><nav className="ab-tabs" aria-label={t.title}>{pages.map((x) => <button key={x} type="button" aria-current={now === x ? "page" : undefined} data-testid={`folder-${x}`} onClick={() => { game.sound?.play("click"); setUi({ folder: x }); }}><Icon n={x === "map" ? "map" : x === "book" ? "mark" : "book"} size={20} />{t[x]}{!ui().touch && screen === "game" && x !== "book" && !ui().pad && <kbd>{cap(x)}</kbd>}</button>)}</nav>
+        <header><nav className="ab-tabs" aria-label={t.title}>{pages.map((x) => <button key={x} type="button" aria-current={now === x ? "page" : undefined} data-testid={`folder-${x}`} onClick={() => { game.sound?.play("click"); setUi({ folder: x }); }}><Icon n={PAGE_ICON[x]} size={20} />{t[x]}{!ui().touch && screen === "game" && (x === "map" || x === "help") && !ui().pad && <kbd>{cap(x)}</kbd>}</button>)}</nav>
           <Btn kind="main" data-back data-testid="book-close" onClick={close}>{t.close}</Btn></header>
-        <div className="ab-page" key={now} data-page={now}>{now === "map" ? <DeckMap /> : now === "book" ? <Book /> : <Reference />}</div>
+        <div className="ab-page" key={now} data-page={now}>{now === "map" ? <DeckMap /> : now === "book" ? <Book /> : now === "stats" ? <Career /> : now === "report" ? <Report /> : <Reference />}</div>
       </Plate></div></div>
   );
 }
@@ -42,7 +45,7 @@ const levelOf = (s: GameState) => { const section = sectionOf(s.round), key = `$
 function DeckMap() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), t = T.folder, [, tick] = useState(0), [deck, setDeck] = useState(() => Math.min(HALLS - 1, deckAt(game.world?.position().y ?? 0)));
   useEffect(() => { const id = window.setInterval(() => tick((n) => n + 1), 200); return () => clearInterval(id); }, []);
-  if (s.phase === "harbour" || !s.tables.length) return <p>{t.noMap}</p>;
+  if (s.phase === "harbour" || !s.tables.length) return <TownMap />;
   const l = levelOf(s), y = hallY(deck), on = (b: { y0: number; y1: number }) => b.y0 < y + 1 && b.y1 > y + 0.4;
   const crew = game.world?.crew() ?? [], found = fmt(t.found, { a: s.found.length, b: s.tables.length }), secret = l.secret && l.secret.deck === deck && s.secret?.by;
   // the walls of the ship come first; behind the lift doors follow the hidden room and the furniture, which must not give anything away

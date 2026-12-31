@@ -18,16 +18,18 @@ export const THINGS: Record<string, Thing> = {
   tophat: { r: 0.24, top: 0.32, bounce: 0.2, weight: 0.2, kick: true },
   die: { r: 0.3, top: 0.5, bounce: 0.5, weight: 0.7, kick: true },
   cushion: { r: 0.32, top: 0.2, bounce: 0.35, weight: 0.3, kick: true },
+  /** a rubber pufferfish that squeaks when it is squeezed, kicked or dropped */
+  squeaky: { r: 0.24, top: 0, bounce: 0.72, weight: 0.3, kick: true },
   can: { r: 0.2, top: 0.26, bounce: 0.35, weight: 0.3 },
   helm: { r: 0.3, top: 0, bounce: 0.6, weight: 0.8, kick: true },
 };
 const PLAIN: Thing = { r: 0.25, top: 0, bounce: 0.4, weight: 0.8 };
-export const thingOf = (kind: string): Thing => THINGS[kind] ?? (kind.startsWith("helm") ? THINGS.helm : PLAIN);
+export const thingOf = (kind: string): Thing => THINGS[kind] ?? THINGS[baseOf(kind)?.kind ?? ""] ?? (kind.startsWith("helm") ? THINGS.helm : PLAIN);
 /** What lies about in each hall at the start of a round. */
 export const LITTER: string[][] = [
-  ["ball", "chair", "chair", "pot", "tray", "tophat", "die", "cushion", "crate"],
+  ["ball", "chair", "chair", "pot", "tray", "tophat", "die", "cushion", "crate", "squeaky"],
   ["crate", "crate", "crate", "bottle", "pot", "ball", "die", "chair", "tray"],
-  ["chair", "chair", "chair", "tophat", "tophat", "tray", "cushion", "cushion", "ball"],
+  ["chair", "chair", "chair", "tophat", "tophat", "tray", "cushion", "cushion", "ball", "squeaky"],
   ["crate", "crate", "die", "die", "bottle", "pot", "ball", "cushion", "tophat"],
 ];
 /** Things to eat and drink: the piece of furniture that hands them out and how many bites or sips they last. No alcohol. */
@@ -39,6 +41,12 @@ export const SNACKS = {
   croissant: { from: "", bites: 3, drink: false }, cone: { from: "", bites: 3, drink: false }, fishbun: { from: "", bites: 3, drink: false }, bowl: { from: "", bites: 4, drink: false },
   /** stands ready on the tables, nobody hands it out */ glass: { from: "", bites: 3, drink: true },
 } as const;
+/** What stays in the hand when it is eaten up: bags, cups and bowls. */
+export const EMPTY: Record<string, string> = { popbag: "popbag_0", soda: "soda_0", glass: "glass_0", bowl: "bowl_0" };
+export const isEmpty = (kind: string) => Object.values(EMPTY).includes(kind);
+/** How a snack looks after some bites: "popbag" is full, "popbag_2" has two left, "popbag_0" is empty. */
+export const lookOf = (kind: SnackId, left: number) => (left >= SNACKS[kind].bites ? kind : `${kind}_${Math.max(0, left)}`);
+export const baseOf = (look: string) => { const m = /^(\w+?)_(\d)$/.exec(look); return m && Object.hasOwn(SNACKS, m[1]) ? { kind: m[1] as SnackId, left: Number(m[2]) } : null; };
 export type SnackId = keyof typeof SNACKS;
 export const isSnack = (kind: string): kind is SnackId => Object.hasOwn(SNACKS, kind);
 export const snackFrom = (model: string) => (["popbag", "soda", "pretzel"] as const).find((k) => SNACKS[k].from === model);

@@ -164,7 +164,7 @@ describe("rules of a trip", () => {
   });
   it("without a clock the water rises with the stakes, not with the time", () => {
     const g = setup(2); g.startRound({ minutes: 0 }); g.setMoney(50_000); g.run(120); const s = () => g.room.state;
-    expect(s().timeLeft).toBe(s().roundSeconds); const slots = g.table("slots") ?? g.room.level.tables[0].id;
+    expect(s().timeLeft).toBe(s().roundSeconds); const slots = g.room.level.tables.find((t) => t.game === "slots" && !t.vip)!.id; // the golden table takes no small change
     let stakes = 0, last = s().timeLeft;
     for (let i = 0; i < 400 && s().timeLeft > 1; i++) {
       const t = g.st(slots); if (t.state === "idle" && !t.flooded) { g.send(i % 2, { t: "bet", table: slots, amount: 10 }); if (g.st(slots).bets.length) stakes++; }

@@ -5,6 +5,7 @@ import knowledgeMd from "../../../companion/src/Companion.Core/Assistant/knowled
 import troubleshootingMd from "../../../TROUBLESHOOTING.md?raw";
 import privacyMd from "../../../docs/DATENSCHUTZ.md?raw";
 import { t } from "./i18n";
+import { focusText } from "./answer-fit";
 import { fold, parse, relevance, RELEVANT, search, tokens } from "./knowledge";
 import { navItems } from "./nav";
 import { pickRandom } from "./backlog";
@@ -60,7 +61,7 @@ export function answerOffline(question: string, ctx: OfflineContext): AssistantR
   }
 
   // Library from the device's copy.
-  if (/(welche|meine|alle).*(spiele|games)|spiele.*(hab|besitz)/.test(f)) {
+  if (/\b(mein\w*|alle meine|unsere\w*)\b.*(spiele|games)|(spiele|games).*\b(hab|habe|besitz\w*)\b|\bwelche (spiele|games)$/.test(f.replace(/[?!. ]+$/, ""))) {
     if (!games.length) return reply(ctx.paired ? t("Auf diesem Gerät ist noch keine Spieleliste gespeichert – sie kommt beim nächsten Verbinden vom PC.") : t("Noch kein PC verbunden – deine Spiele kennt nur der PC."), { actions: [nav("/connect")] });
     const fav = games.filter((g) => g.favorite).map((g) => g.name);
     return reply(t("{n} Spiele: {l}", { n: games.length, l: games.slice(0, 15).map((g) => g.name).join(", ") + (games.length > 15 ? " …" : "") }) + (fav.length ? " " + t("Favoriten: {f}.", { f: fav.join(", ") }) : ""),
@@ -83,7 +84,8 @@ export function answerOffline(question: string, ctx: OfflineContext): AssistantR
   }
 
   // Live values and history live on the PC.
-  if (/(cpu|ram|gpu|temperatur|auslastung|wie geht es meinem pc|laeuft gerade|spielzeit|wie lange.*gespielt|lautstaerke|sound.*(spiel|abspiel))/.test(f)) {
+  // A reading ("Wie hoch ist meine CPU-Auslastung?") – not knowledge ("Hilft mehr RAM gegen Ruckler?").
+  if (/(auslastung|wie geht es meinem pc|laeuft gerade|spielzeit|wie lange.*gespielt|lautstaerke|sound.*(spiel|abspiel))/.test(f) || (/\b(cpu|ram|gpu|vram|prozessor|grafikkarte|temperatur\w*)\b/.test(f) && /\b(mein\w*|gerade|aktuell\w*|jetzt|belegt|frei|verbraucht|wie (?:warm|heiss|voll|hoch))\b/.test(f) && !/\b(hilft|bringt|lohnt|reicht|brauch\w*|besser|kaufen|upgrade\w*|empfiehl\w*)\b/.test(f))) {
     return reply(`${t("Das misst bzw. steuert der PC selbst.")} ${needsPc}`, { actions: [nav(ctx.paired ? "/monitor" : "/connect")] });
   }
 
@@ -93,7 +95,7 @@ export function answerOffline(question: string, ctx: OfflineContext): AssistantR
     return { ...reply(t("Dazu habe ich gerade keine gute Antwort. Frag mich zur App (z. B. „Wie richte ich Discord ein?“), lass dich zu einer Seite bringen („Öffne das Deck“) oder frag nach deinem Backlog."), { suggestions: offlineExamples().slice(0, 4) }), unsure: true };
   }
   const top = hits[0].section;
-  return reply(top.text, {
+  return reply(focusText(q, top.text), {
     actions: top.page ? [nav(top.page, top.title)] : [],
     sources: [`${top.source}: ${top.title}`],
     suggestions: hits.slice(1).filter((h) => h.score >= hits[0].score * 0.6).map((h) => (h.section.title.endsWith("?") ? h.section.title : t("Mehr zu: {n}", { n: h.section.title }))),

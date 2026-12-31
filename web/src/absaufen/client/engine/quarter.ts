@@ -30,86 +30,10 @@ export function onWall(k: Kit, h: Omit<House, "id" | "door" | "wall" | "roof">, 
   if (side === "left") k.to(h.x0 + 0.3, 0, mz - 0.3, Math.PI / 2); else if (side === "right") k.to(h.x1 - 0.3, 0, mz - 0.3, -Math.PI / 2); else k.to((h.x0 + h.x1) / 2, 0, h.z0 + 0.3);
   draw(side === "back" ? h.x1 - h.x0 - 0.6 : h.z1 - h.z0 - 1.4); k.to();
 }
-/** A small round table for the thing of the house that can be touched. */
-const stand = (k: Kit, i: number) => { const at = HARBOUR.touch[i]; k.to().cyl(0.3, 0.3, 0.06, at.x, 0.92, at.z, WOOD, "matte", 18).cyl(0.05, 0.05, 0.9, at.x, 0.45, at.z, DARK).cyl(0.2, 0.24, 0.05, at.x, 0.03, at.z, DARK, "matte", 16); };
-const files = (k: Kit, x: number, z: number, n: number) => { for (let i = 0; i < n; i++) k.box(0.42, 0.09, 0.32, x + Math.sin(i * 2.3) * 0.04, 0.05 + i * 0.095, z + Math.cos(i * 1.7) * 0.03, [W, "#E4C9A0", "#B23A48", W, "#2E7F95"][i % 5], "matte", 0, Math.sin(i * 3.1) * 0.22); };
-/** Muräne, framed: a long green head with spectacles and a fur collar. */
-function portrait(k: Kit, x: number, y: number, s: number) {
-  k.box(0.72 * s, 0.9 * s, 0.05, x, y, 0.03, GOLD, "brass").box(0.6 * s, 0.78 * s, 0.02, x, y, 0.065, "#4A2245")
-    .ball(0.17 * s, x, y - 0.17 * s, 0.08, W, "matte", 1.4, 0.55, 0.3).cyl(0.085 * s, 0.11 * s, 0.26 * s, x, y - 0.03 * s, 0.08, "#4F8A45", "matte", 12).ball(0.14 * s, x + 0.02 * s, y + 0.14 * s, 0.09, "#4F8A45", "matte", 1.25, 1, 0.45)
-    .box(0.13 * s, 0.022 * s, 0.01, x + 0.09 * s, y + 0.08 * s, 0.16, INK);
-  for (const e of [-0.05, 0.08]) k.ball(0.035 * s, x + e * s, y + 0.18 * s, 0.15, "#FFFFFF").ball(0.017 * s, x + e * s, y + 0.18 * s, 0.18, INK).ring(0.052 * s, 0.008, x + e * s, y + 0.18 * s, 0.18, GOLD, "brass", 0);
-}
 export function gear(k: Kit, x: number, y: number, r: number, color: string) {
   k.cyl(r, r, 0.08, x, y, 0.07, color, "brass", 22, Math.PI / 2).cyl(r * 0.3, r * 0.3, 0.12, x, y, 0.08, INK, "matte", 12, Math.PI / 2);
   for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; k.box(r * 0.3, r * 0.34, 0.08, x + Math.sin(a) * r * 1.08, y + Math.cos(a) * r * 1.08, 0.07, color, "brass", 0, 0, -a); }
 }
-/** A dressed dummy on a pole. */
-function dummy(k: Kit, x: number, coat: string, tie: string, hat: string, tall: number) {
-  k.cyl(0.2, 0.24, 0.05, x, 0.03, 0.45, DARK, "matte", 16).cyl(0.035, 0.035, 0.75, x, 0.4, 0.45, WOOD).cyl(0.17, 0.27, 0.72, x, 1.1, 0.45, coat, "matte", 14).box(0.1, 0.42, 0.03, x, 1.18, 0.69, W, "matte", -0.1).box(0.05, 0.28, 0.03, x, 1.16, 0.71, tie, "matte", -0.1);
-  for (const s of [-1, 1]) k.cyl(0.06, 0.07, 0.6, x + s * 0.27, 1.1, 0.45, coat, "matte", 10, 0, 0, s * 0.22);
-  k.ball(0.14, x, 1.6, 0.45, "#E4C9A0").cyl(0.22, 0.22, 0.03, x, 1.72, 0.45, hat, "matte", 18).cyl(0.13, 0.13, tall, x, 1.72 + tall / 2, 0.45, hat, "matte", 16).cyl(0.135, 0.135, 0.05, x, 1.77, 0.45, tie, "matte", 16);
-}
-const INSIDE: Record<House["id"], (k: Kit, h: House) => void> = {
-  office(k, h) { // paper everywhere, her own portraits and a clock that reminds you
-    for (const side of ["left", "right"] as const) onWall(k, h, side, (len) => {
-      for (const y of [0.9, 1.6]) { k.box(len, 0.05, 0.36, 0, y, 0.18, WOOD); for (let i = 0; i < 5; i++) { const x = -len / 2 + 0.3 + i * ((len - 0.6) / 4); for (let n = 0; n < 2 + ((i * 3 + (y > 1 ? 1 : 0)) % 3); n++) k.box(0.34, 0.075, 0.28, x + Math.sin(n * 2.1) * 0.03, y + 0.065 + n * 0.078, 0.18, [W, "#E4C9A0", "#B23A48", "#2E7F95"][(n + i) % 4], "matte", 0, Math.sin(n + i) * 0.2); } }
-      files(k, -len / 2 + 0.3, 0.3, 7); files(k, len / 2 - 0.35, 0.34, 4);
-      portrait(k, side === "left" ? -0.6 : 0.6, 2.45, 0.9);
-    });
-    onWall(k, h, "back", (len) => {
-      portrait(k, -len / 2 + 0.9, 2.1, 1.25); portrait(k, -len / 2 + 2.0, 2.35, 0.8);
-      const x = len / 2 - 1.1; // the clock
-      k.cyl(0.46, 0.46, 0.08, x, 2.25, 0.05, GOLD, "brass", 28, Math.PI / 2).cyl(0.39, 0.39, 0.02, x, 2.25, 0.1, W, "matte", 28, Math.PI / 2).box(0.035, 0.28, 0.02, x, 2.37, 0.13, INK).box(0.2, 0.035, 0.02, x + 0.09, 2.25, 0.13, INK);
-      for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; k.box(0.03, 0.06, 0.01, x + Math.sin(a) * 0.32, 2.25 + Math.cos(a) * 0.32, 0.12, INK, "matte", 0, 0, -a); }
-      files(k, x + 0.2, 0.35, 10); files(k, x - 0.4, 0.3, 6);
-    });
-    stand(k, 0); const t = HARBOUR.touch[0]; k.box(0.22, 0.015, 0.16, t.x - 0.14, 0.958, t.z + 0.12, W);
-  },
-  shop(k, h) { // ropes, nets, barrels and a pair of scales beside the shelf with the goods
-    onWall(k, h, "left", (len) => {
-      for (let i = 0; i <= 8; i++) k.box(0.02, 1.5, 0.02, -len / 2 + 0.2 + i * 0.2, 1.7, 0.06, "#D9C08A", "matte", 0, 0, 0.5).box(0.02, 1.5, 0.02, -len / 2 + 0.2 + i * 0.2, 1.7, 0.07, "#D9C08A", "matte", 0, 0, -0.5);
-      for (const [x, y] of [[0.5, 2.1], [1.2, 1.5]] as const) k.ring(0.24, 0.045, x, y, 0.1, "#D9B16A", "matte", 0).ring(0.16, 0.045, x, y, 0.12, "#C58A50", "matte", 0).ring(0.09, 0.04, x, y, 0.13, "#D9B16A", "matte", 0);
-      for (const x of [-len / 2 + 0.45, -len / 2 + 1.15]) k.cyl(0.28, 0.24, 0.66, x, 0.33, 0.4, "#B67B45", "matte", 16).ring(0.285, 0.022, x, 0.55, 0.4, INK).ring(0.27, 0.022, x, 0.12, 0.4, INK);
-    });
-    onWall(k, h, "right", (len) => {
-      k.box(len - 0.4, 0.06, 0.4, 0, 1.0, 0.22, WOOD);
-      k.cyl(0.03, 0.03, 0.4, -0.5, 1.22, 0.22, GOLD, "brass").box(0.7, 0.03, 0.03, -0.5, 1.42, 0.22, GOLD, "brass");
-      for (const s of [-0.32, 0.32]) k.cyl(0.15, 0.1, 0.05, -0.5 + s, 1.2, 0.22, GOLD, "brass", 16).box(0.008, 0.2, 0.008, -0.5 + s, 1.32, 0.22, INK);
-      for (let i = 0; i < 4; i++) k.cyl(0.09, 0.09, 0.2, 0.2 + i * 0.24, 1.13, 0.22, [CORAL, SEA, GOLD, "#3D6FB5"][i], "matte", 14).cyl(0.092, 0.092, 0.03, 0.2 + i * 0.24, 1.25, 0.22, W, "matte", 14);
-      for (const x of [-0.8, 0, 0.8]) k.cyl(0.012, 0.012, 0.3, x, 2.45, 0.2, INK).cyl(0.1, 0.13, 0.22, x, 2.2, 0.2, GOLD, "brass", 8).ball(0.08, x, 2.2, 0.2, LIGHT, "glow");
-    });
-    stand(k, 1);
-  },
-  wardrobe(k, h) { // dressed dummies and a board full of hats
-    onWall(k, h, "left", (len) => { dummy(k, -len / 2 + 0.55, "#27497A", CORAL, INK, 0.34); dummy(k, len / 2 - 0.85, "#7B3F6B", GOLD, "#B23A48", 0.12); });
-    onWall(k, h, "right", (len) => { dummy(k, len / 2 - 0.55, "#2E7F95", GOLD, W, 0.2); dummy(k, -len / 2 + 0.85, "#4A2245", SEA, "#2C3E55", 0.46); });
-    onWall(k, h, "back", (len) => {
-      for (let i = 0; i < 4; i++) { const x = -len / 2 + 0.35 + i * 0.42, y = i % 2 ? 2.55 : 2.2, c = [CORAL, INK, GOLD, SEA][i]; k.cyl(0.19, 0.19, 0.03, x, y, 0.14, c, "matte", 18, Math.PI / 2 - 0.5).cyl(0.11, 0.11, 0.1 + (i % 3) * 0.07, x, y + 0.04, 0.2, c, "matte", 14, Math.PI / 2 - 0.5); }
-    });
-    stand(k, 2);
-  },
-  press(k, h) { // cogs, pipes and what others have pawned
-    onWall(k, h, "left", (len) => {
-      gear(k, -len / 2 + 0.7, 2.0, 0.5, GOLD); gear(k, -len / 2 + 1.55, 1.42, 0.3, "#C58A50"); gear(k, len / 2 - 0.7, 2.3, 0.34, "#AAB4C0");
-      for (const [y, c] of [[0.5, "#C58A50"], [0.75, "#AAB4C0"]] as const) k.cyl(0.07, 0.07, len, 0, y, 0.14, c, "brass", 12, 0, 0, Math.PI / 2);
-      for (const x of [-len / 2 + 0.4, 0, len / 2 - 0.4]) k.ring(0.085, 0.025, x, 0.5, 0.14, INK, "matte", 0, Math.PI / 2).ring(0.085, 0.025, x, 0.75, 0.14, INK, "matte", 0, Math.PI / 2);
-    });
-    onWall(k, h, "right", (len) => {
-      for (const y of [0.95, 1.7]) k.box(len - 0.3, 0.05, 0.4, 0, y, 0.22, DARK);
-      // an anchor, a trumpet, a case, a globe, a kettle and a paddle wheel: each with its pawn tag
-      k.box(0.06, 0.44, 0.06, -1.0, 2.0, 0.22, "#5A6472").ring(0.2, 0.035, -1.0, 1.9, 0.22, "#5A6472", "matte", 0, 0, Math.PI, Math.PI).ring(0.06, 0.02, -1.0, 2.27, 0.22, "#5A6472", "matte", 0);
-      k.cyl(0.03, 0.03, 0.4, -0.2, 1.86, 0.22, GOLD, "brass", 10, 0, 0, Math.PI / 2).cyl(0.14, 0.03, 0.2, 0.1, 1.86, 0.22, GOLD, "brass", 14, 0, 0, -Math.PI / 2);
-      k.soft(0.5, 0.32, 0.22, 0.8, 1.89, 0.22, "#8A5232", 0.05).box(0.16, 0.05, 0.04, 0.8, 2.09, 0.22, INK);
-      k.ball(0.2, -0.8, 1.27, 0.22, "#2E7F95").ring(0.22, 0.012, -0.8, 1.27, 0.22, GOLD, "brass", 0, 0, 0.4).cyl(0.02, 0.12, 0.1, -0.8, 1.02, 0.22, GOLD, "brass");
-      k.ball(0.17, 0.05, 1.14, 0.22, CORAL, "matte", 1, 0.85, 1).cyl(0.02, 0.035, 0.24, 0.24, 1.18, 0.22, CORAL, "matte", 8, 0, 0, -0.9).ring(0.11, 0.018, 0.05, 1.3, 0.22, INK, "matte", 0, 0, 0, Math.PI);
-      gear(k, 0.85, 1.22, 0.19, "#AAB4C0");
-      for (const [x, y] of [[-1.0, 1.66], [0, 1.66], [0.8, 1.66], [-0.8, 0.91], [0.05, 0.91], [0.85, 0.91]] as const) k.box(0.14, 0.09, 0.01, x, y - 0.06, 0.43, W).box(0.09, 0.015, 0.005, x, y - 0.06, 0.437, CORAL);
-    });
-    const t = HARBOUR.touch[3]; k.to().cyl(0.06, 0.06, 1.25, t.x, 0.62, t.z - 0.1, "#C58A50", "brass", 12).ring(0.075, 0.025, t.x, 0.4, t.z - 0.1, INK).cyl(0.11, 0.11, 0.05, t.x, 0.03, t.z - 0.1, INK);
-  },
-};
-
 /** A colour made lighter (f > 1) or darker. */
 export const tone = (hex: string, f: number) => `#${[1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f))).toString(16).padStart(2, "0")).join("")}`;
 export const LEAF = ["#3F8F4E", "#57A85A", "#2F7440"], BLOOM = [CORAL, "#FFD36B", "#F4A0C0", W];
@@ -117,6 +41,12 @@ export const LEAF = ["#3F8F4E", "#57A85A", "#2F7440"], BLOOM = [CORAL, "#FFD36B"
 export function windowAt(k: Kit, w: number, h: number, wall: string, shutter: string, flowers = true, shutters = true, fine = true) {
   k.box(w + 0.2, h + 0.12, 0.08, 0, 0, 0.02, W).box(w, h, 0.05, 0, 0, 0.05, LIGHT, "glow");
   k.box(0.05, h, 0.05, 0, 0, 0.085, W).box(w, 0.05, 0.05, 0, h * 0.16, 0.085, W).box(w + 0.02, h * 0.24, 0.03, 0, h * 0.36, 0.07, "#FFE9BE", "glow");
+  { // curtains, now and then somebody's plant or a dark room, always the same ones at the same place
+    const q = Math.abs(Math.round(k.at.x * 13 + k.at.z * 7 + k.turn * 5)) % 7, cloth = [CORAL, "#FFD36B", SEA, "#F4A0C0", "#8C7BE0", W, "#D97A5A"][q];
+    if (q === 3) k.box(w - 0.02, h - 0.02, 0.012, 0, 0, 0.078, "#33406A"); // nobody at home
+    else { for (const s of [-1, 1]) k.box(w * 0.17, h * 0.94, 0.016, s * w * 0.4, 0, 0.082, cloth); k.box(w * 0.96, h * 0.1, 0.02, 0, h * 0.44, 0.084, cloth); }
+    if (fine && q % 3 === 1) k.cyl(0.07, 0.05, 0.12, w * 0.16, -h / 2 + 0.07, 0.1, "#C9704E", "matte", 9).ball(0.1, w * 0.16, -h / 2 + 0.2, 0.1, LEAF[1], "matte", 1, 1.2, 0.7, 8);
+  }
   k.box(w + 0.42, 0.1, 0.16, 0, h / 2 + 0.1, 0.05, W).box(w + 0.26, 0.07, 0.12, 0, h / 2 + 0.18, 0.04, tone(wall, 1.25)); // lintel
   for (const s of shutters ? [-1, 1] : []) { // shutters with slats
     const x = s * (w / 2 + 0.27); k.box(0.32, h + 0.04, 0.05, x, 0, 0.05, shutter);
@@ -126,7 +56,8 @@ export function windowAt(k: Kit, w: number, h: number, wall: string, shutter: st
   k.box(w + 0.34, 0.09, 0.24, 0, -h / 2 - 0.1, 0.1, W);
   if (!flowers) return;
   k.soft(w + 0.1, 0.2, 0.22, 0, -h / 2 + 0.05, 0.2, WOOD, 0.03).box(w + 0.12, 0.03, 0.235, 0, -h / 2 + 0.11, 0.2, DARK);
-  for (let i = 0; i < 7; i++) { const x = -w / 2 + 0.06 + (i * (w - 0.12)) / 6, y = -h / 2 + 0.18 + (i % 2) * 0.05; k.ball(0.1, x, y, 0.2 + (i % 3) * 0.02, LEAF[i % 3], "matte", 1, 0.9, 1, 8).ball(0.045, x + 0.03, y + 0.09, 0.26, BLOOM[(i * 3) % 4], "matte", 1, 1, 1, 7); }
+  const n = fine ? 7 : 5; // upstairs nobody counts them
+  for (let i = 0; i < n; i++) { const x = -w / 2 + 0.06 + (i * (w - 0.12)) / (n - 1), y = -h / 2 + 0.18 + (i % 2) * 0.05; k.ball(0.1, x, y, 0.2 + (i % 3) * 0.02, LEAF[i % 3], "matte", 1, 0.9, 1, 8).ball(0.045, x + 0.03, y + 0.09, 0.26, BLOOM[(i * 3) % 4], "matte", 1, 1, 1, 7); }
 }
 /** Overlapping boards on the outside of a wall of length `len`, from the plinth to the cornice, leaving out what `skip` covers. */
 export function boards(k: Kit, len: number, top: number, wall: string, skip: [x0: number, x1: number, y0: number, y1: number][] = []) {
@@ -234,19 +165,6 @@ function roofway(k: Kit) {
   }
 }
 
-/** Muräne's lighthouse; the barred door at its foot leads down to her grotto. */
-function lighthouse(k: Kit) {
-  const { x, z } = HARBOUR.lighthouse;
-  k.cyl(2.2, 2.5, 0.9, x, 0.45, z, STONE, "matte", 10);
-  for (let i = 0; i < 5; i++) k.cyl(1.7 - i * 0.16, 1.86 - i * 0.16, 1.6, x, 1.7 + i * 1.6, z, i % 2 ? W : CORAL, "matte", 20);
-  k.cyl(1.45, 1.45, 0.16, x, 9.0, z, INK, "matte", 20).cyl(0.85, 0.85, 1.1, x, 9.6, z, LIGHT, "glow", 16).cyl(0, 1.2, 0.9, x, 10.6, z, INK, "matte", 16).ball(0.14, x, 11.15, z, GOLD, "brass");
-  for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5; k.cyl(0.03, 0.03, 0.6, x + Math.sin(a) * 1.36, 9.36, z + Math.cos(a) * 1.36, INK); }
-  k.ring(1.36, 0.04, x, 9.66, z, INK);
-  k.soft(1.3, 2.1, 0.2, x, 1.5, z + 1.95, DARK, 0.06).ring(0.65, 0.09, x, 2.55, z + 2.05, GOLD, "brass", 0, 0, 0, Math.PI);
-  for (let i = -2; i <= 2; i++) k.cyl(0.03, 0.03, 1.9, x + i * 0.24, 1.45, z + 2.08, INK);
-  for (let i = 0; i < 3; i++) k.box(1.9 - i * 0.2, 0.15, 0.4, x, 0.075 + i * 0.15, z + 3.0 - i * 0.36, STONE);
-}
-
 function fishStall(k: Kit) {
   const x = -16.8, z = 10.2;
   k.soft(2.6, 0.9, 1.1, x, 0.45, z, "#2E7F95", 0.05).box(2.7, 0.08, 1.2, x, 0.93, z, W);
@@ -299,11 +217,11 @@ function dressing(k: Kit) {
   const { x: hx, z: hz } = HARBOUR.half;
   for (let i = 0; i < 38; i++) { const x = -hx + 0.8 + i * 2.33; if ((x > HARBOUR.boat.x0 - 0.6 && x < HARBOUR.boat.x1 + 0.6) || (x > WRECK.gate[0] - 0.2 && x < WRECK.gate[1] + 0.2)) continue; k.cyl(0.14, 0.17, 0.8, x, 0.3, hz - 0.15, DARK).cyl(0.18, 0.18, 0.08, x, 0.72, hz - 0.15, GOLD, "brass"); }
   // strings of lanterns over the square and in the alleys
-  for (const [x0, x1, z, y] of [[-10.2, -8.4, -6.8, 3], [1.6, 3, -6.8, 3], [8.8, 10.8, -6.8, 3], [-7, 7, 1, 3.3], [-17, -8, 9, 3.3], [8, 17, 9, 3.3]] as const) {
+  for (const [x0, x1, z, y] of [[-10.2, -8.4, -6.8, 3], [1.6, 3, -6.8, 3], [8.8, 10.8, -6.8, 3], [-7, 7, 1, 3.3], [-17, -8, 9, 3.3], [8, 15.4, 9, 3.3]] as const) {
     const n = Math.max(2, Math.round((x1 - x0) / 1.3));
     for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, sag = Math.sin(t * Math.PI) * 0.4; if (i < n) k.box((x1 - x0) / n + 0.05, 0.02, 0.02, x + (x1 - x0) / n / 2, y - Math.sin(((i + 0.5) / n) * Math.PI) * 0.4, z, INK); k.ball(0.13, x, y - sag - 0.16, z, [LIGHT, "#FF9F7A", "#8FE3DA"][i % 3], "glow", 1, 1.25, 1); }
   }
-  for (const x of [-7, 7, -17, -8, 8, 17]) k.cyl(0.06, 0.08, 3.3, x, 1.65, x === -7 || x === 7 ? 1 : 9, DARK);
+  for (const x of [-7, 7, -17, -8, 8, 15.4]) k.cyl(0.06, 0.08, 3.3, x, 1.65, x === -7 || x === 7 ? 1 : 9, DARK);
   // washing in the west alley
   k.box(1.8, 0.02, 0.02, -9.3, 2.5, -10.4, INK);
   [CORAL, W, SEA, GOLD].forEach((c, i) => k.box(0.34, 0.45 + (i % 2) * 0.15, 0.03, -9.95 + i * 0.44, 2.22 - (i % 2) * 0.07, -10.4, c));
@@ -360,9 +278,9 @@ function fame(k: Kit) {
 
 export const QUARTER: Record<string, (k: Kit) => void> = {
   q_ground: ground,
-  ...Object.fromEntries(HOUSES.map((h) => [`q_${h.id}`, (k: Kit) => house(k, h, (x, y, z) => SIGNS[h.id](k, x, y, z), (kit) => INSIDE[h.id](kit, h))])),
+  ...Object.fromEntries(HOUSES.map((h) => [`q_${h.id}`, (k: Kit) => house(k, h, (x, y, z) => SIGNS[h.id](k, x, y, z), () => {})])),
   q_roofway: roofway, q_cheer: cheer, q_fame: fame, q_residents: residents, q_fishing: fishingSpot,
-  can(k) { k.cyl(0.11, 0.11, 0.25, 0, 0.125, 0, "#D8DEE6", "brass", 16).cyl(0.113, 0.113, 0.11, 0, 0.125, 0, CORAL, "matte", 16).cyl(0.095, 0.095, 0.012, 0, 0.254, 0, "#AAB4C0", "brass", 16); }, q_lighthouse: lighthouse, q_fishstall: fishStall, q_canstall: canStall,
+  can(k) { k.cyl(0.11, 0.11, 0.25, 0, 0.125, 0, "#D8DEE6", "brass", 16).cyl(0.113, 0.113, 0.11, 0, 0.125, 0, CORAL, "matte", 16).cyl(0.095, 0.095, 0.012, 0, 0.254, 0, "#AAB4C0", "brass", 16); }, q_fishstall: fishStall, q_canstall: canStall,
   q_boats(k) { houseboat(k, -34.5, 25.6, "#3D6FB5", "#9C4327"); houseboat(k, 29, 25.8, "#7B3F6B", "#1F8A80"); houseboat(k, -14.6, 25, "#1F8A80", "#B23A48"); },
   q_dressing: dressing,
 };

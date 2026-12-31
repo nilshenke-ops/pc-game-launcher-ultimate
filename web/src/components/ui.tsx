@@ -214,7 +214,7 @@ export function Modal({ title, onClose, children, footer, wide, className = "" }
       box.classList.add("from-tap");
     }
     const first = ref.current?.querySelector<HTMLElement>("input, select, textarea, button:not(.modal-close)");
-    first?.focus();
+    first?.focus({ preventScroll: true });
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; prev?.focus?.(); };
   }, []);

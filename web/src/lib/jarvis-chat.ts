@@ -9,6 +9,7 @@ import { commitPreview, discardPreview, getPrefs, getPreview, previewTheme, rest
 import type { Prefs } from "./prefs-core";
 import { navItems } from "./nav";
 import type { AssistantAction, AssistantReply } from "./assistant";
+import { timeLeft } from "./answer-clock";
 import { codeRequest, siteIntent, splitSteps } from "./jarvis";
 import { runAuto, runSite, type StepResult } from "./jarvis-run";
 import { ensureJarvis } from "./jarvis-session";
@@ -21,7 +22,7 @@ export interface JarvisTurn { reply: AssistantReply; steps: JarvisStep[]; undo?:
 const CODE = () => t("Neue Funktionen oder Seiten sind Änderungen am Programmcode – die mache ich nicht nebenbei im Chat, und meinen eigenen Code ändere ich nie. Dafür gibt es den Entwicklungsweg mit Versionskontrolle, Tests und einem Update über die Update-Zentrale. Innerhalb der App (Startseiten, Widgets, Leiste, Kategorien, Profile, Design) ändere ich dagegen direkt, was du sagst.");
 const opens = (s: string) => /\b(oeffne|öffne|offne|zeig|zeige|geh|gehe|wechsel)\b/i.test(s);
 
-export interface JarvisCtx { online: boolean; conversationId: string | null; previousBingo: string | null; bingoProvider: string | null; /** Answer to "im Internet nachsehen?" for a bingo. */ bingoWeb?: boolean; /** Answer to "Darf ich nachsehen?" for a question (true = yes this time). */ lookup?: boolean; /** Tapped "In Quellen nachsehen" after an AI answer. */ sources?: boolean; /** Tapped "Gemini fragen (ohne Quelle)". */ ai?: boolean; /** AI chosen in the chat ("auto" = mode at the PC). */ engine?: string; /** For "Abbrechen". */ requestId?: string; /** The game talked about last in this chat (follow-up questions). */ contextGame?: string | null; /** The last turns of this chat, for follow-up questions to the AI. */ history?: { role: "user" | "bot"; text: string }[]; /** Typed or spoken by the person right now (the island): what is named runs at once, without asking again. */ direct?: boolean }
+export interface JarvisCtx { online: boolean; conversationId: string | null; previousBingo: string | null; bingoProvider: string | null; /** Answer to "im Internet nachsehen?" for a bingo. */ bingoWeb?: boolean; /** Answer to "Darf ich nachsehen?" for a question (true = yes this time). */ lookup?: boolean; /** Tapped "In Quellen nachsehen" after an AI answer. */ sources?: boolean; /** Tapped "Gemini fragen (ohne Quelle)". */ ai?: boolean; /** AI chosen in the chat ("auto" = mode at the PC). */ engine?: string; /** For "Abbrechen". */ requestId?: string; /** The game talked about last in this chat (follow-up questions). */ contextGame?: string | null; /** Shows the answer while it is being written. */ live?: (text: string) => void; /** The last turns of this chat, for follow-up questions to the AI. */ history?: { role: "user" | "bot"; text: string }[]; /** Typed or spoken by the person right now (the island): what is named runs at once, without asking again. */ direct?: boolean }
 
 let vaultSeen: { at: number; on: boolean } | null = null;
 /** True while the PC's JARVIS MEMORY is connected (asked at most every 20 s; any failure counts as "off", so the chat keeps working). */
@@ -61,6 +62,16 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
   const vault = ctx.online && !coach(question) && /merk|notier|speicher|vergiss|wo war ich|weißt du|weisst du|gedächtnis|gedaechtnis/i.test(question) ? await vaultActive() : false;
   const mem = coach(question) || (vault && !/protokoll|gemacht|erledigt/i.test(question)) ? null : memoryIntent(question);
   if (mem) return { reply: memoryReply(mem, reply), steps: [] };
+
+  // "Und lohnt sich dann auch 240?" belongs to the talk before: the AI answers it with the talk.
+  if (ctx.history?.some((h) => h.role === "bot") && !coach(question)) {
+    const { isFollowUp } = await import("./web-lookup"), { freeAiConsent } = await import("./free-ai");
+    if (isFollowUp(question) && freeAiConsent() === "yes") {
+      const { freeAiAnswer } = await import("./free-ai-chat");
+      const f = await freeAiAnswer(question, ctx.history, { text: "", actions: [], sources: [], suggestions: [], mode: "device" }, wait(ctx), ctx.live, { max: ctx.online ? 12_000 : undefined, strict: ctx.online });
+      if (f.mode === "free") return { reply: { ...reply(f.text, [], f.sources), mode: "device" }, steps: [{ text: question, ok: null }] };
+    }
+  }
 
   // "Was sollte ich in X als Nächstes machen?" is one question, not two steps around "als Nächstes".
   const parts = coach(question) ? [question.trim()] : splitSteps(question);
@@ -154,11 +165,14 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
       buttons.push(...a.links.map((l) => ({ kind: "openUrl", label: l.label, params: { url: l.url } })), ...a.navigate.map((n) => ({ kind: "navigate", label: n.label, path: n.path })));
     } else if (gi) {
       // Gaming knowledge beyond the app: free games, news, sensitivity, health, setup, lag, controller, spending.
-      const { gamingAnswer } = await import("./gaming-intel");
+      const { asksOpenly, gamingAnswer } = await import("./gaming-intel");
       for (let i = 0; !ctx.online && gi.kind === "news" && client.status.phase === "connecting" && i < 40; i++) await new Promise((res) => setTimeout(res, 100));
       const online = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
       const a = await gamingAnswer(gi, online);
-      r = { text: a.text, ok: a.ok };
+      // A real question ("60 oder 144 Hz?"): the list of tips is only the help, the answer goes to the question.
+      const own = gi.kind === "advice" && asksOpenly(part) ? await fitted(part, [{ title: "Tipps", source: "App", text: a.text }], ctx) : null;
+      if (own?.source) sources.add(own.source);
+      r = { text: own?.text ?? a.text, ok: a.ok };
       a.sources.forEach((x) => sources.add(x));
       buttons.push(...a.links.map((l) => ({ kind: "openUrl", label: l.label, params: { url: l.url } })), ...(a.navigate ?? []).map((n) => ({ kind: "navigate", label: n.label, path: n.path })));
     } else if (ri && found) {
@@ -273,6 +287,7 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
         if (a.source) sources.add(a.source);
         buttons.push(...a.actions);
       } else {
+        // About the app itself the help speaks in its own words: an AI made up buttons that do not exist, even when told not to.
         r = { text: o.text, ok: null };
         buttons.push(...o.actions);
       }
@@ -297,13 +312,25 @@ function mentions(text: string, topic: string): boolean {
   return words.length === 0 || words.some((w) => t.includes(w.length > 5 ? w.slice(0, -1) : w));
 }
 
+/** An answer to exactly this question with what the app knows about it; null = no AI answered in time (then the text itself is shown). */
+async function fitted(question: string, found: { title: string; source: string; text: string }[], ctx: JarvisCtx): Promise<{ text: string; source?: string } | null> {
+  const { freeAiConsent } = await import("./free-ai");
+  if (ctx.lookup === false || freeAiConsent() !== "yes") return null;
+  const { freeAiAnswer } = await import("./free-ai-chat");
+  const f = await freeAiAnswer(question, ctx.history ?? [], { text: "", actions: [], sources: [], suggestions: [], mode: "device" }, undefined, ctx.live, { strict: true, max: Math.min(16_000, timeLeft()), found, loose: true });
+  return f.mode === "free" && f.text ? { text: f.text, source: f.sources[0] } : null;
+}
+
+/** The countdown while a free service makes one wait. */
+const wait = (ctx: JarvisCtx) => (ctx.live ? (s: number) => ctx.live!(t("Die kostenlosen KI-Dienste sind gerade ausgelastet – ich versuche es weiter, noch {s} Sekunden bis zum nächsten Versuch …", { s })) : undefined);
+
 /** Known from earlier → from memory; otherwise look it up (after permission) – nothing is guessed. */
 async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx): Promise<{ text: string; ok: boolean | null; source?: string; actions: AssistantAction[] }> {
   const w = await import("./web-lookup");
   if (ctx.ai) { const a = await w.aiAnswer(i, { call: (m, p) => client.call(m, p) }); return { text: a.text, ok: a.ok, source: a.source, actions: [] }; }
   const known = w.fromMemory(i);
   const links = (l: { label: string; url: string }[]): AssistantAction[] => l.map((x) => ({ kind: "openUrl", label: x.label, params: { url: x.url } }));
-  if (known && !i.create) { const a = w.learnedReply(known); return { text: a.text, ok: a.ok, source: a.source, actions: links(a.links) }; }
+  if (known && !i.create && (w.isDefinition(i.raw) || w.webPermission() === "never" || ctx.lookup === false)) { const a = w.learnedReply(known); return { text: a.text, ok: a.ok, source: a.source, actions: links(a.links) }; }
   // Without the PC and with the free AI on: it answers exactly the question that was asked – no extra question, no pasted wiki text.
   {
     const online0 = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
@@ -311,7 +338,7 @@ async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx
     if (!online0 && ctx.lookup !== false && !ctx.sources && freeAiConsent() === "yes") {
       const { freeAiAnswer } = await import("./free-ai-chat");
       const fb: AssistantReply = { text: "", actions: [], sources: [], suggestions: [], mode: "device" };
-      const f = await freeAiAnswer(i.raw, ctx.history ?? [], fb);
+      const f = await freeAiAnswer(i.raw, ctx.history ?? [], fb, wait(ctx), ctx.live);
       if (f.mode === "free") return { text: f.text, ok: null, source: f.sources[0], actions: [] };
     }
   }
@@ -320,7 +347,7 @@ async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx
     const on = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
     if (on) { const a = await w.aiAnswer(i, { call: (m, p) => client.call(m, p) }); if (a.aiAnswered) return { text: a.text, ok: a.ok, source: a.source, actions: [] }; }
     const { freeAiAnswer } = await import("./free-ai-chat");
-    const f = await freeAiAnswer(i.raw, ctx.history ?? [], { text: t("Dafür brauche ich eine KI, und gerade ist keine erreichbar. Versuch es in einer Minute noch einmal."), actions: [], sources: [], suggestions: [], mode: "device" });
+    const f = await freeAiAnswer(i.raw, ctx.history ?? [], { text: t("Dafür brauche ich eine KI, und gerade ist keine erreichbar. Versuch es in einer Minute noch einmal."), actions: [], sources: [], suggestions: [], mode: "device" }, wait(ctx), ctx.live);
     return { text: f.text, ok: null, source: f.sources[0], actions: f.actions };
   }
   const perm = w.webPermission();
@@ -341,11 +368,21 @@ async function lookupFlow(i: import("./web-lookup").LookupIntent, ctx: JarvisCtx
       return { text: `${a.text}\n\n${t("Deshalb habe ich in den Quellen nachgesehen:")}\n${b.text}`, ok: b.ok, source: b.source, actions: links(b.links) };
     }
     const a = await w.lookupAnswer(i, fetch, pc);
+    // Something was found, but no AI at the PC to answer from it: the free AI here writes the answer to the question instead of showing a passage.
+    if (a.ok && !a.composed && !ctx.sources) {
+      const { freeAiConsent } = await import("./free-ai");
+      if (freeAiConsent() === "yes") {
+        ctx.live?.(a.text);   // readable at once, the answer replaces it
+        const { freeAiAnswer } = await import("./free-ai-chat");
+        const f = await freeAiAnswer(i.raw, ctx.history ?? [], { text: "", actions: [], sources: [], suggestions: [], mode: "device" }, undefined, ctx.live, { strict: true, max: Math.min(8000, timeLeft()), found: a.passages });   // there is a passage to show: no waiting for a busy service
+        if (f.mode === "free") return { text: f.text, ok: null, source: f.sources[0], actions: links(a.links) };
+      }
+    }
     // Without the PC and nothing found in the open wikis: the free AI without an account (only with this device's yes – asked once).
     if (!pc && a.ok === null && !a.ask) {
       const { freeAiAnswer } = await import("./free-ai-chat");
       const fb: AssistantReply = { text: a.text, actions: [], sources: [], suggestions: [], mode: "device" };
-      const f = await freeAiAnswer(i.raw, ctx.history ?? [], fb);
+      const f = await freeAiAnswer(i.raw, ctx.history ?? [], fb, wait(ctx), ctx.live);
       if (f.mode === "free" || f.actions.length) return { text: f.text, ok: null, source: f.sources[0], actions: f.actions.length ? f.actions : links(a.links) };
     }
     if (a.ok === null && !a.ask && pc && mode === "auto") {

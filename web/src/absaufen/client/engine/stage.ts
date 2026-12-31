@@ -1,6 +1,8 @@
 // Moving scenery outside of the tables: the floating harbour (boat, seesaw, goods on the shelf, evening sky),
 // the last coin, Frau Muräne in her boat when the ship goes down, and the pictures of the four endings.
+import { Garage } from "./wheels";
 import { Fair } from "./fair";
+import { Flock } from "./birds";
 import { Wrecks } from "./wrecks";
 import * as THREE from "three";
 import { Town } from "./town";
@@ -52,8 +54,11 @@ export class Stage {
     for (let i = 0; i < HARBOUR.shelf.length; i++) { const m = this.mesh("i_grate"); m.visible = false; this.goods.push(m); }
     const under = new THREE.Mesh(new THREE.PlaneGeometry(HARBOUR.half.x * 2, HARBOUR.half.z - HARBOUR.north), new THREE.MeshBasicMaterial({ color: "#2A1509" })); // dark between the planks
     under.rotation.x = -Math.PI / 2; under.position.set(0, -0.09, (HARBOUR.half.z + HARBOUR.north) / 2); this.root.add(under); this.own.push(under.geometry, under.material);
-    this.sky(); this.buildSteamer(); this.buildToys(); const make = (name: string) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.castShadow = true; this.root.add(m); return m; }; this.town = new Town(make, this.root, rich); this.wrecks = new Wrecks(make, this.root); this.fair = new Fair(make, this.root); this.fair.sound = (n, x, y, z) => this.onSound(n, x, y, z);
+    this.sky(); this.buildSteamer(); this.buildToys(); const make = (name: string) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.castShadow = true; this.root.add(m); return m; }; this.town = new Town(make, this.root, rich); this.wrecks = new Wrecks(make, this.root); this.rich = rich; this.addPark();
   }
+  private rich = true; private flock: Flock | null = null; garage: Garage | null = null;
+  /** The rides and the gulls have a file of their own that may arrive later than everything else. */
+  addPark() { if (this.kind !== "harbour" || this.fair || !this.assets.has("p_gate")) return; this.fair = new Fair(this.assets, this.mat, this.root, this.rich); this.fair.sound = (n, x, y, z) => this.onSound(n, x, y, z); this.flock = new Flock(this.assets, this.mat, this.root, this.rich); this.garage = new Garage(this.assets, this.mat, this.root); this.town?.dress(this.assets); }
   /** Evening over the sea: warm at the horizon, night above, thin clouds and the last of the sun. */
   /** 0 = evening, 1 = the morning after a night in the hotel */ dawn = { value: 0 }; town: Town | null = null; private wrecks: Wrecks | null = null; private fair: Fair | null = null; onSound: (name: string, x: number, y: number, z: number) => void = () => undefined;
   private sky() {
@@ -88,7 +93,7 @@ export class Stage {
       [P(cyl(0.24, 0.24, 0.03, 0.02), "#17303C"), P(cyl(0.15, 0.14, 0.28, 0.17), "#3D6FB5"), P(cyl(0.155, 0.152, 0.06, 0.08), "#FFC53A", "brass"), P(new THREE.BoxGeometry(0.03, 0.22, 0.03).translate(0.13, 0.42, 0), "#FF6B57")],
       [P(new THREE.TorusGeometry(0.2, 0.035, 8, 22), "#FF6B57"), P(new THREE.BoxGeometry(0.4, 0.04, 0.04), "#FFC53A", "brass"), P(new THREE.BoxGeometry(0.04, 0.4, 0.04), "#FFC53A", "brass")],
     ];
-    this.moving = things.map((parts, i) => { const m = one(parts), at = HARBOUR.touch[i]; m.position.set(at.x, i === 3 ? 1.25 : 0.95, at.z); this.root.add(m); return m; });
+    this.moving = things.map((parts, i) => { const m = one(parts), at = HARBOUR.touch[i]; m.visible = i !== 2; /* the hat stand is part of the room now */ m.position.set(at.x, i === 3 ? 1.25 : 0.95, at.z); this.root.add(m); return m; });
     this.tags = HARBOUR.shelf.map((at) => { const t = new TextSprite({ size: 0.13, back: "#FFF2DC", color: "#17303C", border: "#8A5232" }); t.position.set(at.x, at.y - 0.13, at.z + 0.42); t.visible = false; this.root.add(t); return t; });
     for (let i = 0; i < 4; i++) { const f = this.mesh("flying_fish"); f.castShadow = false; f.visible = false; this.fish.push(f); }
   }
@@ -125,7 +130,7 @@ export class Stage {
   update(s: GameState | null, now: number, dt: number, time: number, people: Spot[], pos: (pid: string) => Spot | null, tempo = 1) {
     this.rock = Math.sin(time * 1.1) * 0.02;
     if (this.kind === "harbour" && s) {
-      this.town?.update(s, time, dt, now, people[0] ?? null); this.wrecks?.update(s, now, tempo); this.fair?.update(now, people[0] ?? null); this.dawn.value += ((s.slept ? 1 : 0) - this.dawn.value) * Math.min(1, dt * 1.5);
+      this.town?.update(s, time, dt, now, people[0] ?? null); this.wrecks?.update(s, now, tempo); this.fair?.update(now, people[0] ?? null); this.flock?.update(time, dt, people); this.dawn.value += ((s.slept ? 1 : 0) - this.dawn.value) * Math.min(1, dt * 1.5);
       this.success(s);
       this.shelf(s, time);
       const start = s.departAt ? s.departAt - TIMING.ride : Infinity, t = Math.max(0, now - start);
@@ -297,7 +302,7 @@ export class Stage {
     this.own.push(tex, sheet.geometry, sheet.material, post.geometry, post.material);
   }
 
-  private clear() { this.town?.dispose(); this.town = null; this.wrecks?.dispose(); this.wrecks = null; this.fair?.dispose(); this.fair = null; for (const t of this.tags) t.dispose(); this.tags = [];
+  private clear() { this.town?.dispose(); this.town = null; this.wrecks?.dispose(); this.wrecks = null; this.fair?.dispose(); this.fair = null; this.flock?.dispose(); this.flock = null; this.garage?.dispose(); this.garage = null; for (const t of this.tags) t.dispose(); this.tags = [];
     this.cheered = 0; this.scales = null;
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();

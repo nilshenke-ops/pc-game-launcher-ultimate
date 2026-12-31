@@ -1,3 +1,4 @@
+import { chestCount, chestFactor } from "../../shared/ways";
 import { CHESTS } from "../../shared/balance";
 import { baseReset, toShow, type GameModule, type Table, type GameCtx } from "./types";
 
@@ -7,7 +8,7 @@ function nextPlayer(t: Table, ctx: GameCtx): string {
   return ids[(i + 1) % ids.length] ?? t.s.turn!;
 }
 function open(t: Table, ctx: GameCtx) {
-  if (t.s.opened === (t.secret.puffer as number)) {
+  if ((t.secret.puffer as number[]).includes(t.s.opened!)) {
     t.s.result = -1;
     ctx.fx("puffer", { pid: t.s.turn });
     return chests.resolve(t, ctx);
@@ -15,7 +16,7 @@ function open(t: Table, ctx: GameCtx) {
   t.s.opened!++;
   ctx.fx("chest_open", { n: t.s.opened });
   t.s.until = ctx.now + CHESTS.turnSeconds;
-  if (t.s.opened! >= CHESTS.factors.length) chests.resolve(t, ctx);
+  if (t.s.opened! >= chestCount(t.s.way)) chests.resolve(t, ctx);
 }
 
 export const chests: GameModule = {
@@ -24,7 +25,7 @@ export const chests: GameModule = {
   start(t, ctx) {
     t.s.state = "running"; t.s.startedAt = ctx.now; t.s.turn = t.s.bets[0].pid; t.s.opened = 0;
     t.s.until = ctx.now + CHESTS.turnSeconds;
-    t.secret.puffer = ctx.rng.int(CHESTS.count); // position in the opening order
+    const free = Array.from({ length: CHESTS.count }, (_, i) => i); t.secret.puffer = Array.from({ length: 1 + (t.s.way ?? 0) }, () => free.splice(ctx.rng.int(free.length), 1)[0]); // positions in the opening order
   },
   onAction(t, pid, action, ctx) {
     if (t.s.state !== "running" || t.s.turn !== pid) return;
@@ -39,7 +40,7 @@ export const chests: GameModule = {
     else open(t, ctx);
   },
   resolve(t, ctx) {
-    const f = t.s.result === -1 ? 0 : CHESTS.factors[t.s.opened! - 1] ?? 0;
+    const f = t.s.result === -1 ? 0 : chestFactor(t.s.way ?? 0, t.s.opened!);
     t.s.result = t.s.result === -1 ? -1 : f;
     for (const b of t.s.bets) ctx.settle(t.s, b, f);
     toShow(t, ctx);

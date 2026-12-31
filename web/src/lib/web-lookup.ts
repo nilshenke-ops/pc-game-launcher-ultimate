@@ -12,6 +12,7 @@ import { gameInText } from "./challenge-chat";
 import { findLearned, learnedKey, noteOpenQuestion, saveLearned, type Learned } from "./jarvis-memory";
 import { GAMES, KLEXIKON, QA_SITES, WIKIPEDIA, WIKIVOYAGE, gameMentioned, gameSources, type QaSite, type Source } from "./knowledge-sources";
 import { readJson, writeJson } from "./rpc";
+import { focusText, tidyAnswer } from "./answer-fit";
 
 export type { Source } from "./knowledge-sources";
 
@@ -50,9 +51,19 @@ export function contextOf(raw: string): string | null {
 }
 
 /** Something to be written, planned or recommended ("Schreib mir eine Einladung", "Empfiehl mir …"): the AI does that; no wiki has it. */
-export const asksToCreate = (raw: string) => /^(?:jarvis[,:]?\s*)?(?:(?:kannst|könntest) du\s+)?(?:bitte\s+)?(?:mir\s+)?(?:schreib|formulier|verfass|dicht|entwirf|reim|empfiehl|empfehl|schlag\w*\s+(?:mir|uns)|gib\s+(?:mir|uns)\s+(?:\S+\s+)?(?:tipps?|ideen|vorschl[äa]g)|was\s+(?:soll|sollte|könnte|kann)\s+ich\s+(?:\S+\s+){0,3}(?:spielen|zocken|kochen|schenken)|hast\s+du\s+(?:\S+\s+)?(?:tipps?|ideen|rezept)|(?:mach|erstell|plan)\w*\s+(?:mir|uns)\s+(?:einen?|ein)\s+(?!bingo|profil|backup|deck|dashboard|startseite|sammlung|liste|kategorie|notiz|termin|screenshot))/i.test(raw.trim());
+export const asksToCreate = (raw: string) => /^(?:jarvis[,:]?\s*)?(?:(?:kannst|könntest) du\s+)?(?:bitte\s+)?(?:mir\s+)?(?:schreib|formulier|verfass|dicht|entwirf|reim|empfiehl|empfehl|schlag\w*\s+(?:mir|uns)|gib\s+(?:mir|uns)\s+(?:\S+\s+)?(?:tipps?|ideen|vorschl[äa]g)|was\s+(?:soll|sollte|könnte|kann)\s+ich\s+(?:\S+\s+){0,3}(?:spielen|zocken|kochen|schenken)|welche\w*\s+(?!.*\b(?:mein\w*|hab\w*|besitz\w*)\b).{0,60}\b(?:gut|gute|empfehl\w*|empfiehl\w*|lohn\w*|beste\w*)\b|was\s+(?:kann|könnte|soll|sollte)\s+(?:ich|man|wir)\s+.{0,40}\b(?:essen|kochen|trinken|schenken|anziehen|unternehmen)\b|was\s+sind\s+(?:die\s+)?(?:besten|gute)\b|hast\s+du\s+(?:\S+\s+)?(?:tipps?|ideen|rezept)|(?:mach|erstell|plan)\w*\s+(?:mir|uns)\s+(?:einen?|ein)\s+(?!bingo|profil|backup|deck|dashboard|startseite|sammlung|liste|kategorie|notiz|termin|screenshot))/i.test(raw.trim());
 /** "Wie baue ich in Minecraft eine Eisenfarm?" – about playing, not about this app. */
 export const asksHowInGame = (raw: string) => { const g = /^(?:wie|wo|womit|warum|wann|was)\b/i.test(raw.trim()) ? gameInText(raw) ?? gameMentioned(raw) : null; return !!g && new RegExp(`\\b(?:in|bei)\\s+${g.split(/[\s:]/)[0].replace(/[^\wäöüß]/gi, ".")}`, "i").test(raw) && !/\b(?:screenshot|clip|aufnahme|aufnehm|backup|sicher|profil|sound|discord|overlay|spielzeit|stehen geblieben|mod|server)/i.test(raw); };
+
+/** "Was ist ein Creeper?", "Wer war Gustave Eiffel?" – the only questions an earlier note about the topic answers as it is. */
+export const isDefinition = (raw: string) => /^(?:jarvis[,:]?\s*)?(?:was|wer) (?:ist|sind|war|waren|bedeutet) (?:(?:ein|eine|einen|der|die|das)\s+)?(?:\S+\s*){1,3}[?.!]*$/i.test(raw.trim()) && !/\b\S+(?:ste|ster|stes|sten)\b/i.test(raw);
+
+/** Belongs to what was just talked about ("Und lohnt sich dann auch 240?", "Warum das?") – the AI answers it with the talk, nothing else fits. */
+export function isFollowUp(raw: string): boolean {
+  const q = raw.trim().replace(/^jarvis[,:]?\s*/i, ""); if (q.split(/\s+/).length > 12 || !/[a-zäöü]{3}/i.test(q)) return false;
+  if (/^(?:und|aber|dann|also)?\s*(?:bitte\s+)?(?:starte?|öffne|schlie(?:ß|ss)e?|beende|mach|stell|setz|spiel|zeig|leg|lösch|erstell|füg|merk|wechsel|aktivier|deaktivier|schalt|weck|such|stopp)\w*\b/i.test(q)) return false;
+  return /^(?:und|aber|also|dann)\s+\S+\s+\S/i.test(q) || /^(?:warum|wieso|weshalb|echt|wirklich|sicher|wie meinst du)(?:\s+(?:das|denn|nicht|so))*[?!. ]*$/i.test(q) || /\b(?:davon|von (?:denen|beiden|diesen)|das genauer|genauer erklären|mehr dazu|ein beispiel|was meinst du)\b/i.test(q);
+}
 
 export function lookupIntent(raw: string): LookupIntent | null {
   const q = raw.trim();
@@ -284,7 +295,7 @@ export async function lookup(topic: string, game: string | null, f: Fetch = fetc
 
 // ------------------------------------------------------------------ chat answer
 
-export interface LookupReply { text: string; ok: boolean | null; links: { label: string; url: string }[]; source?: string; ask?: boolean; /** The AI really answered (not: no AI set up / error). */ aiAnswered?: boolean }
+export interface LookupReply { /** Answers the question as it is (written by an AI, or the explanation that was asked for); false: only the fitting passage of a source. */ composed?: boolean; passages?: { title: string; source: string; text: string }[]; text: string; ok: boolean | null; links: { label: string; url: string }[]; source?: string; ask?: boolean; /** The AI really answered (not: no AI set up / error). */ aiAnswered?: boolean }
 /** What JARVIS can use from the PC (when online): videos with the user's YouTube key, an AI summary of the passages. */
 export interface PcHelp { call: <T>(method: string, params?: unknown) => Promise<T> }
 type Summary = { answered: boolean; answer: string; best: number; provider: string; model: string };
@@ -339,20 +350,19 @@ export async function lookupAnswer(i: LookupIntent, f: Fetch = fetch, pc?: PcHel
   }
   const best = summary?.answered && summary.best >= 1 && summary.best <= top.length ? top[summary.best - 1] : r.found;
   const others = top.filter((x) => x !== best);
-  const list = top.map((x, n) => `[${n + 1}] ${x.source}: ${x.title}`).join("\n");
   let text: string;
   if (summary?.answered) {
-    text = `JARVIS – ${i.topic}${i.game ? ` (${i.game})` : ""}\n${summary.answer}\n\nQuellen (beste: ${sourceLabel(best)}):\n${list}\n(Zusammengefasst von ${providerLabel(summary.provider)} nur aus diesen Quellen.)`;
+    text = `${tidyAnswer(summary.answer)}\n\n(Zusammengefasst von ${providerLabel(summary.provider)} nur aus diesen Quellen: ${top.slice(0, 4).map((x) => `${sourceLabel(x)} – ${x.title}`).join("; ")})`;
   } else {
+    // No AI at hand: the sentences that fit the question, not the whole article.
     const en = best.lang === "en" ? "\n(Quelle auf Englisch – wörtlich übernommen, nicht übersetzt.)" : "";
-    const note = summary && !summary.answered ? "\nDie Quellen beantworten die Frage nicht direkt – das hier kommt ihr am nächsten." : "";
-    text = `JARVIS – ${best.title}${i.game ? ` (${i.game})` : ""}\n${best.text}${en}${note}\n\nBeste Quelle: ${best.source}${others.length ? `\nWeitere Quellen: ${others.map((x) => `${sourceLabel(x)} („${x.title}“)`).join(", ")}` : ""}`;
+    text = `${focusText(i.raw, best.text, 600)}${en}\n\nBeste Quelle: ${best.source} („${best.title}“)`;
   }
-  text += `${videoLines}\n\n– gerade nachgeschlagen und unter „JARVIS-Wissen“ gemerkt.`;
+  text += videoLines;
   const saved = summary?.answered ? summary.answer.replace(/\s*\[\d+\]/g, "") : best.text;
   saveLearned({ key: learnedKey(i.topic, i.game), title: summary?.answered ? i.topic : best.title, text: saved.replace(/\s+/g, " "), source: best.source, url: best.url });
   const links = [best, ...others.slice(0, 2)].map((x) => ({ label: `${sourceLabel(x)}: ${x.title}`.slice(0, 60), url: x.url }));
-  return { text, ok: true, links: [...links, ...videoLinks, ...social], source: sourceLabel(best) };
+  return { text, ok: true, links: [...links, ...videoLinks, ...social], source: sourceLabel(best), passages: top.map((x) => ({ title: x.title, source: sourceLabel(x), text: x.text })), composed: !!summary?.answered || (isDefinition(i.raw) && best.lang !== "en") };   // "Was ist ein Creeper?": the explanation found is the answer
 }
 
 const providerLabel = (p: string) => ({ claude: "Claude", ollama: "deiner lokalen KI", deepseek: "DeepSeek" } as Record<string, string>)[p.toLowerCase()] ?? p;

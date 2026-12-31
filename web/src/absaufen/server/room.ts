@@ -1,5 +1,6 @@
 // The authoritative game. Transport-free: the Cloudflare Durable Object (website), the Node server
 // (local, Docker) and the page itself (playing alone) feed it messages and ticks and deliver what it sends.
+import { aboard } from "../shared/vehicles";
 import { riskOf, plainBill, nice,
   EMOTE_TIME, isDuet, PLAYER, type DuetId, MARKS, MAX_PLAYERS, RICH_RATIO, ROUNDS, RULE_CHOICES, RULES, SNAPSHOT_HZ, MAP_SIGHT, TIDE, TOUR, listing, TIMING, advanceFor, firstBill, nextBill, paidMarks, sectionOf, surplusMarks,
   type EventId, type GameId, type ItemId, type Rules, type TaskId, EVENT_IDS, EVENTS, ITEM_IDS, MAX_MONEY } from "../shared/balance";
@@ -99,7 +100,7 @@ export class GameRoomCore extends RoomMates {
       carriedBy: [], robbed: 0, life: 0, lifeKnown: false, wonTables: new Set(), gameWins: {}, usedAt: { police: -1, hook: -1, camera: -1, fizz: -1 }, askedAt: 0,
     };
   }
-  private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1"),
+  private harbourProps() { return [this.prop("ball", 4.6, 0.5, 11, "ball"), this.prop("ball", 7.6, 0.5, 12, "ball2"), this.prop("bottle", -12.6, 0.3, 3, "b1"), this.prop("crate", 12.6, 0.4, 10, "c1"), this.prop("squeaky", 5.6, 0.5, 10, "sq1"),
     this.prop("ball", HARBOUR.cans.x + 1.6, 0.5, HARBOUR.cans.z - 0.5, "ball3"), this.prop("ball", HARBOUR.cans.x + 1.9, 0.5, HARBOUR.cans.z + 0.6, "ball4"), ...CANS.map((c, i) => this.prop("can", c.x, c.y, c.z, `can${i}`))]; }
 
   // ───────────────────────── connections ─────────────────────────
@@ -284,6 +285,7 @@ export class GameRoomCore extends RoomMates {
     p.yaw = m.yaw; p.pitch = m.pitch; p.lastInputAt = this.now;
     if (m.mx || m.mz || m.jump) p.emote = "";
     if (p.carriedBy.length) { if (m.jump && !p.jumped && ++p.wriggles >= (this.weak(p) ? 1 : PLAYER.wriggle)) { this.release(p); p.body.vy = 3; p.safeUntil = this.now + PLAYER.safe; this.note("note.free", { name: p.pub.name }, "info"); } p.jumped = m.jump; return; }
+    if (this.st.phase === "harbour" && (aboard(this.st.vehicles, p.id)?.crew.indexOf(p.id) ?? 0) > 0) { p.jumped = m.jump; return; } // a passenger looks around, the driver drives
     if (p.pub.pulledBy && m.jump && !p.jumped && ++p.wriggles >= 2) this.letGo(p);
     p.jumped = m.jump;
     const falling = p.body.vy < -1, vy = p.body.vy;
@@ -399,7 +401,7 @@ export class GameRoomCore extends RoomMates {
     this.level = harbourLevel(section);
     this.setProps(this.harbourProps());
     st.offers = this.newOffers();
-    delete st.quest; this.newQuest(); this.newErrands(); this.freshWreck();
+    this.parkWheels(); delete st.quest; this.newQuest(); this.newErrands(); this.freshWreck();
     this.phaseUntil = st.rules.harbour ? this.now + st.rules.harbour : 0;
     for (const p of this.players.values()) { p.fizzUntil = p.floatUntil = p.ragdollUntil = 0; p.lastLoss = p.lastWin = 0; this.drop(p); this.place(p, this.level.spawn); }
     this.fx("harbour");
@@ -584,7 +586,7 @@ export class GameRoomCore extends RoomMates {
       // Somebody who walks keeps sending. A gap then only means a late packet: wait for it instead of braking,
       // otherwise their screen would have to be corrected afterwards.
       const i = p.input, moving = i.mx !== 0 || i.mz !== 0 || i.run || i.jump || i.crouch || Math.abs(p.body.vx) + Math.abs(p.body.vz) > 0.1 || !p.body.grounded;
-      if (!p.carriedBy.length && this.now - p.lastInputAt > (p.conn !== null && carriedAlong(this.level, p.body) ? 1.5 /* on a raft both sides would move them on */ : moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
+      if (!p.carriedBy.length && !(st.phase === "harbour" && (aboard(st.vehicles, p.id)?.crew.indexOf(p.id) ?? 0) > 0) && this.now - p.lastInputAt > (p.conn !== null && carriedAlong(this.level, p.body) ? 1.5 /* on a raft both sides would move them on */ : moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
       if (p.emote && this.now > p.emoteUntil) p.emote = "";
     }
     if (this.awake().length > 0) {
@@ -597,7 +599,7 @@ export class GameRoomCore extends RoomMates {
           if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
           if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
         }
-      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.updateToys(); this.updateTraffic(); this.updateWreck(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
+      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.moveWheels(); this.updateToys(); this.updateTraffic(); this.updateWreck(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();
       else if (st.phase === "sinking" && this.now >= this.phaseUntil) this.end("sunk");
