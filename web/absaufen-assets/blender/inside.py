@@ -31,7 +31,7 @@ def motif(kind, u, z, c):
     if kind == "leaf": return [raw([(u, -0.026, z - 0.09), (u + s * 0.05, -0.026, z - 0.01), (u + s * 0.02, -0.026, z + 0.08), (u, -0.026, z + 0.02)], [(0, 1, 2, 3)], c, smooth_normals=False) for s in (-1, 1)]
     return [raw([(u, -0.026, z)] + [(u + math.cos(TAU * i / 10) * (0.065 if i % 2 else 0.035), -0.026, z + math.sin(TAU * i / 10) * (0.065 if i % 2 else 0.035)) for i in range(10)], [(0, i + 1, (i + 1) % 10 + 1) for i in range(10)], c, smooth_normals=False)]
 def shell(h):
-    paper, paper2, panel, ceil, rug, rim, mot = STYLE[h["id"]]; P1, P3 = hex_rgb(paper), hex_rgb(paper2); D1, D2, TR = shade_of(panel, 0.82), shade_of(panel, 1.12), shade_of(panel, 1.0); top = h["h"] - 0.14; o = []; dado = 1.02
+    paper, paper2, panel, ceil, rug, rim, mot = STYLE[h["id"]]; P1, P3 = hex_rgb(paper), hex_rgb(paper2); D1, D2, TR = shade_of(panel, 0.82), shade_of(panel, 1.12), shade_of(panel, 1.0); top = h["h"] - 0.21; o = []; dado = 1.02
     mark = tuple(a * 0.72 + b * 0.28 for a, b in zip(P3, hex_rgb(rim)))
     for side in ("back", "left", "right", "front"):
         m, l = wall(h, side); q = []; L = l / 2; gaps = [(-L, L)]

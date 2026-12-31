@@ -259,7 +259,7 @@ export const zhHans: Texts = {
     table: "玩：{game}", pickup: "捡起：{item}", prop: "拿起", horn: "按喇叭", getup: "站起来", throw: "扔出", putdown: "放下", player: "抬起{name}", drop: "放下{name}", give: "交给{name}：{item}", eel: "提高上限", bell: "敲响打烊钟", bellHint: "所有人敲钟后本轮结束（{a}/{b}）", stow: "放进口袋",
     air: "空气", drowned: "溺水了！明天你会回来。", drownedWatch: "先看看其他人吧。",
     sit: "坐下", sitHint: "走动即可起身。",
-    touch: ["盖个章", "按店铃", "转动帽子", "打开蒸汽"], office: "和海鳗夫人谈谈", shelf: "{item}，{n}枚马克", shelfBack: "放回去：{item}", till: "付款：{n}枚马克", tillEmpty: "看看商店", wardrobe: "打开衣箱", press: "典当压机", board: "阅读布告", boat: "登上小艇", outBoat: "下艇", toys: { helm: "头盔", cushion: "靠垫", die: "大骰子", tophat: "礼帽", tray: "托盘", pot: "盆栽", chair: "椅子", glass: "汽水", popbag: "爆米花", ball: "球", crate: "木箱", bottle: "瓶子", suitcase: "抓住偷渡客" },
+    touch: ["盖个章", "按店铃", "转动帽子", "打开蒸汽"], office: "和海鳗夫人谈谈", shelf: "{item}，{n}枚马克", shelfBack: "放回去：{item}", till: "付款：{n}枚马克", tillEmpty: "看看商店", wardrobe: "购买帽子和衣服", press: "典当压机", board: "阅读布告", boat: "登上小艇", outBoat: "下艇", toys: { helm: "头盔", cushion: "靠垫", die: "大骰子", tophat: "礼帽", tray: "托盘", pot: "盆栽", chair: "椅子", glass: "汽水", popbag: "爆米花", ball: "球", crate: "木箱", bottle: "瓶子", suitcase: "抓住偷渡客" },
     lift: "电梯：{hall}", liftCall: "呼叫电梯", secretWall: "推开松动的墙", secretHint: "听起来是空的", secretChest: "打开宝箱",
     click: "点击画面环顾四周", clickTouch: "左边走路，右边滑动",
   },

@@ -259,7 +259,7 @@ export const ja: Texts = {
     table: "遊ぶ：{game}", pickup: "拾う：{item}", prop: "持ち上げる", horn: "警笛を鳴らす", getup: "立ち上がる", throw: "投げる", putdown: "置く", player: "{name}を運ぶ", drop: "{name}を下ろす", give: "{name}に渡す：{item}", eel: "上限を上げる", bell: "閉店の鐘を鳴らす", bellHint: "全員が鳴らすとラウンド終了（{a} / {b}）", stow: "ポケットにしまう",
     air: "空気", drowned: "おぼれた！明日また復活します。", drownedWatch: "それまでほかの人を見ていよう。",
     sit: "座る", sitHint: "歩き出すと立ち上がります。",
-    touch: ["はんこを押す", "店のベルを鳴らす", "帽子スタンドを回す", "バルブを開く"], office: "ウツボ夫人と話す", shelf: "{item}、{n}マルク", shelfBack: "棚に戻す：{item}", till: "支払う：{n}マルク", tillEmpty: "店を見る", wardrobe: "衣装箱を開ける", press: "質入れプレス", board: "掲示板を読む", boat: "ボートに乗る", outBoat: "降りる", toys: { helm: "ヘルメット", cushion: "クッション", die: "大きなサイコロ", tophat: "シルクハット", tray: "おぼん", pot: "はちうえ", chair: "いす", glass: "ソーダ", popbag: "ポップコーン", ball: "ボール", crate: "木箱", bottle: "びん", suitcase: "密航者を捕まえる" },
+    touch: ["はんこを押す", "店のベルを鳴らす", "帽子スタンドを回す", "バルブを開く"], office: "ウツボ夫人と話す", shelf: "{item}、{n}マルク", shelfBack: "棚に戻す：{item}", till: "支払う：{n}マルク", tillEmpty: "店を見る", wardrobe: "帽子と服を買う", press: "質入れプレス", board: "掲示板を読む", boat: "ボートに乗る", outBoat: "降りる", toys: { helm: "ヘルメット", cushion: "クッション", die: "大きなサイコロ", tophat: "シルクハット", tray: "おぼん", pot: "はちうえ", chair: "いす", glass: "ソーダ", popbag: "ポップコーン", ball: "ボール", crate: "木箱", bottle: "びん", suitcase: "密航者を捕まえる" },
     lift: "エレベーター：{hall}", liftCall: "エレベーターを呼ぶ", secretWall: "ゆるい壁を押す", secretHint: "中が空洞のような音", secretChest: "宝箱を開ける",
     click: "画面をクリックして見回す", clickTouch: "左で歩き、右をスワイプ",
   },

@@ -149,7 +149,7 @@ export class Ship {
   /** furniture of the streets */ private small: { group: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
   private north: THREE.Object3D | null = null;
   /** the houses in town, each once with every flower and once for the distance */ private fronts: { group: THREE.Object3D; far: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
-  /** the insides of the houses in town */ private rooms: { group: THREE.Object3D; x: number; z: number; wide: number }[] = [];
+  /** the insides of the houses in town */ private rooms: { group: THREE.Object3D; x: number; z: number; wide: number; /** only drawn from so close */ close?: number }[] = [];
   private buildHarbour() {
     const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat;
     const parts = ["q_ground", "q_roofway", "q_fishstall", "q_canstall", "q_boats", "q_dressing", "q_residents", "q_fishing"].map((name) => ({ name, m: at(0, 0, 0) }));
@@ -176,7 +176,7 @@ export class Ship {
   /** The rooms of all the houses, from a file of their own. */
   addRooms() {
     if (this.kind !== "harbour" || this.hasRooms || !this.assets.has("i_shop")) return; this.hasRooms = true;
-    for (const h of [...HOUSES, ...CITY_HOUSES]) this.rooms.push({ group: this.chunk([{ name: `i_${h.id}`, m: at(0, 0, 0) }]), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 });
+    for (const h of [...HOUSES, ...CITY_HOUSES]) this.rooms.push({ group: this.chunk([{ name: `i_${h.id}`, m: at(0, 0, 0) }]), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2, close: this.rich ? 9 : 6 });
   }
   private hasPark = false; private grand: { group: THREE.Object3D; far: number; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** What stands still of the fair and the park, as soon as its models are there. */
@@ -201,10 +201,10 @@ export class Ship {
     if (this.kind === "run") { this.show(deckOf(cam.position.y - 1.2)); this.hall?.update(time, dt, s); }
     for (const f of this.fronts) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)); f.group.visible = d < (this.rich ? 24 : 11); f.group.children[0].renderOrder = f.far.children[0].renderOrder = 0.1 + d * 0.01; /* near ones first: what they hide need not be painted */ f.far.visible = !f.group.visible && (this.rich || c.z < -13 || f.z1 > -40); }
     for (const f of this.small) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < (this.rich ? 26 : 16); }
-    for (const f of this.grand) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < f.far * (this.rich ? 1 : 0.6); }
+    for (const f of this.grand) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < f.far * (this.rich ? 0.85 : 0.42); }
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
     if (this.north) this.north.visible = cam.position.z < (this.rich ? -60 : -84); // weak devices: from the quay the last street is hidden behind the hotel anyway
-    for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < 15 && cam.position.z > r.z - 9.5 && cam.position.z < r.z + 20; // they open to the south
+    for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < (r.close ?? 15) && cam.position.z > r.z - 9.5 && cam.position.z < r.z + (r.close ?? 20); // they open to the south
     if (!this.halo) return;
     let i = 0;
     for (const l of this.lit) {

@@ -260,7 +260,7 @@ export const ko: Texts = {
     table: "하기: {game}", pickup: "줍기: {item}", prop: "들기", horn: "경적 울리기", getup: "일어나기", throw: "던지기", putdown: "내려놓기", player: "{name}님 나르기", drop: "{name}님 내려놓기", give: "{name}님에게 주기: {item}", eel: "한도 올리기", bell: "마감 종 울리기", bellHint: "모두 울리면 라운드가 끝납니다 ({a}/{b})", stow: "주머니에 넣기",
     air: "공기", drowned: "물에 빠졌어요! 내일 다시 돌아와요.", drownedWatch: "그동안 다른 사람을 지켜보세요.",
     sit: "앉기", sitHint: "걸으면 일어나요.",
-    touch: ["도장 찍기", "가게 종 울리기", "모자걸이 돌리기", "증기 열기"], office: "곰치 여사와 이야기하기", shelf: "{item}, {n}마르크", shelfBack: "돌려놓기: {item}", till: "계산하기: {n}마르크", tillEmpty: "가게 둘러보기", wardrobe: "옷 상자 열기", press: "전당 압착기", board: "게시판 읽기", boat: "보트에 타기", outBoat: "내리기", toys: { helm: "헬멧", cushion: "쿠션", die: "왕주사위", tophat: "실크 모자", tray: "쟁반", pot: "화분", chair: "의자", glass: "탄산음료", popbag: "팝콘", ball: "공", crate: "나무 상자", bottle: "병", suitcase: "밀항자 잡기" },
+    touch: ["도장 찍기", "가게 종 울리기", "모자걸이 돌리기", "증기 열기"], office: "곰치 여사와 이야기하기", shelf: "{item}, {n}마르크", shelfBack: "돌려놓기: {item}", till: "계산하기: {n}마르크", tillEmpty: "가게 둘러보기", wardrobe: "모자와 옷 사기", press: "전당 압착기", board: "게시판 읽기", boat: "보트에 타기", outBoat: "내리기", toys: { helm: "헬멧", cushion: "쿠션", die: "왕주사위", tophat: "실크 모자", tray: "쟁반", pot: "화분", chair: "의자", glass: "탄산음료", popbag: "팝콘", ball: "공", crate: "나무 상자", bottle: "병", suitcase: "밀항자 잡기" },
     lift: "승강기: {hall}", liftCall: "승강기 부르기", secretWall: "헐거운 벽 밀기", secretHint: "속이 빈 소리가 납니다", secretChest: "보물 상자 열기",
     click: "화면을 클릭해 둘러보기", clickTouch: "왼쪽으로 걷고 오른쪽을 밀어 보기",
   },

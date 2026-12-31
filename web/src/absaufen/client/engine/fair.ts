@@ -59,7 +59,7 @@ export class Fair {
       else if (r.kind === "kraken") { const a = Math.atan2(AT.x - KRAKEN.x, AT.z - KRAKEN.z), arm = this.arms[r.n]; m.rotation.y = a + Math.PI; arm.position.set(KRAKEN.x + Math.sin(a) * 0.9, 1.4, KRAKEN.z + Math.cos(a) * 0.9); arm.rotation.set(0, a - Math.PI / 2, Math.atan2(AT.y - KRAKEN.low, 4.45)); }
     });
     const k = krakenRun(now); this.head.rotation.y = k.turn; this.head.position.y = Math.sin(k.wave) * 0.12 * k.lift; this.hull.rotation.z = shipAngle(now); this.rim.rotation.z = -(now / WHEEL.turn) * Math.PI * 2; this.round.rotation.y = -now * CAROUSEL.spin;
-    for (const a of this.all) { const x = a.r ? a.x : a.m.position.x, z = a.r ? a.z : a.m.position.z, d = me ? Math.hypot(me.x - x, me.z - z) - a.r : 0; a.m.visible = d < (this.rich ? 100 : 60); a.m.castShadow = d < (this.rich ? 16 : 6); }
+    for (const a of this.all) { const x = a.r ? a.x : a.m.position.x, z = a.r ? a.z : a.m.position.z, d = me ? Math.hypot(me.x - x, me.z - z) - a.r : 0; a.m.visible = d < (this.rich ? 75 : 38); a.m.castShadow = d < (this.rich ? 16 : 6); }
     const y = towerY(now); if (me && me.z < -45 && this.wasY >= TOWER.top && y < TOWER.top) this.sound("whistle", TOWER.x, y, TOWER.z); this.wasY = y;
     if (me && me.z < -80) for (const [n, i] of [11, 16].entries()) { ridePose(i, now, AT); const down = AT.y > (n ? 8.6 : 13.6); if (this.wasGo[n] && !down && AT.y > 6) this.sound("whistle", AT.x, AT.y, AT.z); this.wasGo[n] = down; } // over the top, and down
     for (const [i, s] of this.signs.entries()) s.visible = !me || i === 4 || (i < 6 ? me.z < -20 : i === 6 ? me.z < -48 : me.z < -72);
