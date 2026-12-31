@@ -42,7 +42,7 @@ createServer((req, res) => {
       case "/finale": r.startFinale(); break;
     }
     r.dirty = true;
-    out.state = room.state; out.now = r.now; out.tables = room.level.tables.map((t) => ({ id: t.id, game: t.game, x: t.x, y: t.y, z: t.z }));
+    out.state = room.state; out.now = r.now; out.tables = room.level.tables.map((t) => ({ id: t.id, game: t.game, x: t.x, y: t.y, z: t.z, vip: t.vip }));
     out.players = [...r.players.values()].map((p) => ({ name: p.pub.name, x: p.body.x, y: p.body.y, z: p.body.z }));
   }
   res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
