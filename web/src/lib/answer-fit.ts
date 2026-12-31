@@ -48,6 +48,7 @@ export function answerHint(question: string): string {
 /** Takes away what is wrapped around an answer: praise for the question, "laut den Quellen", source numbers. A named source ("Laut Nintendo") stays. */
 export function tidyAnswer(raw: string): string {
   let s = raw.replace(/\s?\[\d{1,2}\](?=[\s.,;:!?)\]\[]|$)/g, "").trim();
+  if (((s.match(/\*\*/g) ?? []).length) % 2) s = s.replace(/^\*\*(?=\S)/, "");   // opened, never closed
   for (let i = 0; i < 3; i++) {
     const n = s.replace(/^(?:(?:das ist )?(?:eine )?(?:sehr )?gute frage|gerne?|klar|natürlich|sicher|selbstverständlich|okay)\s*[!.,:–-]+\s+(?=\S)/i, "").trim()
       .replace(/^hier (?:ist|sind|kommt|kommen) (?:die |deine |eine |meine )?(?:kurze )?(?:antwort(?:en)?|infos?|informationen)\s*:\s*/i, "")

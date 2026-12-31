@@ -29,13 +29,14 @@ describe("the right drawer", () => {
   });
   it("games for three on the couch are not a list of the own games", () => { expect(answerOffline("Welche Spiele kann man gut zu dritt auf der Couch spielen?", { library: [], paired: false }).unsure).toBe(true); expect(answerOffline("Welche Spiele habe ich?", { library: [], paired: false }).unsure).toBeFalsy(); });
   it("the Discord steps come complete, with the microphone step", () => expect(answerOffline("Mein Mikrofon geht in Discord nicht, was soll ich machen?", { library: [], paired: false }).text).toMatch(/1\. [\s\S]*2\. [\s\S]*3\. [\s\S]*Mikrofon-Durchleitung[\s\S]*4\. /));
+  it("leaves no stray stars", async () => { const { tidyAnswer } = await import("./answer-fit"); expect(tidyAnswer("**\"Overcooked! 2\" – weil es Spaß macht.")).toBe("\"Overcooked! 2\" – weil es Spaß macht."); expect(tidyAnswer("2 ** 3 ergibt 8.")).toBe("2 ** 3 ergibt 8."); });
   it("steps are never torn apart", () => { const x = "Damit andere dich hören, richte es einmal ein. Das dauert zwei Minuten und du brauchst nichts weiter.\n1. Kabel installieren.\n2. In Discord das Kabel wählen.\n3. Mikrofon-Durchleitung einschalten und dein Mikrofon wählen."; expect(focusText("Mein Mikrofon geht in Discord nicht", x)).toBe(x); });
   it("a question about RAM in general does not need the PC, a reading does", () => {
     expect(answerOffline("Hilft mehr RAM gegen Ruckler?", { library: [], paired: false }).unsure).toBe(true);
     expect(answerOffline("Wie hoch ist meine CPU-Auslastung?", { library: [], paired: false }).unsure).toBeFalsy();
     expect(answerOffline("Wie viel RAM ist gerade belegt?", { library: [], paired: false }).unsure).toBeFalsy();
   });
-  it("wants a recommendation, not an encyclopedia", async () => { const { asksToCreate } = await import("./web-lookup"); for (const q of ["Welche Spiele kann man gut zu dritt auf der Couch spielen?", "Welche Koop-Spiele sind empfehlenswert?", "Was sind die besten Aufbauspiele?"]) expect(asksToCreate(q), q).toBe(true); expect(asksToCreate("Welche Spiele habe ich?")).toBe(false); });
+  it("wants a recommendation, not an encyclopedia", async () => { const { asksToCreate } = await import("./web-lookup"); for (const q of ["Welche Spiele kann man gut zu dritt auf der Couch spielen?", "Welche Koop-Spiele sind empfehlenswert?", "Was sind die besten Aufbauspiele?", "Was kann ich heute essen?", "Was soll ich meinem Bruder schenken?"]) expect(asksToCreate(q), q).toBe(true); expect(asksToCreate("Welche Spiele habe ich?")).toBe(false); });
   it("a dark game is not a wish for a dark design", async () => { const { designIntent } = await import("./design-ai"), { DEFAULT_THEME } = await import("./prefs-core"); for (const q of ["Warum ist mein Spiel so dunkel?", "Mein Spiel ist zu dunkel", "Der Monitor ist zu hell"]) expect(designIntent(q, DEFAULT_THEME), q).toBeNull(); expect(designIntent("Mach das Design dunkel", DEFAULT_THEME)).not.toBeNull(); });
   it("tells a real question from a complaint", () => {
     for (const q of ["Was ist besser für Shooter, 60 Hz oder 144 Hz?", "Was bedeutet Input Lag?", "Lohnt sich G-Sync?"]) expect(asksOpenly(q), q).toBe(true);
