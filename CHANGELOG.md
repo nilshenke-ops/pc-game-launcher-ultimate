@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.304.0 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden.
+- ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen.
+
+### Behoben
+- ABSAUFEN!: Der Regenschirm auf dem Automaten ist wieder ganz.
+- ABSAUFEN!: Die Namen vom Krabbenrennen scheinen nicht mehr durch andere Tische hindurch.
+
 ## 3.303.0 – 2026-12-31
 
 ### Verbessert

@@ -87,29 +87,38 @@ const kind = CANNONS[way].fields[t.result];
 }
 
 /** Three printed reels behind the window. Every hall has pictures of its own; the table below the reels shows what they pay. */
-/** The windows of the shell machine: the drums lie just behind the brass bars. */
-const DRUM = { w: 0.472, h: 0.64, step: 0.525, z: 0.158 };
+/** The screen of the shell machine: one sheet of glass over the whole front, flush with the brass frame around it. */
+const GLASS = { w: 1.53, h: 0.64, z: 0.178 };
+const GLASS_FRAG = `
+uniform sampler2D strip; uniform vec3 off, gold, blur; uniform float time; varying vec2 at;
+vec4 symbol(vec2 q, float o) { vec2 c = clamp(q, 0.0, 1.0); vec4 t = texture2D(strip, vec2(c.x, (o + q.y) / 10.0)); return t * step(abs(q.x - 0.5), 0.5); }
+void main() {
+  float col = min(2.0, floor(at.x * 3.0)), u = fract(at.x * 3.0) - 0.5; int k = int(col); if (at.x >= 1.0) u = 0.5;
+  float o = k == 0 ? off.x : k == 1 ? off.y : off.z, win = k == 0 ? gold.x : k == 1 ? gold.y : gold.z, b = k == 0 ? blur.x : k == 1 ? blur.y : blur.z;
+  vec2 q = vec2(u * ${(GLASS.w / 3 / GLASS.h).toFixed(4)}, at.y - 0.5);
+  // the glass: dark, a little lighter in the middle of every reel, gold after a win
+  float mid = 1.0 - smoothstep(0.0, 0.62, length(q)); vec3 c = mix(vec3(0.004, 0.022, 0.034), vec3(0.018, 0.115, 0.150), mid * 0.9 + 0.08); c = mix(c, vec3(0.62, 0.27, 0.02), win * (0.25 + 0.6 * mid));
+  vec2 z = q / (1.0 + win * 0.10 * (0.5 + 0.5 * sin(time * 7.0))) + 0.5; vec4 s = symbol(z, o); if (b > 0.0) { s = (s + symbol(z + vec2(0.0, b), o) + symbol(z - vec2(0.0, b), o) + symbol(z + vec2(0.0, b * 0.5), o)) * 0.25; }
+  c = mix(c, s.rgb, s.a);
+  c *= mix(0.12, 1.0, smoothstep(0.0, 0.13, at.y) * smoothstep(0.0, 0.13, 1.0 - at.y)); // the reels turn away above and below
+  float line = 1.0 - smoothstep(0.004, 0.014, 0.5 - abs(u)); if (at.x > 0.1 && at.x < 0.9) c = mix(c, vec3(0.05, 0.30, 0.33), line * 0.8);
+  c += vec3(0.05, 0.07, 0.075) * smoothstep(0.012, 0.0, abs(at.x * 0.9 + (at.y - 1.0) * 0.5 - 0.17) - 0.035) * 0.35; // a reflection across the glass
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`;
 class SlotsView extends TableView {
   private lever = this.add("slot_lever", [1.08, 1.2, -0.05]);
-  private reels: THREE.PlaneGeometry[] = [];
+  private glass: THREE.ShaderMaterial;
   private offs = [0, 3.7, 7.1]; private speeds = [13, 13, 13]; private spin = -1; private mix = false;
   private names = PICTURES[this.spot.deck]; private note = this.board(0.92, 1.42, 644, 994);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.15, 2.62); this.back = 1; this.aim.set(0, 1.5, 0);
-    // the pictures are printed on the paper of the drums; each drum fills its window behind the brass bars, a little rounded and darker where it turns away
-    const P = 256, base = c.sheets.material(`slots:drum${s.deck}`, P, P * 10, (g, w, h) => { g.fillStyle = "#FFF3DC"; g.fillRect(0, 0, w, h); this.names.forEach((n, i) => picture(g, n, P / 2, h - (i + 0.5) * P, 84)); });
-    const map = base.map!; if (map.wrapT !== THREE.RepeatWrapping) { map.wrapT = THREE.RepeatWrapping; map.needsUpdate = true; } base.vertexColors = true; base.transparent = false;
-    for (let r = 0; r < 3; r++) {
-      const g = this.keep(new THREE.PlaneGeometry(DRUM.w, DRUM.h, 6, 10)), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) p.setZ(i, -0.016 * ((p.getY(i) / DRUM.h) * 2) ** 2);
-      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)); const m = new THREE.Mesh(g, base); m.position.set((r - 1) * DRUM.step, 1.65, DRUM.z); this.root.add(m); this.reels.push(g); this.shade(g, 0);
-    }
+    // one picture for all three reels: symbols, lines and light are painted by the same sheet of glass
+    const P = 256, map = c.sheets.material(`slots:strip${s.deck}`, P, P * 10, (g, w, h) => { g.clearRect(0, 0, w, h); this.names.forEach((n, i) => picture(g, n, P / 2, h - (i + 0.5) * P, 92)); }).map!;
+    if (map.wrapT !== THREE.RepeatWrapping) { map.wrapT = THREE.RepeatWrapping; map.needsUpdate = true; }
+    this.glass = this.keep(new THREE.ShaderMaterial({ uniforms: { strip: { value: map }, off: { value: new THREE.Vector3() }, gold: { value: new THREE.Vector3() }, blur: { value: new THREE.Vector3() }, time: { value: 0 } }, vertexShader: "varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: GLASS_FRAG, toneMapped: false }));
+    const screen = new THREE.Mesh(c.sheets.shared("slots:glass", () => new THREE.PlaneGeometry(GLASS.w, GLASS.h)), this.glass); screen.position.set(0, 1.65, GLASS.z); this.root.add(screen);
     this.stand(this.note.mesh, 1.36);
-  }
-  /** Light on the paper: soft shadow along the bars, more above and below. `gold` (0…1) lets the paper itself shine after a win. */
-  private lit = [-1, -1, -1];
-  private shade(g: THREE.PlaneGeometry, gold: number) {
-    const p = g.getAttribute("position"), c = g.getAttribute("color") as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) { const y = Math.abs(p.getY(i) / DRUM.h) * 2, x = Math.abs(p.getX(i) / DRUM.w) * 2, k = (1 - 0.42 * y ** 3) * (1 - 0.14 * x ** 4); c.setXYZ(i, k, k * (1 - gold * 0.14), k * (1 - gold * 0.52)); } c.needsUpdate = true;
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
     const e = now - t.startedAt, spinning = t.state === "running", way = wayOf(t), won = t.state === "show" && t.reels ? reelFactor(t.reels, way) : null;
@@ -125,9 +134,10 @@ class SlotsView extends TableView {
       if (spinning && e < stop) { if (e > 0.3) this.offs[r] += dt * this.speeds[r]; }
       else if (target >= 0) { const d = target - mod, w = d > 5 ? d - 10 : d < -5 ? d + 10 : d; this.offs[r] += w * Math.min(1, dt * 11); }
       else this.offs[r] += (Math.round(this.offs[r]) - this.offs[r]) * Math.min(1, dt * 8);
-      const uv = this.reels[r].getAttribute("uv") as THREE.BufferAttribute, p = this.reels[r].getAttribute("position"); for (let i = 0; i < uv.count; i++) uv.setY(i, (this.offs[r] + 0.5 + p.getY(i) / DRUM.h) / 10); uv.needsUpdate = true;
-      const gold = won?.f && (t.reels![r] === won.what || t.reels![r] === JOKER) ? Math.round((0.6 + 0.4 * Math.sin(now * 7)) * 20) / 20 : 0; if (gold !== this.lit[r]) { this.lit[r] = gold; this.shade(this.reels[r], gold); }
+      const hit = !!won?.f && (t.reels![r] === won.what || t.reels![r] === JOKER);
+      (this.glass.uniforms.off.value as THREE.Vector3).setComponent(r, ((this.offs[r] % 10) + 10) % 10); (this.glass.uniforms.blur.value as THREE.Vector3).setComponent(r, spinning && e > 0.3 && e < stop ? 0.07 : 0); (this.glass.uniforms.gold.value as THREE.Vector3).setComponent(r, hit ? 1 : 0);
     }
+    this.glass.uniforms.time.value = now % 1000;
     this.note.show(`${way}|${won?.what ?? ""}|${won?.n ?? ""}|${T.desk.start}`, (g, w, h) => {
       const p = REEL_PAYS[way], ink = PAPER_INK, y0 = 130, row = (h - y0 - 40) / 10; sheet(g, w, h);
       // what the two columns mean: three or two of the same picture
@@ -150,7 +160,7 @@ class CrabsView extends TableView {
     ["#F2694B", "#D9A441", "#F6E7C8", "#C85C8E", "#8FB8DE"].forEach((color, i) => {
       const m = this.add("crab"); m.geometry = this.c.assets.recolored("crab", color); m.scale.setScalar(0.36);
       this.crabs.push(m);
-      const n = new TextSprite({ size: 0.15, depthTest: false }); n.renderOrder = 6; n.set(T.picks.crabs![i], color); this.names.push(n); this.root.add(n);
+      const n = new TextSprite({ size: 0.15 }); n.renderOrder = 6; n.set(T.picks.crabs![i], color); this.names.push(n); this.root.add(n);
     });
   }
   /** Same winner and same race for everybody: the running style is derived from the start time. */
