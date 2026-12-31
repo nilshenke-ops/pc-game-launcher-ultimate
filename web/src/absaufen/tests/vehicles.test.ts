@@ -19,7 +19,7 @@ describe("Fahrräder und Autos", () => {
   it("kaufen kostet Marken, geht nur beim Händler und nur bis der Platz voll ist", () => {
     const c = crew(1, 10); c.put(0, 0, 13); c.go(0, "buy-bike"); expect(c.s().vehicles ?? []).toHaveLength(0);
     c.put(0, DEALER.bike.x, DEALER.bike.z + 1.8); c.go(0, "buy-bike"); expect(c.s().vehicles).toHaveLength(1); expect(c.s().marks).toBe(10 - WHEELS.bike.price); c.put(0, DEALER.car.x, DEALER.car.z + 2); c.go(0, "buy-car"); expect(c.s().vehicles).toHaveLength(1); expect(c.s().marks).toBe(10 - WHEELS.bike.price);
-    c.s().marks = 99; for (let i = 0; i < 5; i++) c.go(0, "buy-car"); expect(c.s().vehicles!.filter((v) => v.kind === "car")).toHaveLength(WHEELS.car.most); expect(c.s().marks).toBe(99 - WHEELS.car.most * WHEELS.car.price);
+    c.s().marks = 99; c.g.run(1.6); c.go(0, "buy-car"); c.go(0, "buy-car"); expect(c.s().vehicles).toHaveLength(2); for (let i = 0; i < 5; i++) { c.g.run(1.6); c.go(0, "buy-car"); } expect(c.s().vehicles!.filter((v) => v.kind === "car")).toHaveLength(WHEELS.car.most); expect(c.s().marks).toBe(99 - WHEELS.car.most * WHEELS.car.price);
   });
   it("fahren, mitnehmen, aussteigen; danach steht das Auto dort, und die nächste Person kann fahren", () => {
     const c = crew(2); c.put(0, DEALER.car.x, DEALER.car.z + 2); c.go(0, "buy-car"); const v = c.s().vehicles![0]; c.put(0, v.x + 1.6, v.z); c.go(0, v.id); expect(v.crew).toEqual([c.g.ids[0]]);

@@ -20,6 +20,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Der Leuchtturm steht jetzt am Wasser. An seinem alten Platz ist ein Brunnen.
 
 ### Behoben
+- ABSAUFEN!: In der Kleiderkiste kann man Hüte und Kleidung jetzt überall kaufen: am Schrank, am Spiegel, an den Puppen und am Hutständer.
 - ABSAUFEN!: Durch das Geländer vom Freien Fall und durch fahrende Bahnen kann man nicht mehr laufen, und während der Fahrt fällt niemand heraus.
 - ABSAUFEN!: Die Wagen in der Stadt bleiben immer auf der Straße.
 

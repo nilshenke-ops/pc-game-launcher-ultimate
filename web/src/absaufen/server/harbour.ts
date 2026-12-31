@@ -197,14 +197,15 @@ export abstract class RoomHarbour extends RoomItems {
   }
 
   // ───────────────────────── vehicles ─────────────────────────
+  private dealAt = 0;
   /** Buying, getting in, getting out. What is bought belongs to the whole crew. */
   protected onWheels(p: Player, what: string) {
     const st = this.st; if (st.phase !== "harbour" || this.riding() || p.pub.bot || p.pub.off.includes("legs")) return;
     const own = aboard(st.vehicles, p.id); if (own) return this.getOut(p);
     if (what === "buy-bike" || what === "buy-car") {
-      const kind = what.slice(4) as WheelKind, w = WHEELS[kind], d = DEALER[kind], have = (st.vehicles ?? []).filter((v) => v.kind === kind); if (!this.near(p, d.x, 0, d.z, 3.6)) return;
+      const kind = what.slice(4) as WheelKind, w = WHEELS[kind], d = DEALER[kind], have = (st.vehicles ?? []).filter((v) => v.kind === kind); if (!this.near(p, d.x, 0, d.z, 3.6) || this.now < this.dealAt) return;
       if (have.length >= w.most) return this.tell(p, "err.garage"); if (st.marks < w.price) return this.tell(p, "err.marks");
-      st.marks -= w.price; const slot = Array.from({ length: w.most }, (_, i) => parkingOf(kind, i)).find(([x, z]) => !st.vehicles?.some((v) => Math.hypot(v.x - x, v.z - z) < 1)) ?? parkingOf(kind, have.length);
+      this.dealAt = this.now + 1.5; /* a second press of the key does not buy a second one */ st.marks -= w.price; const slot = Array.from({ length: w.most }, (_, i) => parkingOf(kind, i)).find(([x, z]) => !st.vehicles?.some((v) => Math.hypot(v.x - x, v.z - z) < 1)) ?? parkingOf(kind, have.length);
       (st.vehicles ??= []).push({ id: `${kind}${st.vehicles.length + 1}`, kind, n: have.length % 3, x: slot[0], z: slot[1], yaw: slot[2], crew: [] });
       this.note(kind === "bike" ? "note.bike" : "note.car", { name: p.pub.name }, "good"); this.fx("buy", { pid: p.id }); this.keepSoon(); this.dirty = true; return;
     }
