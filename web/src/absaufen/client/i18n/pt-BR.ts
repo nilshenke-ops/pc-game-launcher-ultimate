@@ -321,7 +321,7 @@ export const ptBR: Texts = {
     fields: { dice: ["Par", "Ímpar", "Quatro iguais", "Menos de 24", "Mais de 32", "24 a 32"], baccarat: ["Par tripulação", "Par kraken", "8 ou 9"] },
     line: { crapsDont: "2 ou 3 ganha na hora, 7 ou 11 perde. No 12 a aposta volta.", crapsField: "3, 4, 9, 10 e 11 pagam ×2, o 2 paga ×3, o 12 paga ×4.", bjOpen: "As duas cartas do kraken ficam abertas, mas ele ganha os empates.", bjFive: "Cinco cartas sem passar de 21 ganham na hora.", chest: "Baiacus nos seis baús: {n}", tower: "Braços em cada andar: {n}", auto: "A válvula abre sozinha em ×{f}.", joker: "O curinga vale por qualquer figura.", vip: "Mesa dourada", bjRule: "Mais perto de 21 que o kraken" },
   },
-  fair: { title: "Parque de diversões", wheel: "Roda-gigante", carousel: "Carrossel", tower: "Queda livre", cable: "Teleférico" },
+  fair: { title: "Parque de diversões", wheel: "Roda-gigante", carousel: "Carrossel", tower: "Queda livre", cable: "Teleférico", park: "Parque de diversões", coaster: "Montanha-russa", flume: "Troncos na água", ship: "Barco viking", kraken: "Polvo" },
   wreck: { title: "Trilha dos naufrágios", intro: "Atravesse os destroços até o sino. Quem cai na água continua do último ponto de resgate.", points: "Pontos de resgate", parts: ["Destroços à deriva", "Tábuas podres", "Ganchos do guindaste", "Escotilhas"], plate: "Um pé na placa vermelha mantém a ponte para fora. Ajudem-se!", plateAlone: "Pise na placa vermelha e corra: a ponte fica mais 6 segundos.", coins: "Moedas: {n} de {of}.", pay: "Primeiro sino do dia: {first} marcos, cada outro: {more}. A cada {coins} moedas: 1 marco.", today: "Hoje: {t}.", own: "Seu melhor tempo: {t}.", best: "Melhor tempo da tripulação: {t} ({name})" },
   watch: { who: "Você está vendo {name}", next: "Próxima pessoa", stop: "Voltar para mim", start: "Ver a tripulação", one: "Ver", hint: "{key}: próxima pessoa, andar: voltar" },
   settings: { matesHint: "Eles jogam sozinhos nas mesas. Chame para trazer coisas ou carregar você.", mates: "Jogadores do computador", grain: "Granulado de filme", slant: "Nitidez de superfícies inclinadas", wheel: "Roda do mouse: velocidade da aposta", simples: ["Só no celular", "Sim", "Não"], simpleHint: "Uma janelinha em vez dos botões do aparelho", simple: "Controles simples nas mesas",
@@ -353,7 +353,7 @@ export const ptBR: Texts = {
   folder: {
     stats: "Estatísticas", report: "Relatar um problema",
     title: "Pasta de bordo", map: "Mapa", book: "Livro-caixa", help: "Consultar", close: "Fechar",
-    found: "{a} de {b} mesas achadas", hidden: "Mesa ainda não achada", noMap: "O mapa mostra o navio. Aqui no porto você não precisa dele.", you: "Você", lift: "Elevador", stairs: "Escada", bell: "Sino", hatch: "Portinhola de entrega", secret: "Sala secreta", job: "Bico", flooded: "alagado",
+    found: "{a} de {b} mesas achadas", hidden: "Mesa ainda não achada", shore: ["Porto", "Centro"], you: "Você", lift: "Elevador", stairs: "Escada", bell: "Sino", hatch: "Portinhola de entrega", secret: "Sala secreta", job: "Bico", flooded: "alagado",
     mapOf: "Mapa: {deck}. {found}", legend: "Sinais no mapa",
   },
   help: {

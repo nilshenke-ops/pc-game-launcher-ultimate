@@ -13,6 +13,7 @@ import { Book } from "./Overlays";
 import { Career, Report } from "./Career";
 import { Btn, inkOn, Plate } from "./parts";
 import { Keys } from "./Settings";
+import { TownMap } from "./TownMap";
 import type { GameState } from "../../shared/protocol";
 
 const close = () => { setUi({ overlay: "none" }); if (ui().screen === "game") game.world?.input.lock(); };
@@ -44,7 +45,7 @@ const levelOf = (s: GameState) => { const section = sectionOf(s.round), key = `$
 function DeckMap() {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), t = T.folder, [, tick] = useState(0), [deck, setDeck] = useState(() => Math.min(HALLS - 1, deckAt(game.world?.position().y ?? 0)));
   useEffect(() => { const id = window.setInterval(() => tick((n) => n + 1), 200); return () => clearInterval(id); }, []);
-  if (s.phase === "harbour" || !s.tables.length) return <p>{t.noMap}</p>;
+  if (s.phase === "harbour" || !s.tables.length) return <TownMap />;
   const l = levelOf(s), y = hallY(deck), on = (b: { y0: number; y1: number }) => b.y0 < y + 1 && b.y1 > y + 0.4;
   const crew = game.world?.crew() ?? [], found = fmt(t.found, { a: s.found.length, b: s.tables.length }), secret = l.secret && l.secret.deck === deck && s.secret?.by;
   // the walls of the ship come first; behind the lift doors follow the hidden room and the furniture, which must not give anything away

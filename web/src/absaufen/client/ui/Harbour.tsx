@@ -152,7 +152,8 @@ export function HarbourBar() {
         <ol className="ab-waysteps">{STEPS.map((o, i) => <li key={o}><button type="button" className={ready[i] ? "ab-done" : i === ready.indexOf(false) ? "ab-now" : ""} data-testid={`step-${o}`} onClick={() => { game.world?.input.unlock(); setUi({ overlay: o }); }}><b className={`ab-step ${ready[i] ? "ab-done" : ""}`}>{ready[i] ? <Icon n="check" size={16} /> : i + 1}</b>{T.harbour.steps3[i]}</button></li>)}</ol>
         {left > 0 && <span role="timer">{fmt(T.harbour.timeLeft, { t: clock(left) })}</span>}
         {idle && <Btn data-testid="watch-start" onClick={() => { game.world?.input.unlock(); game.world?.watchNext(); }}>{T.watch.start}</Btn>}
-        <Btn kind="brass" className="ab-plan" aria-label={T.harbour.all} data-testid="plan" onClick={() => { game.world?.input.unlock(); setUi({ overlay: s.levers.includes(you) ? "plan" : "office" }); }}><Icon n="map" size={20} /><span>{T.harbour.all}</span></Btn></div>
+        <Btn kind="brass" className="ab-plan" aria-label={T.folder.map} data-testid="town" onClick={() => { game.world?.input.unlock(); setUi({ overlay: "book", folder: "map" }); }}><Icon n="map" size={20} /><span>{T.folder.map}</span></Btn>
+        <Btn kind="brass" className="ab-plan" aria-label={T.harbour.all} data-testid="plan" onClick={() => { game.world?.input.unlock(); setUi({ overlay: s.levers.includes(you) ? "plan" : "office" }); }}><Icon n="boat" size={20} /><span>{T.harbour.all}</span></Btn></div>
     </>
   );
 }

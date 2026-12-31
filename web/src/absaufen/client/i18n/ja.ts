@@ -321,7 +321,7 @@ export const ja: Texts = {
     fields: { dice: ["偶数", "奇数", "同じ目が4つ", "24未満", "32超え", "24から32"], baccarat: ["クルーのペア", "クラーケンのペア", "8か9"] },
     line: { crapsDont: "2か3ならすぐ勝ち、7か11なら負け。12なら賭けが戻る。", crapsField: "3、4、9、10、11は×2、2は×3、12は×4。", bjOpen: "クラーケンの2枚は公開。ただし同点はクラーケンの勝ち。", bjFive: "21以内で5枚そろえばすぐ勝ち。", chest: "6つの宝箱にいるフグ：{n}", tower: "各階の腕：{n}", auto: "×{f}で弁が自動で開く。", joker: "ジョーカーはどの絵にもなる。", vip: "金の台", bjRule: "クラーケンより21に近く" },
   },
-  fair: { title: "遊園地", wheel: "観覧車", carousel: "メリーゴーラウンド", tower: "フリーフォール", cable: "ロープウェイ" },
+  fair: { title: "遊園地", wheel: "観覧車", carousel: "メリーゴーラウンド", tower: "フリーフォール", cable: "ロープウェイ", park: "ゆうえんち", coaster: "ジェットコースター", flume: "急流すべり", ship: "ゆれる船", kraken: "クラーケン" },
   wreck: { title: "難破船コース", intro: "難破船をわたって鐘まで行こう。海に落ちても最後の救助地点から続けられます。", points: "救助地点", parts: ["漂流物", "くさった板", "クレーンのフック", "ハッチ"], plate: "赤い板に足をのせている間、橋が出ます。助け合おう！", plateAlone: "赤い板をふんで走ろう。橋はあと6秒出ています。", coins: "コイン：{n}／{of}。", pay: "その日最初の鐘：{first}マルク、次からは{more}マルク。コイン{coins}枚ごとに1マルク。", today: "今日：{t}。", own: "自己ベスト：{t}。", best: "クルーのベスト：{t}（{name}）" },
   watch: { who: "{name}を観戦中", next: "次の人", stop: "自分に戻る", start: "クルーを見る", one: "見る", hint: "{key}：次の人、移動：戻る" },
   settings: { matesHint: "自分でテーブルで遊びます。呼ぶと物を運んだり、あなたを運んだりします。", mates: "コンピューターの仲間", grain: "フィルムの粒子", slant: "斜めの面の鮮明さ", wheel: "ホイール：賭け金の速さ", simples: ["スマホのみ", "オン", "オフ"], simpleHint: "装置のボタンの代わりに小さな窓", simple: "台のかんたん操作",
@@ -353,7 +353,7 @@ export const ja: Texts = {
   folder: {
     stats: "記録", report: "不具合を伝える",
     title: "船のファイル", map: "地図", book: "出納帳", help: "ガイド", close: "閉じる",
-    found: "見つけた台：{a} / {b}", hidden: "まだ見つけていない台", noMap: "地図は船内のものです。港では必要ありません。", you: "あなた", lift: "エレベーター", stairs: "階段", bell: "鐘", hatch: "配達口", secret: "隠し部屋", job: "仕事", flooded: "水没",
+    found: "見つけた台：{a} / {b}", hidden: "まだ見つけていない台", shore: ["港", "町の中心"], you: "あなた", lift: "エレベーター", stairs: "階段", bell: "鐘", hatch: "配達口", secret: "隠し部屋", job: "仕事", flooded: "水没",
     mapOf: "地図：{deck}。{found}", legend: "地図の記号",
   },
   help: {

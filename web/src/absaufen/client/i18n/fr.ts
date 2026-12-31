@@ -321,7 +321,7 @@ export const fr: Texts = {
     fields: { dice: ["Pair", "Impair", "Quatre pareils", "Moins de 24", "Plus de 32", "24 à 32"], baccarat: ["Paire équipage", "Paire kraken", "8 ou 9"] },
     line: { crapsDont: "2 ou 3 gagne aussitôt, 7 ou 11 perd. Sur 12, la mise revient.", crapsField: "3, 4, 9, 10 et 11 paient ×2, le 2 paie ×3, le 12 paie ×4.", bjOpen: "Les deux cartes du kraken sont visibles, mais il gagne les égalités.", bjFive: "Cinq cartes sans dépasser 21 gagnent aussitôt.", chest: "Poissons-globes dans les six coffres : {n}", tower: "Bras à chaque étage : {n}", auto: "La soupape s’ouvre seule à ×{f}.", joker: "Le joker remplace n’importe quelle image.", vip: "Table d’or", bjRule: "Plus près de 21 que le kraken" },
   },
-  fair: { title: "Fête foraine", wheel: "Grande roue", carousel: "Manège", tower: "Chute libre", cable: "Téléphérique" },
+  fair: { title: "Fête foraine", wheel: "Grande roue", carousel: "Manège", tower: "Chute libre", cable: "Téléphérique", park: "Parc des manèges", coaster: "Montagnes russes", flume: "Rivière sauvage", ship: "Bateau pirate", kraken: "Pieuvre" },
   wreck: { title: "Parcours des épaves", intro: "Traverse les épaves jusqu’à la cloche. Qui tombe à l’eau repart du dernier point de secours.", points: "Points de secours", parts: ["Épaves flottantes", "Planches pourries", "Crochets de grue", "Trappes"], plate: "Un pied sur la plaque rouge garde le pont sorti. Aidez-vous !", plateAlone: "Marche sur la plaque rouge et cours : le pont reste sorti 6 secondes de plus.", coins: "Pièces : {n} sur {of}.", pay: "Première cloche du jour : {first} marks, chaque suivante : {more}. Toutes les {coins} pièces : 1 mark.", today: "Aujourd’hui : {t}.", own: "Ton meilleur temps : {t}.", best: "Meilleur temps de l’équipage : {t} ({name})" },
   watch: { who: "Tu regardes {name}", next: "Personne suivante", stop: "Revenir à moi", start: "Regarder l'équipage", one: "Regarder", hint: "{key} : personne suivante, bouger : retour" },
   settings: { matesHint: "Ils jouent seuls aux tables. Appelle-les pour apporter des choses ou te porter.", mates: "Joueurs ordinateur", grain: "Grain de film", slant: "Netteté des surfaces obliques", wheel: "Molette : vitesse des mises", simples: ["Sur mobile", "Oui", "Non"], simpleHint: "Une petite fenêtre au lieu des boutons de l'appareil", simple: "Commandes simples aux tables",
@@ -353,7 +353,7 @@ export const fr: Texts = {
   folder: {
     stats: "Statistiques", report: "Signaler un problème",
     title: "Dossier de bord", map: "Carte", book: "Livre de caisse", help: "Aide-mémoire", close: "Fermer",
-    found: "{a} tables trouvées sur {b}", hidden: "Table pas encore trouvée", noMap: "La carte montre le navire. Ici au port, tu n'en as pas besoin.", you: "Toi", lift: "Ascenseur", stairs: "Escalier", bell: "Cloche", hatch: "Trappe de livraison", secret: "Pièce secrète", job: "Boulot", flooded: "inondé",
+    found: "{a} tables trouvées sur {b}", hidden: "Table pas encore trouvée", shore: ["Port", "Centre-ville"], you: "Toi", lift: "Ascenseur", stairs: "Escalier", bell: "Cloche", hatch: "Trappe de livraison", secret: "Pièce secrète", job: "Boulot", flooded: "inondé",
     mapOf: "Carte : {deck}. {found}", legend: "Signes de la carte",
   },
   help: {

@@ -321,7 +321,7 @@ export const it: Texts = {
     fields: { dice: ["Pari", "Dispari", "Quattro uguali", "Sotto 24", "Sopra 32", "24 a 32"], baccarat: ["Coppia ciurma", "Coppia kraken", "8 o 9"] },
     line: { crapsDont: "Con 2 o 3 vinci subito, con 7 o 11 perdi. Con 12 la puntata torna.", crapsField: "3, 4, 9, 10 e 11 pagano ×2, il 2 paga ×3, il 12 paga ×4.", bjOpen: "Le due carte del kraken sono scoperte, ma vince i pareggi.", bjFive: "Cinque carte senza superare 21 vincono subito.", chest: "Pesci palla nei sei forzieri: {n}", tower: "Braccia a ogni piano: {n}", auto: "La valvola si apre da sola a ×{f}.", joker: "Il jolly vale per qualsiasi immagine.", vip: "Tavolo d’oro", bjRule: "Più vicino a 21 del kraken" },
   },
-  fair: { title: "Luna park", wheel: "Ruota panoramica", carousel: "Giostra", tower: "Caduta libera", cable: "Funivia" },
+  fair: { title: "Luna park", wheel: "Ruota panoramica", carousel: "Giostra", tower: "Caduta libera", cable: "Funivia", park: "Parco giostre", coaster: "Montagne russe", flume: "Tronchi sull'acqua", ship: "Nave a dondolo", kraken: "Piovra" },
   wreck: { title: "Via dei relitti", intro: "Attraversa i relitti fino alla campana. Chi cade in acqua riparte dall’ultimo punto di soccorso.", points: "Punti di soccorso", parts: ["Relitti alla deriva", "Assi marce", "Ganci della gru", "Botole"], plate: "Un piede sulla piastra rossa tiene fuori il ponte. Aiutatevi!", plateAlone: "Sali sulla piastra rossa e corri: il ponte resta fuori altri 6 secondi.", coins: "Monete: {n} di {of}.", pay: "Prima campana del giorno: {first} marchi, ogni altra: {more}. Ogni {coins} monete: 1 marco.", today: "Oggi: {t}.", own: "Il tuo miglior tempo: {t}.", best: "Miglior tempo della ciurma: {t} ({name})" },
   watch: { who: "Stai guardando {name}", next: "Prossima persona", stop: "Torna a me", start: "Guarda l'equipaggio", one: "Guarda", hint: "{key}: prossima persona, muoviti: indietro" },
   settings: { matesHint: "Giocano da soli ai tavoli. Chiamali per farti portare cose o farti trasportare.", mates: "Giocatori del computer", grain: "Grana della pellicola", slant: "Nitidezza delle superfici oblique", wheel: "Rotellina: velocità della puntata", simples: ["Solo telefono", "Sì", "No"], simpleHint: "Una piccola finestra al posto dei pulsanti dell'apparecchio", simple: "Comandi semplici ai tavoli",
@@ -353,7 +353,7 @@ export const it: Texts = {
   folder: {
     stats: "Statistiche", report: "Segnala un problema",
     title: "Cartella di bordo", map: "Mappa", book: "Libro cassa", help: "Manuale", close: "Chiudi",
-    found: "{a} tavoli trovati su {b}", hidden: "Tavolo non ancora trovato", noMap: "La mappa mostra la nave. Qui in porto non ti serve.", you: "Tu", lift: "Ascensore", stairs: "Scale", bell: "Campana", hatch: "Sportello consegne", secret: "Stanza segreta", job: "Lavoretto", flooded: "allagato",
+    found: "{a} tavoli trovati su {b}", hidden: "Tavolo non ancora trovato", shore: ["Porto", "Centro"], you: "Tu", lift: "Ascensore", stairs: "Scale", bell: "Campana", hatch: "Sportello consegne", secret: "Stanza segreta", job: "Lavoretto", flooded: "allagato",
     mapOf: "Mappa: {deck}. {found}", legend: "Segni sulla mappa",
   },
   help: {

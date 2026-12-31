@@ -6,7 +6,8 @@ import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
 import { CITY_DECOR, CITY_HOUSES, FLATS, LANDMARKS, cityHouse } from "../../shared/city";
 import { hasProc, FAR, proc } from "./kit";
-import { LIFE_ZONES, lifeZone } from "./zones";
+import { LIFE_ZONES, LIVED, lifeZone } from "./zones";
+import { STILLS } from "./fair";
 import { FINALE_Y, GALLERY, GROTTO, HALL_X, HALL_Z, HALLS, HARBOUR, HOUSES, hallOf, hallY, type Level } from "../../shared/level";
 import { at, bakeLamps, merge, type Assets, type Part } from "./assets";
 import { Hall, type Lamp } from "./hall";
@@ -74,7 +75,7 @@ export class Ship {
     if (this.kind === "harbour") {
       for (const h of [...HOUSES, ...CITY_HOUSES]) add((h.x0 + h.x1) / 2, h.h - 0.9, (h.z0 + h.z1) / 2 + 0.4, "#FFC982", 1.25, 6, 1.1, 0);
       { const h = cityHouse("hotel"); for (const s of [-5.6, 5.6]) add(s, h.h - 0.8, h.z0 + 3, "#FFC982", 1.25, 6.5, 0.8, 0); } for (const x of [-33, 0, 33]) { add(x, 12, -26, "#F2A07A", 0.55, 40, 0, 0); add(x, 12, -66, "#FFB07A", 0.7, 38, 0, 0); } add(CAROUSEL.x, 3.4, CAROUSEL.z, "#FFD08A", 1.3, 9, 0, 0); add(0, 5.5, -51, "#FFC27A", 1, 9, 0, 0);
-      const l = HARBOUR.lighthouse; add(l.x, 9.6, l.z, "#FFE2A8", 1.4, 9, 5, 0);
+      const l = HARBOUR.lighthouse; add(l.x, 10.4, l.z, "#FFE2A8", 1.4, 9, 5, 0);
       for (const [x, z] of [[-3.5, 1], [3.5, 1], [-12.5, 9], [12.5, 9], [-9.3, -7.4], [9.8, -7.4]]) add(x, 2.8, z, "#FFB878", 0.7, 5, 0, 0);
       add(0, 11, 0, "#F2A07A", 0.6, 36, 0, 0); return;
     }
@@ -85,7 +86,7 @@ export class Ship {
   private static town = new Map<string, THREE.BufferGeometry>();
   /** Builds the shapes of the town one by one while somebody is still in the lobby or in a round, so that the first visit does not have to wait. */
   static warm(idle: () => boolean) {
-    const names = ["c_streets", "c_garlands", ...LIFE_ZONES.map((_, i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_grove", "c_clock", "c_north", "c_west", "c_east", ...FLATS.map((_, i) => `c_flats${i}`), ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
+    const names = ["c_streets", "c_garlands", ...LIVED.map((i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_grove", "c_clock", "c_north", "c_west", "c_east", ...FLATS.map((_, i) => `c_flats${i}`), ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
     const next = () => { if (i >= names.length || !idle()) return; proc(names[i++], 0); window.setTimeout(next, 250); };
     window.setTimeout(next, 3000);
   }
@@ -151,24 +152,31 @@ export class Ship {
   /** the insides of the houses in town */ private rooms: { group: THREE.Object3D; x: number; z: number; wide: number }[] = [];
   private buildHarbour() {
     const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat;
-    const parts = ["q_ground", "q_roofway", "q_lighthouse", "q_fishstall", "q_canstall", "q_boats", "q_dressing", "q_residents", "q_fishing"].map((name) => ({ name, m: at(0, 0, 0) }));
+    const parts = ["q_ground", "q_roofway", "q_fishstall", "q_canstall", "q_boats", "q_dressing", "q_residents", "q_fishing"].map((name) => ({ name, m: at(0, 0, 0) }));
     const far = CITY_DECOR.length, own = this.level.decor.length - far;
     for (const d of this.level.decor.slice(0, own)) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
     // the floating edge along the water, open where the boat lies
     const left = b.x0 + hx, right = hx - b.x1;
     for (let i = 0; i < 11; i++) if (i !== 9) /* the way out to the wrecks */ parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
-    this.chunk(parts);
+    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark();
     // the town around it in parts of its own, so that what is behind you is not drawn
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
-    LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 })); this.north = this.kept("c_north", true); for (const g of [this.north, this.kept("c_west", true), this.kept("c_east", true)]) g.children[0].renderOrder = 2;
+    LIVED.forEach((i) => { const [x0, x1, z0, z1] = LIFE_ZONES[i]; this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 }); }); this.north = this.kept("c_north", true); for (const g of [this.north, this.kept("c_west", true), this.kept("c_east", true)]) g.children[0].renderOrder = 2;
     for (const l of LANDMARKS) this.fronts.push({ group: this.kept(`l_${l.id}`), far: this.kept(`l_${l.id}`, true), x0: l.x - l.w / 2, x1: l.x + l.w / 2, z0: l.z - l.d / 2, z1: l.z + l.d / 2 });
     this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_grove"), far: this.kept("c_grove", true), x0: -35, x1: 35, z0: -76, z1: -55 }, ...FLATS.map(([x0, x1, z0, z1], i) => ({ group: this.kept(`c_flats${i}`), far: this.kept(`c_flats${i}`, true), x0, x1, z0, z1 })), { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
     for (const h of CITY_HOUSES) { this.fronts.push({ group: this.kept(`c_${h.id}`), far: this.kept(`c_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 }); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
     // benches, tables and lamps street by street, so that what lies behind you or far away is not drawn; a lamp is seen from everywhere
     const things = this.level.decor.slice(own);
     LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => { for (const lamps of [true, false]) { const here = things.filter((d) => lifeZone(d.x, d.z) === i && (d.model === "harbour_lamp") === lamps); if (!here.length) continue; const g = this.chunk(here.map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) }))); if (!lamps) this.small.push({ group: g, x0, x1, z0, z1 }); } });
+  }
+
+  private hasPark = false; private grand: { group: THREE.Object3D; far: number; x0: number; x1: number; z0: number; z1: number }[] = [];
+  /** What stands still of the fair and the park, as soon as its models are there. */
+  addPark() {
+    if (this.kind !== "harbour" || this.hasPark || !this.assets.has("p_gate")) return; this.hasPark = true;
+    STILLS.forEach(({ far, parts }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, 0, p.z, p.rot ?? 0, p.size ?? 1) }))); if (!far) return; const b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
   }
 
   private buildHalos(lamps: Lamp[]) {
@@ -187,8 +195,9 @@ export class Ship {
     if (this.kind === "run") { this.show(deckOf(cam.position.y - 1.2)); this.hall?.update(time, dt, s); }
     for (const f of this.fronts) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)); f.group.visible = d < (this.rich ? 24 : 11); f.group.children[0].renderOrder = f.far.children[0].renderOrder = 0.1 + d * 0.01; /* near ones first: what they hide need not be painted */ f.far.visible = !f.group.visible && (this.rich || c.z < -13 || f.z1 > -40); }
     for (const f of this.small) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < (this.rich ? 26 : 16); }
+    for (const f of this.grand) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < f.far * (this.rich ? 1 : 0.6); }
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
-    if (this.north) this.north.visible = cam.position.z < (this.rich ? -4 : -34); // weak devices: from the quay the last street is hidden behind the hotel anyway
+    if (this.north) this.north.visible = cam.position.z < (this.rich ? -60 : -84); // weak devices: from the quay the last street is hidden behind the hotel anyway
     for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < 15 && cam.position.z > r.z - 9.5 && cam.position.z < r.z + 20; // they open to the south
     if (!this.halo) return;
     let i = 0;

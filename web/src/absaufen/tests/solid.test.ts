@@ -1,20 +1,25 @@
 // Whatever looks solid in the town is solid: the drawn shapes are compared with the walls, cell by cell.
 // New buildings: `BAKE=1 npx vitest run src/absaufen/tests/solid.test.ts` writes shared/solid-town.ts anew.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { STILLS } from "../client/engine/fair";
 import { proc, PROCS } from "../client/engine/kit";
 import { CITY } from "../shared/city";
 import { harbourLevel, type Box } from "../shared/level";
 import { TOWN_SOLID } from "../shared/solid-town";
 
-const C = 0.2, NAMES = Object.keys(PROCS).filter((n) => /^(c_|ci_|l_|q_|fair_still)/.test(n) && !/garland|q_ground|q_cheer|q_fame/.test(n));
+const C = 0.2, NAMES = Object.keys(PROCS).filter((n) => /^(c_|ci_|l_|q_|fair_staff)/.test(n) && !/garland|q_ground|q_cheer|q_fame/.test(n));
 interface Cell { i: number; j: number; top: number }
 /** All cells of the ground plan where something stands between knee and chest. */
-function drawn(): Map<string, Cell> {
+async function drawn(): Promise<Map<string, Cell>> {
   const all = new Map<string, Cell>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  for (const n of NAMES) {
-    const g = proc(n, 0), p = g.getAttribute("position"), ix = g.index!;
+  // the models from Blender, where the game puts them
+  const file = readFileSync(new URL("../../../absaufen-assets/models/park.glb", import.meta.url)), park = await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer, ""); park.scene.updateMatrixWorld(true);
+  const shapes: { p: THREE.BufferAttribute; ix: THREE.BufferAttribute }[] = NAMES.map((n) => { const g = proc(n, 0); return { p: g.getAttribute("position") as THREE.BufferAttribute, ix: g.index! }; });
+  for (const q of STILLS.flatMap((s) => s.parts)) { const node = park.scene.children.find((o) => o.userData.name === q.name || o.name === q.name); if (!node) throw new Error(q.name); const m = new THREE.Matrix4().makeRotationY(q.rot ?? 0).scale(new THREE.Vector3().setScalar(q.size ?? 1)).setPosition(q.x, 0, q.z); node.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (!g) return; const from = g.getAttribute("position"), to = new Float32Array(from.count * 3), v = new THREE.Vector3(); for (let i = 0; i < from.count; i++) v.fromBufferAttribute(from, i).applyMatrix4(o.matrixWorld).applyMatrix4(m).toArray(to, i * 3); shapes.push({ p: new THREE.BufferAttribute(to, 3), ix: g.index! }); }); }
+  for (const { p, ix } of shapes) {
     for (let t = 0; t < ix.count; t += 3) {
       a.fromBufferAttribute(p, ix.getX(t)); b.fromBufferAttribute(p, ix.getX(t + 1)); c.fromBufferAttribute(p, ix.getX(t + 2)); if (Math.max(a.y, b.y, c.y) < 0.55 || Math.min(a.y, b.y, c.y) > 1.35) continue;
       const k = Math.min(400, Math.ceil(Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / 0.12));
@@ -40,8 +45,8 @@ function boxes(list: Cell[]): [number, number, number, number, number][] {
   }
   return out;
 }
-describe("Feste Stadt", () => {
-  const cells = drawn();
+describe("Feste Stadt", async () => {
+  const cells = await drawn();
   if (process.env.BAKE) it("schreibt die Liste neu", () => {
     const own = new Set(TOWN_SOLID.map((b) => b.join())), walls = harbourLevel(0).walls.filter((w) => !(own.has([w.x0, w.x1, w.z0, w.z1, w.y1].join()))), l = boxes(open(cells, walls));
     writeFileSync(new URL("../shared/solid-town.ts", import.meta.url), `// Written by tests/solid.test.ts (BAKE=1): everything drawn in the town that has no wall of its own. x0, x1, z0, z1, height.\nexport const TOWN_SOLID: readonly (readonly [number, number, number, number, number])[] = [\n${l.map((b) => `  [${b.join(", ")}],`).join("\n")}\n];\n`);

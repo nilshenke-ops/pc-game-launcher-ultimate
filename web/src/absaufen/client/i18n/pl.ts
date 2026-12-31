@@ -322,7 +322,7 @@ export const pl: Texts = {
     fields: { dice: ["Parzyste", "Nieparzyste", "Cztery takie same", "Poniżej 24", "Powyżej 32", "24 do 32"], baccarat: ["Para załogi", "Para krakena", "8 lub 9"] },
     line: { crapsDont: "2 lub 3 wygrywa od razu, 7 lub 11 przegrywa. Przy 12 stawka wraca.", crapsField: "3, 4, 9, 10 i 11 płacą ×2, 2 płaci ×3, 12 płaci ×4.", bjOpen: "Obie karty krakena są odkryte, ale wygrywa on remisy.", bjFive: "Pięć kart do 21 wygrywa od razu.", chest: "Rozdymki w sześciu skrzyniach: {n}", tower: "Ramiona na każdym piętrze: {n}", auto: "Zawór otwiera się sam przy ×{f}.", joker: "Joker zastępuje każdy obrazek.", vip: "Złoty stół", bjRule: "Bliżej 21 niż kraken" },
   },
-  fair: { title: "Wesołe miasteczko", wheel: "Diabelski młyn", carousel: "Karuzela", tower: "Wieża spadania", cable: "Kolejka linowa" },
+  fair: { title: "Wesołe miasteczko", wheel: "Diabelski młyn", carousel: "Karuzela", tower: "Wieża spadania", cable: "Kolejka linowa", park: "Park atrakcji", coaster: "Kolejka górska", flume: "Zjazd w kłodach", ship: "Bujany statek", kraken: "Kraken" },
   wreck: { title: "Szlak wraków", intro: "Przez wraki aż do dzwonu. Kto wpadnie do wody, rusza od ostatniego punktu ratunkowego.", points: "Punkty ratunkowe", parts: ["Dryfujące wraki", "Spróchniałe deski", "Haki dźwigu", "Włazy"], plate: "Stopa na czerwonej płycie trzyma most wysunięty. Pomagajcie sobie!", plateAlone: "Stań na czerwonej płycie i biegnij: most zostanie jeszcze 6 sekund.", coins: "Monety: {n} z {of}.", pay: "Pierwszy dzwon dnia: marki: {first}, każdy następny: {more}. Co {coins} monety: 1 marka.", today: "Dzisiaj: {t}.", own: "Twój najlepszy czas: {t}.", best: "Najlepszy czas załogi: {t} ({name})" },
   watch: { who: "Oglądasz: {name}", next: "Następna osoba", stop: "Wróć do mnie", start: "Oglądaj załogę", one: "Oglądaj", hint: "{key}: następna osoba, ruch: powrót" },
   settings: { matesHint: "Sami grają przy stołach. Zawołani przynoszą rzeczy albo cię niosą.", mates: "Gracze komputerowi", grain: "Ziarno filmowe", slant: "Ostrość skośnych powierzchni", wheel: "Kółko myszy: tempo stawki", simples: ["Tylko telefon", "Wł.", "Wył."], simpleHint: "Małe okno zamiast przycisków na urządzeniu", simple: "Proste sterowanie przy stołach",
@@ -354,7 +354,7 @@ export const pl: Texts = {
   folder: {
     stats: "Statystyki", report: "Zgłoś problem",
     title: "Teczka pokładowa", map: "Mapa", book: "Księga kasowa", help: "Poradnik", close: "Zamknij",
-    found: "Znalezione stoły: {a} z {b}", hidden: "Stół jeszcze nieznaleziony", noMap: "Mapa pokazuje statek. Tu w porcie nie jest potrzebna.", you: "Ty", lift: "Winda", stairs: "Schody", bell: "Dzwon", hatch: "Klapa dostaw", secret: "Tajny pokój", job: "Drobna praca", flooded: "zalane",
+    found: "Znalezione stoły: {a} z {b}", hidden: "Stół jeszcze nieznaleziony", shore: ["Port", "Centrum"], you: "Ty", lift: "Winda", stairs: "Schody", bell: "Dzwon", hatch: "Klapa dostaw", secret: "Tajny pokój", job: "Drobna praca", flooded: "zalane",
     mapOf: "Mapa: {deck}. {found}", legend: "Znaki na mapie",
   },
   help: {

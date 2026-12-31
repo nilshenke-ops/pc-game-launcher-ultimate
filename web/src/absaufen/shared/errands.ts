@@ -17,7 +17,7 @@ const front = (h: { x0: number; x1: number; z1: number }): Spot => ({ x: (h.x0 +
 /** Everywhere a job can send you. The names are in the texts. */
 export const PLACES = {
   ...(Object.fromEntries(SHOP_IDS.map((id) => [id, front(CITY_HOUSES.find((h) => h.id === id)!)])) as Record<ShopId, Spot>),
-  office: front(HOUSES[0]), press: front(HOUSES[3]), lighthouse: { x: HARBOUR.lighthouse.x, z: HARBOUR.lighthouse.z + 2.9 }, jetty: { x: HARBOUR.fishing.x, z: HARBOUR.fishing.z - 1.2 },
+  office: front(HOUSES[0]), press: front(HOUSES[3]), lighthouse: { x: HARBOUR.lighthouse.x, z: HARBOUR.lighthouse.z - 3.7 }, jetty: { x: HARBOUR.fishing.x, z: HARBOUR.fishing.z - 1.2 },
   clock: { x: CLOCK.x, z: CLOCK.z + 2.4 }, gazebo: { x: GAZEBO.x, z: GAZEBO.z },
 } satisfies Record<string, Spot>;
 export type PlaceId = keyof typeof PLACES;

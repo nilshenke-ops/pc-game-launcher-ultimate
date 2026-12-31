@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { layDown, thingGeometry } from "./things";
 import { type ItemId } from "../../shared/balance";
 import { hallOf, inBoat } from "../../shared/level";
-import { rideAt } from "../../shared/rides";
+import { rideAt, ridePitch, rideYaw } from "../../shared/rides";
 import { carriedAlong, stepBody, waterLevel } from "../../shared/movement";
 import { FLAG, type PosRow, type PropRow } from "../../shared/protocol";
 import { me as myself, setUi, ui } from "../store";
@@ -77,6 +77,7 @@ export abstract class WorldMotion extends WorldGuests {
   }
   protected record(c: Sent) { const b = this.body; c.x = b.x; c.y = b.y; c.z = b.z; c.vx = b.vx; c.vy = b.vy; c.vz = b.vz; c.coyote = b.coyote; c.jb = b.jumpBuffer; c.grounded = b.grounded; }
 
+  private rideDir: number | null = null; private rideSteep: number | null = null;
   protected simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
     this.acc += dt;
@@ -91,6 +92,8 @@ export abstract class WorldMotion extends WorldGuests {
       this.mods.t = Math.round((this.serverNow() - this.acc) * 1000) / 1000; const sea = carriedAlong(this.level, b);
       const wasStill = !sea && Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
       stepBody(this.level, b, p, this.mods, DT);
+      const dir = this.level.rides && b.z < 20 && (b.ride ?? -1) >= 0 ? rideYaw(b.ride!, this.mods.t) : null; if (dir !== null && this.rideDir !== null) i.yaw += Math.atan2(Math.sin(dir - this.rideDir), Math.cos(dir - this.rideDir)); this.rideDir = dir; // the seat turns, and the head with it
+      const steep = dir === null ? null : ridePitch(b.ride!, this.mods.t); if (steep !== null && this.rideSteep !== null) i.pitch = Math.max(-1.45, Math.min(1.45, i.pitch + (steep - this.rideSteep) * 0.9)); this.rideSteep = steep;
       const rest = wasStill && !mx && !mz && !bits && Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.y - this.prevPos.y) < 0.03;
       const looked = Math.abs(p.yaw - this.lastYaw) + Math.abs(i.pitch - this.lastPitch) > 0.02;
       if (rest && !(looked && this.time - this.lookSent > 0.1)) { const h = this.hist[this.seq % HIST]; if (h.seq === this.seq) this.record(h); continue; }

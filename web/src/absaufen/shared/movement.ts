@@ -1,6 +1,6 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
-import { CAROUSEL, rideAt, rideGround, ridePose } from "./rides";
+import { CAROUSEL, fend, locked, rideAt, rideGround, ridePose, RIDES, seated } from "./rides";
 import { moverAt, WALKS } from "./traffic";
 import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
 import { partAt, poseAt, wreckGround, WRECK_PARTS, type Pose } from "./wreck";
@@ -118,6 +118,13 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   if (mods.frozen && b.grounded) for (const r of level.ramps) if (b.x > r.x0 && b.x < r.x1 && b.z > r.z0 && b.z < r.z1 && b.y > Math.min(r.y0, r.y1) + 0.15 && b.y < Math.max(r.y0, r.y1) + 0.2) { const down = Math.sign(r.y0 - r.y1) * 9 * dt; if (r.axis === "z") b.vz += down; else b.vx += down; }
   if (slide) { const down = Math.sign(slide.y0 - slide.y1) * 13 * dt; if (slide.axis === "z") b.vz += down; else b.vx += down; }
 
+  // the bar is down: on a running ride one can move about in the cabin, but neither jump nor fall out of it
+  const seat = b.ride ?? -1, now = mods.t ?? 0;
+  if (level.rides && now && seat >= 0 && b.z < 20 && Math.abs(now - (b.at ?? 0)) < 2 && locked(seat, now)) {
+    ridePose(seat, b.at!, WAS); ridePose(seat, now, IS); const r = RIDES[seat], lx = Math.max(0, r.hx - 0.32), lz = Math.max(0, r.hz - 0.32);
+    b.x = IS.x + Math.max(-lx, Math.min(lx, b.x - WAS.x + b.vx * dt)); b.z = IS.z + Math.max(-lz, Math.min(lz, b.z - WAS.z + b.vz * dt)); b.y = IS.y; b.vy = 0; b.grounded = true; b.crouching = seated(seat, now); b.coyote = b.jumpBuffer = 0; b.at = now; return;
+  }
+
   b.coyote = b.grounded ? PLAYER.coyote : Math.max(0, b.coyote - dt);
   b.jumpBuffer = inp.jump && !mods.frozen ? PLAYER.jumpBuffer : Math.max(0, b.jumpBuffer - dt);
 
@@ -156,7 +163,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   }
   const rides = level.rides && mods.t && !wreck;
   if (rides && b.grounded && (b.ride ?? -1) >= 0 && Math.abs(t - (b.at ?? 0)) < 2) { ridePose(b.ride!, b.at!, WAS); ridePose(b.ride!, t, IS); b.x += IS.x - WAS.x; b.y += IS.y - WAS.y; b.z += IS.z - WAS.z; }
-  if (rides) aside(b, mods.t!);
+  if (rides) { aside(b, mods.t!); fend(b, mods.t!, b.grounded ? b.ride ?? -1 : -1, height, PLAYER.radius); }
   collide(level, b, height);
   if (mods.boat) { const q = HARBOUR.boat; b.x = Math.max(q.x0 + 0.3, Math.min(q.x1 - 0.3, b.x)); b.z = Math.max(q.z0 + 0.3, Math.min(q.z1 - 0.3, b.z)); }
   const wasGrounded = b.grounded;

@@ -321,7 +321,7 @@ export const zhHans: Texts = {
     fields: { dice: ["双数", "单数", "四个相同", "小于24", "大于32", "24到32"], baccarat: ["船员对子", "海怪对子", "8或9"] },
     line: { crapsDont: "2或3立即赢，7或11输。掷出12退回赌注。", crapsField: "3、4、9、10、11付×2，2付×3，12付×4。", bjOpen: "海怪的两张牌都亮着，但平局算它赢。", bjFive: "五张牌不超过21立即获胜。", chest: "六个箱子里的河豚：{n}", tower: "每层的触手：{n}", auto: "到×{f}时阀门自动打开。", joker: "百搭可以代替任何图案。", vip: "金桌", bjRule: "比海怪更接近21" },
   },
-  fair: { title: "游乐场", wheel: "摩天轮", carousel: "旋转木马", tower: "跳楼机", cable: "缆车" },
+  fair: { title: "游乐场", wheel: "摩天轮", carousel: "旋转木马", tower: "跳楼机", cable: "缆车", park: "游乐园", coaster: "过山车", flume: "激流勇进", ship: "海盗船", kraken: "大章鱼" },
   wreck: { title: "沉船之路", intro: "越过沉船到达钟边。掉进水里的人从最后的救援点继续。", points: "救援点", parts: ["漂浮物", "朽木板", "吊车钩", "舱口"], plate: "有人踩住红色踏板，桥就一直伸出。互相帮忙吧！", plateAlone: "踩上红色踏板然后快跑：桥还会停留6秒。", coins: "硬币：{n}/{of}。", pay: "当天第一次敲钟：{first}马克，之后每次：{more}马克。每{coins}枚硬币：1马克。", today: "今天：{t}。", own: "你的最佳时间：{t}。", best: "船员最佳时间：{t}（{name}）" },
   watch: { who: "你正在看{name}", next: "下一个人", stop: "回到自己", start: "观看船员", one: "观看", hint: "{key}：下一个人，移动：返回" },
   settings: { matesHint: "他们会自己在桌上玩。呼叫他们可以取东西或背你走。", mates: "电脑玩家", grain: "胶片颗粒", slant: "斜面清晰度", wheel: "滚轮：调整下注的速度", simples: ["仅手机", "开", "关"], simpleHint: "用小窗口代替机器上的按钮", simple: "赌台简易操作",
@@ -353,7 +353,7 @@ export const zhHans: Texts = {
   folder: {
     stats: "统计", report: "报告问题",
     title: "船上文件夹", map: "地图", book: "钱箱账本", help: "手册", close: "关闭",
-    found: "已找到的赌台：{a}/{b}", hidden: "尚未找到的赌台", noMap: "地图显示的是船内。在港口用不上。", you: "你", lift: "电梯", stairs: "楼梯", bell: "钟", hatch: "送货口", secret: "密室", job: "零活", flooded: "已淹没",
+    found: "已找到的赌台：{a}/{b}", hidden: "尚未找到的赌台", shore: ["港口", "市中心"], you: "你", lift: "电梯", stairs: "楼梯", bell: "钟", hatch: "送货口", secret: "密室", job: "零活", flooded: "已淹没",
     mapOf: "地图：{deck}。{found}", legend: "地图标记",
   },
   help: {

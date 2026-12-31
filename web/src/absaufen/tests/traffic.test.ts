@@ -4,7 +4,7 @@ import { hasProc } from "../client/engine/kit";
 import { describe, expect, it } from "vitest";
 import { boardOf, CITY_DECOR, CITY_HOUSES, LANDMARKS, SOLIDS, STREET } from "../shared/city";
 import { HIDES, PLACES } from "../shared/errands";
-import { CART, cartAt, cartHits, CARTS, moverAt, WALKS } from "../shared/traffic";
+import { CART, cartAt, cartHits, CARTS, moverAt, onRoad, WALKS } from "../shared/traffic";
 import { harbourLevel } from "../shared/level";
 
 const level = harbourLevel();
@@ -14,6 +14,9 @@ describe("Verkehr in der Stadt", () => {
     const bad = new Set<string>();
     for (let t = 0; t < 60; t += 0.2) for (let i = 0; i < CARTS.length; i++) { const c = cartAt(i, t); for (const b of blocked(c.x, c.z, CART.half)) bad.add(`${c.x.toFixed(1)},${c.z.toFixed(1)} ${JSON.stringify(b)}`); }
     expect([...bad].slice(0, 12)).toEqual([]);
+  });
+  it("Wagen bleiben immer ganz auf der Straße", () => {
+    const bad = new Set<string>(); for (let t = 0; t < 60; t += 0.1) for (let i = 0; i < CARTS.length; i++) { const c = cartAt(i, t), s = Math.sin(c.yaw), k = Math.cos(c.yaw); for (const [a, b] of [[1.2, 0.7], [1.2, -0.7], [-1.2, 0.7], [-1.2, -0.7]]) if (!onRoad(c.x + s * a + k * b, c.z + k * a - s * b, 0.1)) bad.add(`${c.x.toFixed(1)},${c.z.toFixed(1)}`); } expect([...bad]).toEqual([]);
   });
   it("jeder Spazierweg hat jemanden, der ihn geht", () => { for (const [i] of WALKS.entries()) for (const part of ["walkbody", "walkarm"]) expect(hasProc(`${part}${i}`), `${part}${i}`).toBe(true); });
   it("Spaziergänger gehen nie durch etwas Festes", () => {

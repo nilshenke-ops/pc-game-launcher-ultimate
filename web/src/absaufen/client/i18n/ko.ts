@@ -322,7 +322,7 @@ export const ko: Texts = {
     fields: { dice: ["짝수", "홀수", "같은 눈 넷", "24 미만", "32 초과", "24~32"], baccarat: ["선원 페어", "크라켄 페어", "8 또는 9"] },
     line: { crapsDont: "2나 3이면 바로 승리, 7이나 11이면 패배. 12면 판돈이 돌아옵니다.", crapsField: "3, 4, 9, 10, 11은 ×2, 2는 ×3, 12는 ×4.", bjOpen: "크라켄의 카드 두 장이 공개되지만 동점이면 크라켄이 이깁니다.", bjFive: "21 이하로 다섯 장이면 바로 승리.", chest: "상자 여섯 개 속 복어: {n}", tower: "층마다 다리: {n}", auto: "×{f}에서 밸브가 저절로 열립니다.", joker: "조커는 어떤 그림이든 됩니다.", vip: "황금 테이블", bjRule: "크라켄보다 21에 가깝게" },
   },
-  fair: { title: "놀이공원", wheel: "대관람차", carousel: "회전목마", tower: "자유낙하", cable: "케이블카" },
+  fair: { title: "놀이공원", wheel: "대관람차", carousel: "회전목마", tower: "자유낙하", cable: "케이블카", park: "놀이공원", coaster: "롤러코스터", flume: "후룸라이드", ship: "바이킹", kraken: "크라켄" },
   wreck: { title: "난파선 길", intro: "난파선을 건너 종까지 가세요. 물에 빠지면 마지막 구조 지점에서 다시 시작합니다.", points: "구조 지점", parts: ["떠다니는 잔해", "썩은 널빤지", "크레인 고리", "해치"], plate: "빨간 판을 밟고 있으면 다리가 나와 있습니다. 서로 도우세요!", plateAlone: "빨간 판을 밟고 달리세요. 다리는 6초 더 나와 있습니다.", coins: "동전: {n}/{of}.", pay: "하루 첫 종: {first}마르크, 그다음부터: {more}마르크. 동전 {coins}개마다 1마르크.", today: "오늘: {t}.", own: "내 최고 기록: {t}.", best: "선원 최고 기록: {t} ({name})" },
   watch: { who: "{name}님을 보는 중", next: "다음 사람", stop: "나에게 돌아가기", start: "선원 구경하기", one: "보기", hint: "{key}: 다음 사람, 움직이기: 돌아가기" },
   settings: { matesHint: "테이블에서 스스로 게임해요. 부르면 물건을 가져오거나 당신을 옮겨 줘요.", mates: "컴퓨터 플레이어", grain: "필름 입자", slant: "비스듬한 면의 선명도", wheel: "마우스 휠: 베팅 속도", simples: ["휴대폰만", "켬", "끔"], simpleHint: "기계 버튼 대신 작은 창", simple: "테이블 간편 조작",
@@ -354,7 +354,7 @@ export const ko: Texts = {
   folder: {
     stats: "통계", report: "문제 알리기",
     title: "배 서류철", map: "지도", book: "금고 장부", help: "안내서", close: "닫기",
-    found: "찾은 테이블: {a}/{b}", hidden: "아직 못 찾은 테이블", noMap: "지도는 배 안을 보여 줍니다. 항구에서는 필요 없습니다.", you: "나", lift: "승강기", stairs: "계단", bell: "종", hatch: "배달구", secret: "비밀 방", job: "작은 일", flooded: "물에 잠김",
+    found: "찾은 테이블: {a}/{b}", hidden: "아직 못 찾은 테이블", shore: ["항구", "시내"], you: "나", lift: "승강기", stairs: "계단", bell: "종", hatch: "배달구", secret: "비밀 방", job: "작은 일", flooded: "물에 잠김",
     mapOf: "지도: {deck}. {found}", legend: "지도 기호",
   },
   help: {

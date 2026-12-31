@@ -322,7 +322,7 @@ export const tr: Texts = {
     fields: { dice: ["Çift", "Tek", "Dört aynı", "24 altı", "32 üstü", "24 ile 32"], baccarat: ["Ekip çifti", "Kraken çifti", "8 veya 9"] },
     line: { crapsDont: "2 veya 3 hemen kazanır, 7 veya 11 kaybeder. 12 gelirse bahis geri döner.", crapsField: "3, 4, 9, 10 ve 11 ×2, 2 ×3, 12 ×4 öder.", bjOpen: "Krakenin iki kartı da açık, ama eşitlikte o kazanır.", bjFive: "21’i geçmeyen beş kart hemen kazanır.", chest: "Altı sandıktaki balon balığı: {n}", tower: "Her kattaki kol: {n}", auto: "Vana ×{f} olunca kendi açılır.", joker: "Joker her resmin yerine geçer.", vip: "Altın masa", bjRule: "21’e krakenden daha yakın" },
   },
-  fair: { title: "Lunapark", wheel: "Dönme dolap", carousel: "Atlıkarınca", tower: "Serbest düşüş", cable: "Teleferik" },
+  fair: { title: "Lunapark", wheel: "Dönme dolap", carousel: "Atlıkarınca", tower: "Serbest düşüş", cable: "Teleferik", park: "Lunapark", coaster: "Hız treni", flume: "Kütük kayığı", ship: "Sallanan gemi", kraken: "Ahtapot" },
   wreck: { title: "Enkaz Yolu", intro: "Enkazların üzerinden çana kadar. Suya düşen, son kurtarma noktasından devam eder.", points: "Kurtarma noktaları", parts: ["Yüzen enkaz", "Çürük tahtalar", "Vinç kancaları", "Kapaklar"], plate: "Kırmızı plakadaki bir ayak köprüyü dışarıda tutar. Birbirinize yardım edin!", plateAlone: "Kırmızı plakaya bas ve koş: köprü 6 saniye daha dışarıda kalır.", coins: "Madeni para: {n}/{of}.", pay: "Günün ilk çanı: {first} mark, sonrakiler: {more}. Her {coins} para: 1 mark.", today: "Bugün: {t}.", own: "En iyi süren: {t}.", best: "Mürettebatın en iyi süresi: {t} ({name})" },
   watch: { who: "İzlediğin kişi: {name}", next: "Sonraki kişi", stop: "Bana dön", start: "Mürettebatı izle", one: "İzle", hint: "{key}: sonraki kişi, hareket: geri dön" },
   settings: { matesHint: "Masalarda kendileri oynarlar. Çağırınca eşya getirir ya da seni taşırlar.", mates: "Bilgisayar oyuncuları", grain: "Film greni", slant: "Eğik yüzey keskinliği", wheel: "Fare tekeri: bahis hızı", simples: ["Yalnız telefon", "Açık", "Kapalı"], simpleHint: "Cihazdaki düğmeler yerine küçük bir pencere", simple: "Masalarda basit kontrol",
@@ -354,7 +354,7 @@ export const tr: Texts = {
   folder: {
     stats: "İstatistik", report: "Sorun bildir",
     title: "Gemi dosyası", map: "Harita", book: "Kasa defteri", help: "Rehber", close: "Kapat",
-    found: "Bulunan masa: {a} / {b}", hidden: "Masa henüz bulunmadı", noMap: "Harita gemiyi gösterir. Limanda ona ihtiyacın yok.", you: "Sen", lift: "Asansör", stairs: "Merdiven", bell: "Çan", hatch: "Teslimat kapağı", secret: "Gizli oda", job: "Ufak iş", flooded: "su altında",
+    found: "Bulunan masa: {a} / {b}", hidden: "Masa henüz bulunmadı", shore: ["Liman", "Şehir merkezi"], you: "Sen", lift: "Asansör", stairs: "Merdiven", bell: "Çan", hatch: "Teslimat kapağı", secret: "Gizli oda", job: "Ufak iş", flooded: "su altında",
     mapOf: "Harita: {deck}. {found}", legend: "Haritadaki işaretler",
   },
   help: {

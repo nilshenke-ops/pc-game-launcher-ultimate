@@ -16,8 +16,11 @@ export function moverAt(w: Way, t: number, offset: number): Mover {
   const p = at(t), a = at(t - 0.35), b = at(t + 0.35), dx = b.x - a.x, dz = b.z - a.z;
   return { x: p.x, z: p.z, yaw: Math.hypot(dx, dz) > 0.05 ? Math.atan2(dx, dz) : (offset * 40) % 6.28, go: p.go };
 }
-/** Round the block of the hotel, on the road. */
-export const CART_WAY: Way = { pts: [[-22.3, -22], [-22.3, -38.1], [23.2, -38.1], [23.2, -22]], speed: 3.1 };
+/** The roads: [x0, x1, z0, z1]. The ground is painted from this list and the carts stay on it. */
+export const ROADS: readonly (readonly [number, number, number, number])[] = [[-44, -20.4, -21.6, -16], [20.4, 44, -21.6, -16], [-44, 44, -40.8, -37.2], [-23.9, -21.3, -37, -21.6], [20.9, 23.5, -37, -21.6], [-20.4, 20.4, -23.2, -20.6], [-21.3, -20.4, -23.2, -21.6], [20.4, 20.9, -23.2, -21.6], [-12.1, -9.9, -37, -33.4], [9.9, 12.1, -37, -26.6]];
+/** Round the block of the hotel, on the road; the corners are rounded. */
+export const CART_WAY: Way = { pts: [[-22.3, -23.6], [-22.3, -36.3], [-21.8, -37.6], [-20.4, -38.1], [20.3, -38.1], [21.7, -37.6], [22.2, -36.3], [22.2, -23.8], [21.6, -22.5], [20.2, -21.9], [-20.4, -21.9], [-21.8, -22.4]], speed: 3.1 };
+export const onRoad = (x: number, z: number, slack = 0) => ROADS.some(([a, b, c, d]) => x > a - slack && x < b + slack && z > c - slack && z < d + slack);
 export const CARTS = [0, 0.34, 0.67] as const;
 export const cartAt = (i: number, t: number) => moverAt(CART_WAY, t, CARTS[i]);
 export const CART = { half: 0.75, long: 1.45 } as const;

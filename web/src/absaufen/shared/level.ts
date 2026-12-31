@@ -1,6 +1,7 @@
 // What a place looks like for client and server: floors, walls, tables, things. The halls of the ship are drawn in halls.ts,
 // the lobby and the floating harbour between the rounds stand here.
 import { TOWN_SOLID } from "./solid-town";
+import { PARK_FLOORS, PARK_SOLID } from "./park";
 import { CAROUSEL } from "./rides";
 import { WRECK } from "./wreck";
 import { BED, BEDS, CITY, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, SOLIDS } from "./city";
@@ -222,7 +223,7 @@ export const HARBOUR = {
   /** one thing to lay hands on in every house, in the order of HOUSES: stamp, shop bell, hat stand, steam valve */
   touch: [{ x: -11.2, z: -7.7 }, { x: 0.6, z: -7.7 }, { x: 8.0, z: -7.7 }, { x: 11.6, z: -7.7 }],
   /** the alcoves of the toys: fishing off the quay, the can stall, the lighthouse */
-  fishing: { x: -10, z: 19.3 }, cans: { x: -16.6, z: 4 }, lighthouse: { x: -14, z: -17 },
+  fishing: { x: -10, z: 19.3 }, cans: { x: -16.6, z: 4 }, lighthouse: { x: 28.4, z: 17.55 }, /** where one meets, in the middle of the old quarter */ fountain: { x: -14, z: -17 },
 } as const;
 
 /** A house of the quarter: walls you cannot walk through, a doorway to the south and a flat roof you can stand on. */
@@ -257,7 +258,7 @@ export function harbourLevel(section = 0): Level {
     wall(-hx, WRECK.gate[0], hz, hz + 0.3), wall(WRECK.gate[1], b.x0 + 0.2, hz, hz + 0.3), wall(b.x1 - 0.2, hx, hz, hz + 0.3), // the gap is the gangway
     wall(b.x0 - 0.3, b.x0, hz + 0.2, b.z1 + 0.3), wall(b.x1, b.x1 + 0.3, hz + 0.2, b.z1 + 0.3), wall(b.x0, b.x1, b.z1, b.z1 + 0.3),
     wall(-9.6 + sx, -8 + sx, 6.0 + sz, 6.2 + sz, 3), wall(-9.6 + sx, -8 + sx, 7.8 + sz, 8 + sz, 3), // sides of the slide tower
-    wall(lh.x - 1.7, lh.x + 1.7, lh.z - 1.7, lh.z + 1.7, 9), // the lighthouse
+    wall(lh.x - 1.7, lh.x + 1.7, lh.z - 1.7, lh.z + 1.7, 9), wall(HARBOUR.fountain.x - 1.75, HARBOUR.fountain.x + 1.75, HARBOUR.fountain.z - 1.75, HARBOUR.fountain.z + 1.75, 0.55), // the lighthouse at the water and the fountain
     wall(HARBOUR.cans.x - 0.75, HARBOUR.cans.x, HARBOUR.cans.z - 1.05, HARBOUR.cans.z + 1.05, 1.0), wall(HARBOUR.cans.x - 1.1, HARBOUR.cans.x - 0.85, HARBOUR.cans.z - 1.3, HARBOUR.cans.z + 1.3, 2.2),
     wall(-18.1, -15.5, 9.65, 10.75, 0.95), // the fish stall
     wall(f.x - 0.22, f.x + 0.22, f.z - 0.22, f.z + 0.22, 3.6), // the mast of the net: one walks against it and climbs
@@ -274,6 +275,8 @@ export function harbourLevel(section = 0): Level {
     platforms.push({ x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1, y: top });
   }
   for (const [x0, x1, z0, z1, h] of SOLIDS) { walls.push(wall(x0, x1, z0, z1, h - 0.05)); platforms.push({ x0, x1, z0, z1, y: h }); }
+  for (const [x0, x1, z0, z1, h] of PARK_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h });
+  platforms.push(...PARK_FLOORS);
   for (const [x0, x1, z0, z1, h] of TOWN_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h });
   // beds: the ones nobody needs are switched off (see makeBeds)
   const beds = BEDS.map((q) => wall(q.x - BED.half, q.x + BED.half, q.z - BED.long, q.z + BED.long, BED.y)); walls.push(...beds);

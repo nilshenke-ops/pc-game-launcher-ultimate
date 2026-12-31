@@ -321,7 +321,7 @@ export const es419: Texts = {
     fields: { dice: ["Par", "Impar", "Cuatro iguales", "Menos de 24", "Más de 32", "24 a 32"], baccarat: ["Pareja equipo", "Pareja kraken", "8 o 9"] },
     line: { crapsDont: "Con 2 o 3 ganas al momento, con 7 u 11 pierdes. Con 12 vuelve la apuesta.", crapsField: "3, 4, 9, 10 y 11 pagan ×2, el 2 paga ×3 y el 12 paga ×4.", bjOpen: "Las dos cartas del kraken están a la vista, pero gana los empates.", bjFive: "Cinco cartas sin pasar de 21 ganan al momento.", chest: "Peces globo en los seis cofres: {n}", tower: "Brazos en cada piso: {n}", auto: "La válvula se abre sola en ×{f}.", joker: "El comodín vale por cualquier dibujo.", vip: "Mesa dorada", bjRule: "Más cerca de 21 que el kraken" },
   },
-  fair: { title: "Feria", wheel: "Rueda de la fortuna", carousel: "Carrusel", tower: "Caída libre", cable: "Teleférico" },
+  fair: { title: "Feria", wheel: "Rueda de la fortuna", carousel: "Carrusel", tower: "Caída libre", cable: "Teleférico", park: "Parque de atracciones", coaster: "Montaña rusa", flume: "Troncos acuáticos", ship: "Barco vikingo", kraken: "Pulpo" },
   wreck: { title: "Ruta del naufragio", intro: "Cruza los restos hasta la campana. Quien cae al agua sigue desde el último punto de rescate.", points: "Puntos de rescate", parts: ["Restos a la deriva", "Tablas podridas", "Ganchos de grúa", "Escotillas"], plate: "Un pie en la placa roja mantiene fuera el puente. ¡Ayúdense!", plateAlone: "Pisa la placa roja y corre: el puente aguanta 6 segundos más.", coins: "Monedas: {n} de {of}.", pay: "Primera campana del día: {first} marcos, cada una más: {more}. Cada {coins} monedas: 1 marco.", today: "Hoy: {t}.", own: "Tu mejor tiempo: {t}.", best: "Mejor tiempo de la tripulación: {t} ({name})" },
   watch: { who: "Estás mirando a {name}", next: "Siguiente persona", stop: "Volver a mí", start: "Mirar a la tripulación", one: "Mirar", hint: "{key}: siguiente persona, moverse: volver" },
   settings: { matesHint: "Juegan solos en las mesas. Llámalos para que traigan cosas o te lleven.", mates: "Jugadores del ordenador", grain: "Grano de película", slant: "Nitidez de superficies inclinadas", wheel: "Rueda del ratón: velocidad de apuesta", simples: ["Solo en móvil", "Sí", "No"], simpleHint: "Una ventana pequeña en lugar de los botones del aparato", simple: "Controles sencillos en las mesas",
@@ -353,7 +353,7 @@ export const es419: Texts = {
   folder: {
     stats: "Estadísticas", report: "Reportar un problema",
     title: "Carpeta de a bordo", map: "Mapa", book: "Libro de caja", help: "Consultar", close: "Cerrar",
-    found: "{a} de {b} mesas encontradas", hidden: "Mesa aún sin encontrar", noMap: "El mapa muestra el barco. Aquí en el puerto no te hace falta.", you: "Tú", lift: "Elevador", stairs: "Escalera", bell: "Campana", hatch: "Trampilla de entrega", secret: "Sala secreta", job: "Trabajito", flooded: "inundado",
+    found: "{a} de {b} mesas encontradas", hidden: "Mesa aún sin encontrar", shore: ["Puerto", "Centro"], you: "Tú", lift: "Elevador", stairs: "Escalera", bell: "Campana", hatch: "Trampilla de entrega", secret: "Sala secreta", job: "Trabajito", flooded: "inundado",
     mapOf: "Mapa: {deck}. {found}", legend: "Signos del mapa",
   },
   help: {

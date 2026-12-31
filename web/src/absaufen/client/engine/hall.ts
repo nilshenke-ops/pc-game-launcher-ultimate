@@ -1,5 +1,6 @@
 // Draws one hall: its painted surfaces, everything that stands in it, and the parts that move by themselves. Only the hall
 // you are in exists as a picture; the next one is put together while the lift is on its way.
+import { beatOf, Gull } from "./birds";
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { useAlbum } from "../album";
@@ -297,7 +298,7 @@ export class Hall {
         m.position.set(x, y + h, z); if (Math.abs(x) > 19) m.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2; this.movers.push((t) => { m.rotation.z = Math.sin(t * 1.6 * Math.abs(s)) * 0.5 * Math.sign(s) + Math.floor((t * 1.6 * Math.abs(s)) / (Math.PI * 2)) * 0; m.position.y = y + h + Math.abs(Math.sin(t * 3.2 * Math.abs(s))) * 0.12; }); // they dance
       }
     }
-    if (this.deck === 0) for (let i = 0; i < 3; i++) { const m = add((k) => k.ball(0.22, 0, 0, 0, "#FFFFFF", "matte", 0.8, 0.7, 1.5).ball(0.14, 0, 0.12, 0.34, "#FFFFFF").add(new THREE.ConeGeometry(0.05, 0.2, 6), "#FF9A2F", 0, 0.1, 0.52, "matte", Math.PI / 2).box(1.1, 0.03, 0.26, 0, 0.06, 0, "#E8EEF2").box(0.3, 0.035, 0.24, 0.62, 0.06, 0, "#5C7280").box(0.3, 0.035, 0.24, -0.62, 0.06, 0, "#5C7280").ball(0.05, 0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6).ball(0.05, -0.08, 0.18, 0.42, "#10202B", "matte", 1, 1, 1, 6)); this.movers.push((t) => { const a = t * (0.24 + i * 0.05) + i * 2.1; m.position.set(Math.cos(a) * (11 + i * 2), y + 9.4 + Math.sin(t * 0.7 + i) * 0.5, Math.sin(a) * 8); m.rotation.set(0, -a, Math.sin(t * 1.4 + i) * 0.3); }); } // gulls under the dome
+    if (this.deck === 0) for (let i = 0; i < 3; i++) { const g = new Gull(this.assets, this.mat, 0.8); let was = 0; this.root.add(g.root); this.movers.push((t) => { const a = t * (0.24 + i * 0.05) + i * 2.1, dt = Math.max(0, Math.min(0.1, t - was)); was = t; g.fly(t + i, beatOf(t, i)); g.to(Math.cos(a) * (11 + i * 2), y + 9.4 + Math.sin(t * 0.7 + i) * 0.5, Math.sin(a) * 8, dt); }); } // gulls under the dome
   }
 
   /** The one big thing at the far end that only this hall has, to be seen from where one arrives. */

@@ -1,4 +1,5 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { Gull } from "./birds";
 import { placesOn } from "../../shared/guests";
 import { BED, BEDS, bedStands, boardOf, CITY_HOUSES, counterOf, GOODS, type ShopId } from "../../shared/city";
 import { bellOf, running } from "../../shared/errands";
@@ -22,7 +23,7 @@ export abstract class WorldHands extends WorldMotion {
   protected floats = new Map<string, { group: THREE.Group; bite: boolean; from: THREE.Vector3 }>();
   private talked: number[] = [];
   protected releaseGulls() {
-    for (let i = 0; i < 4; i++) { const mesh = new THREE.Mesh(this.assets.geometry("gull"), this.mat); mesh.castShadow = true; this.scene.add(mesh); this.gulls.push({ mesh, t: -i * 0.8 }); }
+    for (let i = 0; i < 4; i++) { const bird = new Gull(this.assets, this.mat, 0.8, true); this.scene.add(bird.root); this.gulls.push({ bird, t: -i * 0.8 }); }
   }
   action(a: Action) {
     const u = ui(), s = u.state;
@@ -47,7 +48,7 @@ export abstract class WorldHands extends WorldMotion {
       case "stow": if (this.singing()) this.sing(); else if (u.hand.startsWith("i_")) send({ t: "stow" }); else if (isSnack(u.hand)) send({ t: "throw", yaw: this.input.yaw, pitch: this.input.pitch, soft: true }); return;
       case "repeat": { if (this.singing()) { this.sing(); return; } if (!u.table && !isSimple()) { this.play.key("a1"); return; } const id = u.table ?? (u.focus?.kind === "table" ? u.focus.id : null); if (id) repeatBet(id); return; }
       case "book": case "map": case "help": {
-        const harbour = s.phase === "harbour" && a !== "help", open = harbour ? "plan" : "book";
+        const harbour = s.phase === "harbour" && a === "book", open = harbour ? "plan" : "book";
         if (u.overlay === "book" || u.overlay === "plan") { if (u.overlay === "book" && a !== "book" && u.folder !== a) setUi({ folder: a }); else { setUi({ overlay: "none" }); this.input.lock(); } }
         else if (u.overlay === "none" && !u.table) { this.input.unlock(); setUi({ overlay: open, ...(a === "book" ? {} : { folder: a }) }); }
         return;

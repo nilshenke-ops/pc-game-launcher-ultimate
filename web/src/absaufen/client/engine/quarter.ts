@@ -241,19 +241,6 @@ function roofway(k: Kit) {
   }
 }
 
-/** Muräne's lighthouse; the barred door at its foot leads down to her grotto. */
-function lighthouse(k: Kit) {
-  const { x, z } = HARBOUR.lighthouse;
-  k.cyl(2.2, 2.5, 0.9, x, 0.45, z, STONE, "matte", 10);
-  for (let i = 0; i < 5; i++) k.cyl(1.7 - i * 0.16, 1.86 - i * 0.16, 1.6, x, 1.7 + i * 1.6, z, i % 2 ? W : CORAL, "matte", 20);
-  k.cyl(1.45, 1.45, 0.16, x, 9.0, z, INK, "matte", 20).cyl(0.85, 0.85, 1.1, x, 9.6, z, LIGHT, "glow", 16).cyl(0, 1.2, 0.9, x, 10.6, z, INK, "matte", 16).ball(0.14, x, 11.15, z, GOLD, "brass");
-  for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5; k.cyl(0.03, 0.03, 0.6, x + Math.sin(a) * 1.36, 9.36, z + Math.cos(a) * 1.36, INK); }
-  k.ring(1.36, 0.04, x, 9.66, z, INK);
-  k.soft(1.3, 2.1, 0.2, x, 1.5, z + 1.95, DARK, 0.06).ring(0.65, 0.09, x, 2.55, z + 2.05, GOLD, "brass", 0, 0, 0, Math.PI);
-  for (let i = -2; i <= 2; i++) k.cyl(0.03, 0.03, 1.9, x + i * 0.24, 1.45, z + 2.08, INK);
-  for (let i = 0; i < 3; i++) k.box(1.9 - i * 0.2, 0.15, 0.4, x, 0.075 + i * 0.15, z + 3.0 - i * 0.36, STONE);
-}
-
 function fishStall(k: Kit) {
   const x = -16.8, z = 10.2;
   k.soft(2.6, 0.9, 1.1, x, 0.45, z, "#2E7F95", 0.05).box(2.7, 0.08, 1.2, x, 0.93, z, W);
@@ -369,7 +356,7 @@ export const QUARTER: Record<string, (k: Kit) => void> = {
   q_ground: ground,
   ...Object.fromEntries(HOUSES.map((h) => [`q_${h.id}`, (k: Kit) => house(k, h, (x, y, z) => SIGNS[h.id](k, x, y, z), (kit) => INSIDE[h.id](kit, h))])),
   q_roofway: roofway, q_cheer: cheer, q_fame: fame, q_residents: residents, q_fishing: fishingSpot,
-  can(k) { k.cyl(0.11, 0.11, 0.25, 0, 0.125, 0, "#D8DEE6", "brass", 16).cyl(0.113, 0.113, 0.11, 0, 0.125, 0, CORAL, "matte", 16).cyl(0.095, 0.095, 0.012, 0, 0.254, 0, "#AAB4C0", "brass", 16); }, q_lighthouse: lighthouse, q_fishstall: fishStall, q_canstall: canStall,
+  can(k) { k.cyl(0.11, 0.11, 0.25, 0, 0.125, 0, "#D8DEE6", "brass", 16).cyl(0.113, 0.113, 0.11, 0, 0.125, 0, CORAL, "matte", 16).cyl(0.095, 0.095, 0.012, 0, 0.254, 0, "#AAB4C0", "brass", 16); }, q_fishstall: fishStall, q_canstall: canStall,
   q_boats(k) { houseboat(k, -34.5, 25.6, "#3D6FB5", "#9C4327"); houseboat(k, 29, 25.8, "#7B3F6B", "#1F8A80"); houseboat(k, -14.6, 25, "#1F8A80", "#B23A48"); },
   q_dressing: dressing,
 };

@@ -1,6 +1,6 @@
 // The people: how the others walk, look, wave, fall and hold each other, and what they wear.
 import * as THREE from "three";
-import { TIMING, EMOTE_TIME, EMOTES, isDuet, type EmoteId } from "../../shared/balance";
+import { INTERP_MS, TIMING, EMOTE_TIME, EMOTES, isDuet, type EmoteId } from "../../shared/balance";
 import { FINALE_Y, hallOf, inBoat } from "../../shared/level";
 import { FLAG, lookOf, type Look, type PlayerState } from "../../shared/protocol";
 import { fmt, T } from "../i18n";
@@ -12,11 +12,14 @@ import { PAL } from "./materials";
 import { Stage } from "./stage";
 import { type TableView } from "./tables";
 import { lerp, lerpAngle } from "./world-base";
+import { rideAt, ridePose } from "../../shared/rides";
+import type { Pose } from "../../shared/wreck";
 import { WorldBase } from "./world-base";
 import { inCabin } from "../../shared/level";
 import { deckOf } from "./ship";
 import type { Room } from "./voice";
 
+const WAS: Pose = { x: 0, y: 0, z: 0, on: true }, IS: Pose = { x: 0, y: 0, z: 0, on: true };
 /** The rhythm and the mood of a gesture in the bubble language: one vowel = one blub, ! = excited, ? = rising. */
 const EMOTE_WORDS: Partial<Record<string, string>> = { wave: "a-a!", cheer: "a a-a!", no: "a a.", shrug: "a a a?", beg: "a-a a-a a-a?", salute: "a-a!", point: "a a-a!", thumbs: "a-a!", highfive: "a a?", hug: "a a!", trumpet: "a-a-a!", bow: "a a-a." };
 
@@ -126,6 +129,7 @@ export abstract class WorldFigures extends WorldBase {
       while (q.length > 2 && q[1].t <= t) q.shift();
       const p0 = q[0], p1 = q[1] ?? q[0], k = p1.t > p0.t ? Math.max(0, Math.min(1.25, (t - p0.t) / (p1.t - p0.t))) : 0;
       r.x = lerp(p0.x, p1.x, k); r.y = lerp(p0.y, p1.y, k); r.z = lerp(p0.z, p1.z, k); r.yaw = lerpAngle(p0.yaw, p1.yaw, Math.min(1, k));
+      if (this.kind === "harbour") { const i = rideAt(t, r.x, r.y, r.z, 0.5); if (i >= 0) { const now = t + INTERP_MS / 1000; ridePose(i, t, WAS); ridePose(i, now, IS); r.x += IS.x - WAS.x; r.y += IS.y - WAS.y; r.z += IS.z - WAS.z; } } // the ride is drawn where it is now: so are its passengers
       const speed = Math.hypot(p1.vx, p1.vz), ps = passenger?.pid === id ? passenger : null;
       if (ps) { a.root.position.copy(ps.pos); a.root.rotation.set(0, Math.PI, ps.spin); }
       else { const ride = this.stage.ride && inBoat(r.x, r.z) ? this.stage.ride : 0; a.root.position.set(r.x, r.y + (ride ? this.stage.bob : 0), r.z + ride); a.root.rotation.set(0, r.yaw + Math.PI, 0); }

@@ -318,7 +318,7 @@ export const en: Texts = {
     fields: { dice: ["Even", "Odd", "Four alike", "Under 24", "Over 32", "24 to 32"], baccarat: ["Crew pair", "Kraken pair", "8 or 9"] },
     line: { crapsDont: "2 or 3 wins at once, 7 or 11 loses. On 12 the stake comes back.", crapsField: "3, 4, 9, 10 and 11 pay ×2, 2 pays ×3, 12 pays ×4.", bjOpen: "Both cards of the kraken lie open, but it wins every tie.", bjFive: "Five cards up to 21 win at once.", chest: "Puffer fish in the six chests: {n}", tower: "Arms on every floor: {n}", auto: "The valve opens by itself at ×{f}.", joker: "The joker stands for any picture.", vip: "Golden table", bjRule: "Closer to 21 than the kraken" },
   },
-  fair: { title: "Fairground", wheel: "Big wheel", carousel: "Carousel", tower: "Drop tower", cable: "Cable car" },
+  fair: { title: "Fairground", wheel: "Big wheel", carousel: "Carousel", tower: "Drop tower", cable: "Cable car", park: "Ride park", coaster: "Roller coaster", flume: "Log flume", ship: "Swinging ship", kraken: "Kraken" },
   wreck: { title: "Wreck Run", intro: "Across the wrecks to the bell. Whoever falls in carries on from the last rescue point.", points: "Rescue points", parts: ["Flotsam", "Rotten planks", "Crane hooks", "Hatches"], plate: "A foot on the red plate keeps the bridge out. Help each other!", plateAlone: "Step on the red plate and run: the bridge stays out for 6 more seconds.", coins: "Coins: {n} of {of}.", pay: "First bell of the day: {first} marks, each further one: {more}. Every {coins} coins: 1 mark.", today: "Today: {t}.", own: "Your best time: {t}.", best: "Best time of the crew: {t} ({name})" },
   watch: { who: "You are watching {name}", next: "Next person", stop: "Back to me", start: "Watch the crew", one: "Watch", hint: "{key}: next person, move: back" },
   settings: { matesHint: "They play at the tables by themselves. Call them over to fetch things or carry you.", mates: "Computer players", grain: "Film grain", slant: "Sharpness of slanted surfaces", wheel: "Mouse wheel: speed for stakes", simples: ["Phones only", "On", "Off"], simpleHint: "A small window instead of the buttons on the device", simple: "Simple controls at the tables",
@@ -349,7 +349,7 @@ export const en: Texts = {
   folder: {
     stats: "Statistics", report: "Report a problem",
     title: "Ship's folder", map: "Map", book: "Cash book", help: "Look it up", close: "Close",
-    found: "{a} of {b} tables found", hidden: "Table not found yet", noMap: "The map shows the ship. You do not need it here in the harbour.", you: "You", lift: "Lift", stairs: "Stairs", bell: "Bell", hatch: "Delivery hatch", secret: "Secret room", job: "Job", flooded: "flooded",
+    found: "{a} of {b} tables found", hidden: "Table not found yet", shore: ["Harbour", "Town centre"], you: "You", lift: "Lift", stairs: "Stairs", bell: "Bell", hatch: "Delivery hatch", secret: "Secret room", job: "Job", flooded: "flooded",
     mapOf: "Map: {deck}. {found}", legend: "Signs on the map",
   },
   help: {

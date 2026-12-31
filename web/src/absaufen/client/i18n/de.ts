@@ -328,7 +328,7 @@ export const de = {
     fields: { dice: ["Gerade", "Ungerade", "Vier gleiche", "Unter 24", "Über 32", "24 bis 32"], baccarat: ["Paar Crew", "Paar Krake", "8 oder 9"] },
     line: { crapsDont: "2 oder 3 gewinnt sofort, 7 oder 11 verliert. Bei 12 kommt der Einsatz zurück.", crapsField: "3, 4, 9, 10 und 11 zahlen ×2, die 2 zahlt ×3, die 12 zahlt ×4.", bjOpen: "Beide Karten der Krake liegen offen, dafür gewinnt sie bei Gleichstand.", bjFive: "Fünf Karten bis höchstens 21 gewinnen sofort.", chest: "Kugelfische in den sechs Truhen: {n}", tower: "Fangarme auf jeder Ebene: {n}", auto: "Das Ventil öffnet von selbst bei ×{f}.", joker: "Der Joker steht für jedes Bild.", vip: "Goldtisch", bjRule: "Näher an 21 als die Krake" },
   },
-  fair: { title: "Rummelplatz", wheel: "Riesenrad", carousel: "Karussell", tower: "Freier Fall", cable: "Seilbahn" },
+  fair: { title: "Rummelplatz", wheel: "Riesenrad", carousel: "Karussell", tower: "Freier Fall", cable: "Seilbahn", park: "Fahrpark", coaster: "Achterbahn", flume: "Wildwasserbahn", ship: "Schiffschaukel", kraken: "Krake" },
   wreck: { title: "Wrackweg", intro: "Über die Wracks bis zur Glocke. Wer ins Wasser fällt, macht am letzten Rettungspunkt weiter.", points: "Rettungspunkte", parts: ["Treibgut", "Morsche Planken", "Kranhaken", "Luken"], plate: "Ein Fuß auf der roten Platte hält die Brücke draußen. Helft euch gegenseitig!", plateAlone: "Tritt auf die rote Platte und lauf: Die Brücke bleibt noch 6 Sekunden draußen.", coins: "Münzen: {n} von {of}.", pay: "Erste Glocke am Tag: {first} Marken, jede weitere: {more}. Je {coins} Münzen: 1 Marke.", today: "Heute: {t}.", own: "Deine Bestzeit: {t}.", best: "Bestzeit der Crew: {t} ({name})" },
   watch: { who: "Du siehst {name} zu", next: "Nächste Person", stop: "Zurück zu mir", start: "Der Crew zusehen", one: "Zusehen", hint: "{key}: nächste Person, Laufen: zurück" },
   settings: { matesHint: "Sie spielen selbst an den Tischen. Mit dem Hierher-Ruf holen sie Dinge oder tragen dich.", mates: "Computer-Mitspieler", grain: "Filmkorn", slant: "Schärfe schräger Flächen", wheel: "Mausrad: Tempo beim Einsatz", simples: ["Nur am Handy", "An", "Aus"], simpleHint: "Ein kleines Fenster statt der Knöpfe am Gerät", simple: "Einfache Bedienung an Tischen",
@@ -360,7 +360,7 @@ export const de = {
   folder: {
     stats: "Statistik", report: "Fehler melden",
     title: "Bordmappe", map: "Karte", book: "Kassenbuch", help: "Nachschlagen", close: "Zuklappen",
-    found: "{a} von {b} Tischen gefunden", hidden: "Tisch noch nicht gefunden", noMap: "Die Karte zeigt das Schiff. Hier im Hafen brauchst du sie nicht.", you: "Du", lift: "Aufzug", stairs: "Treppe", bell: "Glocke", hatch: "Lieferluke", secret: "Geheimer Raum", job: "Job", flooded: "geflutet",
+    found: "{a} von {b} Tischen gefunden", hidden: "Tisch noch nicht gefunden", shore: ["Hafen", "Innenstadt"], you: "Du", lift: "Aufzug", stairs: "Treppe", bell: "Glocke", hatch: "Lieferluke", secret: "Geheimer Raum", job: "Job", flooded: "geflutet",
     mapOf: "Karte: {deck}. {found}", legend: "Zeichen auf der Karte",
   },
   help: {

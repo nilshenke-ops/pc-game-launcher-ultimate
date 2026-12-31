@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/blender"
 OUT="$(cd .. && pwd)/models"
-for f in ${ONLY:-character clothes props tables rooms tables2 harbour items ship}; do
+node ../park-data.mjs  # the rides stand where the game moves them
+for f in ${ONLY:-character clothes props tables rooms tables2 harbour items ship park}; do
   blender -b -noaudio -P "$f.py" -- ${1:+"$1"} 2>&1 | grep -E "EXPORT|OVER|Error|Traceback" || true
   npx --yes @gltf-transform/cli@4.5.1 weld "$OUT/$f.glb" "$OUT/$f.glb" >/dev/null
   npx --yes @gltf-transform/cli@4.5.1 quantize "$OUT/$f.glb" "$OUT/$f.glb" --quantize-color 8 --quantize-normal 8 --quantize-position 14 >/dev/null

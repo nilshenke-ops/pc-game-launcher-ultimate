@@ -39,6 +39,7 @@ export class World extends WorldShows {
   }
   /** The rooms of the later sections come after the start. Whoever is faster than them sees the ship without its floors for a moment. */
   protected lateRooms() {
+    void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.stage.addPark(); } }, () => undefined);
     this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
       if (this.disposed || !this.ship?.incomplete || !this.level) return;
       const key = this.levelKey; this.levelKey = ""; this.setLevel(key, this.level, this.kind);
@@ -309,6 +310,8 @@ export class World extends WorldShows {
     }
     if (this.guideMark) { if (at) this.scene.add(this.guideMark); else this.guideMark.removeFromParent(); }
   }
+  /** Where the arrow leads to, for the map. */
+  goal() { return this.guideAt; }
   /** Direction on the screen (0 = straight ahead) and distance. */
   guided(): { turn: number; far: number; floor: number } | null {
     const g = this.guideAt; if (!g) return null;
@@ -329,7 +332,7 @@ export class World extends WorldShows {
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
     for (const p of this.props.values()) p.mesh.removeFromParent(); this.props.clear();
-    for (const g of this.gulls) g.mesh.removeFromParent(); this.gulls = [];
+    for (const g of this.gulls) g.bird.root.removeFromParent(); this.gulls = [];
     this.moments.reset(); this.gadgets.clear(); NEWS.win = NEWS.loss = undefined; NEWS.call = false; setUi({ clips: [], cash: [] });
     this.endParty(); this.hushUntil = this.gloomUntil = this.cheerUntil = 0; this.shotOf = null; this.takePhoto = -1;
     this.duets = []; this.trying = null; this.tumbling = false; this.offset = null; this.holding = ""; this.camY = -99; this.power = 1; U.uAlarm.value = 0;
