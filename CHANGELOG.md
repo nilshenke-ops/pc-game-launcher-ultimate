@@ -4,6 +4,21 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.306.0 – 2026-12-31
+
+### Neu
+- ABSAUFEN!: Hinter dem Kino gibt es einen großen Fahrpark mit Achterbahn, Wildwasserbahn, Schiffschaukel und Krake. Man steigt zu Fuß ein und fährt mit.
+- ABSAUFEN!: Eine Karte für Hafen, Innenstadt, Rummelplatz und Fahrpark. Sie zeigt dich, deine Crew und das Ziel (Taste M oder Knopf „Karte“).
+
+### Verbessert
+- ABSAUFEN!: Riesenrad, Gondeln, Freier Fall, Seilbahn, Karussell und Buden sind in Blender komplett neu gebaut.
+- ABSAUFEN!: Neue Möwen mit richtigen Flügeln: Sie schlagen, gleiten, legen sich in die Kurve und fliegen vom Kai auf, wenn jemand kommt.
+- ABSAUFEN!: Der Leuchtturm steht jetzt am Wasser. An seinem alten Platz ist ein Brunnen.
+
+### Behoben
+- ABSAUFEN!: Durch das Geländer vom Freien Fall und durch fahrende Bahnen kann man nicht mehr laufen, und während der Fahrt fällt niemand heraus.
+- ABSAUFEN!: Die Wagen in der Stadt bleiben immer auf der Straße.
+
 ## 3.305.0 – 2026-12-31
 
 ### Neu
