@@ -1,4 +1,5 @@
 // What changes in the town: marks over the boards with work, beds for everybody on board, lost things, names over the doors.
+import { merge, type Assets } from "./assets";
 import * as THREE from "three";
 import { BEDS, bedStands, boardOf, CITY_HOUSES, LANDMARKS } from "../../shared/city";
 import { HIDES, running } from "../../shared/errands";
@@ -24,6 +25,12 @@ export class Town {
     this.lost = HIDES.map((h) => { const m = make("lost"); m.position.set(h.x, 0, h.z); m.visible = false; return m; });
     this.names = CITY_HOUSES.map((h) => { const t = new TextSprite({ size: 0.34, back: "#FFF2DC", color: "#17303C", border: h.roof }); t.set(T.city.places[h.id]); t.position.set((h.x0 + h.x1) / 2, 2.98, h.z1 + 1.35); this.root.add(t); return t; });
   }
+  /** The fine carts from Blender, with their wheels and somebody at the helm. */
+  dress(assets: Assets) {
+    if (!assets.has("v_cart")) return; const at = (x: number, y: number, z: number) => new THREE.Matrix4().makeTranslation(x, y, z);
+    this.cart = merge([{ geo: assets.geometry("v_cart") }, ...[-0.66, 0.66].flatMap((x) => [-0.8, 0.8].map((z) => ({ geo: assets.geometry("v_wheel"), matrix: at(x, 0.31, z) }))), { geo: proc("cart_driver", 0), matrix: at(0, 0.3, 0.2) }]); for (const m of this.carts) this.forms.set(m, [this.cart, this.cart]);
+  }
+  private cart: THREE.BufferGeometry | null = null;
   update(s: GameState, time: number, dt: number, now: number, me: { x: number; z: number } | null) {
     this.sails.rotation.z = -now * 0.55;
     this.carts.forEach((m, i) => { const c = cartAt(i, now); m.position.set(c.x, Math.abs(Math.sin(now * 9 + i)) * 0.025, c.z); m.rotation.set(0, c.yaw, Math.sin(now * 5 + i * 2) * 0.018); });
@@ -40,5 +47,5 @@ export class Town {
   }
   /** Everybody who is on the move in the streets, for the shadows on the ground. */
   shadows(put: (x: number, y: number, z: number, size: number, long: number) => void) { for (const m of this.folk) put(m.position.x, m.position.y, m.position.z, 1.05, 1.05); for (const m of this.carts) { const side = Math.abs(Math.sin(m.rotation.y)) > 0.7; put(m.position.x, 0, m.position.z, side ? 3.6 : 2.2, side ? 2.2 : 3.6); } }
-  dispose() { for (const t of this.names) t.dispose(); }
+  dispose() { this.cart?.dispose(); for (const t of this.names) t.dispose(); }
 }

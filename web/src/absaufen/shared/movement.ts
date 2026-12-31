@@ -2,6 +2,7 @@
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
 import { CAROUSEL, fend, locked, rideAt, rideGround, ridePose, RIDES, seated } from "./rides";
 import { moverAt, WALKS } from "./traffic";
+import { WHEELS, type WheelKind } from "./vehicles";
 import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
 import { partAt, poseAt, wreckGround, WRECK_PARTS, type Pose } from "./wreck";
 import { HARBOUR, hallY, type Box, type Level, type Platform, type Ramp } from "./level";
@@ -18,7 +19,7 @@ export interface Input {
 export interface MoveMods {
   /** time of the server at this step, for everything that moves by the clock */ t?: number;
   water: number; boots: boolean; frozen: boolean; float: boolean;
-  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the boat is under way: nobody leaves it */ boat?: boolean; /** the band plays faster */ fast?: boolean;
+  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the boat is under way: nobody leaves it */ boat?: boolean; /** the band plays faster */ fast?: boolean; /** at the wheel of this */ wheels?: WheelKind; /** parked vehicles: [x, z, radius] */ parked?: readonly (readonly [number, number, number])[];
 }
 
 export const newBody = (x: number, y: number, z: number): Body =>
@@ -68,8 +69,7 @@ function aside(b: Body, t: number) {
   if (Math.hypot(b.x - CAROUSEL.x, b.z - CAROUSEL.z) < CAROUSEL.r + 0.6) { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 - t * CAROUSEL.spin; push(CAROUSEL.x + Math.sin(a) * 3.3, CAROUSEL.z + Math.cos(a) * 3.3, 0.6); } return; }
   for (const w of WALKS) { const z = w.pts[0][1]; if (Math.abs(b.z - z) > 0.8) continue; const c = moverAt(w, t, w.offset); push(c.x, c.z, 0.62); }
 }
-function collide(level: Level, b: Body, height: number) {
-  const r = PLAYER.radius;
+function collide(level: Level, b: Body, height: number, r: number = PLAYER.radius) {
   for (const w of around(level, b.x, b.y, b.z).walls) {
     if (w.off) continue;
     if (b.y + height <= w.y0 || b.y + PLAYER.step >= w.y1) continue;
@@ -110,9 +110,10 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   const tx = (c * mx - s * mz) * speed, tz = (-s * mx - c * mz) * speed;
   const slide = b.grounded ? slideAt(level, b) : undefined;
   const accel = slide ? 1.2 : mods.frozen ? (b.grounded ? 3.2 : 0.4) : b.grounded || b.swimming ? 14 : 4;
-  const k = Math.min(1, accel * dt);
-  b.vx += (tx - b.vx) * k;
-  b.vz += (tz - b.vz) * k;
+  const k = Math.min(1, accel * dt), w = mods.wheels && !b.swimming && !mods.frozen ? WHEELS[mods.wheels] : undefined;
+  if (w) { // wheels roll forwards and backwards, never sideways
+    const v = -b.vx * s - b.vz * cos, to = mz > 0 ? mz * (inp.run ? w.fast : w.speed) : mz * w.back, q = v + (to - v) * Math.min(1, (Math.abs(to) < Math.abs(v) || to * v < 0 ? 3.4 : w.pull) * dt); b.vx = -s * q; b.vz = -cos * q; b.crouching = false;
+  } else { b.vx += (tx - b.vx) * k; b.vz += (tz - b.vz) * k; }
 
   // a limp body slides down stairs
   if (mods.frozen && b.grounded) for (const r of level.ramps) if (b.x > r.x0 && b.x < r.x1 && b.z > r.z0 && b.z < r.z1 && b.y > Math.min(r.y0, r.y1) + 0.15 && b.y < Math.max(r.y0, r.y1) + 0.2) { const down = Math.sign(r.y0 - r.y1) * 9 * dt; if (r.axis === "z") b.vz += down; else b.vx += down; }
@@ -126,7 +127,7 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   }
 
   b.coyote = b.grounded ? PLAYER.coyote : Math.max(0, b.coyote - dt);
-  b.jumpBuffer = inp.jump && !mods.frozen ? PLAYER.jumpBuffer : Math.max(0, b.jumpBuffer - dt);
+  b.jumpBuffer = inp.jump && !mods.frozen && !w ? PLAYER.jumpBuffer : Math.max(0, b.jumpBuffer - dt);
 
   if (mods.float) {
     b.vy = (1.4 - b.vy) * 0.2 + b.vy; b.grounded = false;
@@ -164,7 +165,8 @@ export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: 
   const rides = level.rides && mods.t && !wreck;
   if (rides && b.grounded && (b.ride ?? -1) >= 0 && Math.abs(t - (b.at ?? 0)) < 2) { ridePose(b.ride!, b.at!, WAS); ridePose(b.ride!, t, IS); b.x += IS.x - WAS.x; b.y += IS.y - WAS.y; b.z += IS.z - WAS.z; }
   if (rides) { aside(b, mods.t!); fend(b, mods.t!, b.grounded ? b.ride ?? -1 : -1, height, PLAYER.radius); }
-  collide(level, b, height);
+  if (mods.parked && b.y < 1 && b.z < 20) for (const [x, z, r] of mods.parked) { const dx = b.x - x, dz = b.z - z, d = Math.hypot(dx, dz), far = r + (w ? w.radius : PLAYER.radius) * 0.9; if (d < far && d > 1e-4) { b.x = x + (dx / d) * far; b.z = z + (dz / d) * far; } }
+  if (w) { b.z = Math.min(b.z, HARBOUR.half.z - 1); const x = b.x, z = b.z; collide(level, b, height, w.radius); const px = b.x - x, pz = b.z - z, d = Math.hypot(px, pz); if (d > 1e-4) { const into = (b.vx * px + b.vz * pz) / d; if (into < 0) { b.vx *= 0.86; b.vz *= 0.86; } } } else collide(level, b, height);
   if (mods.boat) { const q = HARBOUR.boat; b.x = Math.max(q.x0 + 0.3, Math.min(q.x1 - 0.3, b.x)); b.z = Math.max(q.z0 + 0.3, Math.min(q.z1 - 0.3, b.z)); }
   const wasGrounded = b.grounded;
   b.y += b.vy * dt;

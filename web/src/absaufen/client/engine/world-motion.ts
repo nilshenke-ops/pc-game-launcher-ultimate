@@ -1,4 +1,6 @@
 // Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
+import type { GameState } from "../../shared/protocol";
+import { aboard, parked, seatAt, WHEELS, type Vehicle } from "../../shared/vehicles";
 import { partAt } from "../../shared/wreck";
 import { baseOf, isSnack } from "../../shared/things";
 import * as THREE from "three";
@@ -57,6 +59,7 @@ export abstract class WorldMotion extends WorldGuests {
     const seq = q[8], b = this.body, h = this.hist[seq % HIST];
     if (h.seq === seq && Math.abs(h.x - q[1]) + Math.abs(h.y - q[2]) + Math.abs(h.z - q[3]) < 0.09 && Math.abs(h.vx - q[9]) + Math.abs(h.vz - q[11]) < 0.6) return;
     if (h.seq === seq) this.corrections++;
+    if ((this.mine()?.seat ?? 0) > 0) return;
     const ox = b.x, oy = b.y, oz = b.z;
     b.x = q[1]; b.y = q[2]; b.z = q[3]; b.vx = q[9]; b.vy = q[10]; b.vz = q[11];
     b.grounded = (q[6] & FLAG.grounded) > 0; b.swimming = (q[6] & FLAG.swimming) > 0;
@@ -77,21 +80,37 @@ export abstract class WorldMotion extends WorldGuests {
   }
   protected record(c: Sent) { const b = this.body; c.x = b.x; c.y = b.y; c.z = b.z; c.vx = b.vx; c.vy = b.vy; c.vz = b.vz; c.coyote = b.coyote; c.jb = b.jumpBuffer; c.grounded = b.grounded; }
 
+  /** The vehicle one is in, and the seat in it. */
+  protected mine(): { v: Vehicle; seat: number } | null { const s = ui().state, v = s?.phase === "harbour" ? aboard(s.vehicles, ui().you) : undefined; return v ? { v, seat: v.crew.indexOf(ui().you) } : null; }
+  private parkedOf = "?"; private wheelYaw: number | null = null;
+  /** Vehicles are drawn where their drivers are; whoever drives sees the own one without delay. */
+  protected updateWheels(s: GameState | null, dt: number) {
+    const g = this.stage.garage; if (!g || this.kind !== "harbour") return; const you = ui().you, b = this.body, k = this.acc / DT;
+    g.update(s?.vehicles, dt, (pid) => { if (pid === you) return { x: lerp(this.prevPos.x, b.x, k) + this.off.x, y: b.y, z: lerp(this.prevPos.z, b.z, k) + this.off.z, yaw: this.input.yaw }; const r = this.remotes.get(pid); return r ? { x: r.x, y: r.y, z: r.z, yaw: r.yaw } : null; });
+  }
+  /** A passenger is taken along by the driver: the place comes from what is drawn. */
+  private takenAlong(): boolean {
+    const m = this.mine(), d = m && m.seat > 0 ? this.remotes.get(m.v.crew[0]) : undefined; if (!m || !d) { this.wheelYaw = null; return false; }
+    const at = seatAt(m.v.kind, m.seat, d.x, d.z, d.yaw), b = this.body; b.x = at.x; b.y = d.y; b.z = at.z; b.vx = b.vy = b.vz = 0; b.grounded = true; b.ride = -1; this.prevPos.set(b.x, b.y, b.z); this.off.set(0, 0, 0);
+    if (this.wheelYaw !== null) this.input.yaw += Math.atan2(Math.sin(d.yaw - this.wheelYaw), Math.cos(d.yaw - this.wheelYaw)); this.wheelYaw = d.yaw; return true;
+  }
   private rideDir: number | null = null; private rideSteep: number | null = null;
   protected simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
     this.acc += dt;
-    this.mods.water = this.waterForMe();
+    this.mods.water = this.waterForMe(); const seat = this.mine(), along = this.takenAlong(), at = ui().state; this.mods.wheels = seat?.seat === 0 ? seat.v.kind : undefined;
+    if (this.kind === "harbour") { const of = (at?.vehicles ?? []).map((v) => `${v.x},${v.z},${v.crew.length}`).join(); if (of !== this.parkedOf) { this.parkedOf = of; this.mods.parked = parked(at?.vehicles); } this.mods.parked ??= parked(at?.vehicles); } else this.mods.parked = undefined;
+    if (seat?.seat === 0 && !still && i.mx) { const v = -this.body.vx * Math.sin(i.yaw) - this.body.vz * Math.cos(i.yaw); i.yaw -= i.mx * dt * WHEELS[seat.v.kind].turn * Math.max(-1, Math.min(1, v / 2.5)); }
     while (this.acc >= DT) {
       this.acc -= DT;
-      const mx = still ? 0 : i.mx, mz = still ? 0 : i.mz, bits = still ? 0 : (i.run ? 1 : 0) | (i.jump ? 2 : 0) | (i.crouch ? 4 : 0);
+      const mx = still || seat ? 0 : i.mx, mz = still ? 0 : i.mz, bits = still ? 0 : (i.run ? 1 : 0) | (i.jump ? 2 : 0) | (i.crouch ? 4 : 0);
       this.prevPos.set(b.x, b.y, b.z);
       if ((mx || mz || bits & 2) && this.myEmoteUntil > this.time && !this.duetOf(ui().you)) this.myEmoteUntil = 0;
       if (this.tumbling && bits & 2 && !this.jumpWas) this.net?.send({ t: "getup" }); this.jumpWas = (bits & 2) > 0;
       const p = this.inp; p.mx = Math.round(mx * 100) / 100; p.mz = Math.round(mz * 100) / 100; p.yaw = Math.round(i.yaw * 1000) / 1000; p.run = (bits & 1) > 0; p.jump = (bits & 2) > 0; p.crouch = (bits & 4) > 0;
       this.mods.t = Math.round((this.serverNow() - this.acc) * 1000) / 1000; const sea = carriedAlong(this.level, b);
       const wasStill = !sea && Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
-      stepBody(this.level, b, p, this.mods, DT);
+      if (!along) stepBody(this.level, b, p, this.mods, DT);
       const dir = this.level.rides && b.z < 20 && (b.ride ?? -1) >= 0 ? rideYaw(b.ride!, this.mods.t) : null; if (dir !== null && this.rideDir !== null) i.yaw += Math.atan2(Math.sin(dir - this.rideDir), Math.cos(dir - this.rideDir)); this.rideDir = dir; // the seat turns, and the head with it
       const steep = dir === null ? null : ridePitch(b.ride!, this.mods.t); if (steep !== null && this.rideSteep !== null) i.pitch = Math.max(-1.45, Math.min(1.45, i.pitch + (steep - this.rideSteep) * 0.9)); this.rideSteep = steep;
       const rest = wasStill && !mx && !mz && !bits && Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.y - this.prevPos.y) < 0.03;

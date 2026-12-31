@@ -1,5 +1,6 @@
 // Ground floor of the game: players, till, messages out, positions. The other layers build on it:
 // base → tables → deck (jobs, loose things, events) → items → harbour → room.
+import { parked } from "../shared/vehicles";
 import { firstWay, HALL_STAKES, VIP, wayLimit } from "../shared/ways";
 import { riskOf, nice, plainBill,
   GAME_INFO, ITEMS, PLAYER, TICK_HZ, TIDE, TIMING, ampOf, tableLimit, type EventId, type GameId, type ItemId,
@@ -85,8 +86,13 @@ export abstract class RoomBase {
     return {
       t: this.now, water: this.water(hallOf(p.body.y)), boots: p.bootsUntil > this.now, frozen: p.ragdollUntil > this.now || p.carriedBy.length > 0, boat: this.riding(), float: p.floatUntil > this.now,
       roll: this.legless(p), fizz: p.fizzUntil > this.now, slow: this.slowed(p), fast: this.st.event?.id === "band",
+      ...(this.st.phase === "harbour" ? { parked: this.parkedNow(), wheels: this.driven(p.id) } : {}),
     };
   }
+  private parks: { of: string; list: [number, number, number][] } = { of: "?", list: [] };
+  /** The parked vehicles, worked out anew only when one has moved. */
+  private parkedNow() { const l = this.st.vehicles, of = (l ?? []).map((v) => `${v.x},${v.z},${v.crew.length}`).join(); if (of !== this.parks.of) this.parks = { of, list: parked(l) }; return this.parks.list; }
+  protected driven(pid: string) { return this.st.vehicles?.find((v) => v.crew[0] === pid)?.kind; }
   /** One person carries slowly; two are as quick as without a load. */
   protected slowed(p: Player) { for (const q of this.players.values()) if (q.carriedBy.length === 1 && q.carriedBy[0] === p.id) return true; return false; }
 

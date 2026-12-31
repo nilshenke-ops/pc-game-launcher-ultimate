@@ -1,5 +1,6 @@
 // Moving scenery outside of the tables: the floating harbour (boat, seesaw, goods on the shelf, evening sky),
 // the last coin, Frau Muräne in her boat when the ship goes down, and the pictures of the four endings.
+import { Garage } from "./wheels";
 import { Fair } from "./fair";
 import { Flock } from "./birds";
 import { Wrecks } from "./wrecks";
@@ -55,9 +56,9 @@ export class Stage {
     under.rotation.x = -Math.PI / 2; under.position.set(0, -0.09, (HARBOUR.half.z + HARBOUR.north) / 2); this.root.add(under); this.own.push(under.geometry, under.material);
     this.sky(); this.buildSteamer(); this.buildToys(); const make = (name: string) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.castShadow = true; this.root.add(m); return m; }; this.town = new Town(make, this.root, rich); this.wrecks = new Wrecks(make, this.root); this.rich = rich; this.addPark();
   }
-  private rich = true; private flock: Flock | null = null;
+  private rich = true; private flock: Flock | null = null; garage: Garage | null = null;
   /** The rides and the gulls have a file of their own that may arrive later than everything else. */
-  addPark() { if (this.kind !== "harbour" || this.fair || !this.assets.has("p_gate")) return; this.fair = new Fair(this.assets, this.mat, this.root, this.rich); this.fair.sound = (n, x, y, z) => this.onSound(n, x, y, z); this.flock = new Flock(this.assets, this.mat, this.root, this.rich); }
+  addPark() { if (this.kind !== "harbour" || this.fair || !this.assets.has("p_gate")) return; this.fair = new Fair(this.assets, this.mat, this.root, this.rich); this.fair.sound = (n, x, y, z) => this.onSound(n, x, y, z); this.flock = new Flock(this.assets, this.mat, this.root, this.rich); this.garage = new Garage(this.assets, this.mat, this.root); this.town?.dress(this.assets); }
   /** Evening over the sea: warm at the horizon, night above, thin clouds and the last of the sun. */
   /** 0 = evening, 1 = the morning after a night in the hotel */ dawn = { value: 0 }; town: Town | null = null; private wrecks: Wrecks | null = null; private fair: Fair | null = null; onSound: (name: string, x: number, y: number, z: number) => void = () => undefined;
   private sky() {
@@ -301,7 +302,7 @@ export class Stage {
     this.own.push(tex, sheet.geometry, sheet.material, post.geometry, post.material);
   }
 
-  private clear() { this.town?.dispose(); this.town = null; this.wrecks?.dispose(); this.wrecks = null; this.fair?.dispose(); this.fair = null; this.flock?.dispose(); this.flock = null; for (const t of this.tags) t.dispose(); this.tags = [];
+  private clear() { this.town?.dispose(); this.town = null; this.wrecks?.dispose(); this.wrecks = null; this.fair?.dispose(); this.fair = null; this.flock?.dispose(); this.flock = null; this.garage?.dispose(); this.garage = null; for (const t of this.tags) t.dispose(); this.tags = [];
     this.cheered = 0; this.scales = null;
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();

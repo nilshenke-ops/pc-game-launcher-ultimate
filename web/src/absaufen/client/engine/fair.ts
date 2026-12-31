@@ -1,7 +1,8 @@
 // The fair behind the north street, the park with the big rides and the cable car. The models come from Blender (absaufen-assets/blender/park.py);
 // what turns, swings and rolls is moved here by the clock of the server.
 import * as THREE from "three";
-import { BOOTHS, PARK_GATE, PARK_TREES, PINES, PRIZES } from "../../shared/park";
+import { STREET } from "../../shared/city";
+import { BOOTHS, HALTS, PARK_GATE, PARK_TREES, PINES, PRIZES } from "../../shared/park";
 import { CABLE, CAROUSEL, KRAKEN, krakenRun, ridePose, RIDES, SHIP, shipAngle, TOWER, towerY, trainSpot, WHEEL } from "../../shared/rides";
 import { HARBOUR } from "../../shared/level";
 import type { Pose } from "../../shared/wreck";
@@ -19,6 +20,7 @@ export function fairGround(k: Kit) {
   k.box(4, 0.03, 26.4, 0, 0.004, -64.4 + 0.2, "#D8B08C"); // the way to the cinema
 }
 export const FAIR_PROCS: Record<string, (k: Kit) => void> = {
+  cart_driver(k) { resident(k, 0, 0, 0, "#1F4E6B", GOLD, W, "#C98A62"); },
   /** somebody behind every counter */
   fair_staff(k) {
     const coats = ["#B23A48", "#27497A", "#2F6F5E", "#7B3F6B", "#C2702E", "#3D6FB5"], skin = ["#E9A57E", "#C98A62", "#8A5A3C"];
@@ -30,7 +32,7 @@ export interface Still { name: string; x: number; z: number; rot?: number; size?
 const s1 = (name: string, x = 0, z = 0, rot = 0, size = 1): Still => ({ name, x, z, rot, size });
 export const STILLS: readonly { far: number; parts: readonly Still[] }[] = [
   { far: 0, parts: [s1("p_cable_line"), s1("p_wheel_stand", WHEEL.x, WHEEL.z), s1("p_tower_mast", TOWER.x, TOWER.z), s1("p_lighthouse", HARBOUR.lighthouse.x, HARBOUR.lighthouse.z), s1("p_gate", 0, -52)] },
-  { far: 45, parts: [s1("p_fountain", HARBOUR.fountain.x, HARBOUR.fountain.z)] },
+  { far: 45, parts: [s1("p_fountain", HARBOUR.fountain.x, HARBOUR.fountain.z), ...STREET.filter((q) => q[0] === "bike").map(([, x, z, turn], i) => s1(`v_bikestill${i % 3}`, x, z, turn + Math.PI / 2)), ...HALTS.map(([x, z]) => s1("v_stop", x, z))] },
   { far: 60, parts: [...PRIZES.map(([x, z]) => s1("p_prizes", x, z)), ...BOOTHS.slice(4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -9.4, -54.2), s1("p_balloons", 9.4, -54.2)] },
   { far: 100, parts: [s1("p_ground"), s1("p_pond"), s1("p_coaster_track"), s1("p_flume_track"), s1("p_gate2", PARK_GATE.x, PARK_GATE.z), s1("p_ship_stand", SHIP.x, SHIP.z), s1("p_kraken_base", KRAKEN.x, KRAKEN.z)] },
   { far: 80, parts: [s1("p_fence"), ...BOOTHS.slice(0, 4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -6.6, -87.8), s1("p_balloons", 6.6, -87.8), ...PARK_TREES.map(([x, z, k], i) => s1("p_tree", x, z, i * 1.7, k)), ...PINES.map(([x, z], i) => s1("p_pines", x, z, Math.abs(x) > 42 ? Math.PI / 2 + (i % 3) * 0.2 : (i % 3) * 0.2, 1.05 + ((i * 7) % 5) * 0.09))] },
@@ -43,7 +45,7 @@ export class Fair {
   /** plays a sound at a place */ sound: (name: string, x: number, y: number, z: number) => void = () => undefined;
   constructor(assets: Assets, mat: THREE.Material, root: THREE.Object3D, private rich: boolean) {
     const make = (name: string, x: number, y: number, z: number, r: number) => { const m = new THREE.Mesh(assets.geometry(name), mat); m.position.set(x, y, z); root.add(m); this.all.push({ m, x, z, r }); return m; };
-    this.rides = RIDES.map((r) => { const name = { wheel: `p_cabin${r.n % 4}`, tower: "p_tower_car", cable: "p_cable_car", coaster: CARS[r.n % 5], flume: "p_log", ship: "", kraken: "p_kraken_cup" }[r.kind]; return name ? make(name, 0, 0, 0, 0) : null; });
+    this.rides = RIDES.map((r) => { const name = { wheel: `p_cabin${r.n % 4}`, tower: "p_tower_car", cable: "p_cable_car", coaster: CARS[r.n % 5], flume: "p_log", ship: "", kraken: "p_kraken_cup", cart: "" }[r.kind]; return name ? make(name, 0, 0, 0, 0) : null; });
     this.rim = make("p_wheel_rim", WHEEL.x, WHEEL.y + 1.95, WHEEL.z, 8); this.round = make("p_carousel", CAROUSEL.x, CAROUSEL.y, CAROUSEL.z, 5); this.hull = make("p_ship_boat", SHIP.x, SHIP.y, SHIP.z, 8); this.head = make("p_kraken_head", KRAKEN.x, 0, KRAKEN.z, 2);
     this.arms = Array.from({ length: KRAKEN.arms }, () => { const m = make("p_kraken_arm", KRAKEN.x, 1.4, KRAKEN.z, 6); m.rotation.order = "YZX"; return m; }); this.rides.forEach((m) => { if (m) m.rotation.order = "YZX"; });
     const t = T.fair; this.signs = ([[t.title, 0, 7.9, -51.6, 0.9], [t.wheel, WHEEL.x - 7.4, 4.5, WHEEL.z + 4.4, 0.4], [t.carousel, CAROUSEL.x, 7.7, CAROUSEL.z, 0.5], [t.tower, TOWER.x, 3.4, TOWER.z + 2.9, 0.42], [t.cable, CABLE.x, 5.5, CABLE.z0 + 1.4, 0.42], [t.cable, CABLE.x, 5.5, CABLE.z1 - 1.4, 0.42],

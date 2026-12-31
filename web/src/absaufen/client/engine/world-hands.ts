@@ -1,4 +1,6 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { aboard, DEALER, WHEEL_KINDS, WHEELS } from "../../shared/vehicles";
+import { cartAt, CARTS } from "../../shared/traffic";
 import { Gull } from "./birds";
 import { placesOn } from "../../shared/guests";
 import { BED, BEDS, bedStands, boardOf, CITY_HOUSES, counterOf, GOODS, type ShopId } from "../../shared/city";
@@ -80,7 +82,7 @@ export abstract class WorldHands extends WorldMotion {
           case "horn": send({ t: "interact", target: "horn" }); return;
           case "sit": send({ t: "interact", target: `sit:${f.id}` }); return;
           case "errand": send({ t: "errand", id: f.id }); return;
-          case "buy": case "bed": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
+          case "wheels": case "cart": case "buy": case "bed": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
           case "touch": send({ t: "interact", target: `touch:${f.id}` }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
           case "secret": send({ t: "interact", target: `secret:${f.id}` }); return;
@@ -136,6 +138,12 @@ export abstract class WorldHands extends WorldMotion {
 
   /** The town: work on the boards, goods on the counters, bells that belong to a job, beds. */
   private townFocus(s: GameState, test: (x: number, y: number, z: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => void) {
+    const W = T.wheels, own = aboard(s.vehicles, ui().you); if (own) return;
+    if (!ui().state?.players.find((p) => p.id === ui().you)?.off.includes("legs")) {
+      for (const k of WHEEL_KINDS) { const d = DEALER[k]; test(d.x, 0, d.z, 2.6, 0.6, 1, 1.2, () => ({ kind: "wheels", id: `buy-${k}`, label: fmt(T.prompts.shelf, { item: W.names[k], n: WHEELS[k].price }), hint: W.hint })); }
+      for (const v of s.vehicles ?? []) { const d = v.crew[0] ? this.remotes.get(v.crew[0]) : undefined; if (v.crew.length >= WHEELS[v.kind].seats.length || (v.crew.length && !d)) continue; test(d?.x ?? v.x, 0, d?.z ?? v.z, 2.3, 0.4, 0.4, 1.15, () => ({ kind: "wheels", id: v.id, label: v.crew.length ? W.join : fmt(W.drive, { name: W.names[v.kind] }) })); }
+    }
+    const now = this.serverNow(); if ((this.body.ride ?? -1) < 0) for (const i of CARTS) { const c = cartAt(i, now); if (!c.go) test(c.x, 0, c.z, 2.4, 0.7, 0.7, 1.1, () => ({ kind: "cart", id: String(i), label: W.cart })); }
     const e = s.errand, job = running(e), bells = e?.state === "run" && (job?.work === "tour" || job?.work === "recall"), crew = s.players.length;
     for (const h of CITY_HOUSES) {
       if (Math.abs(this.body.x - (h.x0 + h.x1) / 2) > 13 || Math.abs(this.body.z - (h.z0 + h.z1) / 2) > 9) continue;
@@ -170,6 +178,7 @@ export abstract class WorldHands extends WorldMotion {
     if (out) { if (u.focus?.id !== out.table || u.focus.label !== out.label) setUi({ focus: { kind: "table", id: out.table, label: out.label } }); return; }
     const hot = this.play.hot;
     if (hot && u.hand !== "i_eel") { const label = this.play.label(hot); if (u.focus?.id !== hot.table || u.focus.label !== label) setUi({ focus: { kind: "table", id: hot.table, label } }); return; }
+    const cab = aboard(s.phase === "harbour" ? s.vehicles : undefined, u.you); if (cab) { const label = T.wheels.out, hint = cab.crew[0] === u.you ? T.wheels.how : undefined; if (u.focus?.kind !== "wheels" || u.focus.id !== "out" || u.focus.hint !== hint) setUi({ focus: { kind: "wheels", id: "out", label, ...(hint ? { hint } : {}) } }); return; }
     const P = T.prompts, free = !u.carrying, load = this.load();
     if (s.phase === "round" && this.timeLeft() > 0) {
       for (const t of this.level.tables) {

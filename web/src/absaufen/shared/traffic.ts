@@ -21,8 +21,19 @@ export const ROADS: readonly (readonly [number, number, number, number])[] = [[-
 /** Round the block of the hotel, on the road; the corners are rounded. */
 export const CART_WAY: Way = { pts: [[-22.3, -23.6], [-22.3, -36.3], [-21.8, -37.6], [-20.4, -38.1], [20.3, -38.1], [21.7, -37.6], [22.2, -36.3], [22.2, -23.8], [21.6, -22.5], [20.2, -21.9], [-20.4, -21.9], [-21.8, -22.4]], speed: 3.1 };
 export const onRoad = (x: number, z: number, slack = 0) => ROADS.some(([a, b, c, d]) => x > a - slack && x < b + slack && z > c - slack && z < d + slack);
-export const CARTS = [0, 0.34, 0.67] as const;
-export const cartAt = (i: number, t: number) => moverAt(CART_WAY, t, CARTS[i]);
+export const CARTS = [0, 1, 2] as const;
+/** Where the carts wait for passengers, on the road: in front of the hotel and in the north street. */
+export const STOPS = [[0, -21.9], [0, -38.1]] as const;
+const REST = 7, RAMP = 1.6, ROUND = len(CART_WAY), HALTS = STOPS.map(([x, z]) => { let best = 0, d = 99; for (let s = 0; s < ROUND; s += 0.05) { const p = along(CART_WAY, s), q = Math.hypot(p.x - x, p.z - z); if (q < d) { d = q; best = s; } } return best; }).sort((p, q) => p - q);
+const LEGS = HALTS.map((h, i) => ({ from: h, l: (HALTS[(i + 1) % HALTS.length] - h + ROUND) % ROUND })), took = (l: number) => l / CART_WAY.speed + RAMP;
+/** One round with both stops, in seconds. */
+export const CART_LAP = LEGS.reduce((n, g) => n + REST + took(g.l), 0);
+/** How far a cart has come, and whether it drives. */
+function cartRun(i: number, t: number): { s: number; go: number } {
+  let u = (((t + (i * CART_LAP) / CARTS.length) % CART_LAP) + CART_LAP) % CART_LAP;
+  for (const g of LEGS) { if (u < REST) return { s: g.from, go: 0 }; u -= REST; const all = took(g.l); if (u < all) { const v = CART_WAY.speed, a = v / RAMP, e = all - u, s = u < RAMP ? (a * u * u) / 2 : e < RAMP ? g.l - (a * e * e) / 2 : v * (u - RAMP / 2); return { s: g.from + s, go: 1 }; } u -= all; } return { s: LEGS[0].from, go: 0 };
+}
+export function cartAt(i: number, t: number): Mover { const { s, go } = cartRun(i, t), at = (d: number) => along(CART_WAY, (((s + d) % ROUND) + ROUND) % ROUND), p = at(0), a = at(-1.1), b = at(1.1); return { x: p.x, z: p.z, yaw: Math.atan2(b.x - a.x, b.z - a.z), go }; }
 export const CART = { half: 0.75, long: 1.45 } as const;
 /** Is somebody in the way of a cart? Then the direction to jump aside, sideways. */
 export function cartHits(t: number, x: number, z: number, r: number): { x: number; z: number } | null {

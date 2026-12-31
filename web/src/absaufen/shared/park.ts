@@ -31,13 +31,15 @@ export const PARK_BENCHES: readonly (readonly [number, number, number])[] = [[-1
 /** The dark firs around the park, and somebody behind every counter. */
 export const PINES: readonly (readonly [number, number])[] = [...[-1, 1].flatMap((s) => Array.from({ length: 15 }, (_, i) => [s * 43.1, -88.5 - i * 4.3] as const)), ...Array.from({ length: 19 }, (_, i) => [-40 + i * 4.45, -151] as const)];
 export const PRIZES: readonly (readonly [number, number])[] = [[-38.6, -53.6], [38.6, -53.6]];
+/** The signs where the town carts stop. */
+export const HALTS: readonly (readonly [number, number])[] = [[2.4, -20.2], [2.4, -36.6]];
 export const PARK_GATE = { x: 0, z: -87, half: 5.4 } as const;
 const fence = ([x0, z0, x1, z1]: readonly [number, number, number, number]): Solid => [Math.min(x0, x1) - 0.06, Math.max(x0, x1) + 0.06, Math.min(z0, z1) - 0.06, Math.max(z0, z1) + 0.06, 1.05];
 /** The low parts of the tracks: the cars run on top of these. */
 export const TRACK_SOLID: readonly Solid[] = [...low(COASTER_TRACK, 0.62, (x, z) => z > -101.3 && x > -34.6 && x < -20.2), ...low(FLUME_TRACK, 0.72, (x, z) => z > -104.4 && x > 16.2 && x < 26.8)];
 export const PARK_SOLID: readonly Solid[] = [
   ...[...COASTER_POSTS, ...FLUME_POSTS].map((p): Solid => [p.x - 0.22, p.x + 0.22, p.z - 0.22, p.z + 0.22, p.y - 0.9]),
-  ...TRACK_SOLID, ...FENCES.map(fence),
+  ...HALTS.map(([x, z]): Solid => [x - 0.12, x + 0.12, z - 0.12, z + 0.12, 2.4]), ...TRACK_SOLID, ...FENCES.map(fence),
   ...BOOTHS.map(([x, z]): Solid => [x - 1.15, x + 1.15, z - 1, z + 1.05, 2.6]), ...PARK_TREES.map(([x, z]): Solid => [x - 0.35, x + 0.35, z - 0.35, z + 0.35, 5]),
   ...[-1, 1].map((s): Solid => [PARK_GATE.x + s * PARK_GATE.half - 0.7, PARK_GATE.x + s * PARK_GATE.half + 0.7, PARK_GATE.z - 0.7, PARK_GATE.z + 0.7, 5]),
   ...[-1, 1].flatMap((s) => [-1, 1].map((q): Solid => [SHIP.x + s * 4.2 - 0.3, SHIP.x + s * 4.2 + 0.3, SHIP.z + q * 1.8 - 0.25, SHIP.z + q * 1.8 + 0.25, 3])),

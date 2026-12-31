@@ -2,13 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { harbourLevel } from "../shared/level";
 import { newBody, stepBody, type Body } from "../shared/movement";
-import { CABLE, CAROUSEL, COASTER, COASTER_TRACK, FLUME, FLUME_TRACK, KRAKEN, locked, rideAt, rideNumber, SHIP, ridePose, RIDES, TOWER, WHEEL } from "../shared/rides";
+import { CABLE, CART_LAP, CAROUSEL, COASTER, COASTER_TRACK, FLUME, FLUME_TRACK, KRAKEN, locked, rideAt, rideNumber, SHIP, ridePose, RIDES, TOWER, WHEEL } from "../shared/rides";
 import { TRACK_SOLID } from "../shared/park";
 import type { Pose } from "../shared/wreck";
 import { setup } from "./helpers";
 
 const DT = 1 / 60, pose = (): Pose => ({ x: 0, y: 0, z: 0, on: true }), mods = (t: number) => ({ t, water: -1, boots: false, frozen: false, float: false });
-const still = { mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false }, full = (i: number) => (RIDES[i].kind === "wheel" ? WHEEL.turn : RIDES[i].kind === "tower" ? TOWER.period * 2 : { cable: (CABLE.rest + CABLE.way) * 2, coaster: COASTER_TRACK.lap, flume: FLUME_TRACK.lap, ship: SHIP.period, kraken: KRAKEN.period }[RIDES[i].kind as "cable"]);
+const still = { mx: 0, mz: 0, yaw: 0, run: false, jump: false, crouch: false }, full = (i: number) => (RIDES[i].kind === "wheel" ? WHEEL.turn : RIDES[i].kind === "tower" ? TOWER.period * 2 : { cable: (CABLE.rest + CABLE.way) * 2, coaster: COASTER_TRACK.lap, flume: FLUME_TRACK.lap, ship: SHIP.period, kraken: KRAKEN.period, cart: CART_LAP }[RIDES[i].kind as "cable"]);
 describe("Rummelplatz und Seilbahn", () => {
   const level = harbourLevel(0);
   it("jede Kabine nimmt einen die ganze Runde mit, auch wenn ein langsames Gerät Schritte auslässt", () => {

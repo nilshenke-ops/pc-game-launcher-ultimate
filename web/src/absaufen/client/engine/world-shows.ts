@@ -1,4 +1,5 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
+import { WHEELS } from "../../shared/vehicles";
 import { beatOf, Gull } from "./birds";
 import { TOUCH } from "../../shared/errands";
 import { isSnack } from "../../shared/things";
@@ -33,6 +34,7 @@ export abstract class WorldShows extends WorldHands {
       for (const h of this.hist) h.seq = -1;
       return;
     }
+    if (m.fx === "aboard") { this.sound.play("seat", you ? null : at, { gain: 0.5 }); if (you && m.n !== undefined) { this.input.yaw = m.n / 100; this.input.pitch = -0.06; } return; }
     if (m.fx === "sit") {
       this.sound.play("seat", you ? null : at, { gain: 0.5 });
       if (you) { const d = this.level.decor[m.n ?? -1]; if (d) this.input.yaw = d.rot + Math.PI; this.myEmote = "sit"; this.myEmoteUntil = this.time + EMOTE_TIME.sit; if (!settings().hintsSeen.includes("sit")) { settings().set({ hintsSeen: [...settings().hintsSeen, "sit"] }); pushNote(T.prompts.sitHint, "info"); } }
@@ -306,7 +308,7 @@ export abstract class WorldShows extends WorldHands {
     const fov = u.screen === "game" && !this.isMenuView() ? set.fov : 52;
     const portrait = c.aspect < 1 ? Math.min(100, fov * 1.12) : fov;
     if (Math.abs(c.fov - portrait) > 0.1) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
-    if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you;
+    if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
       const t = this.time * 0.05, hall = Math.floor(this.time / 14) % HALLS;
       c.position.set(Math.sin(t) * 3, hallY(hall) + 2.6 + Math.sin(this.time * 0.6) * 0.05, 11.2);
@@ -339,10 +341,10 @@ export abstract class WorldShows extends WorldHands {
     }
     const k = this.acc / DT, speed = Math.hypot(b.vx, b.vz), calm = set.lessShake;
     const px = lerp(this.prevPos.x, b.x, k) + this.off.x, py = lerp(this.prevPos.y, b.y, k) + this.off.y, pz = lerp(this.prevPos.z, b.z, k) + this.off.z;
-    const wantEye = this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? ((b.ride ?? -1) >= 0 && b.z < 20 && this.kind === "harbour" ? 1.14 : PLAYER.crouchEye) : this.tumbling ? 0.34 : this.myEmote === "sit" && this.time < this.myEmoteUntil ? 1.0 : PLAYER.eye;
+    const cab = this.mine(), wantEye = cab ? WHEELS[cab.v.kind].eye : this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? ((b.ride ?? -1) >= 0 && b.z < 20 && this.kind === "harbour" ? 1.14 : PLAYER.crouchEye) : this.tumbling ? 0.34 : this.myEmote === "sit" && this.time < this.myEmoteUntil ? 1.0 : PLAYER.eye;
     this.eyeY += (wantEye - this.eyeY) * Math.min(1, dt * 11);
     if (b.grounded && speed > 0.4) this.bob += dt * (3.4 + speed * 1.75);
-    const amp = calm ? 0 : Math.min(1, speed / 4) * (b.grounded ? 1 : 0);
+    const amp = calm || cab ? 0 : Math.min(1, speed / 4) * (b.grounded ? 1 : 0);
     if (b.grounded && !this.wasGround) { this.sound.play("land", null, { gain: 0.5 }); if (!calm) this.shake = Math.max(this.shake, 0.18); }
     if (!b.grounded && this.wasGround && b.vy > 2) this.sound.play("jump", null, { gain: 0.6 });
     this.wasGround = b.grounded;

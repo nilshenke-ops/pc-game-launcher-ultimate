@@ -28,6 +28,8 @@ export abstract class RoomDeck extends RoomThings {
     const [kind, id, way] = target.split(":");
     if (kind === "buy") return this.onBuy(p, id);
     if (kind === "bed") return this.onBed(p, Number(id));
+    if (kind === "wheels") return this.onWheels(p, id);
+    if (kind === "cart") return this.onCart(p, Number(id));
     if (kind === "touch") { const n = Number(id), at = TOUCH[n]; if (at && this.st.phase === "harbour" && this.near(p, at.x, 0, at.z, 2.4)) { this.fx("touch", { pid: p.id, n, x: at.x, y: 1.2, z: at.z }); this.errandTouch(n); } return; }
     if (kind === "fish") return this.onFish(p);
     if (kind === "press") return this.onSeat(p);
@@ -63,6 +65,8 @@ export abstract class RoomDeck extends RoomThings {
     }
   }
   protected abstract closeEarly(): void;
+  protected abstract onWheels(p: Player, what: string): void;
+  protected abstract onCart(p: Player, n: number): void;
 
   protected take(p: Player, o: Prop) { o.held = p.id; p.carrying = o.id; this.fx("pickup", { pid: p.id }); this.dirty = true; }
 

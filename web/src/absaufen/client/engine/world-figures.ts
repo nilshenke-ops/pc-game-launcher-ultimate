@@ -1,4 +1,5 @@
 // The people: how the others walk, look, wave, fall and hold each other, and what they wear.
+import { aboard, WHEELS } from "../../shared/vehicles";
 import * as THREE from "three";
 import { INTERP_MS, TIMING, EMOTE_TIME, EMOTES, isDuet, type EmoteId } from "../../shared/balance";
 import { FINALE_Y, hallOf, inBoat } from "../../shared/level";
@@ -130,14 +131,15 @@ export abstract class WorldFigures extends WorldBase {
       const p0 = q[0], p1 = q[1] ?? q[0], k = p1.t > p0.t ? Math.max(0, Math.min(1.25, (t - p0.t) / (p1.t - p0.t))) : 0;
       r.x = lerp(p0.x, p1.x, k); r.y = lerp(p0.y, p1.y, k); r.z = lerp(p0.z, p1.z, k); r.yaw = lerpAngle(p0.yaw, p1.yaw, Math.min(1, k));
       if (this.kind === "harbour") { const i = rideAt(t, r.x, r.y, r.z, 0.5); if (i >= 0) { const now = t + INTERP_MS / 1000; ridePose(i, t, WAS); ridePose(i, now, IS); r.x += IS.x - WAS.x; r.y += IS.y - WAS.y; r.z += IS.z - WAS.z; } } // the ride is drawn where it is now: so are its passengers
-      const speed = Math.hypot(p1.vx, p1.vz), ps = passenger?.pid === id ? passenger : null;
+      const cab = aboard(ui().state?.phase === "harbour" ? ui().state?.vehicles : undefined, id); if (cab) r.y += WHEELS[cab.kind].lift[cab.crew.indexOf(id)] ?? 0;
+      const speed = cab ? 0 : Math.hypot(p1.vx, p1.vz), ps = passenger?.pid === id ? passenger : null;
       if (ps) { a.root.position.copy(ps.pos); a.root.rotation.set(0, Math.PI, ps.spin); }
       else { const ride = this.stage.ride && inBoat(r.x, r.z) ? this.stage.ride : 0; a.root.position.set(r.x, r.y + (ride ? this.stage.bob : 0), r.z + ride); a.root.rotation.set(0, r.yaw + Math.PI, 0); }
       this.sceneSpot(a.root, id);
       const duet = this.duetPose(id, a.root); if (p1.emote !== r.emote) { r.emote = p1.emote; if (p1.emote) this.emoteSound(p1.emote, r, id); if (isDuet(p1.emote) && !this.duetOf(id) && this.myEmote !== p1.emote && Math.hypot(r.x - this.body.x, r.z - this.body.z) < 6) pushNote(fmt(T.duet.offer, { name: ui().state?.players.find((q) => q.id === id)?.name ?? "", what: T.emotes[p1.emote] }), "info"); }
       a.updatePets(this.scene, dt, a.root.visible);
       const near = this.v.set(r.x, r.y + 1, r.z).distanceTo(this.camera.position);
-      a.update(dt, { gaze: near < 14 ? this.gazeOf(id, r.x, r.y, r.z, r.yaw) : null, speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, vx: p1.vx, vz: p1.vz, level: this.level, water: this.waterNow, hoist: hoisting.has(id), duet, talk: this.time < r.blubs ? 0.3 + 0.3 * Math.abs(Math.sin(this.time * 17)) : this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
+      a.update(dt, { gaze: near < 14 ? this.gazeOf(id, r.x, r.y, r.z, r.yaw) : null, speed: ps ? 0 : speed, flags: ps ? FLAG.float : p1.flags, emote: cab ? "sit" : p1.emote || (this.time < this.cheerUntil && speed < 0.5 && !(p1.flags & FLAG.asleep) ? "cheer" : ""), pitch: p1.pitch, vy: p1.vy, vx: p1.vx, vz: p1.vz, level: this.level, water: this.waterNow, hoist: hoisting.has(id), duet, talk: this.time < r.blubs ? 0.3 + 0.3 * Math.abs(Math.sin(this.time * 17)) : this.voice.level(id), drowned: this.waterNow - r.y > 1.5 });
       a.label.visible = near < 16 && near > 1.1;
       const ls = Math.max(0.06, Math.min(0.42, near * 0.045)); a.label.scale.multiplyScalar(ls / a.label.scale.y);
       if (a.bubble.visible && this.time > r.bubbleUntil) a.bubble.visible = false;

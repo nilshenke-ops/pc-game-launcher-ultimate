@@ -279,7 +279,7 @@ export class World extends WorldShows {
     this.updateChores(s, now, dt);
     this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);
-    this.updateCamera(dt, passenger);
+    this.updateCamera(dt, passenger); this.updateWheels(s, dt);
     this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
     this.updateGulls(dt); this.updateSirens(dt); this.updateHarbour(s, dt);
     this.gadgets.update(this.time, dt, this.camera); if (this.gadgets.thud) { if (!settings().lessShake) this.shake = Math.max(this.shake, this.gadgets.thud); this.gadgets.thud = 0; }

@@ -5,6 +5,7 @@ import { CITY, CITY_HOUSES, CLOCK, FLATS, LANDMARKS, POND, TREES } from "../../s
 import { HARBOUR, HOUSES } from "../../shared/level";
 import { PARK_GATE, PARK_TREES } from "../../shared/park";
 import { CABLE, CAROUSEL, COASTER_TRACK, FLUME_TRACK, KRAKEN, SHIP, TOWER, WHEEL } from "../../shared/rides";
+import { DEALER } from "../../shared/vehicles";
 import { ROADS } from "../../shared/traffic";
 import type { Track } from "../../shared/track";
 import { fmt, T } from "../i18n";
@@ -42,7 +43,7 @@ export function TownMap() {
           <rect x={WHEEL.x - WHEEL.r} y={WHEEL.z - 1.4} width={WHEEL.r * 2} height={2.8} rx={1.4} className="ab-town-ride" /><circle cx={CAROUSEL.x} cy={CAROUSEL.z} r={CAROUSEL.r} className="ab-town-ride" /><rect x={TOWER.x - 2.2} y={TOWER.z - 2.2} width={4.4} height={4.4} rx={0.6} className="ab-town-ride" /><rect x={SHIP.x - 6} y={SHIP.z - 1.6} width={12} height={3.2} rx={1.6} className="ab-town-ride" /><circle cx={KRAKEN.x} cy={KRAKEN.z} r={KRAKEN.r} className="ab-town-ride" />
           <rect x={HARBOUR.boat.x0} y={20.4} width={2.4} height={5} rx={1.2} className="ab-town-boat" />
           {[...HOUSES, ...CITY_HOUSES].map((h, i) => { const k = h.id === "shop" || h.id === "wardrobe" ? T.harbour[h.id === "shop" ? "shop" : "wardrobe"] : T.city.places[h.id]; return <Name key={h.id} x={mid(h)} z={h.z1 + 2.5 + (i < HOUSES.length && i % 2 ? 1.9 : 0)}>{k}</Name>; })}
-          <Name x={CLOCK.x} z={CLOCK.z + 4}>{T.city.places.clock}</Name><Name x={HARBOUR.lighthouse.x} z={HARBOUR.lighthouse.z + 4}>{T.city.places.lighthouse}</Name>
+          <Name x={(DEALER.bike.x + DEALER.car.x) / 2} z={DEALER.bike.z + 0.6} wide={40}>{`${T.wheels.names.bike} / ${T.wheels.names.car}`}</Name><Name x={CLOCK.x} z={CLOCK.z + 4}>{T.city.places.clock}</Name><Name x={HARBOUR.lighthouse.x} z={HARBOUR.lighthouse.z + 4}>{T.city.places.lighthouse}</Name>
           <Name x={WHEEL.x} z={WHEEL.z + 3.6}>{f.wheel}</Name><Name x={CAROUSEL.x} z={CAROUSEL.z + 0.6}>{f.carousel}</Name><Name x={TOWER.x} z={TOWER.z + 4.2}>{f.tower}</Name><Name x={CABLE.x - 4} z={CABLE.z0 + 2.5}>{f.cable}</Name><Name x={CABLE.x} z={CABLE.z1 + 3}>{f.cable}</Name><Name x={SHIP.x} z={SHIP.z + 4}>{f.ship}</Name><Name x={KRAKEN.x} z={KRAKEN.z + 0.6}>{f.kraken}</Name><Name x={-22} z={-113.4} wide={30}>{f.coaster}</Name><Name x={26.4} z={-122} wide={30}>{f.flume}</Name>
           <Name x={0} z={18.4} big>{t.shore[0]}</Name><Name x={0} z={-49.6} big wide={40}>{f.title}</Name><Name x={PARK_GATE.x} z={-83.6} big wide={40}>{f.park}</Name>
           {goal && <g transform={`translate(${goal.x} ${goal.z})`} className="ab-town-goal" data-testid="map-goal"><circle r={2.2} /><path d="M0 0L-1.300-2.600A1.700 1.700 0 1 1 1.300-2.600Z" /></g>}

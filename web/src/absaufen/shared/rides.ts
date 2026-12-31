@@ -1,4 +1,5 @@
 // The rides of the fair and the cable car over the roofs. Where they are depends only on the time of the server, as on the wreck course.
+import { CART_LAP, cartAt, CARTS } from "./traffic";
 import { Track, type Spot } from "./track";
 import type { Pose } from "./wreck";
 export const WHEEL = { x: -24, z: -66, y: 7.35, r: 7, cabins: 8, turn: 52, hx: 0.95, hz: 0.8 } as const;
@@ -16,16 +17,19 @@ export const COASTER_TRACK = new Track({ rest: 11, chain: 5, pull: 3.4, min: 3.6
 export const FLUME_TRACK = new Track({ rest: 8, chain: 6, pull: 2.6, min: 2.6, max: 11, drag: 0.02, points: [
   [20, 0.3, -103], [25, 0.3, -103], [31, 0.6, -103.6], [36.6, 2.4, -107.4], [38.6, 5.4, -115], [38.4, 8.4, -124], [35.6, 9.6, -132.6], [29, 9.5, -137.6], [21.4, 9.3, -137], [16.4, 9.1, -132.4], [15.8, 7.4, -127.6], [15.8, 1.2, -118], [15.8, 0.35, -114], [14.6, 0.3, -108.6], [13.4, 0.3, -105], [15.4, 0.3, -103],
 ] });
-export type RideKind = "wheel" | "tower" | "cable" | "coaster" | "flume" | "ship" | "kraken";
+/** The bench at the back of the town carts: so far behind the middle, so high is the floor. */
+export const CART_SEAT = { back: 0.5, y: 0.5, half: 0.5 } as const;
+export { CART_LAP };
+export type RideKind = "wheel" | "tower" | "cable" | "coaster" | "flume" | "ship" | "kraken" | "cart";
 export interface Ride { kind: RideKind; n: number; hx: number; hz: number }
 const many = (kind: RideKind, n: number, hx: number, hz: number) => Array.from({ length: n }, (_, i): Ride => ({ kind, n: i, hx, hz }));
 export const RIDES: readonly Ride[] = [
   ...many("wheel", WHEEL.cabins, WHEEL.hx, WHEEL.hz), { kind: "tower", n: 0, hx: TOWER.hx, hz: TOWER.hx }, ...many("cable", 2, CABLE.hx, CABLE.hz),
-  ...many("coaster", COASTER.cars, COASTER.hx, COASTER.hx), ...many("flume", FLUME.boats, FLUME.hx, FLUME.hx), ...many("ship", SHIP.rows, SHIP.hx, SHIP.hz), ...many("kraken", KRAKEN.arms, KRAKEN.hx, KRAKEN.hx),
+  ...many("coaster", COASTER.cars, COASTER.hx, COASTER.hx), ...many("flume", FLUME.boats, FLUME.hx, FLUME.hx), ...many("ship", SHIP.rows, SHIP.hx, SHIP.hz), ...many("kraken", KRAKEN.arms, KRAKEN.hx, KRAKEN.hx), ...many("cart", CARTS.length, CART_SEAT.half, CART_SEAT.half),
 ];
 export const rideNumber = (kind: RideKind, n = 0) => RIDES.findIndex((r) => r.kind === kind && r.n === n);
 /** Where each kind can be met: nobody further away has to look. */
-const AREA: Record<RideKind, readonly [x0: number, x1: number, z0: number, z1: number]> = { wheel: [-33, -15, -69, -63], tower: [26, 32, -67, -61], cable: [15, 22, -60, 12], coaster: [-43, 13, -148, -97], flume: [11, 42, -141, -100], ship: [-10, 10, -99, -93], kraken: [25, 39, -100, -86] };
+const AREA: Record<RideKind, readonly [x0: number, x1: number, z0: number, z1: number]> = { wheel: [-33, -15, -69, -63], tower: [26, 32, -67, -61], cable: [15, 22, -60, 12], coaster: [-43, 13, -148, -97], flume: [11, 42, -141, -100], ship: [-10, 10, -99, -93], kraken: [25, 39, -100, -86], cart: [-24, 24, -40, -20] };
 const smooth = (k: number) => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); }, mod = (a: number, n: number) => ((a % n) + n) % n;
 /** Height of the tower's platform: waits, climbs slowly, holds its breath, drops, brakes. */
 export function towerY(t: number): number {
@@ -54,6 +58,7 @@ export function locked(i: number, t: number): boolean {
     case "coaster": return !COASTER_TRACK.resting(t);
     case "flume": return !FLUME_TRACK.resting(t + (r.n * FLUME_TRACK.lap) / FLUME.boats);
     case "ship": return mod(t, SHIP.period) > SHIP.rest;
+    case "cart": return cartAt(r.n, t).go > 0;
     default: return mod(t, KRAKEN.period) > KRAKEN.rest;
   }
 }
@@ -63,6 +68,7 @@ export function ridePose(i: number, t: number, out: Pose): Pose {
   if (r.kind === "wheel") { const a = (t / WHEEL.turn + r.n / WHEEL.cabins) * Math.PI * 2; out.x = WHEEL.x + Math.sin(a) * WHEEL.r; out.y = WHEEL.y - 0.05 - Math.cos(a) * WHEEL.r; out.z = WHEEL.z; }
   else if (r.kind === "tower") { out.x = TOWER.x; out.y = towerY(t); out.z = TOWER.z; }
   else if (r.kind === "coaster" || r.kind === "flume") { const q = trainSpot(r, t); out.x = q.x; out.y = q.y; out.z = q.z; }
+  else if (r.kind === "cart") { const c = cartAt(r.n, t); out.x = c.x - Math.sin(c.yaw) * CART_SEAT.back; out.y = CART_SEAT.y; out.z = c.z - Math.cos(c.yaw) * CART_SEAT.back; }
   else if (r.kind === "ship") { const a = shipAngle(t) + (r.n - (SHIP.rows - 1) / 2) * SHIP.step; out.x = SHIP.x + Math.sin(a) * SHIP.r; out.y = SHIP.y - Math.cos(a) * SHIP.r; out.z = SHIP.z; }
   else if (r.kind === "kraken") { const k = krakenRun(t), a = k.turn + (r.n / KRAKEN.arms) * Math.PI * 2; out.x = KRAKEN.x + Math.sin(a) * KRAKEN.r; out.z = KRAKEN.z + Math.cos(a) * KRAKEN.r; out.y = KRAKEN.low + k.lift * KRAKEN.high * (1 - Math.cos(k.wave + r.n * Math.PI * 0.5)) * 0.5 + k.lift * 0.4; }
   else { // two cabins that change ends, side by side
@@ -103,7 +109,7 @@ const SWEEP = KRAKEN.r + 1.1;
 export function fend(b: Mass, t: number, own: number, height: number, radius: number): void {
   if (own < 0) own = rideAt(t, b.x, b.y, b.z, 0.25); // stands in it already
   for (let i = 0; i < RIDES.length; i++) {
-    const r = RIDES[i], a = AREA[r.kind]; if (b.x < a[0] || b.x > a[1] || b.z < a[2] || b.z > a[3]) continue; const shut = locked(i, t); ridePose(i, t, P);
+    const r = RIDES[i], a = AREA[r.kind]; if (r.kind === "cart") continue; /* the server lets them ring and hop aside */ if (b.x < a[0] || b.x > a[1] || b.z < a[2] || b.z > a[3]) continue; const shut = locked(i, t); ridePose(i, t, P);
     if (shut && i !== own) {
       if (own >= 0 && RIDES[own].kind === r.kind) continue;
       // the tower and the ship need the whole room below them, the others only as much as they are high
@@ -117,9 +123,9 @@ export function fend(b: Mass, t: number, own: number, height: number, radius: nu
 }
 /** Which way a car looks, for eyes that turn with it. */
 export function rideYaw(i: number, t: number): number | null {
-  const r = RIDES[i]; if (r.kind === "coaster" || r.kind === "flume") { const q = trainSpot(r, t); return Math.atan2(-q.dx, -q.dz); } if (r.kind === "kraken") return krakenRun(t).turn + (r.n / KRAKEN.arms) * Math.PI * 2; return null;
+  const r = RIDES[i]; if (r.kind === "coaster" || r.kind === "flume") { const q = trainSpot(r, t); return Math.atan2(-q.dx, -q.dz); } if (r.kind === "cart") return cartAt(r.n, t).yaw + Math.PI; if (r.kind === "kraken") return krakenRun(t).turn + (r.n / KRAKEN.arms) * Math.PI * 2; return null;
 }
 /** One sits in these: the eyes are lower and the figure is folded up. */
-export const seated = (i: number, t: number) => { const k = RIDES[i].kind; return (k === "coaster" || k === "flume" || k === "ship" || k === "kraken") && locked(i, t); };
+export const seated = (i: number, t: number) => { const k = RIDES[i].kind; return (k === "coaster" || k === "flume" || k === "ship" || k === "kraken" || k === "cart") && locked(i, t); };
 /** How steep the track under somebody is, for eyes that look along it; null = this ride stays level. */
 export function ridePitch(i: number, t: number): number | null { const r = RIDES[i]; if (r.kind !== "coaster" && r.kind !== "flume") return null; const q = trainSpot(r, t); return Math.atan2(q.dy, Math.hypot(q.dx, q.dz)); }
