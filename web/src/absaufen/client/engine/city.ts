@@ -144,8 +144,19 @@ function shopSign(k: Kit, h: CityHouse) {
   const y0 = h.h;
   for (const s of [-1, 1]) { const x = s < 0 ? h.x0 + 0.5 : h.x1 - 0.5, y = y0 + 0.75, z = h.z1; k.box(0.05, 0.05, 1.15, x, y + 0.72, z + 0.58, INK).box(0.04, 0.7, 0.04, x, y + 0.5, z + 0.05, INK).cyl(0.02, 0.02, 0.62, x, y + 0.52, z + 0.35, INK, "matte", 6, 0.9); k.cyl(0.5, 0.5, 0.06, x, y + 0.12, z + 0.68, W, "matte", 26, 0, 0, Math.PI / 2).ring(0.5, 0.035, x, y + 0.12, z + 0.68, GOLD, "brass", 0, Math.PI / 2); for (const f of [-1, 1]) { k.to(x + f * 0.05, y - 0.16, z + 0.68, (f * Math.PI) / 2, 0, 0, 0.42); SIGNS[h.id](k); k.to(); } if (h.x1 - h.x0 < 12) break; }
 }
+/** What the owners put out in front: baskets with flowers beside the door, and ivy up one corner. */
+function frontage(k: Kit, h: CityHouse) {
+  const n = CITY_HOUSES.indexOf(h), mx = (h.x0 + h.x1) / 2, side = n % 2 ? 1 : -1, z = h.z1;
+  for (const s of [-1, 1]) {
+    const x = mx + s * (h.door / 2 + 0.62); if (x < h.x0 + 0.3 || x > h.x1 - 0.3) continue;
+    k.box(0.04, 0.04, 0.44, x, 2.74, z + 0.22, INK).cyl(0.012, 0.012, 0.3, x, 2.58, z + 0.4, INK, "matte", 5).cyl(0.2, 0.1, 0.18, x, 2.36, z + 0.4, WOOD, "matte", 12);
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; k.ball(0.095, x + Math.cos(a) * 0.15, 2.46 - (i % 3) * 0.06, z + 0.4 + Math.sin(a) * 0.15, LEAF[i % 3], "matte", 1, 0.9, 1, 7); if (i % 2) k.ball(0.05, x + Math.cos(a) * 0.2, 2.51 - (i % 3) * 0.05, z + 0.4 + Math.sin(a) * 0.2, BLOOM[(i + n) % 5], "matte", 1, 1, 1, 6); }
+  }
+  if (n % 3 !== 1) for (let i = 0, top = h.h + (n % 3 ? 0.4 : 1.8); i < 26; i++) { const t = i / 25, x = (side < 0 ? h.x0 + 0.16 : h.x1 - 0.16) - side * Math.abs(Math.sin(i * 2.4)) * 0.3 * (1 - t * 0.5); k.ball(0.15 - t * 0.04, x, 0.2 + t * top, z + 0.14, LEAF[(i * 2 + n) % 3], "matte", 1.15, 0.9, 0.55, 7); }
+}
 function storeys(k: Kit, h: CityHouse) {
   const w = h.x1 - h.x0, d = h.z1 - h.z0, mx = (h.x0 + h.x1) / 2, mz = (h.z0 + h.z1) / 2, y0 = h.h, n = Math.max(1, Math.round((h.top - y0) / 2.9)), each = (h.top - y0) / n, pale = tone(h.wall, 1.18), shutter = tone(h.roof, 1.05);
+  frontage(k, h);
   if (h.style > 3) { upperHouse(k, h); shopSign(k, h); return; }
   k.box(w, h.top - y0, d, mx, (h.top + y0) / 2, mz, h.wall);
   for (let f = 0; f < n; f++) {

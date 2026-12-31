@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.301.0 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine.
+- ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch.
+- ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst.
+
+### Behoben
+- ABSAUFEN!: Die Figur über dem Pokertisch und anderen Tischen steckt nicht mehr in der Gewinnanzeige.
+- ABSAUFEN!: Beim Blackjack stehen Name und Punkte neben den Karten und verdecken die Regel auf dem Tuch nicht mehr.
+
 ## 3.300.0 – 2026-12-30
 
 ### Neu

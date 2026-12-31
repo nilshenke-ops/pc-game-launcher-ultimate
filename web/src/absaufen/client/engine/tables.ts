@@ -243,8 +243,9 @@ class BlackjackView extends TableView {
     this.cloth.show(`${way}|${n}|${active}`, (g, w, h) => {
       const r = g.createRadialGradient(w / 2, h * 0.3, 40, w / 2, h * 0.4, w * 0.62); r.addColorStop(0, "#1F8A6D"); r.addColorStop(1, "#0D4A3F"); g.fillStyle = r; g.beginPath(); g.roundRect(0, 0, w, h, 60); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 10; g.beginPath(); g.roundRect(12, 12, w - 24, h - 24, 50); g.stroke();
       g.strokeStyle = "rgba(255,246,224,.75)"; g.lineWidth = 6; g.setLineDash([22, 14]); g.beginPath(); g.roundRect(w / 2 - 250, 40, 500, 190, 26); g.stroke(); g.setLineDash([]); label(g, T.table.dealer, w / 2, 258, 40, "#BFE8DC", 460);
-      g.fillStyle = "#0B3B33"; g.beginPath(); g.roundRect(110, 292, w - 220, 128, 34); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 5; g.stroke();
-      label(g, T.ways.line.bjRule, w / 2, 332, 52, "#FFE9A8", w - 280); label(g, `${wayName("blackjack", way)}   ×2   ·   21: ×${short(way === 1 ? 2 : way === 2 ? 2.2 : 2.5)}`, w / 2, 390, 38, GOLD, w - 280);
+      g.fillStyle = "#0B3B33"; g.beginPath(); g.roundRect(110, n === 1 ? 284 : 292, w - 220, n === 1 ? 80 : 128, 34); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 5; g.stroke();
+      const best = `21: ×${short(way === 1 ? 2 : way === 2 ? 2.2 : 2.5)}`; label(g, T.ways.line.bjRule, w / 2, n === 1 ? 324 : 332, 52, "#FFE9A8", w - 280); if (n === 1) { label(g, wayName("blackjack", way), w - 250, 530, 44, "#BFE8DC", 400); label(g, "×2", w - 250, 610, 60, GOLD, 400); label(g, best, w - 250, 690, 52, GOLD, 400); } // the cards of a single hand would lie on the second line
+      else label(g, `${wayName("blackjack", way)}   ×2   ·   ${best}`, w / 2, 390, 38, GOLD, w - 280);
       const k = Math.max(1, n || 1), wide = Math.min(400, (w - 60) / k); for (let i = 0; i < k; i++) { const x = w / 2 + (i - (k - 1) / 2) * wide, on = i === active; g.fillStyle = on ? "rgba(255,226,122,.28)" : "rgba(255,255,255,.06)"; g.strokeStyle = on ? "#FFE27A" : "rgba(255,246,224,.6)"; g.lineWidth = on ? 9 : 5; g.beginPath(); g.roundRect(x - wide / 2 + 12, 446, wide - 24, 326, 30); g.fill(); g.stroke(); }
     });
   }
