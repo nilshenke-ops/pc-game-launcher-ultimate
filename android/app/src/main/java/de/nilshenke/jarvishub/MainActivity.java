@@ -231,7 +231,10 @@ public class MainActivity extends Activity {
                 String name = o.optString("versionName", "");
                 if (code > BuildConfig.VERSION_CODE) {
                     newer = o;
-                    ui.post(() -> {
+                    String sum = o.optString("sha256", "");
+                    if (Quiet.may(Build.VERSION.SDK_INT, getPackageManager().canRequestPackageInstalls(), Quiet.asked(this), code, sum) && loadQuietly(o.optString("apkUrl", ""), sum, code)) {
+                        if (manual) ui.post(() -> Toast.makeText(this, "Version " + name + " ist geladen und wird eingespielt, sobald du die App verlässt", Toast.LENGTH_LONG).show());
+                    } else ui.post(() -> {
                         barText.setText("Version " + name + " verfügbar");
                         bar.setVisibility(View.VISIBLE);
                         if (manual) Toast.makeText(this, "Update gefunden – oben antippen", Toast.LENGTH_SHORT).show();
@@ -245,6 +248,45 @@ public class MainActivity extends Activity {
                 report("", false);
             }
         }, "update-check").start();
+    }
+
+    // ------------------------------------------------------------------ update without a question (see Quiet.java)
+
+    private volatile File ready;       // checked and waiting until nobody looks
+    private volatile int readyCode;
+
+    /** Loads the new version beside the running one. False: not possible, then the bar with the button is shown. */
+    private synchronized boolean loadQuietly(String url, String sha, int code) {
+        if (ready != null && readyCode == code) return true;
+        File dir = new File(getCacheDir(), CACHE_DIR), out = new File(dir, "quiet.apk");
+        dir.mkdirs();
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(30000);
+            if (c.getResponseCode() / 100 != 2) return false;
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = c.getInputStream(); FileOutputStream fos = new FileOutputStream(out)) {
+                byte[] buf = new byte[64 * 1024];
+                for (int n; (n = in.read(buf)) > 0; ) { fos.write(buf, 0, n); md.update(buf, 0, n); }
+            }
+            if (!sha.equalsIgnoreCase(hex(md.digest()))) { out.delete(); return false; }
+            readyCode = code;
+            ready = out;
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /** The app is left: now the new version may take its place. Not while a picture is being chosen, music plays or a call runs. */
+    @Override protected void onStop() {
+        super.onStop();
+        File apk = ready;
+        if (apk == null || picking != null || isChangingConfigurations()) return;
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null && (am.isMusicActive() || am.getMode() != android.media.AudioManager.MODE_NORMAL)) return;
+        ready = null;
+        int code = readyCode;
+        new Thread(() -> { try { Quiet.install(getApplicationContext(), apk, code); } catch (Exception e) { Quiet.giveUp(getApplicationContext(), code); } }, "update-quiet").start();
     }
 
     /** Tells the page what it found, so the card in the app can show it. */
@@ -469,6 +511,12 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) { web.goBack(); return; }
         super.onBackPressed();
+    }
+
+    /** Back on the screen: listen for the PC with a fresh socket at once, the old one may have slept. */
+    @Override protected void onResume() {
+        super.onResume();
+        if (link != null) link.again();
     }
 
     @Override protected void onPause() {

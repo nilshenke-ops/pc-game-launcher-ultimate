@@ -6,6 +6,18 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ## 3.305.0 – 2026-12-31
 
+### Neu
+- Android-App 1.6.0: Neue Versionen spielen sich von selbst ein. Die App lädt sie still, prüft sie und tauscht sich aus, sobald du sie verlässt; beim nächsten Öffnen ist sie neu (ab Android 12). Diese Version muss noch einmal von Hand installiert werden. Fragt Android doch nach, kommt wie bisher die Leiste „Installieren“.
+
+### Verbessert
+- Beim Öffnen sucht die App den PC im WLAN sofort neu.
+- Am PC steht „Wartet auf Handy-App“ statt „Kein Handy verbunden“, wenn ein Handy gekoppelt, die App dort aber gerade nicht offen ist.
+
+### Behoben
+- Lief auf dem Handy ein VPN wie Tailscale, fand die App den PC im WLAN nicht, und Wecken aus der App ging nicht.
+
+## 3.305.0 – 2026-12-31
+
 ### Verbessert
 - ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden.
 - ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen.

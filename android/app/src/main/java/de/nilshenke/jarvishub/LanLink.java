@@ -81,7 +81,8 @@ final class LanLink {
                 ears = u;
                 u.setReuseAddress(true);
                 u.setBroadcast(true);
-                net.bind(u);
+                // A VPN (Tailscale) may forbid choosing the Wi-Fi; without that choice calls of the home network arrive as well.
+                try { net.bind(u); } catch (Exception e) { /* not chosen */ }
                 u.bind(new InetSocketAddress(PORT));
                 u.setSoTimeout(15000);
                 byte[] buf = new byte[256];
