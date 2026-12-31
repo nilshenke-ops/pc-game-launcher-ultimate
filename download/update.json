@@ -1,27 +1,28 @@
 {
-  "version": "3.304.0",
+  "version": "3.305.0",
   "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.304.0/PCGameLauncherCompanion.exe",
-  "size": 253747426,
-  "sha256": "3c92e4d94d318d1a6fec895ab42d6fb1bc6c5b1d5c5c9d8228606f65f19da965",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.0/PCGameLauncherCompanion.exe",
+  "size": 253756642,
+  "sha256": "5c490faa6709ef7ca7eef5b526c73b41a14e80773218b677d08de954bc2b674f",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.304.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.304.0/PCGameLauncherCompanion-3.304.0-win-x64.zip",
-    "size": 214709292,
-    "sha256": "ef5d0e5df5f889caa633e4854067a879461276dbac0b796b221e1c90723292b5"
+    "fileName": "PCGameLauncherCompanion-3.305.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.0/PCGameLauncherCompanion-3.305.0-win-x64.zip",
+    "size": 214712329,
+    "sha256": "ec9da228401b300c57ef1e02ee16e1cd6cbc86269e1fcaeb178e1c27f3d4877d"
   },
-  "notes": "Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist. · Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln.",
+  "notes": "ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden. · ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist.",
-      "Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln."
+      "ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden.",
+      "ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen."
     ],
     "behoben": [
-      "Android-App 1.5.0: Bilder und Dateien lassen sich auswählen (Galerie, Dateien, Kamera), zum Beispiel mit der Büroklammer bei JARVIS. Vorher passierte beim Tippen nichts. Eine ältere App sagt jetzt, dass sie das Update braucht."
+      "ABSAUFEN!: Der Regenschirm auf dem Automaten ist wieder ganz.",
+      "ABSAUFEN!: Die Namen vom Krabbenrennen scheinen nicht mehr durch andere Tische hindurch."
     ]
   },
-  "signature": "ytS2OXV65dvgwz2H4zFSdMsb73bJlGXDQrOAXrmxo4UZ+/pKSjGS0YCnWX7E33ASd1fxSQLAr5dhOIEFxb+GPg=="
+  "signature": "00r/m+ho2PtivWm43nhU6I60letwiVOF8sX5ghI5ythhHOWpeA0MB3uk3qOh0raRihMXwQk6YBN3aJc/cxXQsg=="
 }

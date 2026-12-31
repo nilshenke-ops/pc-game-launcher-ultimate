@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.305.0",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.0/PCGameLauncherCompanion.exe",
+    "size": 253756642,
+    "sha256": "5c490faa6709ef7ca7eef5b526c73b41a14e80773218b677d08de954bc2b674f",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.305.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.305.0/PCGameLauncherCompanion-3.305.0-win-x64.zip",
+      "size": 214712329,
+      "sha256": "ec9da228401b300c57ef1e02ee16e1cd6cbc86269e1fcaeb178e1c27f3d4877d"
+    },
+    "notes": "ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden. · ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden.",
+        "ABSAUFEN!: Alle 23 Symbole des Automaten sind neu gezeichnet, mit Glanz, Farbverläufen und klaren Konturen."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Der Regenschirm auf dem Automaten ist wieder ganz.",
+        "ABSAUFEN!: Die Namen vom Krabbenrennen scheinen nicht mehr durch andere Tische hindurch."
+      ]
+    },
+    "signature": "00r/m+ho2PtivWm43nhU6I60letwiVOF8sX5ghI5ythhHOWpeA0MB3uk3qOh0raRihMXwQk6YBN3aJc/cxXQsg=="
+  },
+  {
     "version": "3.304.0",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1394,36 +1422,5 @@
       "behoben": []
     },
     "signature": "6gbM+6HY8ysi6IEWw1hB2djCcAHCNLkb+WAzSC4aXocevC4Vn/j8wtSdnv8BJ+hIc1NkBO3lYtssvXTCxm+wvg=="
-  },
-  {
-    "version": "3.259.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion.exe",
-    "size": 175708898,
-    "sha256": "ba2b21448f3533cc36c3e2840d8610031a5e056e35afb3098bc1d7a6981834d6",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.259.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.259.0/PCGameLauncherCompanion-3.259.0-win-x64.zip",
-      "size": 152467319,
-      "sha256": "bce0e17cc5d2e673543315e5c51cff9378d278eea81999dcfcf854bd36427394"
-    },
-    "notes": "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen. · ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn. · ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "ABSAUFEN!: Roulette, Hafenwürfel, Krabbenrennen, Blackjack und Baccarat sind zum Spieler geneigt, das Spielfeld ist gut zu sehen.",
-        "ABSAUFEN!: Die Hände sind größer, haben Daumen und jubeln nach einem Gewinn.",
-        "ABSAUFEN!: Die Regeltafel eines Tisches kommt beim Anschauen groß vor die Kamera.",
-        "ABSAUFEN!: Figur und Kronleuchter im Ballsaal sind farbig und klar geformt."
-      ],
-      "behoben": [
-        "ABSAUFEN!: Texte über den Tischen verschwinden nicht mehr hinter der oberen Anzeige oder am Bildrand.",
-        "ABSAUFEN!: Tischnamen stapeln sich nicht mehr, vom Startplatz aus ist die Sicht frei.",
-        "ABSAUFEN!: Am Handy sind in der Lobby Regeln und „Ablegen“ sichtbar, und „ALLES“ wird nicht mehr abgeschnitten."
-      ]
-    },
-    "signature": "tsYNMukeLYXLiYyfO/J7F/rZAjsNGYPI+9Wq9DN6PJCfnPbVGPhz6btDh15e8W5UJZsKWwWz2PBchfamq51s2A=="
   }
 ]
