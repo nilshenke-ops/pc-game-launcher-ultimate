@@ -132,7 +132,8 @@ export function windowAt(k: Kit, w: number, h: number, wall: string, shutter: st
   k.box(w + 0.34, 0.09, 0.24, 0, -h / 2 - 0.1, 0.1, W);
   if (!flowers) return;
   k.soft(w + 0.1, 0.2, 0.22, 0, -h / 2 + 0.05, 0.2, WOOD, 0.03).box(w + 0.12, 0.03, 0.235, 0, -h / 2 + 0.11, 0.2, DARK);
-  for (let i = 0; i < 7; i++) { const x = -w / 2 + 0.06 + (i * (w - 0.12)) / 6, y = -h / 2 + 0.18 + (i % 2) * 0.05; k.ball(0.1, x, y, 0.2 + (i % 3) * 0.02, LEAF[i % 3], "matte", 1, 0.9, 1, 8).ball(0.045, x + 0.03, y + 0.09, 0.26, BLOOM[(i * 3) % 4], "matte", 1, 1, 1, 7); }
+  const n = fine ? 7 : 5; // upstairs nobody counts them
+  for (let i = 0; i < n; i++) { const x = -w / 2 + 0.06 + (i * (w - 0.12)) / (n - 1), y = -h / 2 + 0.18 + (i % 2) * 0.05; k.ball(0.1, x, y, 0.2 + (i % 3) * 0.02, LEAF[i % 3], "matte", 1, 0.9, 1, 8).ball(0.045, x + 0.03, y + 0.09, 0.26, BLOOM[(i * 3) % 4], "matte", 1, 1, 1, 7); }
 }
 /** Overlapping boards on the outside of a wall of length `len`, from the plinth to the cornice, leaving out what `skip` covers. */
 export function boards(k: Kit, len: number, top: number, wall: string, skip: [x0: number, x1: number, y0: number, y1: number][] = []) {
