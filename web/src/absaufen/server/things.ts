@@ -1,6 +1,6 @@
 // Loose things: throwing, stacking, kicking, snacks, helmets that come off, and walking hand in hand.
 import { PLAYER } from "../shared/balance";
-import { HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/level";
+import { type Level, HALL_X, HALL_Z, HARBOUR, hallOf, hallY, TOPS, PIT } from "../shared/level";
 import { groundAt } from "../shared/movement";
 import { rideAt, rideGround, ridePose } from "../shared/rides";
 import type { Pose } from "../shared/wreck";
@@ -119,9 +119,16 @@ export abstract class RoomThings extends RoomCrowd {
 
   // ───────────────────────── physics ─────────────────────────
   /** What a thing of this radius would stick in, at this height. Whatever ends just below it carries it instead. */
-  private blocked(x: number, y: number, z: number, r: number) { return this.level.walls.find((w) => !w.off && x > w.x0 - r && x < w.x1 + r && z > w.z0 - r && z < w.z1 + r && y > w.y0 && y - 0.2 < w.y1 - 0.12); }
+  private wallCells = new Map<number, Level["walls"]>(); private wallsOf: Level | null = null; private wallsN = 0;
+  /** The walls near a point, in their own order. The town has more than a thousand of them, and every thing that lies about asks several times a step. */
+  private wallsAt(x: number, z: number): Level["walls"] {
+    const l = this.level; if (this.wallsOf !== l || this.wallsN !== l.walls.length) { this.wallsOf = l; this.wallsN = l.walls.length; this.wallCells.clear(); }
+    const i = Math.floor(x / 4), j = Math.floor(z / 4), key = i * 4096 + j; let c = this.wallCells.get(key);
+    if (!c) this.wallCells.set(key, c = l.walls.filter((w) => w.x0 < i * 4 + 6 && w.x1 > i * 4 - 2 && w.z0 < j * 4 + 6 && w.z1 > j * 4 - 2)); return c;
+  }
+  private blocked(x: number, y: number, z: number, r: number) { return this.wallsAt(x, z).find((w) => !w.off && x > w.x0 - r && x < w.x1 + r && z > w.z0 - r && z < w.z1 + r && y > w.y0 && y - 0.2 < w.y1 - 0.12); }
   /** The top of a counter, a table or a crate stack below a thing: it stays there instead of sinking in. */
-  private topBelow(x: number, foot: number, z: number) { let top = -100; for (const w of this.level.walls) if (!w.off && w.y1 > top && foot >= w.y1 - 0.12 && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1) top = w.y1; return top; }
+  private topBelow(x: number, foot: number, z: number) { let top = -100; for (const w of this.wallsAt(x, z)) if (!w.off && w.y1 > top && foot >= w.y1 - 0.12 && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1) top = w.y1; return top; }
   protected updateProps() {
     for (let i = 0; i < this.swings.length; i++) { const s = this.swings[i]; if (s.at > this.now) continue; this.swings.splice(i--, 1); if (this.players.has(s.p.id)) this.onPush(s.p, s.yaw, s.force); }
     this.updatePulled(); this.updateHelmets();

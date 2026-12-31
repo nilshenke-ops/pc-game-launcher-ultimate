@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.307.1 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Der Spielserver rechnet in der großen Stadt deutlich schneller, wenn viele Dinge herumliegen.
+
 ## 3.307.0 – 2026-12-31
 
 ### Neu
