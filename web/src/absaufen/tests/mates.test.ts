@@ -4,6 +4,7 @@ import { MATE_STAKE } from "../server/mates";
 import { GameRoomCore } from "../server/room";
 import { firstBill, MAX_MONEY } from "../shared/balance";
 import { buildLevel } from "../shared/halls";
+import { COURTS } from "../shared/sport";
 import { clientMessage } from "../shared/protocol";
 import { Ledger } from "../server/economy";
 import { levelWith, setup } from "./helpers";
@@ -83,6 +84,15 @@ describe("playground", () => {
   });
 });
 
+describe("shipmates at the sports ground", () => {
+  it("wait at the board and keep off the court while one plays", () => {
+    for (const sport of ["tennis", "volley", "bowling"] as const) {
+      const g = setup(1); g.send(0, { t: "mates", on: true, n: 5 }); g.toHarbour(); const b = COURTS[sport].board; go(g, b.x, 0, b.z + 1.7); g.run(1);
+      g.send(0, { t: "sport", do: "join", sport }); g.send(0, { t: "sport", do: "start" }); g.run(9); expect(g.room.state.sports!.find((m) => m.sport === sport)!.phase).not.toBe("wait");
+      for (const m of mates(g)) expect(Math.hypot(m.body.x - b.x, m.body.z - b.z), sport).toBeLessThan(4);
+    }
+  });
+});
 describe("very big tills", () => {
   it("count every chip past the safe whole numbers", () => {
     const l = new Ledger(); l.applyTransaction({ id: "a", pid: "", reason: "t", amount: MAX_MONEY }); l.applyTransaction({ id: "b", pid: "", reason: "t", amount: MAX_MONEY }); l.applyTransaction({ id: "c", pid: "", reason: "t", amount: 1 });
