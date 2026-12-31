@@ -11,7 +11,7 @@ import { World, type Level, type Pose } from "../sim/world";
 import type { Shapes } from "../sim/shapes";
 import { U, base, fogged, setAniso, surface, texturesReady, disposeMaterials, type Quality } from "./materials";
 import { applySky, makeLive, mixSky, skyDome } from "./skies";
-import { HAIR } from "./hair";
+import { HAIR } from "./locks";
 import { Scenery } from "./scenery";
 import { SunLight } from "three/addons/lights/SunLight.js";
 import { Clouds, Specks, flames, sea, tufts } from "./nature";
