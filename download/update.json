@@ -1,24 +1,25 @@
 {
-  "version": "3.307.1",
+  "version": "3.307.2",
   "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.1/PCGameLauncherCompanion.exe",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.2/PCGameLauncherCompanion.exe",
   "size": 287680738,
-  "sha256": "a78042cf74cf77aaa9fb16ce0a92f35361743b664ede53000b6e364187b4e2d3",
+  "sha256": "3506b172bf79d0ddd63909e09fd85e7df15eb4cdd6fe9f1b561e9f9bceeff5e1",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.307.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.1/PCGameLauncherCompanion-3.307.1-win-x64.zip",
-    "size": 246145880,
-    "sha256": "9e3ee46e46f4395bf77d5dfcdac411bfe517f86416efb854ef033d3598958932"
+    "fileName": "PCGameLauncherCompanion-3.307.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.2/PCGameLauncherCompanion-3.307.2-win-x64.zip",
+    "size": 246146307,
+    "sha256": "46ddf0ed7cf17232a47c93f6d0dff063617831683a599c9489541a57deedd4a6"
   },
-  "notes": "ABSAUFEN!: Der Spielserver rechnet in der großen Stadt deutlich schneller, wenn viele Dinge herumliegen.",
+  "notes": "",
   "changes": {
     "neu": [],
-    "verbessert": [
-      "ABSAUFEN!: Der Spielserver rechnet in der großen Stadt deutlich schneller, wenn viele Dinge herumliegen."
-    ],
-    "behoben": []
+    "verbessert": [],
+    "behoben": [
+      "ABSAUFEN!: Im Sportpark warten die Begleiter an der Tafel und laufen nicht mehr über den Platz.",
+      "ABSAUFEN!: Die Liste „Diese Runde“ verdeckt beim Bowling nicht mehr die Punktetafel."
+    ]
   },
-  "signature": "WFa7c7QbsNhFNNU122afhzxJsmzEFlioHcF9YxqGn4Cbz/RQlAxVgcQTgscRilCwjtBAy9I8lBQDnfD1ZcaBig=="
+  "signature": "vZvC/ugIwlO9Nls0I3frAI+h90NMz1cl8aDb7hAelpzH0LGSjzTQDFmwCAyu+CCWTpgzMi4P+9Dw8McrppgviA=="
 }
