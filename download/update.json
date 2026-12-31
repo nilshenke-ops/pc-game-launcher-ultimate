@@ -1,24 +1,26 @@
 {
-  "version": "3.300.1",
-  "date": "2026-12-30",
+  "version": "3.300.2",
+  "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.1/PCGameLauncherCompanion.exe",
-  "size": 253714146,
-  "sha256": "072ea401603754b2325fc517988c3617bb04c7b853df0e401014421da2a75ca2",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.2/PCGameLauncherCompanion.exe",
+  "size": 253715682,
+  "sha256": "7abc32c3a21051b3ef9a60fe6e026cd297eca97e2f62605b4680e9a6816df3f1",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.300.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.1/PCGameLauncherCompanion-3.300.1-win-x64.zip",
-    "size": 214690201,
-    "sha256": "871164f31d3ed4114919f187a6919b29a01fb2592ca0b3a0f742bb979fc7b23b"
+    "fileName": "PCGameLauncherCompanion-3.300.2-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.2/PCGameLauncherCompanion-3.300.2-win-x64.zip",
+    "size": 214688519,
+    "sha256": "84ae5da710ce1649b303ed31cd2170fe0c9eb666cbd950b8da33332b81f03a7a"
   },
-  "notes": "Bilderkennung: Spielanzeigen werden richtig gedeutet (Leben, Rüstung und Munition nicht mehr verwechselt). Bei Fragen, die über das Bild hinausgehen („Eignet sich der Hund für Familien?“), antwortet JARVIS mit seinem Wissen, statt auszuweichen.",
+  "notes": "„Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "Bilderkennung: Spielanzeigen werden richtig gedeutet (Leben, Rüstung und Munition nicht mehr verwechselt). Bei Fragen, die über das Bild hinausgehen („Eignet sich der Hund für Familien?“), antwortet JARVIS mit seinem Wissen, statt auszuweichen."
+      "„Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet."
     ],
-    "behoben": []
+    "behoben": [
+      "Fenster mit Knöpfen am unteren Rand öffneten sich schon heruntergescrollt."
+    ]
   },
-  "signature": "mm3kRGqNsuaErgPChPc6y0AGDNKC75QjHE9qLagjykf1HwtL8SwFOA8fVpZX3HywSpShAtdmXSJL6Uw9Iqn1Jw=="
+  "signature": "B9FgWn+IAR/q0I9lyTcpLk1qRMPXxdijMVI9Esx/D99pS3Xm1q146DupIygrGk/rRBFI8ZIr2Ykg1N6LJYK1eg=="
 }

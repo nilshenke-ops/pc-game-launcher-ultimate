@@ -1,5 +1,31 @@
 [
   {
+    "version": "3.300.2",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.2/PCGameLauncherCompanion.exe",
+    "size": 253715682,
+    "sha256": "7abc32c3a21051b3ef9a60fe6e026cd297eca97e2f62605b4680e9a6816df3f1",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.300.2-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.2/PCGameLauncherCompanion-3.300.2-win-x64.zip",
+      "size": 214688519,
+      "sha256": "84ae5da710ce1649b303ed31cd2170fe0c9eb666cbd950b8da33332b81f03a7a"
+    },
+    "notes": "„Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "„Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet."
+      ],
+      "behoben": [
+        "Fenster mit Knöpfen am unteren Rand öffneten sich schon heruntergescrollt."
+      ]
+    },
+    "signature": "B9FgWn+IAR/q0I9lyTcpLk1qRMPXxdijMVI9Esx/D99pS3Xm1q146DupIygrGk/rRBFI8ZIr2Ykg1N6LJYK1eg=="
+  },
+  {
     "version": "3.300.1",
     "date": "2026-12-30",
     "channel": "stable",
@@ -1406,29 +1432,5 @@
       ]
     },
     "signature": "pfZqCcN2b0QBFDiHxdoiAmPystJD3zNY02smPAHxNQ1RUCtZ6ibDnAJIrPlnCKIWcdcBqNKa+6X6UsfbIyqhbg=="
-  },
-  {
-    "version": "3.254.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.254.0/PCGameLauncherCompanion.exe",
-    "size": 175490274,
-    "sha256": "355215e057e88f9242fcb3f17bfd696f4d1f97aa2c84f1b0a2acb66c901a26b7",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.254.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.254.0/PCGameLauncherCompanion-3.254.0-win-x64.zip",
-      "size": 152395942,
-      "sha256": "48a5948031c76c03f49e16e2f83b912d4edf90d46f289be634940ee9749296e8"
-    },
-    "notes": "ABSAUFEN!: Rechts steht zu zweit und mehr, wer in dieser Runde an den Tischen wie viel gewonnen oder verloren hat.",
-    "changes": {
-      "neu": [
-        "ABSAUFEN!: Rechts steht zu zweit und mehr, wer in dieser Runde an den Tischen wie viel gewonnen oder verloren hat."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "b37oXDGwfRA79fKQ6gAoTtqtxaHDKjl55X3fz23+6h3cft5gkHFTyLES4QV04f/0Lm7pqnsp5cmcW8JOuywCyQ=="
   }
 ]
