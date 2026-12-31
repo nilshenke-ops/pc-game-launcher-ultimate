@@ -1,6 +1,5 @@
 // The moving parts of the first eight games. Every view only plays back what the server already decided.
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ALLIN, BOILER, CANNON, CRABS, DICE } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
@@ -88,22 +87,29 @@ const kind = CANNONS[way].fields[t.result];
 }
 
 /** Three printed reels behind the window. Every hall has pictures of its own; the table below the reels shows what they pay. */
+/** The windows of the shell machine: the drums lie just behind the brass bars. */
+const DRUM = { w: 0.472, h: 0.64, step: 0.525, z: 0.158 };
 class SlotsView extends TableView {
   private lever = this.add("slot_lever", [1.08, 1.2, -0.05]);
-  /** two pieces a reel are enough: more never look through the window at once */
-  private pieces: THREE.Mesh[][] = []; private shapes: THREE.BufferGeometry[];
+  private reels: THREE.PlaneGeometry[] = [];
   private offs = [0, 3.7, 7.1]; private speeds = [13, 13, 13]; private spin = -1; private mix = false;
   private names = PICTURES[this.spot.deck]; private note = this.board(0.92, 1.42, 644, 994);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.15, 2.62); this.back = 1; this.aim.set(0, 1.5, 0);
-    // every picture is cut out of wood: the painted front, and behind it the same outline a few times in a dark colour
-    const P = 192, mat = c.sheets.material(`slots:cut${s.deck}`, P * 10, P * 2, (g, w, h) => {
-      g.clearRect(0, 0, w, h); this.names.forEach((n, i) => { picture(g, n, (i + 0.5) * P, P / 2, 80); picture(g, n, (i + 0.5) * P, P * 1.5, 80); });
-      g.globalCompositeOperation = "source-atop"; g.fillStyle = "#6E4526"; g.fillRect(0, P, w, P); g.globalCompositeOperation = "source-over";
-    }); mat.transparent = false; mat.alphaTest = 0.5; mat.side = THREE.DoubleSide;
-    this.shapes = this.names.map((_, i) => c.sheets.shared(`slots:piece${i}`, () => mergeGeometries([0, 1, 2, 3, 4].map((k) => { const g = new THREE.PlaneGeometry(0.44, 0.44).translate(0, 0, k * 0.013), uv = g.getAttribute("uv"); for (let q = 0; q < 4; q++) uv.setXY(q, (i + uv.getX(q)) / 10, (uv.getY(q) + (k === 4 ? 1 : 0)) / 2); return g; }))));
-    for (let r = 0; r < 3; r++) this.pieces.push([0, 1].map(() => { const m = new THREE.Mesh(this.shapes[0], mat); this.root.add(m); return m; }));
+    // the pictures are printed on the paper of the drums; each drum fills its window behind the brass bars, a little rounded and darker where it turns away
+    const P = 256, base = c.sheets.material(`slots:drum${s.deck}`, P, P * 10, (g, w, h) => { g.fillStyle = "#FFF3DC"; g.fillRect(0, 0, w, h); this.names.forEach((n, i) => picture(g, n, P / 2, h - (i + 0.5) * P, 84)); });
+    const map = base.map!; if (map.wrapT !== THREE.RepeatWrapping) { map.wrapT = THREE.RepeatWrapping; map.needsUpdate = true; } base.vertexColors = true; base.transparent = false;
+    for (let r = 0; r < 3; r++) {
+      const g = this.keep(new THREE.PlaneGeometry(DRUM.w, DRUM.h, 6, 10)), p = g.getAttribute("position"); for (let i = 0; i < p.count; i++) p.setZ(i, -0.016 * ((p.getY(i) / DRUM.h) * 2) ** 2);
+      g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)); const m = new THREE.Mesh(g, base); m.position.set((r - 1) * DRUM.step, 1.65, DRUM.z); this.root.add(m); this.reels.push(g); this.shade(g, 0);
+    }
     this.stand(this.note.mesh, 1.36);
+  }
+  /** Light on the paper: soft shadow along the bars, more above and below. `gold` (0…1) lets the paper itself shine after a win. */
+  private lit = [-1, -1, -1];
+  private shade(g: THREE.PlaneGeometry, gold: number) {
+    const p = g.getAttribute("position"), c = g.getAttribute("color") as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const y = Math.abs(p.getY(i) / DRUM.h) * 2, x = Math.abs(p.getX(i) / DRUM.w) * 2, k = (1 - 0.42 * y ** 3) * (1 - 0.14 * x ** 4); c.setXYZ(i, k, k * (1 - gold * 0.14), k * (1 - gold * 0.52)); } c.needsUpdate = true;
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
     const e = now - t.startedAt, spinning = t.state === "running", way = wayOf(t), won = t.state === "show" && t.reels ? reelFactor(t.reels, way) : null;
@@ -119,11 +125,8 @@ class SlotsView extends TableView {
       if (spinning && e < stop) { if (e > 0.3) this.offs[r] += dt * this.speeds[r]; }
       else if (target >= 0) { const d = target - mod, w = d > 5 ? d - 10 : d < -5 ? d + 10 : d; this.offs[r] += w * Math.min(1, dt * 11); }
       else this.offs[r] += (Math.round(this.offs[r]) - this.offs[r]) * Math.min(1, dt * 8);
-      const at = Math.floor(this.offs[r]), hit = !!won?.f && (t.reels![r] === won.what || t.reels![r] === JOKER);
-      this.pieces[r].forEach((m, k) => { // the one that leaves and the one that comes, flat where the reel turns away
-        const y = at + k - this.offs[r], flat = 1 - Math.max(0, Math.abs(y) - 0.3) * 1.9; m.visible = Math.abs(y) < 0.62; m.geometry = this.shapes[(((at + k) % 10) + 10) % 10];
-        const big = hit ? 1.06 + Math.sin(now * 8) * 0.06 : 1; m.position.set(-0.52 + r * 0.52, 1.65 + y * 0.42, 0.19); m.scale.set(big, Math.max(0.05, flat) * big, 1); m.rotation.y = hit ? Math.sin(now * 8) * 0.5 : 0;
-      });
+      const uv = this.reels[r].getAttribute("uv") as THREE.BufferAttribute, p = this.reels[r].getAttribute("position"); for (let i = 0; i < uv.count; i++) uv.setY(i, (this.offs[r] + 0.5 + p.getY(i) / DRUM.h) / 10); uv.needsUpdate = true;
+      const gold = won?.f && (t.reels![r] === won.what || t.reels![r] === JOKER) ? Math.round((0.6 + 0.4 * Math.sin(now * 7)) * 20) / 20 : 0; if (gold !== this.lit[r]) { this.lit[r] = gold; this.shade(this.reels[r], gold); }
     }
     this.note.show(`${way}|${won?.what ?? ""}|${won?.n ?? ""}|${T.desk.start}`, (g, w, h) => {
       const p = REEL_PAYS[way], ink = PAPER_INK, y0 = 130, row = (h - y0 - 40) / 10; sheet(g, w, h);

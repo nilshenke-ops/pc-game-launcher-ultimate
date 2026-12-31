@@ -5,7 +5,7 @@ import type { Pose } from "../../shared/wreck";
 import { T } from "../i18n";
 import type { Kit } from "./kit";
 import { TextSprite } from "./materials";
-import { CORAL, DARK, GOLD, INK, LIGHT, SEA, STONE, tone, W, WOOD } from "./quarter";
+import { CORAL, DARK, GOLD, INK, LIGHT, resident, SEA, STONE, tone, W, WOOD } from "./quarter";
 
 const BLUE = "#3D6FB5", PINK = "#F4A0C0", LILA = "#8C5BB5", MIX = [CORAL, GOLD, SEA, PINK, BLUE, W, LILA, "#7FB24A"], BULB = [LIGHT, "#FF9F7A", "#8FE3DA", "#FFB3D9"];
 /** A row of bulbs from one point to the other. */
@@ -20,12 +20,40 @@ export function fairGround(k: Kit) {
   k.box(4, 0.03, 26.4, 0, 0.004, -64.4 + 0.2, "#D8B08C"); // the way to the cinema
 }
 /** Gate, legs, masts, pylons, stations: everything of the fair that does not move. */
+/** The little house where the tickets for the big wheel are sold: an open counter with somebody behind it, striped boards, an awning, lights and a wheel on the roof. */
+function ticketHouse(k: Kit, x: number, z: number) {
+  const w = 2.1, d = 1.8, h = 2.5, X = w / 2, Z = d / 2, n = 9, bw = w / n;
+  resident(k, x, z - 0.15, 0, "#B23A48", W, "#27497A", "#E9A57E"); k.to(x, 0, z);
+  k.box(w + 0.3, 0.14, d + 0.3, 0, 0.07, 0, STONE).box(w + 0.16, 0.12, d + 0.16, 0, 0.18, 0, tone(STONE, 1.2)).box(w - 0.1, 0.04, d - 0.1, 0, 0.26, 0, WOOD);
+  for (let i = 0; i < n; i++) { const u = -X + (i + 0.5) * bw, c = i % 2 ? W : CORAL; k.box(bw, h - 0.24, 0.08, u, h / 2 + 0.12, -Z + 0.04, c).box(bw, 0.86, 0.08, u, 0.67, Z - 0.04, c).box(bw, 0.3, 0.08, u, h - 0.15, Z - 0.04, c); }
+  for (const s of [-1, 1]) { for (let i = 0; i < 8; i++) k.box(0.08, h - 0.24, d / 8, s * (X - 0.04), h / 2 + 0.12, -Z + (i + 0.5) * (d / 8), i % 2 ? W : CORAL); // a round window on each side
+    k.cyl(0.36, 0.36, 0.06, s * X, 1.5, 0, GOLD, "brass", 22, 0, 0, Math.PI / 2).cyl(0.29, 0.29, 0.07, s * (X + 0.005), 1.5, 0, LIGHT, "glow", 22, 0, 0, Math.PI / 2).box(0.03, 0.58, 0.04, s * (X + 0.04), 1.5, 0, W).box(0.03, 0.04, 0.58, s * (X + 0.04), 1.5, 0, W);
+    for (const q of [-1, 1]) k.box(0.16, h - 0.1, 0.16, s * X, h / 2 + 0.05, q * Z, SEA).box(0.22, 0.12, 0.22, s * X, 0.3, q * Z, GOLD, "brass").box(0.22, 0.1, 0.22, s * X, h - 0.05, q * Z, GOLD, "brass"); }
+  k.box(w - 0.1, 0.09, 0.5, 0, 1.12, Z + 0.04, WOOD).box(w - 0.06, 0.05, 0.04, 0, 1.12, Z + 0.3, GOLD, "brass"); // the counter: a roll of tickets, a bell and a bowl
+  k.cyl(0.12, 0.12, 0.1, -0.6, 1.22, Z + 0.06, "#FFD36B", "matte", 16).cyl(0.04, 0.04, 0.11, -0.6, 1.22, Z + 0.06, INK, "matte", 10).box(0.1, 0.008, 0.2, -0.6, 1.172, Z + 0.2, "#FFD36B").ball(0.08, 0.58, 1.18, Z + 0.08, GOLD, "brass", 1, 0.8, 1, 14).ball(0.02, 0.58, 1.26, Z + 0.08, INK);
+  k.box(0.62, 0.34, 0.03, 0, 0.72, Z + 0.02, W).box(0.54, 0.26, 0.03, 0, 0.72, Z + 0.032, SEA); for (const s of [-0.13, 0.13]) k.cyl(0.075, 0.075, 0.02, s, 0.72, Z + 0.055, GOLD, "brass", 14, Math.PI / 2); // two tokens: the price
+  const strips = 7, aw = (w + 0.3) / strips; for (let i = 0; i < strips; i++) { const u = -(w + 0.3) / 2 + (i + 0.5) * aw, c = i % 2 ? W : SEA; k.box(aw, 0.05, 0.8, u, h - 0.36, Z + 0.34, c, "matte", 0.42).add(new THREE.CylinderGeometry(aw / 2, aw / 2, 0.04, 12, 1, false, -Math.PI / 2, Math.PI), c, u, h - 0.53, Z + 0.7, "matte", Math.PI / 2); }
+  k.box(w + 0.5, 0.12, d + 0.5, 0, h + 0.06, 0, W); for (const s of [-1, 1]) { bulbs(k, -X - 0.2, h + 0.03, s * (Z + 0.27), X + 0.2, h + 0.03, s * (Z + 0.27), 0.3, 0.05); bulbs(k, s * (X + 0.27), h + 0.03, -Z - 0.1, s * (X + 0.27), h + 0.03, Z + 0.1, 0.3, 0.05); }
+  for (let i = 0; i < 6; i++) k.cyl((1.62 * (5 - i)) / 6, (1.62 * (6 - i)) / 6, 0.2, 0, h + 0.22 + i * 0.2, 0, i % 2 ? W : CORAL, "matte", 4, 0, Math.PI / 4); // a tent roof in stripes
+  const y = h + 1.72; k.cyl(0.04, 0.05, 0.7, 0, h + 1.3, 0, GOLD, "brass", 8).ring(0.34, 0.035, 0, y, 0, GOLD, "brass", 0).ball(0.07, 0, y, 0, CORAL); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; k.box(0.025, 0.66, 0.025, 0, y, 0, W, "matte", 0, 0, a); k.ball(0.07, Math.sin(a) * 0.34, y + Math.cos(a) * 0.34, 0.02, MIX[i], "matte", 1, 1, 1, 9); }
+  k.to(x, 0, z, Math.PI); k.box(0.84, 1.86, 0.06, 0, 1.2, Z + 0.01, W).box(0.7, 1.72, 0.06, 0, 1.14, Z + 0.03, SEA).cyl(0.16, 0.16, 0.06, 0, 1.62, Z + 0.05, LIGHT, "glow", 16, Math.PI / 2).ball(0.045, 0.25, 1.1, Z + 0.09, GOLD, "brass"); k.to();
+}
+/** A stand with prizes: somebody behind a panelled counter, shelves full of balls and bears, a striped roof with lights. */
+function prizeBooth(k: Kit, x: number, z: number, c: string) {
+  resident(k, x + 0.5, z - 0.72, 0, c, W, GOLD, "#C98A62"); k.to(x, 0, z);
+  k.box(3, 1, 0.8, 0, 0.5, 0, c).box(3.1, 0.08, 0.95, 0, 1.02, 0, W).box(3.06, 0.12, 0.86, 0, 0.06, 0, DARK); for (let i = 0; i < 5; i++) k.box(0.5, 0.66, 0.03, -1.2 + i * 0.6, 0.55, 0.405, W).box(0.42, 0.58, 0.03, -1.2 + i * 0.6, 0.55, 0.418, tone(c, 0.82)).ball(0.07, -1.2 + i * 0.6, 0.55, 0.44, GOLD, "brass", 1, 1, 0.5, 10);
+  for (const q of [-1.45, 1.45]) for (const b of [0.3, -1.2]) k.cyl(0.06, 0.06, 2.7, q, 1.35, b, W, "matte", 10).cyl(0.075, 0.075, 0.1, q, 2.1, b, c, "matte", 10);
+  k.box(2.9, 2.6, 0.06, 0, 1.3, -1.26, tone(c, 0.7)); for (const y of [1.28, 1.86]) k.box(2.8, 0.05, 0.3, 0, y, -1.1, WOOD);
+  for (let i = 0; i < 12; i++) { const u = -1.25 + (i % 6) * 0.5, y = 1.31 + Math.floor(i / 6) * 0.58, m = MIX[(i * 3 + 1) % 8]; if (i % 2) k.ball(0.16, u, y + 0.16, -1.08, m, "matte", 1, 1, 1, 12).ring(0.16, 0.012, u, y + 0.16, -1.08, W, "matte", 0.3); else { k.ball(0.13, u, y + 0.13, -1.08, m, "matte", 1, 1.05, 0.9, 11).ball(0.1, u, y + 0.32, -1.06, m, "matte", 1, 1, 1, 10); for (const s of [-1, 1]) k.ball(0.042, u + s * 0.08, y + 0.4, -1.06, m).ball(0.016, u + s * 0.035, y + 0.34, -0.965, INK); k.ball(0.035, u, y + 0.3, -0.96, W); } }
+  for (let i = 0; i < 8; i++) { const col = i % 2 ? W : c; k.box(0.42, 0.07, 2.1, -1.47 + i * 0.42, 2.75, -0.35, col, "matte", 0.14).add(new THREE.CylinderGeometry(0.21, 0.21, 0.04, 12, 1, false, -Math.PI / 2, Math.PI), col, -1.47 + i * 0.42, 2.6, 0.7, "matte", Math.PI / 2); }
+  bulbs(k, -1.6, 2.68, 0.75, 1.6, 2.68, 0.75, 0.32, 0.05); for (let i = 0; i < 3; i++) k.ball(0.1, -1 + i * 0.26, 1.16, 0.12, MIX[i * 2], "matte", 1, 1, 1, 11);
+}
 function still(k: Kit) {
   for (const s of [-1, 1]) { k.to(s * 6.2, 0, -52); k.box(0.7, 5, 0.7, 0, 2.5, 0, CORAL); for (let i = 0; i < 6; i++) k.box(0.74, 0.4, 0.74, 0, 0.5 + i * 0.82, 0, i % 2 ? W : GOLD); k.ball(0.55, 0, 5.4, 0, GOLD, "brass", 1, 1, 1, 18).box(1, 0.3, 1, 0, 0.15, 0, STONE); k.to(); }
   for (let i = 0; i < 24; i++) { const a = Math.PI * ((i + 0.5) / 24), x = Math.cos(a) * 6.2, y = 5 + Math.sin(a) * 2.3; k.box(0.9, 0.5, 0.5, x, y, -52, i % 2 ? W : CORAL, "matte", 0, 0, a + Math.PI / 2 - (Math.cos(a) * 0.5)); k.ball(0.09, x, y + 0.02, -51.7, BULB[i % 4], "glow", 1, 1, 1, 7).ball(0.09, x, y + 0.02, -52.3, BULB[i % 4], "glow", 1, 1, 1, 7); }
   { // big wheel: two A-frames and a ticket booth
     const { x, y, z } = WHEEL; for (const q of [-1.5, 1.5]) { for (const s of [-1, 1]) bar(k, x + s * 3.6, 0, z + q, x, y, z + q * 0.75, 0.32, BLUE); bar(k, x - 2.1, y * 0.42, z + q * 0.9, x + 2.1, y * 0.42, z + q * 0.9, 0.16, W); bulbs(k, x - 3.6, 0.2, z + q * 1.12, x, y - 0.2, z + q * 0.92, 0.6); bulbs(k, x + 3.6, 0.2, z + q * 1.12, x, y - 0.2, z + q * 0.92, 0.6); }
-    k.cyl(0.3, 0.3, 3, x, y, z, GOLD, "brass", 18, Math.PI / 2).soft(1.7, 2.2, 1.5, x - 7.4, 1.1, z + 4.2, PINK, 0.06).box(1.1, 0.8, 0.06, x - 7.4, 1.4, z + 4.98, LIGHT, "glow").cyl(0, 1.4, 1, x - 7.4, 2.7, z + 4.2, CORAL, "matte", 4, 0, Math.PI / 4);
+    k.cyl(0.3, 0.3, 3, x, y, z, GOLD, "brass", 18, Math.PI / 2); ticketHouse(k, x - 7.4, z + 4.2);
   }
   { // drop tower
     const { x, z, top } = TOWER; for (const a of [-0.3, 0.3]) for (const b of [-0.3, 0.3]) k.box(0.12, 18, 0.12, x + a, 9, z + b, CORAL); for (let i = 0; i < 18; i++) { k.box(0.7, 0.1, 0.7, x, 0.6 + i, z, i % 2 ? W : CORAL); k.box(0.86, 0.07, 0.07, x, 1.1 + i, z + 0.3, W, "matte", 0, 0, i % 2 ? 0.9 : -0.9).box(0.86, 0.07, 0.07, x, 1.1 + i, z - 0.3, W, "matte", 0, 0, i % 2 ? -0.9 : 0.9); }
@@ -40,7 +68,7 @@ function still(k: Kit) {
     for (const q of [-side, side]) bar(k, x + q, rope, z0 - CABLE.climb, x + q, rope, z1 + CABLE.climb, 0.05, INK);
   }
   // booths with prizes, balloons
-  for (const [x, z, c, t] of [[-38.6, -53.6, CORAL, 0], [38.6, -53.6, BLUE, 0]] as const) { k.to(x, 0, z, t); k.box(3, 1, 0.8, 0, 0.5, 0, WOOD).box(3.1, 0.08, 0.95, 0, 1.02, 0, W); for (const q of [-1.45, 1.45]) k.cyl(0.05, 0.05, 2.7, q, 1.35, 0.3, DARK).cyl(0.05, 0.05, 2.7, q, 1.35, -1.2, DARK); for (let i = 0; i < 8; i++) k.box(0.4, 0.07, 2, -1.4 + i * 0.4, 2.75, -0.35, i % 2 ? W : c, "matte", 0.14); for (let i = 0; i < 12; i++) k.ball(0.17, -1.2 + (i % 6) * 0.48, 1.5 + Math.floor(i / 6) * 0.6, -1.1, MIX[i % 8], "matte", 1, 1.1, 1, 10); k.to(); }
+  for (const [x, z, c, t] of [[-38.6, -53.6, CORAL, 0], [38.6, -53.6, BLUE, 0]] as const) { k.to(x, 0, z, t); prizeBooth(k, x, z, c); k.to(); }
   for (const [x, z] of [[-9.4, -54.2], [9.4, -54.2]]) for (let i = 0; i < 7; i++) { const a = i * 0.9; k.ball(0.26, x + Math.cos(a) * 0.4, 2.9 + (i % 3) * 0.32, z + Math.sin(a) * 0.4, MIX[i % 8], "matte", 1, 1.2, 1, 12).cyl(0.008, 0.008, 1.7, x + Math.cos(a) * 0.2, 2 + (i % 3) * 0.16, z + Math.sin(a) * 0.2, W, "matte", 4, Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); }
 }
 export const FAIR_PROCS: Record<string, (k: Kit) => void> = {
@@ -72,7 +100,7 @@ export class Fair {
   /** plays a sound at a place */ sound: (name: string, x: number, y: number, z: number) => void = () => undefined;
   constructor(make: (name: string) => THREE.Mesh, root: THREE.Object3D) {
     make("fair_still").castShadow = false; this.rides = RIDES.map((r) => make(r.kind === "wheel" ? `fair_cabin${r.n % 4}` : `fair_${r.kind}`)); this.rim = make("fair_wheel"); this.rim.position.set(WHEEL.x, WHEEL.y + 1.95, WHEEL.z); this.round = make("fair_carousel"); this.round.position.set(CAROUSEL.x, CAROUSEL.y, CAROUSEL.z);
-    const t = T.fair; this.signs = ([[t.title, 0, 8, -51.9, 0.9], [t.wheel, WHEEL.x - 7.4, 3.7, WHEEL.z + 4.2, 0.4], [t.carousel, CAROUSEL.x, 6.9, CAROUSEL.z, 0.5], [t.tower, TOWER.x, 3.6, TOWER.z + 2.6, 0.42], [t.cable, CABLE.x, 4.9, CABLE.z0 + 1.4, 0.42], [t.cable, CABLE.x, 4.9, CABLE.z1 - 1.4, 0.42]] as const).map(([text, x, y, z, size]) => { const s = new TextSprite({ size, back: "#FFF2DC", color: "#17303C", border: CORAL }); s.set(text); s.position.set(x, y, z); root.add(s); return s; });
+    const t = T.fair; this.signs = ([[t.title, 0, 8, -51.9, 0.9], [t.wheel, WHEEL.x - 7.4, 5.05, WHEEL.z + 4.2, 0.4], [t.carousel, CAROUSEL.x, 6.9, CAROUSEL.z, 0.5], [t.tower, TOWER.x, 3.6, TOWER.z + 2.6, 0.42], [t.cable, CABLE.x, 4.9, CABLE.z0 + 1.4, 0.42], [t.cable, CABLE.x, 4.9, CABLE.z1 - 1.4, 0.42]] as const).map(([text, x, y, z, size]) => { const s = new TextSprite({ size, back: "#FFF2DC", color: "#17303C", border: CORAL }); s.set(text); s.position.set(x, y, z); root.add(s); return s; });
   }
   update(now: number, me: { x: number; z: number } | null) {
     RIDES.forEach((r, i) => { const m = this.rides[i]; ridePose(i, now, AT); m.position.set(AT.x, AT.y, AT.z); m.rotation.z = r.kind === "wheel" ? Math.sin(now * 1.1 + i) * 0.03 : r.kind === "cable" ? Math.sin(now * 0.9 + i) * 0.02 : 0; });
