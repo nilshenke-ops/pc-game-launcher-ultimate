@@ -25,6 +25,10 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Durch das Geländer vom Freien Fall und durch fahrende Bahnen kann man nicht mehr laufen, und während der Fahrt fällt niemand heraus.
 - ABSAUFEN!: Die Wagen in der Stadt bleiben immer auf der Straße.
 
+## 3.305.1 – 2026-12-31
+### Verbessert
+- Android app 1.6.0: updates itself, finds the PC with a VPN running; clearer phone state
+
 ## 3.305.0 – 2026-12-31
 
 ### Neu
