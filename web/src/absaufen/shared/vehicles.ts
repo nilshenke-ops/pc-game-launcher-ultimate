@@ -8,9 +8,9 @@ export const WHEELS = {
 } as const;
 export const WHEEL_KINDS = ["bike", "car"] as const;
 /** The dealer at the end of the quay street: one of each stands there to be looked at. */
-export const DEALER: Record<WheelKind, { x: number; z: number; yaw: number }> = { bike: { x: 32.6, z: -18.6, yaw: Math.PI }, car: { x: 37.6, z: -18.6, yaw: Math.PI } };
+export const DEALER: Record<WheelKind, { x: number; z: number; yaw: number }> = { bike: { x: 40.6, z: -18.6, yaw: Math.PI }, car: { x: 37.6, z: -18.6, yaw: Math.PI } };
 /** Where everything is parked at the beginning of a day, and what has just been bought. */
-export const PARKING: readonly (readonly [number, number, number])[] = [[25.2, -17.4, Math.PI], [26.6, -17.4, Math.PI], [28, -17.4, Math.PI], [25.2, -20.1, 0], [26.6, -20.1, 0], [28, -20.1, 0], [-24.6, -18.8, -Math.PI / 2], [-29, -18.8, -Math.PI / 2], [-33.4, -18.8, -Math.PI / 2]];
+export const PARKING: readonly (readonly [number, number, number])[] = [...Array.from({ length: 6 }, (_, i) => [24.6 + i, -20.5, 0] as const), [34.2, -17.5, Math.PI / 2], [30.6, -17.5, Math.PI / 2], [34.2, -20.2, Math.PI / 2]];
 export const parkingOf = (kind: WheelKind, nth: number) => PARKING[(kind === "bike" ? 0 : 6) + nth];
 /** Where the point [x, z] of a vehicle is, seen from its middle; `yaw` = the way the driver looks. */
 export function fromMiddle(yaw: number, at: readonly [number, number]): { x: number; z: number } { const s = Math.sin(yaw + Math.PI), c = Math.cos(yaw + Math.PI); return { x: at[0] * c + at[1] * s, z: at[1] * c - at[0] * s }; }

@@ -23,7 +23,7 @@ describe("Fahrräder und Autos", () => {
   });
   it("fahren, mitnehmen, aussteigen; danach steht das Auto dort, und die nächste Person kann fahren", () => {
     const c = crew(2); c.put(0, DEALER.car.x, DEALER.car.z + 2); c.go(0, "buy-car"); const v = c.s().vehicles![0]; c.put(0, v.x + 1.6, v.z); c.go(0, v.id); expect(v.crew).toEqual([c.g.ids[0]]);
-    c.put(1, v.x, v.z + 1.7); c.go(1, v.id); expect(v.crew).toEqual(c.g.ids); const x0 = c.at(0).body.x; c.drive(0, Math.PI / 2, 0.9); const b = c.at(0).body, q = seatAt("car", 1, b.x, b.z, c.at(0).yaw);
+    c.put(1, v.x, v.z + 1.7); c.go(1, v.id); expect(v.crew).toEqual(c.g.ids); const x0 = c.at(0).body.x, yaw = Math.PI / 2; c.drive(0, yaw, 0.9); const b = c.at(0).body, q = seatAt("car", 1, b.x, b.z, c.at(0).yaw);
     expect(b.x).toBeLessThan(x0 - 3); expect(Math.hypot(c.at(1).body.x - q.x, c.at(1).body.z - q.z)).toBeLessThan(0.7); expect(Math.hypot(b.vx, b.vz)).toBeGreaterThan(5);
     c.drive(0, Math.PI / 2, 1.2, 0); c.go(0, "out"); expect(v.crew).toEqual([c.g.ids[1]]); expect(Math.hypot(c.at(0).body.x - v.x, c.at(0).body.z - v.z)).toBeGreaterThan(0.8); c.go(1, "out"); expect(v.crew).toEqual([]); expect(Math.abs(v.x - x0)).toBeGreaterThan(5);
     expect(Math.hypot(v.x - middleOf("car", v.x, v.z, v.yaw).x, 0)).toBeLessThan(1);

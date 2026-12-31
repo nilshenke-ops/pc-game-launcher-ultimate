@@ -17,8 +17,8 @@ export const COASTER_TRACK = new Track({ rest: 11, chain: 5, pull: 3.4, min: 3.6
 export const FLUME_TRACK = new Track({ rest: 8, chain: 6, pull: 2.6, min: 2.6, max: 11, drag: 0.02, points: [
   [20, 0.3, -103], [25, 0.3, -103], [31, 0.6, -103.6], [36.6, 2.4, -107.4], [38.6, 5.4, -115], [38.4, 8.4, -124], [35.6, 9.6, -132.6], [29, 9.5, -137.6], [21.4, 9.3, -137], [16.4, 9.1, -132.4], [15.8, 7.4, -127.6], [15.8, 1.2, -118], [15.8, 0.35, -114], [14.6, 0.3, -108.6], [13.4, 0.3, -105], [15.4, 0.3, -103],
 ] });
-/** The bench at the back of the town carts: so far behind the middle, so high is the floor. */
-export const CART_SEAT = { back: 0.5, y: 0.5, half: 0.5 } as const;
+/** The bench at the back of the town carts: so far behind the middle and beside the driver, so high is the floor. */
+export const CART_SEAT = { back: 0.5, side: 0.32, y: 0.5, half: 0.5 } as const;
 export { CART_LAP };
 export type RideKind = "wheel" | "tower" | "cable" | "coaster" | "flume" | "ship" | "kraken" | "cart";
 export interface Ride { kind: RideKind; n: number; hx: number; hz: number }
@@ -68,7 +68,7 @@ export function ridePose(i: number, t: number, out: Pose): Pose {
   if (r.kind === "wheel") { const a = (t / WHEEL.turn + r.n / WHEEL.cabins) * Math.PI * 2; out.x = WHEEL.x + Math.sin(a) * WHEEL.r; out.y = WHEEL.y - 0.05 - Math.cos(a) * WHEEL.r; out.z = WHEEL.z; }
   else if (r.kind === "tower") { out.x = TOWER.x; out.y = towerY(t); out.z = TOWER.z; }
   else if (r.kind === "coaster" || r.kind === "flume") { const q = trainSpot(r, t); out.x = q.x; out.y = q.y; out.z = q.z; }
-  else if (r.kind === "cart") { const c = cartAt(r.n, t); out.x = c.x - Math.sin(c.yaw) * CART_SEAT.back; out.y = CART_SEAT.y; out.z = c.z - Math.cos(c.yaw) * CART_SEAT.back; }
+  else if (r.kind === "cart") { const c = cartAt(r.n, t); const s = Math.sin(c.yaw), k = Math.cos(c.yaw); out.x = c.x - s * CART_SEAT.back - k * CART_SEAT.side; out.y = CART_SEAT.y; out.z = c.z - k * CART_SEAT.back + s * CART_SEAT.side; }
   else if (r.kind === "ship") { const a = shipAngle(t) + (r.n - (SHIP.rows - 1) / 2) * SHIP.step; out.x = SHIP.x + Math.sin(a) * SHIP.r; out.y = SHIP.y - Math.cos(a) * SHIP.r; out.z = SHIP.z; }
   else if (r.kind === "kraken") { const k = krakenRun(t), a = k.turn + (r.n / KRAKEN.arms) * Math.PI * 2; out.x = KRAKEN.x + Math.sin(a) * KRAKEN.r; out.z = KRAKEN.z + Math.cos(a) * KRAKEN.r; out.y = KRAKEN.low + k.lift * KRAKEN.high * (1 - Math.cos(k.wave + r.n * Math.PI * 0.5)) * 0.5 + k.lift * 0.4; }
   else { // two cabins that change ends, side by side

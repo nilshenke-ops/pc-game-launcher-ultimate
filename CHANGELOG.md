@@ -10,7 +10,11 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Hinter dem Kino gibt es einen großen Fahrpark mit Achterbahn, Wildwasserbahn, Schiffschaukel und Krake. Man steigt zu Fuß ein und fährt mit.
 - ABSAUFEN!: Eine Karte für Hafen, Innenstadt, Rummelplatz und Fahrpark. Sie zeigt dich, deine Crew und das Ziel (Taste M oder Knopf „Karte“).
 
+- ABSAUFEN!: Fahrräder und Autos zum Kaufen, für Marken beim Händler am Ende der Hafenstraße. Man fährt selbst, die anderen steigen ein und fahren mit.
+- ABSAUFEN!: Die Stadtwagen halten jetzt an zwei Haltestellen. Dort kann man einsteigen und mitfahren.
+
 ### Verbessert
+- ABSAUFEN!: Stadtwagen und Fahrräder in den Straßen sind neu in Blender gebaut.
 - ABSAUFEN!: Riesenrad, Gondeln, Freier Fall, Seilbahn, Karussell und Buden sind in Blender komplett neu gebaut.
 - ABSAUFEN!: Neue Möwen mit richtigen Flügeln: Sie schlagen, gleiten, legen sich in die Kurve und fliegen vom Kai auf, wenn jemand kommt.
 - ABSAUFEN!: Der Leuchtturm steht jetzt am Wasser. An seinem alten Platz ist ein Brunnen.

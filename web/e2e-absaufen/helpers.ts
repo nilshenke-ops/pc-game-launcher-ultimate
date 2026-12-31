@@ -82,7 +82,7 @@ export async function harbour(all: Page[]) {
 }
 export async function board(p: Page) {
   // while walking the mouse belongs to the view; a key pressed in the very moment the harbour opens can come too early
-  await expect(async () => { if (!await p.getByTestId("tab-plan").isVisible()) await p.keyboard.press("m"); await expect(p.getByTestId("tab-plan")).toBeVisible({ timeout: 4000 }); }).toPass({ timeout: 20_000 });
+  await expect(async () => { if (!await p.getByTestId("tab-plan").isVisible()) await p.keyboard.press("b"); await expect(p.getByTestId("tab-plan")).toBeVisible({ timeout: 4000 }); }).toPass({ timeout: 20_000 });
   await tap(p, "tab-plan");
   await tap(p, "boat");
 }

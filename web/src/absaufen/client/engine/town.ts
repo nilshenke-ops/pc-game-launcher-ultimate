@@ -28,7 +28,7 @@ export class Town {
   /** The fine carts from Blender, with their wheels and somebody at the helm. */
   dress(assets: Assets) {
     if (!assets.has("v_cart")) return; const at = (x: number, y: number, z: number) => new THREE.Matrix4().makeTranslation(x, y, z);
-    this.cart = merge([{ geo: assets.geometry("v_cart") }, ...[-0.66, 0.66].flatMap((x) => [-0.8, 0.8].map((z) => ({ geo: assets.geometry("v_wheel"), matrix: at(x, 0.31, z) }))), { geo: proc("cart_driver", 0), matrix: at(0, 0.3, 0.2) }]); for (const m of this.carts) this.forms.set(m, [this.cart, this.cart]);
+    this.cart = merge([{ geo: assets.geometry("v_cart") }, ...[-0.66, 0.66].flatMap((x) => [-0.8, 0.8].map((z) => ({ geo: assets.geometry("v_wheel"), matrix: at(x, 0.31, z) }))), { geo: proc("cart_driver", 0), matrix: at(0.3, 0.3, 0.2) }]); for (const m of this.carts) this.forms.set(m, [this.cart, this.cart]);
   }
   private cart: THREE.BufferGeometry | null = null;
   update(s: GameState, time: number, dt: number, now: number, me: { x: number; z: number } | null) {
