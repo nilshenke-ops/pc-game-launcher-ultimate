@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "1.4.0",
+  "versionCode": 8,
+  "versionName": "1.5.0",
   "apkUrl": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/android-latest/jarvis-android.apk",
-  "sha256": "a24b5f7dfb349e05933dc58d0d14ebccb4540b3cd89ac652e299328961789380",
-  "size": 1786415,
-  "publishedAt": "2026-12-29T19:59:47Z"
+  "sha256": "2fb983e7066358ceb0622085daa70685af179d54e816cc088bcd234e0bdd85bb",
+  "size": 1787967,
+  "publishedAt": "2026-12-31T12:52:53Z"
 }
