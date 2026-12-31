@@ -1,26 +1,29 @@
 {
-  "version": "3.300.2",
+  "version": "3.301.0",
   "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.2/PCGameLauncherCompanion.exe",
-  "size": 253715682,
-  "sha256": "7abc32c3a21051b3ef9a60fe6e026cd297eca97e2f62605b4680e9a6816df3f1",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.301.0/PCGameLauncherCompanion.exe",
+  "size": 253716194,
+  "sha256": "02c598d378c58e75dd0726ec3304832c6d97d66775a423b9cb2e77c53839e205",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.300.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.300.2/PCGameLauncherCompanion-3.300.2-win-x64.zip",
-    "size": 214688519,
-    "sha256": "84ae5da710ce1649b303ed31cd2170fe0c9eb666cbd950b8da33332b81f03a7a"
+    "fileName": "PCGameLauncherCompanion-3.301.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.301.0/PCGameLauncherCompanion-3.301.0-win-x64.zip",
+    "size": 214688127,
+    "sha256": "6df3269b01a82b96bba63af04353563d23bc18d73aba6488b8b50bbc2892b592"
   },
-  "notes": "„Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet.",
+  "notes": "ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine. · ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch. · ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "„Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet."
+      "ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine.",
+      "ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch.",
+      "ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst."
     ],
     "behoben": [
-      "Fenster mit Knöpfen am unteren Rand öffneten sich schon heruntergescrollt."
+      "ABSAUFEN!: Die Figur über dem Pokertisch und anderen Tischen steckt nicht mehr in der Gewinnanzeige.",
+      "ABSAUFEN!: Beim Blackjack stehen Name und Punkte neben den Karten und verdecken die Regel auf dem Tuch nicht mehr."
     ]
   },
-  "signature": "B9FgWn+IAR/q0I9lyTcpLk1qRMPXxdijMVI9Esx/D99pS3Xm1q146DupIygrGk/rRBFI8ZIr2Ykg1N6LJYK1eg=="
+  "signature": "LUFiPArh/ZIH4FcVklUzA0Sy0jeMVxhan3nSH7MpUBF6vp2o9kHbzsYj3NgU2CG1Y/Ur3K7CrJ8AqnY/vJHkcQ=="
 }

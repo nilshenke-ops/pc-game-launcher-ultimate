@@ -1,5 +1,34 @@
 [
   {
+    "version": "3.301.0",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.301.0/PCGameLauncherCompanion.exe",
+    "size": 253716194,
+    "sha256": "02c598d378c58e75dd0726ec3304832c6d97d66775a423b9cb2e77c53839e205",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.301.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.301.0/PCGameLauncherCompanion-3.301.0-win-x64.zip",
+      "size": 214688127,
+      "sha256": "6df3269b01a82b96bba63af04353563d23bc18d73aba6488b8b50bbc2892b592"
+    },
+    "notes": "ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine. · ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch. · ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine.",
+        "ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch.",
+        "ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Die Figur über dem Pokertisch und anderen Tischen steckt nicht mehr in der Gewinnanzeige.",
+        "ABSAUFEN!: Beim Blackjack stehen Name und Punkte neben den Karten und verdecken die Regel auf dem Tuch nicht mehr."
+      ]
+    },
+    "signature": "LUFiPArh/ZIH4FcVklUzA0Sy0jeMVxhan3nSH7MpUBF6vp2o9kHbzsYj3NgU2CG1Y/Ur3K7CrJ8AqnY/vJHkcQ=="
+  },
+  {
     "version": "3.300.2",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1397,40 +1426,5 @@
       "behoben": []
     },
     "signature": "i4VWVC0YwZ0JQG1qqfHbfsXCFlpkbxDuEbciJc68SCInC5bogtjiRgYRm16drXVVKMEyyKIdjoRDYZAoV/ldTw=="
-  },
-  {
-    "version": "3.255.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.255.0/PCGameLauncherCompanion.exe",
-    "size": 175594210,
-    "sha256": "dd4749d76901bc49ad149c2ce3ee8a433255eefb73606e2fdb660a53a67484a3",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.255.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.255.0/PCGameLauncherCompanion-3.255.0-win-x64.zip",
-      "size": 152424375,
-      "sha256": "b365553a527f2fe71ae322a2c45ae4c7124817dc4037e6e230a1e0253852832c"
-    },
-    "notes": "NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten · NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte · NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen",
-    "changes": {
-      "neu": [
-        "NULLPEGEL: spielbare Einführung mit sieben Aufgaben: Laufen, Gegensteuern, Rückstoß, Nebelboje, Geld, Resonator anbringen und abschalten",
-        "NULLPEGEL: jedes Match wird als kleine Datei aufgenommen. Unter Karriere → Aufnahmen kannst du es ansehen: freie Kamera, Sicht jeder Person, Tempo, Sprung zu Runden und Abschüssen, Durchblick, beste Szenen und Zeichnen auf der Karte",
-        "NULLPEGEL: markierte Wurfstellen für Bojen auf allen sieben Karten, im Training und in der Kaufphase der ersten zehn Matches. Eigene Würfe lassen sich merken und als Code teilen",
-        "NULLPEGEL: neue Konsole mit Vervollständigung, eigenen Tasten, Kurzbefehlen und Startdatei",
-        "NULLPEGEL: Untertitel mit Richtungspfeil, Geräusche als Zeichen um das Fadenkreuz, vier Farbpaare für die Teams, Größe der Anzeige, einmal drücken statt halten",
-        "NULLPEGEL: Knöpfe auf Handy und Tablet frei verschieben und vergrößern, für Hoch- und Querformat getrennt, und Zielen durch Neigen"
-      ],
-      "verbessert": [
-        "NULLPEGEL: Controller mit einstellbarer Kurve, Totzone und Stärke der Vibration. Die Zielhilfe ist stufenlos und wirkt mit dem Controller nur, wenn Bots mitspielen",
-        "NULLPEGEL: Bots wechseln besser zwischen den Zielen, sammeln sich vor einem Angriff und halten auf der Karte Speicher neue Plätze",
-        "NULLPEGEL: auf Wunsch zeigt das Spiel Laufzeit und Puffer der Verbindung an"
-      ],
-      "behoben": [
-        "NULLPEGEL: Schalter in den Einstellungen sehen auf Handy und Tablet jetzt richtig aus"
-      ]
-    },
-    "signature": "pfZqCcN2b0QBFDiHxdoiAmPystJD3zNY02smPAHxNQ1RUCtZ6ibDnAJIrPlnCKIWcdcBqNKa+6X6UsfbIyqhbg=="
   }
 ]
