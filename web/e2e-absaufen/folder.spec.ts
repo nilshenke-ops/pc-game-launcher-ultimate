@@ -11,6 +11,7 @@ test("Bordmappe: eigene Statistik nach der Runde, Bericht ohne Raumcode und Name
   await page("stats"); await expect(p.getByTestId("career").locator("dl")).toHaveCount(0); await p.getByTestId("book-close").click();
   await p.getByTestId("start").click(); await phase(p, "harbour");
   // the fish lies on the pier; squeezed it goes flat for a moment and stays in the hand
+  await p.waitForFunction(() => [...(window as unknown as Win).__absaufen.world.props.values()].some((x) => x.kind === "squeaky")); // it comes with the first positions from the server
   const fish = await p.evaluate(() => { const o = [...(window as unknown as Win).__absaufen.world.props.values()].find((x) => x.kind === "squeaky"); return { x: o.x, y: o.y, z: o.z }; });
   await ctl("put", code, { x: fish.x, y: 0.05, z: fish.z + 0.9 }); await p.waitForTimeout(800);
   const near = () => p.evaluate(() => { const w = (window as unknown as Win).__absaufen; for (const [id, o] of w.world.props) if (o.kind === "squeaky") w.world.net.send({ t: "interact", target: `prop:${id}` }); return w.ui().hand; });
