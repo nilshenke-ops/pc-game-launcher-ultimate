@@ -1,5 +1,42 @@
 [
   {
+    "version": "3.306.0",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.306.0/PCGameLauncherCompanion.exe",
+    "size": 258374882,
+    "sha256": "dbb07ab6cf5825436cc9e15b88a74baf7a4d4fd344c805b2fb436b7465479804",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.306.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.306.0/PCGameLauncherCompanion-3.306.0-win-x64.zip",
+      "size": 218922261,
+      "sha256": "056d12e51470b48717a826060836e67342bb8390fda1b4d8677051caa02d40c4"
+    },
+    "notes": "ABSAUFEN!: Hinter dem Kino gibt es einen großen Fahrpark mit Achterbahn, Wildwasserbahn, Schiffschaukel und Krake. Man steigt zu Fuß ein und fährt mit. · ABSAUFEN!: Eine Karte für Hafen, Innenstadt, Rummelplatz und Fahrpark. Sie zeigt dich, deine Crew und das Ziel (Taste M oder Knopf „Karte“). · ABSAUFEN!: Fahrräder und Autos zum Kaufen, für Marken beim Händler am Ende der Hafenstraße. Man fährt selbst, die anderen steigen ein und fahren mit.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Hinter dem Kino gibt es einen großen Fahrpark mit Achterbahn, Wildwasserbahn, Schiffschaukel und Krake. Man steigt zu Fuß ein und fährt mit.",
+        "ABSAUFEN!: Eine Karte für Hafen, Innenstadt, Rummelplatz und Fahrpark. Sie zeigt dich, deine Crew und das Ziel (Taste M oder Knopf „Karte“).",
+        "ABSAUFEN!: Fahrräder und Autos zum Kaufen, für Marken beim Händler am Ende der Hafenstraße. Man fährt selbst, die anderen steigen ein und fahren mit.",
+        "ABSAUFEN!: Die Stadtwagen halten jetzt an zwei Haltestellen. Dort kann man einsteigen und mitfahren."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Alle Läden und Häuser sind innen neu in Blender gebaut, mit Tapeten, Holzvertäfelung, Stuck, Parkett und Teppichen. Kleiderkiste, Treibgut-Laden, Büro und Pfandpresse sind komplett neu eingerichtet.",
+        "ABSAUFEN!: Stadtwagen und Fahrräder in den Straßen sind neu in Blender gebaut.",
+        "ABSAUFEN!: Riesenrad, Gondeln, Freier Fall, Seilbahn, Karussell und Buden sind in Blender komplett neu gebaut.",
+        "ABSAUFEN!: Neue Möwen mit richtigen Flügeln: Sie schlagen, gleiten, legen sich in die Kurve und fliegen vom Kai auf, wenn jemand kommt.",
+        "ABSAUFEN!: Der Leuchtturm steht jetzt am Wasser. An seinem alten Platz ist ein Brunnen."
+      ],
+      "behoben": [
+        "ABSAUFEN!: In der Kleiderkiste kann man Hüte und Kleidung jetzt überall kaufen: am Schrank, am Spiegel, an den Puppen und am Hutständer.",
+        "ABSAUFEN!: Durch das Geländer vom Freien Fall und durch fahrende Bahnen kann man nicht mehr laufen, und während der Fahrt fällt niemand heraus.",
+        "ABSAUFEN!: Die Wagen in der Stadt bleiben immer auf der Straße."
+      ]
+    },
+    "signature": "7jt2H2WInLRMfdn8MMMrf++UJm4NIEHPTYnb6DfGdQJJt+5ORj+FOCAD86uCnxujY5/xuLmLKH/45Xt12WR7lA=="
+  },
+  {
     "version": "3.305.1",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1382,35 +1419,5 @@
       "behoben": []
     },
     "signature": "IOl5p+ahzLQl7TmxqbVmy86Wk8jFqdbtqtArXenxLAXrnA2+zHVySZyymIZIgBHexv9uWw7eg2Fe5NFSIex31g=="
-  },
-  {
-    "version": "3.261.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.261.0/PCGameLauncherCompanion.exe",
-    "size": 175792354,
-    "sha256": "1d35f6a8bdf94ac870ce3d9a55fea8101469711bcc7634e70782770baeed7825",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.261.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.261.0/PCGameLauncherCompanion-3.261.0-win-x64.zip",
-      "size": 152498124,
-      "sha256": "391ff7209254587e03158916b726c90875cc9f6dad735104b6df6a7b91829bd0"
-    },
-    "notes": "Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit. · Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot. · Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.",
-    "changes": {
-      "neu": [
-        "Gezeitenwerk: Der Tankwagen bringt Flüssiges zwischen Wagenstationen. Kähne und Züge nehmen es ebenfalls mit.",
-        "Gezeitenwerk: Den Weg eines Wagens ziehst du direkt in der Welt zurecht. Versperrte Stellen leuchten rot.",
-        "Gezeitenwerk: Der Tidenfahrplan lässt Fahrzeuge erst beim gewählten Wasserstand abfahren. Tore und Schleusen folgen auf Wunsch der Tide.",
-        "Gezeitenwerk: Die Schaltglocke schaltet nach einer einfachen Regel, zum Beispiel: Wenn das Lager voller als 80 % ist, geht der Kessel aus.",
-        "Gezeitenwerk: Werkhalle mit 24 neuen Teilen, darunter Hallenspanten, durchsichtige Glasdächer, Balkone, Schiebetüren und Lampen."
-      ],
-      "verbessert": [
-        "Gezeitenwerk: Stationen, Verteiler, Masten, Tore und alle Fahrzeuge haben eine neue, eigene Gestalt."
-      ],
-      "behoben": []
-    },
-    "signature": "NXA3MHcVILyLhIX9d26NXOD/Jz2ZPnVoBYSZmp9ZaO+sFDoZkWIJFLAhtaPTlRm64ncrpSm/yaIdyhcHXkGq2g=="
   }
 ]
