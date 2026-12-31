@@ -243,8 +243,9 @@ class BlackjackView extends TableView {
     this.cloth.show(`${way}|${n}|${active}`, (g, w, h) => {
       const r = g.createRadialGradient(w / 2, h * 0.3, 40, w / 2, h * 0.4, w * 0.62); r.addColorStop(0, "#1F8A6D"); r.addColorStop(1, "#0D4A3F"); g.fillStyle = r; g.beginPath(); g.roundRect(0, 0, w, h, 60); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 10; g.beginPath(); g.roundRect(12, 12, w - 24, h - 24, 50); g.stroke();
       g.strokeStyle = "rgba(255,246,224,.75)"; g.lineWidth = 6; g.setLineDash([22, 14]); g.beginPath(); g.roundRect(w / 2 - 250, 40, 500, 190, 26); g.stroke(); g.setLineDash([]); label(g, T.table.dealer, w / 2, 258, 40, "#BFE8DC", 460);
-      g.fillStyle = "#0B3B33"; g.beginPath(); g.roundRect(110, 292, w - 220, 128, 34); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 5; g.stroke();
-      label(g, T.ways.line.bjRule, w / 2, 332, 52, "#FFE9A8", w - 280); label(g, `${wayName("blackjack", way)}   ×2   ·   21: ×${short(way === 1 ? 2 : way === 2 ? 2.2 : 2.5)}`, w / 2, 390, 38, GOLD, w - 280);
+      g.fillStyle = "#0B3B33"; g.beginPath(); g.roundRect(110, n === 1 ? 284 : 292, w - 220, n === 1 ? 80 : 128, 34); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 5; g.stroke();
+      const best = `21: ×${short(way === 1 ? 2 : way === 2 ? 2.2 : 2.5)}`; label(g, T.ways.line.bjRule, w / 2, n === 1 ? 324 : 332, 52, "#FFE9A8", w - 280); if (n === 1) { label(g, wayName("blackjack", way), w - 250, 530, 44, "#BFE8DC", 400); label(g, "×2", w - 250, 610, 60, GOLD, 400); label(g, best, w - 250, 690, 52, GOLD, 400); } // the cards of a single hand would lie on the second line
+      else label(g, `${wayName("blackjack", way)}   ×2   ·   ${best}`, w / 2, 390, 38, GOLD, w - 280);
       const k = Math.max(1, n || 1), wide = Math.min(400, (w - 60) / k); for (let i = 0; i < k; i++) { const x = w / 2 + (i - (k - 1) / 2) * wide, on = i === active; g.fillStyle = on ? "rgba(255,226,122,.28)" : "rgba(255,255,255,.06)"; g.strokeStyle = on ? "#FFE27A" : "rgba(255,246,224,.6)"; g.lineWidth = on ? 9 : 5; g.beginPath(); g.roundRect(x - wide / 2 + 12, 446, wide - 24, 326, 30); g.fill(); g.stroke(); }
     });
   }
@@ -256,8 +257,9 @@ class BlackjackView extends TableView {
       const cx = (j - (n - 1) / 2) * wide, step = Math.min(0.3, (wide - 0.26) / Math.max(1, h.cards.length - 1)), on = run && t.active === j, sum = handInfo(h.cards), win = h.factor !== undefined && h.factor > 1;
       h.cards.forEach((card, i) => want.push({ key: `${j}:${i}`, card, x: cx + (i - (h.cards.length - 1) / 2) * step, y: 1.14 + i * 0.006 + (on ? 0.07 + Math.sin(now * 4) * 0.015 : 0), z: 0.5 + i * 0.008, tilt: -0.8 }));
       const s = this.sums[j + 1], who = this.who2[j];
-      if (s) { s.visible = true; s.position.set(cx, 1.55, 0.4); s.set(h.factor !== undefined ? (win ? `${sum.sum} ✓ ×${short(h.factor)}` : h.factor === 1 ? `${sum.sum} =` : `${sum.sum} ✗`) : sum.soft && sum.sum < 21 ? `${sum.sum - 10}/${sum.sum}` : String(sum.sum), h.factor !== undefined ? (win ? "#7FE6B4" : h.factor ? PAL.cream : PAL.coral) : on ? GOLD : PAL.cream); }
-      if (who) { who.visible = true; who.position.set(cx, 1.74, 0.38); who.set(this.c.name(t.bets[h.bet]?.pid ?? "")); }
+      const aside = n < 3 ? ((h.cards.length - 1) / 2) * step + 0.36 : 0; // with one or two hands there is room beside the cards, and the rule on the cloth stays readable
+      if (s) { s.visible = true; if (aside) s.position.set(cx - aside, 1.24, 0.5); else s.position.set(cx, 1.55, 0.4); s.set(h.factor !== undefined ? (win ? `${sum.sum} ✓ ×${short(h.factor)}` : h.factor === 1 ? `${sum.sum} =` : `${sum.sum} ✗`) : sum.soft && sum.sum < 21 ? `${sum.sum - 10}/${sum.sum}` : String(sum.sum), h.factor !== undefined ? (win ? "#7FE6B4" : h.factor ? PAL.cream : PAL.coral) : on ? GOLD : PAL.cream); }
+      if (who) { who.visible = true; if (aside) who.position.set(cx - aside, 1.42, 0.48); else who.position.set(cx, 1.74, 0.38); who.set(this.c.name(t.bets[h.bet]?.pid ?? "")); }
     });
     dealer.forEach((card, i) => want.push({ key: `d${i}`, card, x: (i - (Math.max(2, dealer.length) - 1) / 2) * 0.34, y: 1.2, z: -0.5, tilt: -0.75 }));
     if (dealer.length === 1) want.push({ key: "d1", card: -1, x: 0.17, y: 1.2, z: -0.5, tilt: -0.75 });

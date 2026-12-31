@@ -113,7 +113,7 @@ export interface Note { key: string; p?: Record<string, string | number> }
 export interface BookRow { n: number; name: string; game: GameId | ""; net: number; at: number }
 export interface Offer { id: OfferId; price: number; state: "shelf" | "cart" | "sold"; pid?: string }
 /** What one person did in one round. */
-export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number }
+export interface DayRow { bets: number; net: number; win: number; winGame: GameId | ""; loss: number; lossGame: GameId | ""; chores: number; /** table → how many games, and what came of them */ games?: Partial<Record<GameId, [n: number, net: number]>> }
 /** One booking of the day: seconds since the round began, who, how much up or down, and at which table. */
 export type DayEntry = [number, string, number, GameId | "job"];
 export const DAY_ENTRIES = 120;

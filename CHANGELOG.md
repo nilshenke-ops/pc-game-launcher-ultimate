@@ -22,6 +22,17 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Auf manchen Geräten fehlten nach der letzten Änderung Kacheln wie Freunde, weil eine alte Voreinstellung sie weiter ausblendete.
 - „Warum ist mein Spiel so dunkel?“ stellt nicht mehr das Design der Website um.
 
+## 3.301.0 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Die Häuser in den Straßen haben jetzt echte Größe: Türen, durch die man passt, große Fenster und richtige Stockwerke. Dazu Vorhänge, Pflanzen, Efeu, Laternen, Regenrohre, Blumentöpfe und Schornsteine.
+- ABSAUFEN!: Vor den Läden hängen Blumenkörbe neben der Tür, an manchen Ecken wächst Efeu hoch.
+- ABSAUFEN!: Die Statistik zählt jetzt jedes Spiel mit, auch wenn du genau deinen Einsatz zurückbekommst.
+
+### Behoben
+- ABSAUFEN!: Die Figur über dem Pokertisch und anderen Tischen steckt nicht mehr in der Gewinnanzeige.
+- ABSAUFEN!: Beim Blackjack stehen Name und Punkte neben den Karten und verdecken die Regel auf dem Tuch nicht mehr.
+
 ## 3.300.2 – 2026-12-31
 
 ### Verbessert

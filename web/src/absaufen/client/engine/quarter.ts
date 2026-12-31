@@ -117,6 +117,12 @@ export const LEAF = ["#3F8F4E", "#57A85A", "#2F7440"], BLOOM = [CORAL, "#FFD36B"
 export function windowAt(k: Kit, w: number, h: number, wall: string, shutter: string, flowers = true, shutters = true, fine = true) {
   k.box(w + 0.2, h + 0.12, 0.08, 0, 0, 0.02, W).box(w, h, 0.05, 0, 0, 0.05, LIGHT, "glow");
   k.box(0.05, h, 0.05, 0, 0, 0.085, W).box(w, 0.05, 0.05, 0, h * 0.16, 0.085, W).box(w + 0.02, h * 0.24, 0.03, 0, h * 0.36, 0.07, "#FFE9BE", "glow");
+  { // curtains, now and then somebody's plant or a dark room, always the same ones at the same place
+    const q = Math.abs(Math.round(k.at.x * 13 + k.at.z * 7 + k.turn * 5)) % 7, cloth = [CORAL, "#FFD36B", SEA, "#F4A0C0", "#8C7BE0", W, "#D97A5A"][q];
+    if (q === 3) k.box(w - 0.02, h - 0.02, 0.012, 0, 0, 0.078, "#33406A"); // nobody at home
+    else { for (const s of [-1, 1]) k.box(w * 0.17, h * 0.94, 0.016, s * w * 0.4, 0, 0.082, cloth); k.box(w * 0.96, h * 0.1, 0.02, 0, h * 0.44, 0.084, cloth); }
+    if (fine && q % 3 === 1) k.cyl(0.07, 0.05, 0.12, w * 0.16, -h / 2 + 0.07, 0.1, "#C9704E", "matte", 9).ball(0.1, w * 0.16, -h / 2 + 0.2, 0.1, LEAF[1], "matte", 1, 1.2, 0.7, 8);
+  }
   k.box(w + 0.42, 0.1, 0.16, 0, h / 2 + 0.1, 0.05, W).box(w + 0.26, 0.07, 0.12, 0, h / 2 + 0.18, 0.04, tone(wall, 1.25)); // lintel
   for (const s of shutters ? [-1, 1] : []) { // shutters with slats
     const x = s * (w / 2 + 0.27); k.box(0.32, h + 0.04, 0.05, x, 0, 0.05, shutter);
@@ -126,7 +132,8 @@ export function windowAt(k: Kit, w: number, h: number, wall: string, shutter: st
   k.box(w + 0.34, 0.09, 0.24, 0, -h / 2 - 0.1, 0.1, W);
   if (!flowers) return;
   k.soft(w + 0.1, 0.2, 0.22, 0, -h / 2 + 0.05, 0.2, WOOD, 0.03).box(w + 0.12, 0.03, 0.235, 0, -h / 2 + 0.11, 0.2, DARK);
-  for (let i = 0; i < 7; i++) { const x = -w / 2 + 0.06 + (i * (w - 0.12)) / 6, y = -h / 2 + 0.18 + (i % 2) * 0.05; k.ball(0.1, x, y, 0.2 + (i % 3) * 0.02, LEAF[i % 3], "matte", 1, 0.9, 1, 8).ball(0.045, x + 0.03, y + 0.09, 0.26, BLOOM[(i * 3) % 4], "matte", 1, 1, 1, 7); }
+  const n = fine ? 7 : 5; // upstairs nobody counts them
+  for (let i = 0; i < n; i++) { const x = -w / 2 + 0.06 + (i * (w - 0.12)) / (n - 1), y = -h / 2 + 0.18 + (i % 2) * 0.05; k.ball(0.1, x, y, 0.2 + (i % 3) * 0.02, LEAF[i % 3], "matte", 1, 0.9, 1, 8).ball(0.045, x + 0.03, y + 0.09, 0.26, BLOOM[(i * 3) % 4], "matte", 1, 1, 1, 7); }
 }
 /** Overlapping boards on the outside of a wall of length `len`, from the plinth to the cornice, leaving out what `skip` covers. */
 export function boards(k: Kit, len: number, top: number, wall: string, skip: [x0: number, x1: number, y0: number, y1: number][] = []) {

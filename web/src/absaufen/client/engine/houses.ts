@@ -66,7 +66,23 @@ function shingleHouse(k: Kit, w: number, h: number, n: number) {
 }
 const KINDS = [townhouse, timberHouse, warehouse, bayHouse, towerHouse, shingleHouse];
 /** House number `n` of a row: neighbours are never of the same kind. */
-export function rowHouse(k: Kit, w: number, h: number, n: number) { KINDS[(n + Math.floor(n / 6) * 2) % 6](k, w, h, n); }
+export function rowHouse(k: Kit, w: number, h: number, n: number) {
+  const kind = (n + Math.floor(n / 6) * 2) % 6, turn = k.turn, back = [0.2, 0.3, 0.2, 0.75, 0.6, 0.2][kind]; // bays and towers must not reach into the street
+  const x = k.at.x - Math.sin(turn) * back, z = k.at.z - Math.cos(turn) * back;
+  k.to(x, 0, z, turn, 0, 0, TALL); KINDS[kind](k, w / TALL, h / TALL, n); k.to(x, 0, z, turn);
+  dress(k, w, h, n, kind);
+}
+/** The kinds are drawn in the size of a doll's house; so many times larger a grown-up fits through the door. */
+export const TALL = 1.75;
+/** What people leave on and around their house: a rain pipe, a lamp, ivy, pots beside the wall and smoke stacks. */
+function dress(k: Kit, w: number, h: number, n: number, kind: number) {
+  const side = n % 2 ? 1 : -1, edge = side * (w / 2 - 0.12), low = kind === 4 ? h * 0.74 : kind === 5 ? h * 0.62 : h;
+  k.cyl(0.05, 0.05, low - 0.3, -edge, low / 2, 0.14, "#C58A50", "brass", 8); for (const y of [1.1, low - 0.8]) k.cyl(0.07, 0.07, 0.06, -edge, y, 0.14, DARK, "matte", 8);
+  k.box(0.05, 0.05, 0.34, 0, 2.55, 0.2, INK).cyl(0.09, 0.12, 0.26, 0, 2.36, 0.34, LIGHT, "glow", 6).cyl(0.02, 0.16, 0.11, 0, 2.54, 0.34, INK, "matte", 6);
+  if (kind !== 4 && n % 3 === 0) for (let i = 0; i < 22; i++) { const t = i / 21; k.ball(0.17 - t * 0.05, edge + Math.sin(i * 2.4) * 0.16 * (1 - t * 0.4), 0.25 + t * low * 0.62, 0.1 + (i % 3) * 0.03, LEAF[(i * 2 + n) % 3], "matte", 1.15, 0.9, 0.6, 7); }
+  if (n % 3 === 1) for (const [dx, r] of [[0, 0.2], [0.42, 0.15]] as const) { const px = edge * 0.86 - side * dx; k.cyl(r, r * 0.74, r * 1.7, px, r * 0.85, 0.24, dx ? SEA : "#C9704E", "matte", 12).ball(r * 1.15, px, r * 2.2, 0.24, LEAF[n % 3], "matte", 1, 1.1, 1, 9); for (let i = 0; i < 3; i++) k.ball(0.055, px + (i - 1) * r * 0.7, r * 2.7, 0.24 + r * 0.7, BLOOM[(n + i) % 4], "matte", 1, 1, 1, 6); }
+  if (kind === 1 || kind === 2 || kind === 5) { const cx = -side * w * 0.3, cy = kind === 5 ? low + h * 0.36 : h + 0.7; k.box(0.5, 1.9, 0.46, cx, cy, -0.62, "#8E5864").box(0.62, 0.12, 0.58, cx, cy + 0.96, -0.62, "#6E4550"); for (const s of [-0.12, 0.12]) k.cyl(0.08, 0.1, 0.3, cx + s, cy + 1.16, -0.62, "#C9704E", "matte", 9); }
+}
 
 // ───────────────────────── houses that exist only once ─────────────────────────
 type Draw = (k: Kit, w: number, d: number, h: number) => void;
