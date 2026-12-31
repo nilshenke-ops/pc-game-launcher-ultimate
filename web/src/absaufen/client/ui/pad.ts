@@ -58,6 +58,7 @@ export function usePad(root: RefObject<HTMLElement | null>) {
     const frame = (t: number) => {
       id = requestAnimationFrame(frame);
       const p = firstPad(), el = root.current;
+      if (el?.querySelector(".ab-sport-play")) { was = p?.buttons.map((b) => b.pressed) ?? []; return; } // during a match the buttons belong to the sport
       if (!p || !el) { if (seen) { seen = false; was = []; if (ui().pad) setUi({ pad: "", touch: matchMedia("(pointer: coarse)").matches }); } return; }
       seen = true;
       if (ui().catching) { was = p.buttons.map((q) => q.pressed); return; } // the settings wait for a new button

@@ -1,4 +1,5 @@
 // UI state only. Movement and animation never go through here, so walking causes no React renders.
+import type { SportId } from "../shared/sport";
 import { create } from "zustand";
 import { crewOf, type ChoreId } from "../shared/balance";
 import type { GameState, JobStep } from "../shared/protocol";
@@ -7,8 +8,8 @@ import type { VoiceLink } from "./engine/voice";
 
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
-export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools";
-export type FocusKind = "wheels" | "cart" | "errand" | "buy" | "bed" | "touch" | "sit" | "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest" | "talk" | "fish";
+export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools" | "sport";
+export type FocusKind = "sport" | "wheels" | "cart" | "errand" | "buy" | "bed" | "touch" | "sit" | "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest" | "talk" | "fish";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
 
@@ -21,6 +22,7 @@ export interface Ui {
   hand: string; carrying: boolean; choreHold: boolean; /** the handiwork you are doing right now */ job: { id: string; kind: ChoreId; step: JobStep } | null; underwater: boolean; fps: number; touch: boolean; /** server time of the last photo flash */ flash: number;
   /** Which controller is in use ("" = none) and whether the player is alone without a server. */
   pad: "" | "xbox" | "ps"; solo: boolean; /** the practice trip is running */ tour: boolean; tourSkip: boolean;
+  /** the sport whose window is open */ sport: SportId | "";
   /** open page of the ship's folder */ folder: "map" | "book" | "stats" | "help" | "report"; /** the settings wait for a new key */ catching: boolean;
   /** Written words for sounds */ captions: { id: number; text: string; side: number; at: number }[];
   /** Feats that still have to be shown */ feats: string[];
@@ -38,7 +40,7 @@ export interface Ui {
 const initial: Ui = {
   film: null, figuresRead: "", paperRead: "", savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false, tucked: true,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, tour: false, tourSkip: false, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
+  touch: false, pad: "", solo: false, tour: false, tourSkip: false, sport: "", folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();

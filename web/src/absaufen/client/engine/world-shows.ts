@@ -303,11 +303,12 @@ export abstract class WorldShows extends WorldHands {
     this.shake = Math.max(0, this.shake - dt * 1.6);
   }
 
+  private courtShot = { from: new THREE.Vector3(), at: new THREE.Vector3() }; private courtAt = new THREE.Vector3(); private onCourt = "";
   protected updateCamera(dt: number, passenger: TableView["passenger"]) {
     const c = this.camera, s = ui().state, set = settings(), b = this.body, u = ui();
     const fov = u.screen === "game" && !this.isMenuView() ? set.fov : 52;
     const portrait = c.aspect < 1 ? Math.min(100, fov * 1.12) : fov;
-    if (Math.abs(c.fov - portrait) > 0.1) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
+    if (Math.abs(c.fov - portrait) > 0.1 && !this.court()) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
     if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
       const t = this.time * 0.05, hall = Math.floor(this.time / 14) % HALLS;
@@ -317,6 +318,10 @@ export abstract class WorldShows extends WorldHands {
     }
     const shot = this.stage.shot(s, this.serverNow(), this.time);
     if (shot) { if (c.position.distanceTo(shot.from) > 6) c.position.copy(shot.from); else c.position.lerp(shot.from, Math.min(1, dt * 4)); c.up.set(0, 1, 0); c.lookAt(shot.at); this.camY = -99; return; }
+    const court = this.court(); if (court) { // behind the own figure on the court
+      const f = this.sports.shot(court.m, court.seat, this.serverNow(), this.courtShot), jump = this.onCourt !== court.m.sport, k = jump ? 1 : Math.min(1, dt * 6); if (this.hands) this.hands.root.visible = false; this.onCourt = court.m.sport; const wide = c.aspect < 1.2 ? Math.min(95, f * 1.35) : f; if (Math.abs(c.fov - wide) > 0.05) { c.fov = jump ? wide : c.fov + (wide - c.fov) * k; c.updateProjectionMatrix(); }
+      if (jump) { c.position.copy(this.courtShot.from); this.courtAt.copy(this.courtShot.at); } else { c.position.lerp(this.courtShot.from, k); this.courtAt.lerp(this.courtShot.at, k); } c.up.set(0, 1, 0); c.lookAt(this.courtAt); this.camY = -99; return;
+    } this.onCourt = "";
     if (this.mirror()) { // seen from behind your back; the figure has turned round to face you
       const yaw = this.input.yaw, d = 3.3, side = c.aspect > 1.2 ? -d * Math.tan((c.fov * Math.PI) / 360) * c.aspect * (c.aspect > 2 ? 0.66 : 0.54) : 0, fx = Math.sin(yaw), fz = Math.cos(yaw), y = b.y + (this.stage.ride && inBoat(b.x, b.z) ? 0.2 : 0);
       c.position.lerp(this.v.set(b.x + fx * d + fz * side, y + 1.5, b.z + fz * d - fx * side), Math.min(1, dt * 7)); c.up.set(0, 1, 0); c.lookAt(this.v2.set(b.x + fz * side, y + 1.0, b.z - fx * side));

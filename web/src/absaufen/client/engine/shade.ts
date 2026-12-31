@@ -9,7 +9,7 @@ const SUN = { x: 0.62, z: -0.78, long: 0.85, most: 7.5 };
 export class TownShade {
   mesh: THREE.Mesh; private mat: THREE.MeshBasicMaterial; private tex: THREE.CanvasTexture;
   constructor(level: Level, rich: boolean) {
-    const k = rich ? 18 : 10, wide = HARBOUR.half.x * 2, deep = HARBOUR.half.z - HARBOUR.north, all = document.createElement("canvas"), one = document.createElement("canvas"); all.width = one.width = wide * k; all.height = one.height = deep * k;
+    const k = rich ? 15 : 9, wide = HARBOUR.half.x * 2, deep = HARBOUR.half.z - HARBOUR.north, all = document.createElement("canvas"), one = document.createElement("canvas"); all.width = one.width = wide * k; all.height = one.height = deep * k;
     const g = all.getContext("2d")!, o = one.getContext("2d")!, X = (x: number) => (x + HARBOUR.half.x) * k, Z = (z: number) => (z - HARBOUR.north) * k; o.fillStyle = "#000";
     const boxes = level.walls.filter((w) => w.y0 < 0.3 && w.y1 > 0.25 && w.z1 <= HARBOUR.half.z && w.x0 > -HARBOUR.half.x && w.x1 < HARBOUR.half.x && w.z0 > HARBOUR.north);
     const tall = new Map(boxes.map((w) => { const h = [...HOUSES, ...CITY_HOUSES].find((q) => w.x0 >= q.x0 - 0.01 && w.x1 <= q.x1 + 0.01 && w.z0 >= q.z0 - 0.01 && w.z1 <= q.z1 + 0.01); return [w, h ? ("top" in h ? h.top : h.h) : w.y1]; }));

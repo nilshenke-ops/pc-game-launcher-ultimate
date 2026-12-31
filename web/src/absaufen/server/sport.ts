@@ -1,0 +1,146 @@
+// The matches on the sports ground: who plays, what the balls do, how the computer players play. The pages send only presses; what
+// counts is worked out here.
+import { ARCHERY, ballAt, BASKET, basket, bits, bowlScore, CANS, COURTS, decided, FULL, GAMES, gradeOf, home, isRally, knock, PAUSE, RALLY, rallyOf, roll, runAt, SEATS, sgn, shoot, stackFull, STACKS, stageOf, standOf, stretch, TIMING_OK, TRIES, type Grade, type Match, type RallyId, type RallyMatch, type SoloId, type SoloMatch, type SoloSeat, type SportId, type SportLevel, type Stroke, type Throw } from "../shared/sport";
+import { newBody } from "../shared/movement";
+import { aboard } from "../shared/vehicles";
+import type { Player } from "./base";
+import { RoomHarbour } from "./harbour";
+
+/** How the computer players are: spread of their timing, how far they aim away from the other one, how near they come to the middle. */
+const BOT = [{ late: 0.19, away: 0.2, aim: 1.9 }, { late: 0.13, away: 0.5, aim: 1.1 }, { late: 0.085, away: 0.8, aim: 0.6 }] as const;
+export abstract class RoomSport extends RoomHarbour {
+  /** what the computer players are about to do: match and seat → when, how */
+  private plans = new Map<string, { at: number; go: () => void }>();
+  private swung = new Map<SportId, number>(); private blocks = new Map<SportId, { at: number; aim: number }>(); private marksToday = 0; private wonToday = new Set<string>();
+  protected freshSport() { this.st.sports = []; this.plans.clear(); this.swung.clear(); this.marksToday = 0; this.wonToday.clear(); }
+  private get list(): Match[] { return (this.st.sports ??= []); }
+  protected matchOf(pid: string) { return this.st.phase === "harbour" ? this.st.sports?.find((m) => m.seats.some((s) => s.pid === pid)) : undefined; }
+  /** Plays right now: the body belongs to the match. */
+  protected atSport(p: Player) { const m = this.matchOf(p.id); return !!m && m.phase !== "wait"; }
+  private gauss() { return (this.rng.float() + this.rng.float() + this.rng.float() - 1.5) / 0.5; }
+
+  protected onSport(p: Player, m: { do: string; sport?: SportId; level?: number; aim?: number; alt?: boolean; at?: number; a?: number; b?: number; p?: number }) {
+    if (this.st.phase !== "harbour" || this.riding() || p.pub.bot) return; const mine = this.matchOf(p.id);
+    if (m.do === "join" && m.sport) return this.joinSport(p, m.sport);
+    if (!mine) return; const seat = mine.seats.findIndex((s) => s.pid === p.id);
+    switch (m.do) {
+      case "leave": return this.leaveSport(p);
+      case "level": if (seat === 0 && mine.phase === "wait") { mine.level = Math.max(0, Math.min(2, Math.floor(m.level ?? 1))) as SportLevel; this.dirty = true; } return;
+      case "start": if (seat === 0 && (mine.phase === "wait" || mine.phase === "over")) this.startSport(mine); return;
+      case "hit": if (rallyOf(mine)) this.press(mine, seat as 0 | 1, Math.max(this.now - 0.45, Math.min(this.now + 0.06, m.at ?? this.now)), Math.max(-1, Math.min(1, m.aim ?? 0)), m.alt === true); return;
+      case "throw": if (!rallyOf(mine)) this.attempt(mine, seat, { a: Math.max(-1, Math.min(1, m.a ?? 0)), b: Math.max(-1, Math.min(1, m.b ?? 0)), p: Math.max(0, Math.min(1, m.p ?? 0)) }); return;
+    }
+  }
+  private joinSport(p: Player, sport: SportId) {
+    const b = COURTS[sport].board; if (!this.near(p, b.x, 0, b.z, 4) || aboard(this.st.vehicles, p.id) || p.carriedBy.length || this.matchOf(p.id)) return; let m = this.list.find((x) => x.sport === sport);
+    if (m && m.phase !== "wait") return this.tell(p, "err.court", "info");
+    if (!m) { m = isRally(sport) ? { sport, phase: "wait", level: 1, seats: [], serve: 0, hits: 0, touch: 0, until: 0 } : { sport, phase: "wait", level: 1, seats: [], until: 0, wind: [] }; this.list.push(m); }
+    if (m.seats.length >= (isRally(sport) ? SEATS.rally : SEATS.solo)) return this.tell(p, "err.court", "info");
+    this.drop(p); this.letGo(p); if (rallyOf(m)) m.seats.push(this.rallySeat(p.id, m.sport, m.seats.length as 0 | 1)); else m.seats.push(this.soloSeat(p.id, m.sport)); this.fx("sport_join", { pid: p.id }); this.dirty = true;
+  }
+  private rallySeat(pid: string, sport: RallyId, side: 0 | 1, bot?: number) { const h = home(sport, side); return { pid, ...(bot !== undefined ? { bot } : {}), score: 0, games: 0, heat: 0, run: { x0: h.x, x1: h.x, z0: h.z, z1: h.z, t0: 0, t1: 0 } }; }
+  private soloSeat(pid: string, sport: SoloId, bot?: number): SoloSeat { return { pid, ...(bot !== undefined ? { bot } : {}), score: 0, tries: [], left: sport === "bowling" ? FULL : sport === "cans" ? stackFull(0) : 0, done: false, streak: 0, next: 0 }; }
+  protected leaveSport(p: Player) {
+    const m = this.matchOf(p.id); if (!m) return; const i = m.seats.findIndex((s) => s.pid === p.id), b = COURTS[m.sport].board, was = m.phase; m.seats.splice(i, 1); if (was !== "wait") Object.assign(p.body, newBody(b.x, 0, b.z + 0.9)); this.fx("sport_leave", { pid: p.id });
+    // nobody left who is real: the ground is free again; otherwise a match over the net is won by whoever stays, and the others play on
+    if (!m.seats.some((s) => s.bot === undefined)) this.closeSport(m); else if (was !== "wait" && rallyOf(m)) { m.phase = "over"; m.winner = 0; m.until = this.now + 90; delete m.ball; } this.dirty = true;
+  }
+  private closeSport(m: Match) { this.st.sports = this.list.filter((x) => x !== m); for (const k of [...this.plans.keys()]) if (k.startsWith(m.sport)) this.plans.delete(k); this.dirty = true; }
+  private startSport(m: Match) {
+    const real = m.seats.filter((s) => s.bot === undefined); if (!real.length) return; for (const k of [...this.plans.keys()]) if (k.startsWith(m.sport)) this.plans.delete(k); delete m.mark;
+    if (rallyOf(m)) { const ids = real.map((s) => s.pid); m.seats = ids.map((id, i) => this.rallySeat(id, m.sport, i as 0 | 1)); if (m.seats.length < 2) m.seats.push(this.rallySeat(`bot-${m.sport}`, m.sport, 1, this.rng.int(6))); delete m.winner; delete m.last; delete m.note; m.serve = 0; this.newPoint(m, 2.4); }
+    else { const first = this.rng.int(6); m.seats = real.map((s) => this.soloSeat(s.pid, m.sport)); while (m.seats.length < Math.max(2, real.length)) m.seats.push(this.soloSeat(`bot-${m.sport}-${m.seats.length}`, m.sport, (first + m.seats.length) % 6)); m.phase = "play"; m.until = this.now + 40; delete m.best; m.wind = ARCHERY.far.map((_, i) => Math.round((this.rng.float() * 2 - 1) * (1 + i * 1.1) * 10) / 10); m.seats.forEach((s) => { s.next = this.now + 1.2; }); }
+    this.fx("sport_start", { x: COURTS[m.sport].x, y: 1, z: COURTS[m.sport].z }); this.dirty = true;
+  }
+
+  // ───────────────────────── over the net ─────────────────────────
+  private newPoint(m: RallyMatch, wait: number) { m.phase = "serve"; delete m.fails; m.hits = 0; m.touch = 0; delete m.ball; this.swung.delete(m.sport); this.blocks.delete(m.sport); m.until = this.now + wait; m.seats.forEach((s, i) => { const h = home(m.sport, i as 0 | 1), at = runAt(s.run, this.now); s.run = { x0: at.x, z0: at.z, x1: h.x, z1: h.z, t0: this.now, t1: this.now + 0.9 }; }); this.plans.delete(`${m.sport}/0`); this.plans.delete(`${m.sport}/1`); this.dirty = true; }
+  /** The ball goes up; struck at the right moment it goes over the net. */
+  private toss(m: RallyMatch) { const h = home(m.sport, m.serve), r = RALLY[m.sport], hit = m.sport === "pingpong" ? 1.25 : m.sport === "tennis" ? 2.15 : 1.9; m.phase = "toss"; m.until = this.now + 1.6; this.swung.delete(m.sport); m.ball = { from: [h.x + 0.3 * sgn(m.serve), 1.05, h.z - 0.35 * sgn(m.serve)], to: [h.x + 0.3 * sgn(m.serve), hit, h.z - 0.4 * sgn(m.serve)], t0: this.now, t1: this.now + 0.85, next: m.serve, stroke: "serve", grade: 1, bounce: 0, apex: r.apex * 0.12, hop: 0 }; this.fx("sport_toss", this.spot(m, m.ball.from)); if (m.seats[m.serve].bot !== undefined) this.plan(m, m.serve); this.dirty = true; }
+  private spot(m: RallyMatch, at: readonly number[]) { const c = COURTS[m.sport]; return { x: c.x + at[0], y: at[1], z: c.z + at[2] }; }
+  private hard(m: RallyMatch, side: 0 | 1) { const f = m.ball!; if (f.stroke === "serve" && m.phase === "toss") return 0; return stretch(m.sport, runAt(m.seats[side].run, f.t0), f.to[0], f.t1 - f.t0); }
+  private press(m: RallyMatch, side: 0 | 1, at: number, aim: number, alt: boolean) {
+    if (m.phase === "serve") { if (side === m.serve && this.now > m.until - 1.6) this.toss(m); return; }
+    const f = m.ball; if (!f || (m.phase !== "toss" && m.phase !== "play")) return;
+    if (f.next !== side) { if (m.sport === "volley" && m.touch === 3 && f.t1 - at < 0.6) this.blocks.set(m.sport, { at, aim }); return; } // a jump at the net against the smash
+    if (this.swung.get(m.sport) === f.t0) return; const off = at - f.t1; if (off < -TIMING_OK.far) return;
+    const g = gradeOf(off, this.hard(m, side)); this.swung.set(m.sport, f.t0);
+    if (g < 0) { m.note = { side, grade: -1, at: this.now, off }; this.dirty = true; if (m.phase === "toss") { this.swung.delete(m.sport); m.until = Math.min(m.until, this.now + 0.5); } else m.until = Math.min(m.until, f.t1 + 0.12); return; }
+    this.strike(m, side, at, off, g as Grade, aim, alt);
+  }
+  private strike(m: RallyMatch, side: 0 | 1, at: number, off: number, g: Grade, aim: number, alt: boolean) {
+    const r = RALLY[m.sport], f = m.ball!, me = m.seats[side], other = (1 - side) as 0 | 1, from = ballAt(f, at, r.floor), serving = m.phase === "toss", reach = this.hard(m, side); from[1] = Math.max(from[1], 0.35); me.heat = g === 2 ? Math.min(3, me.heat + 1) : g === 1 ? me.heat : 0;
+    m.note = { side, grade: g, at: this.now, off }; const pull = g === 0 ? Math.sign(off || 1) * 0.35 * sgn(side) : 0; let stroke: Stroke = serving ? "serve" : alt ? "lob" : "drive", next = other, touch = 0;
+    const over = m.sport !== "volley" || serving || m.touch >= 3 || (alt && m.touch === 2); if (m.sport === "volley" && !serving) { touch = m.touch + 1; stroke = m.touch >= 3 ? "spike" : m.touch === 1 ? "bump" : "set"; if (over) { stroke = m.touch >= 3 ? "spike" : "lob"; } }
+    if (!over) { // the ball stays on this side: up to the next touch
+      next = side; const z = sgn(side) * (m.touch === 1 ? 2.6 : 1.3), x = Math.max(-r.half, Math.min(r.half, from[0] * 0.4 + (m.touch === 2 ? aim * 1.6 : 0))), dur = (m.touch === 1 ? 1.15 : 1.05) + (g === 0 ? -0.14 : 0); m.ball = { from, to: [x, m.touch === 2 ? 2.75 : 2.1, z], t0: at, t1: at + dur, next, stroke, grade: g, bounce: 0, apex: 1.5, hop: 0 }; this.move(m, side, x, z + sgn(side) * 0.45, at, m.ball.t1); m.touch++; m.hits++; m.phase = "play";
+    } else {
+      const block = stroke === "spike" ? this.blocks.get(m.sport) : undefined, hard = g === 2 ? 0.8 : g === 1 ? 1 : 1.2, tired = Math.pow(0.975, Math.min(26, m.hits)), smash = stroke === "drive" && f.stroke === "lob" && g > 0 ? 0.82 : 1;
+      const dur = Math.max(r.least, r.dur * hard * tired * smash * (1 - me.heat * 0.03) * (stroke === "lob" ? 1.45 : stroke === "spike" ? 0.82 : serving ? 1.08 : 1) * (reach > 1 ? 1.12 : 1)), wide = stroke === "lob" ? 0.7 : 0.92, x = Math.max(-1, Math.min(1, aim * sgn(side) + pull)) * r.half * wide;
+      if (block && Math.abs(block.at - at) < 0.2 && Math.abs(block.aim * sgn(other) - Math.max(-1, Math.min(1, aim * sgn(side)))) < 0.45) { m.note = { side: other, grade: 2, at: this.now, off: 0 }; m.ball = { from, to: [from[0] * 0.6, 0.12, sgn(side) * 3.2], t0: at, t1: at + 0.55, next: side, stroke: "block", grade: 2, bounce: 0, apex: 0.1, hop: 0 }; this.fx("sport_block", { ...this.spot(m, from), pid: m.seats[other].pid }); return this.point(m, other, "block", 1.1); }
+      const z = home(m.sport, other).z; m.ball = { from, to: [x, r.hit, z - sgn(other) * 0.35], t0: at, t1: at + dur, next, stroke, grade: g, bounce: r.bounce, apex: stroke === "lob" ? r.apex * 2.1 : stroke === "spike" ? 0.12 : r.apex * (g === 2 ? 0.82 : 1), hop: r.hop }; this.move(m, other, x, z, at, m.ball.t1); this.move(m, side, from[0] * 0.35, home(m.sport, side).z, at + 0.18, at + 0.18 + Math.min(1, dur * 0.8)); m.touch = m.sport === "volley" ? 1 : 0; m.hits++; m.phase = "play";
+    }
+    this.blocks.delete(m.sport); this.swung.delete(m.sport); m.until = m.ball!.t1 + TIMING_OK.late + 0.2; if (m.seats[m.ball!.next].bot !== undefined) this.plan(m, m.ball!.next);
+    if (touch === 2 && m.touch === 3) { const d = m.seats[other]; if (d.bot !== undefined) { const t = m.ball!.t1; this.plans.set(`${m.sport}/b`, { at: t - 0.12, go: () => { if (m.ball?.t1 === t && this.rng.float() < 0.12 + m.level * 0.14) this.blocks.set(m.sport, { at: t + this.gauss() * 0.1, aim: (this.rng.int(3) - 1) * 0.8 }); } }); } }
+    this.fx(`sport_${m.sport}`, { ...this.spot(m, from), pid: me.pid, n: g + (m.ball!.stroke === "spike" ? 3 : 0) }); this.dirty = true;
+  }
+  /** Everybody runs by themselves, as fast as they can and no faster. */
+  private move(m: RallyMatch, side: 0 | 1, x: number, z: number, t0: number, t1: number) { const s = m.seats[side], at = runAt(s.run, t0), far = Math.hypot(x - at.x, z - at.z), can = RALLY[m.sport].run * Math.max(0.05, t1 - t0) * 1.35, k = far > can ? can / far : 1; s.run = { x0: at.x, z0: at.z, x1: at.x + (x - at.x) * k, z1: at.z + (z - at.z) * k, t0, t1 }; }
+  private plan(m: RallyMatch, side: 0 | 1) {
+    const f = m.ball!, b = BOT[m.level], reach = this.hard(m, side), hard = Math.max(0, reach - 0.7) * 0.12 + (f.stroke === "spike" ? 0.03 : 0) + Math.min(0.03, m.hits * 0.0018), off = this.gauss() * (b.late * 0.72 + hard) * (m.phase === "toss" ? 0.45 : 1), opp = m.seats[1 - side], ox = runAt(opp.run, f.t1).x / RALLY[m.sport].half;
+    const away = this.rng.float() < b.away ? (Math.abs(ox) < 0.2 ? (this.rng.float() < 0.5 ? -0.85 : 0.85) : -Math.sign(ox) * 0.85) : this.rng.float() * 1.4 - 0.7, lob = m.sport !== "volley" && this.rng.float() < (reach > 0.95 ? 0.55 : 0.08), t0 = f.t0; this.plans.set(`${m.sport}/${side}`, { at: f.t1 + off, go: () => { if (m.ball?.t0 === t0) this.press(m, side, f.t1 + off, away * sgn(side), lob); } });
+  }
+  private point(m: RallyMatch, side: 0 | 1, why: NonNullable<RallyMatch["last"]>["why"], pause = 1.7) {
+    const s = m.seats[side], o = m.seats[1 - side]; s.score++; m.last = { side, why }; m.phase = "point"; m.until = this.now + pause; o.heat = 0; this.plans.delete(`${m.sport}/0`); this.plans.delete(`${m.sport}/1`); this.fx("sport_point", { pid: s.pid, ...this.spot(m, [0, 1.5, 0]) }); const w = decided(m.sport, m.seats[0].score, m.seats[1].score);
+    if (w >= 0) { const v = m.seats[w]; v.games++; if (m.sport !== "tennis" || v.games >= GAMES) { m.winner = w as 0 | 1; this.won(m, v.pid); } }
+    this.dirty = true;
+  }
+
+  // ───────────────────────── everybody for himself ─────────────────────────
+  private attempt(m: SoloMatch, seat: number, t: Throw) {
+    const s = m.seats[seat]; if (!s || m.phase !== "play" || s.done || this.now < s.next) return; const stage = stageOf(m.sport, s), was = s.left, n = s.tries.length; let got: number, name = `sport_${m.sport}`, good = 0;
+    if (m.sport === "bowling") { const r = roll(t, s.left); got = bits(s.left) - bits(r.left); s.left = r.left; s.tries.push(got); const c = bowlScore(s.tries); s.score = c.total; if (c.fresh || !c.over && c.frame !== stage) s.left = FULL; s.done = c.over; good = got === 10 && was === FULL ? 2 : r.left === 0 ? 1 : 0; }
+    else if (m.sport === "archery") { got = shoot(t, ARCHERY.far[stage], m.wind[stage]).points; s.tries.push(got); s.score += got; good = got >= 9 ? 2 : got >= 6 ? 1 : 0; }
+    else if (m.sport === "basket") { const b = basket(t.p, stage, n % BASKET.balls === BASKET.balls - 1, s.streak); got = b.points; s.tries.push(got); s.score += got; s.streak = b.in ? s.streak + 1 : 0; good = b.swish ? 2 : b.in ? 1 : 0; }
+    else { const k = knock(t, stage, s.left); got = bits(s.left) - bits(k.left); s.left = k.left; const ball = n % CANS.balls; s.tries.push(got); let plus = got; if (!k.left) { plus += CANS.clear + (CANS.balls - 1 - ball) * CANS.spare; while (s.tries.length % CANS.balls) s.tries.push(0); } s.score += plus; good = !k.left ? 2 : got > 2 ? 1 : 0; if (s.tries.length % CANS.balls === 0 && s.tries.length < TRIES.cans) s.left = stackFull(s.tries.length / CANS.balls); }
+    if (m.sport !== "bowling") s.done = s.tries.length >= TRIES[m.sport as keyof typeof TRIES]; s.shot = { n: (s.shot?.n ?? 0) + 1, at: this.now, t, was, stage }; s.next = this.now + PAUSE[m.sport]; m.until = this.now + 40; if (m.sport === "bowling" && t.p < 0.01) name = "sport_toss";
+    const at = standOf(m.sport, seat, { ...s, tries: s.tries.slice(0, n) }); this.fx(name, { pid: s.pid, x: at.x, y: 1, z: at.z, n: good }); this.dirty = true;
+  }
+  private botTry(m: SoloMatch, i: number) {
+    const s = m.seats[i], e = this.gauss() * BOT[m.level].aim, e2 = this.gauss() * BOT[m.level].aim, stage = stageOf(m.sport, s); let t: Throw;
+    if (m.sport === "bowling") { let best = -1; t = { a: 0, b: 0, p: 0.7 }; for (let k = 0; k < [1, 2, 4][m.level]; k++) { const one = [...Array(10).keys()].filter((q) => (s.left >> q) & 1), mid = s.left === FULL ? (this.rng.float() < 0.5 ? 0.2 : -0.2) : one.reduce((a, q) => a + PIN_X[q], 0) / Math.max(1, one.length) / 0.41, c = { a: Math.max(-1, Math.min(1, mid + this.gauss() * 0.28)), b: this.gauss() * 0.16, p: 0.62 + this.rng.float() * 0.25 }, n = bits(s.left) - bits(roll(c, s.left).left); if (n > best) { best = n; t = c; } } } // the better ones think longer
+    else if (m.sport === "archery") { const far = ARCHERY.far[stage], d = this.leftover(far, m.wind[stage]), w = 0.12 * (1 + stage * 0.35); t = { a: (e * w - d.x) / 3, b: (e2 * w - d.y) / 3, p: 1 }; }
+    else if (m.sport === "basket") t = { a: 0, b: 0, p: BASKET.zone[stage] + e * 0.062 };
+    else { const c = STACKS[stage].filter((_, k) => (s.left >> k) & 1), low = c.length ? c.reduce((a, q) => (q.y < a.y || (q.y === a.y && Math.abs(q.x) < Math.abs(a.x)) ? q : a)) : { x: 0, y: 0 }; t = { a: (low.x + e * 0.13) / 2.2, b: (low.y + 0.18 + e2 * 0.1) / 1.6, p: 0.95 }; }
+    this.attempt(m, i, t);
+  }
+  private leftover(far: number, wind: number) { const a = shoot({ a: 0, b: 0, p: 1 }, far, wind); return { x: a.x, y: a.y }; }
+  private endSolo(m: SoloMatch) { m.phase = "over"; m.until = this.now + 90; const top = Math.max(...m.seats.map((s) => s.score)); m.best = m.seats.findIndex((s) => s.score === top); const w = m.seats[m.best]; this.won(m, w.pid); this.dirty = true; }
+  /** The first victory of a day in every sport brings a mark, three a day at most. */
+  private won(m: Match, pid: string) { const p = this.players.get(pid); this.fx("sport_win", { pid, x: COURTS[m.sport].x, y: 2, z: COURTS[m.sport].z }); if (!p || p.pub.bot) return; this.note("note.sport", { name: p.pub.name, sport: m.sport }, "good"); if (this.marksToday < 3 && !this.wonToday.has(m.sport)) { this.wonToday.add(m.sport); this.marksToday++; this.addMarks(1); m.mark = true; this.keepSoon(); } }
+
+  protected updateSport() {
+    for (const [k, q] of [...this.plans]) if (this.now >= q.at) { this.plans.delete(k); q.go(); }
+    for (const m of [...(this.st.sports ?? [])]) {
+      for (const s of [...m.seats]) if (s.bot === undefined) { const p = this.players.get(s.pid); if (!p) { m.seats = m.seats.filter((x) => x !== s) as typeof m.seats; if (!m.seats.some((x) => x.bot === undefined)) this.closeSport(m); else if (rallyOf(m) && m.phase !== "wait") { m.phase = "over"; m.winner = 0; delete m.ball; } this.dirty = true; } else if (p.pub.asleep || p.carriedBy.length || p.ragdollUntil > this.now || (m.phase === "wait" && !this.near(p, COURTS[m.sport].board.x, 0, COURTS[m.sport].board.z, 9))) this.leaveSport(p); }
+      if (!this.st.sports?.includes(m) || m.phase === "wait") continue;
+      if (m.phase === "over") { if (this.now > m.until) for (const s of [...m.seats]) { const p = this.players.get(s.pid); if (p) this.leaveSport(p); } if (!this.st.sports?.includes(m)) continue; }
+      if (rallyOf(m)) this.updateRally(m); else this.updateSolo(m);
+      // the bodies stand where the match puts them
+      m.seats.forEach((s, i) => { const p = this.players.get(s.pid); if (!p || !this.st.sports?.includes(m)) return; const c = COURTS[m.sport], at = rallyOf(m) ? { ...runAt(m.seats[i].run, this.now), yaw: i ? Math.PI : 0 } : standOf(m.sport, i, m.seats[i]); Object.assign(p.body, { x: rallyOf(m) ? c.x + at.x : at.x, y: 0, z: rallyOf(m) ? c.z + at.z : at.z, vx: 0, vy: 0, vz: 0, grounded: true, ride: -1 }); p.yaw = at.yaw; if (p.emote === "sit") p.emote = ""; });
+    }
+  }
+  private updateRally(m: RallyMatch) {
+    if (m.phase === "serve") { if (this.now > m.until + (m.seats[m.serve].bot !== undefined ? 0 : 9)) this.toss(m); return; }
+    if (this.now < m.until) return;
+    if (m.phase === "toss") { if (m.fails) { delete m.fails; return this.point(m, (1 - m.serve) as 0 | 1, "serve"); } m.fails = 1; m.phase = "serve"; delete m.ball; m.until = this.now + 0.6; this.swung.delete(m.sport); this.dirty = true; return; } // nobody struck: once more
+    if (m.phase === "play") { const f = m.ball!, off = m.note && m.note.grade === -1 && m.note.side === f.next && m.note.at > f.t0 ? m.note.off : undefined, reach = this.hard(m, f.next); this.point(m, (1 - f.next) as 0 | 1, windowOf0(reach) ? "far" : off === undefined ? (f.stroke === "serve" ? "ace" : "miss") : off < 0 ? "early" : "late"); return; }
+    if (m.phase === "point") { if (m.winner !== undefined) { m.phase = "over"; m.until = this.now + 90; delete m.ball; this.dirty = true; return; } if (decided(m.sport, m.seats[0].score, m.seats[1].score) >= 0) { for (const s of m.seats) s.score = 0; m.serve = (1 - m.serve) as 0 | 1; } else if (m.sport === "volley") m.serve = m.last!.side; else if (m.sport === "pingpong" && (m.seats[0].score + m.seats[1].score) % 2 === 0) m.serve = (1 - m.serve) as 0 | 1; this.newPoint(m, 1.5); }
+  }
+  private updateSolo(m: SoloMatch) {
+    if (m.phase !== "play") return; m.seats.forEach((s, i) => { const k = `${m.sport}/${i}`; if (s.bot !== undefined && !s.done && !this.plans.has(k) && this.now >= s.next) this.plans.set(k, { at: this.now + 1.4 + this.rng.float() * 2.2, go: () => { if (m.phase === "play") this.botTry(m, i); } }); });
+    // whoever dreams loses the try, so that the others need not wait for ever
+    if (this.now > m.until) m.seats.forEach((s, i) => { if (s.bot === undefined && !s.done) this.attempt(m, i, { a: 1, b: 1, p: 0 }); }); if (m.seats.every((s) => s.done && this.now > s.next)) this.endSolo(m);
+  }
+}
+const windowOf0 = (reach: number) => reach >= 1.5; const PIN_X = [0, -0.155, 0.155, -0.31, 0, 0.31, -0.465, -0.155, 0.155, 0.465];

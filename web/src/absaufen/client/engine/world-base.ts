@@ -1,4 +1,5 @@
 // What every part of the world shares: the engine, the state of the game as last heard, clocks and little questions (who, where, when).
+import { Sports } from "./sport";
 import type { Gull } from "./birds";
 import * as THREE from "three";
 import { TIMING, PLAYER, SONG, TICK_HZ, type DuetId } from "../../shared/balance";
@@ -75,6 +76,7 @@ export abstract class WorldBase {
   play: Play;
   protected chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   protected extras: Extras | null = null;
+  protected sports!: Sports;
   protected gulls: { bird: Gull; t: number; at?: THREE.Vector3 }[] = [];
   protected finaleLever: THREE.Group | null = null;
   // prediction
@@ -111,6 +113,7 @@ export abstract class WorldBase {
     this.water = new THREE.Mesh(geo, this.waterMat); this.water.renderOrder = 2; this.water.visible = false;
     this.fx = new Fx(assets, this.mat);
     this.finish(); this.unwatch = useSettings.subscribe((a, b) => { if (WATCH.some((k) => a[k] !== b[k])) this.finish(); });
+    this.sports = new Sports(assets, this.mat, this.quality, scene, (n, x, y, z, gain, rate) => this.sound.play(n, new THREE.Vector3(x, y, z), { gain, rate }));
     this.stage = new Stage(assets, this.mat, this.fx); this.stage.onSound = (n, x, y, z) => this.sound.play(n, new THREE.Vector3(x, y, z));
     this.moments = new Moments(scene); this.gadgets = new Gadgets(scene, assets, this.mat, this.fx);
     this.guests = new Guests(this.mat, (kind, p) => this.sound.play("blub", p, { rate: { fish: 1.3, crab: 0.95, gull: 1.7, salt: 0.6, seal: 0.75 }[kind] })); scene.add(this.guests.root);

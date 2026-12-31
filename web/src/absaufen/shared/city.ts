@@ -1,8 +1,9 @@
+import { SPORT_SPOTS } from "./sport";
 import { PARK_BENCHES, PARK_LAMPS } from "./park";
 import { CABLE, CAROUSEL, TOWER, WHEEL } from "./rides";
 // The town around the harbour quarter: which house stands where, what it sells, where the beds are. Pure numbers for server and client.
 /** The whole town: 88 metres wide, from the quay in the south over the fair to the park with the big rides in the north. */
-export const CITY = { x: 44, north: -152, south: 20 } as const;
+export const CITY = { x: 44, north: -222, south: 20 } as const;
 export const SHOP_IDS = ["bakery", "florist", "ice", "grill", "post", "tailor", "hotel", "noodles", "gym", "music", "toys", "workshop", "cinema", "candy", "books"] as const;
 export type ShopId = (typeof SHOP_IDS)[number];
 /** A house one can walk into; its door is in the south. `top` = height of the roof, above the shop there are flats. */
@@ -66,6 +67,7 @@ export const CITY_DECOR: readonly (readonly [string, number, number, number])[] 
   ...([[26, 6.6], [30, 6.6], [34, 6.6], [38, 6.6]] as const).flatMap(([x, z]) => [["side_table", x, z, 0], ["x_cork", x - 1.05, z, Math.PI / 2], ["x_cork", x + 1.05, z, -Math.PI / 2]] as const), ["parasol", 28, 6.6, 0], ["parasol", 36, 6.6, 0],
   ["armchair", 0.4, -27.9, Math.PI], ["armchair", -1.9, -27.9, Math.PI], ["trampoline", -37.6, -45.2, 0], ["bench", -5.6, -73, 0], ["bench", 5.6, -73, 0], ["bench", -20, -56.6, Math.PI], ["bench", 24.6, -58.4, Math.PI / 2],
   ...([[-33.9, -5], [-24.3, -5], [-20.6, -5], [20.8, -5], [30.4, -5], [40.2, -5], [-41.8, -14], [-27, -14], [27, -14], [41.8, -14], [-32, -24.6], [-10.6, -20.4], [10.6, -20.4], [32, -24.6], [-35, -36.2], [-21, -36.2], [-8, -36.8], [8, -36.8], [24.3, -36.2], [35, -36.2], [-7, -42.6], [7, -42.6], [-21.4, 9], [-42.6, 13], [21.6, 12.6], [42.4, 6.4], [-30, 17], [31.8, 17.6], [-30, -53.4], [-8, -57], [8, -57], [28, -53.4], [-14, -74.6], [14, -74.6], [-34, -75], [34, -75], [-15.4, -61], [23, -69]] as const).map(([x, z]) => ["harbour_lamp", x, z, 0] as const),
+  ...SPORT_SPOTS.lamps.map(([x, z]) => ["harbour_lamp", x, z, 0] as const), ...SPORT_SPOTS.benches.map(([x, z, r]) => ["bench", x, z, r] as const),
   ...PARK_LAMPS.map(([x, z]) => ["harbour_lamp", x, z, 0] as const), ...PARK_BENCHES.map(([x, z, r]) => ["bench", x, z, r] as const),
 ];
 export const CITY_BOUNCE = { x0: -38.7, x1: -36.5, z0: -46.3, z1: -44.1, y0: 0, y1: 0.9 } as const;

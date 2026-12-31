@@ -1,4 +1,5 @@
 // Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
+import { placeOf } from "./sport";
 import type { GameState } from "../../shared/protocol";
 import { aboard, parked, seatAt, WHEELS, type Vehicle } from "../../shared/vehicles";
 import { partAt } from "../../shared/wreck";
@@ -59,7 +60,7 @@ export abstract class WorldMotion extends WorldGuests {
     const seq = q[8], b = this.body, h = this.hist[seq % HIST];
     if (h.seq === seq && Math.abs(h.x - q[1]) + Math.abs(h.y - q[2]) + Math.abs(h.z - q[3]) < 0.09 && Math.abs(h.vx - q[9]) + Math.abs(h.vz - q[11]) < 0.6) return;
     if (h.seq === seq) this.corrections++;
-    if ((this.mine()?.seat ?? 0) > 0) return;
+    if ((this.mine()?.seat ?? 0) > 0 || this.court()) return;
     const ox = b.x, oy = b.y, oz = b.z;
     b.x = q[1]; b.y = q[2]; b.z = q[3]; b.vx = q[9]; b.vy = q[10]; b.vz = q[11];
     b.grounded = (q[6] & FLAG.grounded) > 0; b.swimming = (q[6] & FLAG.swimming) > 0;
@@ -90,6 +91,7 @@ export abstract class WorldMotion extends WorldGuests {
   }
   /** A passenger is taken along by the driver: the place comes from what is drawn. */
   private takenAlong(): boolean {
+    const c = this.court(); if (c) { const p = placeOf(c.m, c.seat, this.serverNow()), b = this.body; b.x = p.x; b.y = 0; b.z = p.z; b.vx = b.vy = b.vz = 0; b.grounded = true; b.ride = -1; this.prevPos.set(b.x, b.y, b.z); this.off.set(0, 0, 0); this.input.yaw = p.yaw; this.input.pitch = 0; return true; }
     const m = this.mine(), d = m && m.seat > 0 ? this.remotes.get(m.v.crew[0]) : undefined; if (!m || !d) { this.wheelYaw = null; return false; }
     const at = seatAt(m.v.kind, m.seat, d.x, d.z, d.yaw), b = this.body; b.x = at.x; b.y = d.y; b.z = at.z; b.vx = b.vy = b.vz = 0; b.grounded = true; b.ride = -1; this.prevPos.set(b.x, b.y, b.z); this.off.set(0, 0, 0);
     if (this.wheelYaw !== null) this.input.yaw += Math.atan2(Math.sin(d.yaw - this.wheelYaw), Math.cos(d.yaw - this.wheelYaw)); this.wheelYaw = d.yaw; return true;

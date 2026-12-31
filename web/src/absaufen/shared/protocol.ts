@@ -1,5 +1,6 @@
 // Wire format between browser and game server. The client only sends intentions; every client
 // message is validated on the server with these schemas.
+import { SPORTS, type Match } from "./sport";
 import type { Vehicle } from "./vehicles";
 import type { WreckState } from "./wreck";
 import type { ErrandState } from "./errands";
@@ -38,6 +39,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("checkout") }),
   z.object({ t: z.literal("reroll"), what: z.enum(["shop", "quest"]) }),
   z.object({ t: z.literal("quest"), take: z.boolean() }),
+  /** the sports ground: join, press at the server time `at`, throw with aim and strength */ z.object({ t: z.literal("sport"), do: z.enum(["join", "leave", "level", "start", "hit", "throw"]), sport: z.enum(SPORTS).optional(), level: z.number().int().min(0).max(2).optional(), aim: num.min(-1).max(1).optional(), alt: z.boolean().optional(), at: num.optional(), a: num.min(-1).max(1).optional(), b: num.min(-1).max(1).optional(), p: num.min(0).max(1).optional() }),
   z.object({ t: z.literal("errand"), id: z.string().max(24) }),
   z.object({ t: z.literal("wardrobe"), kind: z.enum(CLOTH_KINDS as [ClothKind, ...ClothKind[]]), i: z.number().int().min(1).max(40) }),
   z.object({ t: z.literal("pawn"), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
@@ -130,7 +132,7 @@ export interface GameState {
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: Offer[]; rerolls: number; line: number;
   quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number; /** the work the shops have today */ errand?: ErrandState; /** harbour: the wreck course */ wreck?: WreckState; /** harbour: everybody lies in bed, the new day begins then */ nightUntil?: number; /** harbour: the night is over */ slept?: true; /** harbour: what lies in the windows of the florist, the tailor and the workshop today */ wares?: Ware[];
-  /** what the crew has bought to drive in the town */ vehicles?: Vehicle[];
+  /** harbour: what is being played on the sports ground */ sports?: Match[]; /** what the crew has bought to drive in the town */ vehicles?: Vehicle[];
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
   levers: string[]; /** payday: the bill is settled and the grotto celebrates */ paidAt?: number; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };

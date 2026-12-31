@@ -8,7 +8,7 @@ import { lookOf, type PlayerState } from "../shared/protocol";
 import { DT, type Player } from "./base";
 import type { Table } from "./games/types";
 
-import { RoomHarbour } from "./harbour";
+import { RoomSport } from "./sport";
 
 type Want = { k: "follow" } | { k: "bet"; table: string; /** went there by itself */ own?: boolean; done?: number } | { k: "fetch"; prop: string } | { k: "lift"; x: number; z: number; has?: boolean } | { k: "go"; x: number; y: number; z: number };
 interface Mind { want: Want; until: number; /** where they were half a second ago */ x: number; z: number; look: number; stuck: number; side: number; sideUntil: number; jump: boolean; seq: number; moodAt: number; /** near the person the last time */ near: number; /** when it looks for a table by itself */ playAt: number }
@@ -20,7 +20,7 @@ const EASY: GameId[] = ["roulette", "crabs", "dice", "helm", "slots", "baccarat"
 /** Share of the bill they stake at most. */
 export const MATE_STAKE = 0.02;
 
-export abstract class RoomMates extends RoomHarbour {
+export abstract class RoomMates extends RoomSport {
   private minds = new Map<string, Mind>();
   protected abstract blankPlayer(id: string, token: string, order: number, device?: string): Omit<Player, "pub" | "body">;
   /** Somebody asked for company, or wants to be alone. More than one real person: nobody needs them. */
@@ -54,7 +54,7 @@ export abstract class RoomMates extends RoomHarbour {
   /** Waving calls them back. */
   protected callBack() { for (const [id, m] of this.minds) { m.want = { k: "follow" }; const p = this.players.get(id)!; this.drop(p); this.show(p, "wave", 1.2); } }
 
-  protected override fx(fx: string, extra?: Parameters<RoomHarbour["fx"]>[1]) {
+  protected override fx(fx: string, extra?: Parameters<RoomSport["fx"]>[1]) {
     super.fx(fx, extra);
     const mood: EmoteId | "" = !this.minds?.size ? "" : ["bigwin", "jackpot", "paid"].includes(fx) ? "cheer" : fx === "won" ? "clap" : fx === "bigloss" ? "facepalm" : fx === "tumble" && extra?.pid && !this.minds.has(extra.pid) ? "laugh" : "";
     if (mood) for (const [id, m] of this.minds) if (this.now > m.moodAt) { m.moodAt = this.now + 4; this.show(this.players.get(id)!, mood); }

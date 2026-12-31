@@ -1,5 +1,6 @@
 // Builds the visible ship from the shared level description: the four halls (see hall.ts), the captain's hall, the harbour and
 // the locker room. Only the place you are in is drawn; what never moves is merged with the lamp light baked into the vertices.
+import { SPORT_STILLS } from "./sport";
 import { CAROUSEL } from "../../shared/rides";
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
@@ -159,7 +160,7 @@ export class Ship {
     const left = b.x0 + hx, right = hx - b.x1;
     for (let i = 0; i < 11; i++) if (i !== 9) /* the way out to the wrecks */ parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
-    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark(); this.addRooms();
+    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark(); this.addRooms(); this.addSport();
     // the town around it in parts of its own, so that what is behind you is not drawn
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
@@ -172,6 +173,12 @@ export class Ship {
     LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => { for (const lamps of [true, false]) { const here = things.filter((d) => lifeZone(d.x, d.z) === i && (d.model === "harbour_lamp") === lamps); if (!here.length) continue; const g = this.chunk(here.map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) }))); if (!lamps) this.small.push({ group: g, x0, x1, z0, z1 }); } });
   }
 
+  private hasSport = false;
+  /** The sports ground, from a file of its own. */
+  addSport() {
+    if (this.kind !== "harbour" || this.hasSport || !this.assets.has("s_gate") || !this.assets.has("p_tree")) return; this.hasSport = true;
+    SPORT_STILLS.forEach(({ far, parts }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, 0, p.z, p.rot ?? 0, p.size ?? 1) }))), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
+  }
   private hasRooms = false;
   /** The rooms of all the houses, from a file of their own. */
   addRooms() {
@@ -203,7 +210,7 @@ export class Ship {
     for (const f of this.small) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < (this.rich ? 26 : 16); }
     for (const f of this.grand) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < f.far * (this.rich ? 0.85 : 0.42); }
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
-    if (this.north) this.north.visible = cam.position.z < (this.rich ? -60 : -84); // weak devices: from the quay the last street is hidden behind the hotel anyway
+    if (this.north) this.north.visible = cam.position.z < (this.rich ? -130 : -160); // weak devices: from the quay the last street is hidden behind the hotel anyway
     for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < (r.close ?? 15) && cam.position.z > r.z - 9.5 && cam.position.z < r.z + (r.close ?? 20); // they open to the south
     if (!this.halo) return;
     let i = 0;

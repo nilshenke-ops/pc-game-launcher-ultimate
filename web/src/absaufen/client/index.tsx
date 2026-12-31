@@ -1,5 +1,6 @@
 // Page "/spiele/absaufen". Everything of the game (3D engine included) is loaded only here and is
 // removed completely when the page is left.
+import { SportWindow } from "./ui/Sport";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type * as THREE from "three";
@@ -181,7 +182,7 @@ export default function Absaufen() {
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}
           {(phase === "coin" || phase === "sinking") && <Scene />}
-          {phase === "harbour" && <><HarbourBar /><HarbourWindow /></>}
+          {phase === "harbour" && <><HarbourBar /><HarbourWindow /><SportWindow /></>}
           {phase === "finale" && <Finale />}
           {phase === "result" && <Result />}
           <TablePanel />

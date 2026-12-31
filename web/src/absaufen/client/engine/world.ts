@@ -1,5 +1,6 @@
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
+import type { SportId } from "../../shared/sport";
 import { rideGround } from "../../shared/rides";
 import { groundAt as groundBelow } from "../../shared/movement";
 import { wreckGround } from "../../shared/wreck";
@@ -39,7 +40,8 @@ export class World extends WorldShows {
   }
   /** The rooms of the later sections come after the start. Whoever is faster than them sees the ship without its floors for a moment. */
   protected lateRooms() {
-    void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.stage.addPark(); } }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.ship?.addSport(); this.stage.addPark(); } }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "sport").then(() => { if (!this.disposed) this.ship?.addSport(); }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "inside").then(() => { if (!this.disposed) this.ship?.addRooms(); }, () => undefined);
     this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
       if (this.disposed || !this.ship?.incomplete || !this.level) return;
@@ -231,6 +233,7 @@ export class World extends WorldShows {
     const q: Record<string, string | number> = { ...p };
     if (p.game) q.game = gameName(String(p.game));
     if (p.deck) q.hall = T.decks[Number(p.deck) - 1] ?? "";
+    if (p.sport) q.sport = T.sport.names[p.sport as SportId] ?? "";
     if (p.item) q.item = thing(String(p.item))[0];
     if (p.chore) q.chore = T.chores[p.chore as ChoreId] ?? "";
     if (p.task) { const t = ui().state?.tasks.find((x) => x.id === p.task); q.task = taskText(t ?? { id: p.task as never }); }
@@ -280,6 +283,7 @@ export class World extends WorldShows {
     this.updateChores(s, now, dt);
     this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);
+    this.sports.update(this.kind === "harbour" ? s?.sports : undefined, now, dt, u.you, this.camera, (pid) => (pid === u.you ? this.self : this.remotes.get(pid)?.avatar ?? null));
     this.updateCamera(dt, passenger); this.updateWheels(s, dt);
     this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
     this.updateGulls(dt); this.updateSirens(dt); this.updateHarbour(s, dt);
@@ -328,7 +332,7 @@ export class World extends WorldShows {
   look(yaw: number, pitch = 0) { this.input.yaw = yaw; this.input.pitch = pitch; }
 
   leave() {
-    this.shade?.dispose(); this.feet.dispose(); this.voice.dispose(); this.input.unlock();
+    this.shade?.dispose(); this.sports.dispose(); this.feet.dispose(); this.voice.dispose(); this.input.unlock();
     this.net = null; // the line belongs to `game`: it survives a rebuilt picture
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;

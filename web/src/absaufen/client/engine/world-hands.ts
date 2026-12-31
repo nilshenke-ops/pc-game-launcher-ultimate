@@ -1,4 +1,5 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { COURTS, SPORTS, type SportId } from "../../shared/sport";
 import { aboard, DEALER, WHEEL_KINDS, WHEELS } from "../../shared/vehicles";
 import { cartAt, CARTS } from "../../shared/traffic";
 import { Gull } from "./birds";
@@ -95,6 +96,7 @@ export abstract class WorldHands extends WorldMotion {
           case "eel": this.useItem(2); return;
           case "fish": send({ t: "interact", target: "fish" }); return;
           case "talk": { const i = Number(f.id), lines = T.quarter.lines[i]; const n = (this.talked[i] = (this.talked[i] ?? -1) + 1); pushNote(`${T.quarter.names[i]}: ${lines[n % lines.length]}`, "info"); return; }
+          case "sport": this.input.unlock(); send({ t: "sport", do: "join", sport: f.id as SportId }); setUi({ overlay: "sport", sport: f.id as SportId, table: null }); return;
           case "window": this.openWindow(f.id as Overlay); return;
           case "boat": send({ t: "boat", on: f.id === "in" }); return;
           case "chore": if (!f.blocked) { this.holding = f.id; this.focusAt = this.time; const easy = settings().easyJobs; send({ t: "interact", target: `chore:${f.id}${easy ? ":hold" : ""}` }); if (easy) setUi({ choreHold: true }); }
@@ -143,6 +145,7 @@ export abstract class WorldHands extends WorldMotion {
       for (const k of WHEEL_KINDS) { const d = DEALER[k]; test(d.x, 0, d.z, 2.6, 0.6, 1, 1.2, () => ({ kind: "wheels", id: `buy-${k}`, label: fmt(T.prompts.shelf, { item: W.names[k], n: WHEELS[k].price }), hint: W.hint })); }
       for (const v of s.vehicles ?? []) { const d = v.crew[0] ? this.remotes.get(v.crew[0]) : undefined; if (v.crew.length >= WHEELS[v.kind].seats.length || (v.crew.length && !d)) continue; test(d?.x ?? v.x, 0, d?.z ?? v.z, 2.3, 0.4, 0.4, 1.15, () => ({ kind: "wheels", id: v.id, label: v.crew.length ? W.join : fmt(W.drive, { name: W.names[v.kind] }) })); }
     }
+    if (this.body.z < -150) for (const k of SPORTS) { const b = COURTS[k].board; test(b.x, 0, b.z, 2.6, 0.5, 0.2, 1.3, () => ({ kind: "sport", id: k, label: fmt(T.sport.play, { name: T.sport.names[k] }), ...(s.sports?.some((m) => m.sport === k && m.phase !== "wait") ? { hint: T.sport.busy } : {}) })); }
     const now = this.serverNow(); if ((this.body.ride ?? -1) < 0) for (const i of CARTS) { const c = cartAt(i, now); if (!c.go) test(c.x, 0, c.z, 2.4, 0.7, 0.7, 1.1, () => ({ kind: "cart", id: String(i), label: W.cart })); }
     const e = s.errand, job = running(e), bells = e?.state === "run" && (job?.work === "tour" || job?.work === "recall"), crew = s.players.length;
     for (const h of CITY_HOUSES) {

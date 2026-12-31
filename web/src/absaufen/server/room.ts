@@ -234,6 +234,7 @@ export class GameRoomCore extends RoomMates {
       case "reroll": this.onReroll(p, m.what); break;
       case "quest": this.onQuest(p, m.take); break;
       case "errand": this.onErrand(p, m.id); break;
+      case "sport": this.onSport(p, m); return;
       case "wardrobe": this.onWardrobe(p, m.kind, m.i); break;
       case "pawn": this.onPawn(p, m.part); break;
       case "redeem": this.onRedeem(p, m.pid, m.part); break;
@@ -285,6 +286,7 @@ export class GameRoomCore extends RoomMates {
     p.yaw = m.yaw; p.pitch = m.pitch; p.lastInputAt = this.now;
     if (m.mx || m.mz || m.jump) p.emote = "";
     if (p.carriedBy.length) { if (m.jump && !p.jumped && ++p.wriggles >= (this.weak(p) ? 1 : PLAYER.wriggle)) { this.release(p); p.body.vy = 3; p.safeUntil = this.now + PLAYER.safe; this.note("note.free", { name: p.pub.name }, "info"); } p.jumped = m.jump; return; }
+    if (this.atSport(p)) { p.jumped = m.jump; return; } // on the court the match moves everybody
     if (this.st.phase === "harbour" && (aboard(this.st.vehicles, p.id)?.crew.indexOf(p.id) ?? 0) > 0) { p.jumped = m.jump; return; } // a passenger looks around, the driver drives
     if (p.pub.pulledBy && m.jump && !p.jumped && ++p.wriggles >= 2) this.letGo(p);
     p.jumped = m.jump;
@@ -401,7 +403,7 @@ export class GameRoomCore extends RoomMates {
     this.level = harbourLevel(section);
     this.setProps(this.harbourProps());
     st.offers = this.newOffers();
-    this.parkWheels(); delete st.quest; this.newQuest(); this.newErrands(); this.freshWreck();
+    this.parkWheels(); this.freshSport(); delete st.quest; this.newQuest(); this.newErrands(); this.freshWreck();
     this.phaseUntil = st.rules.harbour ? this.now + st.rules.harbour : 0;
     for (const p of this.players.values()) { p.fizzUntil = p.floatUntil = p.ragdollUntil = 0; p.lastLoss = p.lastWin = 0; this.drop(p); this.place(p, this.level.spawn); }
     this.fx("harbour");
@@ -586,7 +588,7 @@ export class GameRoomCore extends RoomMates {
       // Somebody who walks keeps sending. A gap then only means a late packet: wait for it instead of braking,
       // otherwise their screen would have to be corrected afterwards.
       const i = p.input, moving = i.mx !== 0 || i.mz !== 0 || i.run || i.jump || i.crouch || Math.abs(p.body.vx) + Math.abs(p.body.vz) > 0.1 || !p.body.grounded;
-      if (!p.carriedBy.length && !(st.phase === "harbour" && (aboard(st.vehicles, p.id)?.crew.indexOf(p.id) ?? 0) > 0) && this.now - p.lastInputAt > (p.conn !== null && carriedAlong(this.level, p.body) ? 1.5 /* on a raft both sides would move them on */ : moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
+      if (!p.carriedBy.length && !this.atSport(p) && !(st.phase === "harbour" && (aboard(st.vehicles, p.id)?.crew.indexOf(p.id) ?? 0) > 0) && this.now - p.lastInputAt > (p.conn !== null && carriedAlong(this.level, p.body) ? 1.5 /* on a raft both sides would move them on */ : moving && p.conn !== null ? 0.6 : 0.15)) stepBody(this.level, p.body, { ...p.input, mx: 0, mz: 0, run: false, jump: false, crouch: p.conn === null || p.idle }, this.mods(p), dt);
       if (p.emote && this.now > p.emoteUntil) p.emote = "";
     }
     if (this.awake().length > 0) {
@@ -599,7 +601,7 @@ export class GameRoomCore extends RoomMates {
           if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
           if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
         }
-      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.moveWheels(); this.updateToys(); this.updateTraffic(); this.updateWreck(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
+      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.moveWheels(); this.updateSport(); this.updateToys(); this.updateTraffic(); this.updateWreck(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();
       else if (st.phase === "sinking" && this.now >= this.phaseUntil) this.end("sunk");
