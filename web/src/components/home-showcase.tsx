@@ -3,14 +3,14 @@
 import { usePhones } from "../lib/phones";
 import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, Clock, Gamepad2, LayoutDashboard, Monitor, MoreHorizontal, Pause, Play, Plus, Rocket, SkipBack, SkipForward, Zap, Smartphone } from "lucide-react";
+import { Loader2, ArrowRight, ChevronRight, Clock, Gamepad2, LayoutDashboard, Monitor, MoreHorizontal, Pause, Play, Plus, Rocket, SkipBack, SkipForward, Zap, Smartphone } from "lucide-react";
 import { t } from "../lib/i18n";
 import { client, readJson, writeJson } from "../lib/rpc";
 import { toast, useCan, useConn, useEvent, useLiveSubscription, useRpc } from "../lib/hooks";
 import { usePrefs, homeVariant } from "../lib/prefs";
 import { useAppState } from "../lib/state";
 import { connView } from "../lib/conn-state";
-import { addPoint, cleanName, greetingName, homeGames, homeQuick, homeRecent, NAME_KEY, perfState, sparkPath, totalHours, type HistoryData } from "../lib/home-data";
+import { homeArt, addPoint, cleanName, greetingName, homeGames, homeQuick, homeRecent, NAME_KEY, perfState, sparkPath, totalHours, type HistoryData } from "../lib/home-data";
 import type { LibraryItem, MetricsSample } from "../lib/types";
 import { gradientFor } from "../lib/format";
 import { session } from "../lib/design-account";
@@ -68,12 +68,18 @@ function Spark({ points }: { points: number[] }) {
   return <svg className="hs-spark" viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden>{d && <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}</svg>;
 }
 
-function GameTile({ item, launch, busy }: { item: LibraryItem; launch: (i: LibraryItem) => void; busy: boolean }) {
+/** A game as a picture: the cover fills the tile; with only a small icon that icon stands sharp on its own blurred colours. Tap = start. */
+function GameTile({ item, launch, busy, fromCdn }: { item: LibraryItem; launch: (i: LibraryItem) => void; busy: boolean; fromCdn: boolean }) {
+  const [broken, setBroken] = useState(false);
+  const art = homeArt(item, fromCdn), cover = broken ? undefined : art.cover;
   return (
-    <button type="button" className={`hs-tile ${busy ? "busy" : ""}`} onClick={() => launch(item)} aria-label={t("{name} starten", { name: item.name })}>
-      <span className="hs-tile-art" style={{ background: gradientFor(item.name) }}><Art item={item} coverAllowed /></span>
+    <button type="button" className={`hs-tile game ${busy ? "busy" : ""}`} onClick={() => launch(item)} aria-label={t("{name} starten", { name: item.name })} aria-busy={busy}>
+      <span className="hs-cover" style={{ background: gradientFor(item.name) }}>
+        {cover ? <img src={cover} alt="" loading="lazy" onError={() => setBroken(true)} />
+          : <>{art.icon && <img src={art.icon} alt="" className="blur" />}<span className="hs-cover-ic"><Art item={item} coverAllowed={false} /></span></>}
+      </span>
       <span className="hs-tile-name">{item.name}</span>
-      <span className="hs-tile-go"><ArrowRight size={16} /></span>
+      <span className="hs-tile-go">{busy ? <Loader2 size={16} className="spin" /> : <Play size={14} fill="currentColor" />}</span>
     </button>
   );
 }
@@ -107,7 +113,7 @@ export function HomeShowcase({ onEdit }: { onEdit: () => void }) {
   const online = conn.phase === "online" && conn.auth === "ok";
   const view = connView(conn, { demo: client.demo, hasCredentials: !!client.credentials });
   const canMedia = useCan("launch");
-  const lib = useRpc<{ items: LibraryItem[] }>("library.list", {}, ["library"]);
+  const lib = useRpc<{ items: LibraryItem[]; coversFromCdn?: boolean }>("library.list", {}, ["library"]);
   const hist = useRpc<HistoryData>("history.get", {}, ["history"]);
   const { launch, launching } = useLaunch();
   // Live load: the PC measures only while this page is open (same rule as every live view).
@@ -117,7 +123,7 @@ export function HomeShowcase({ onEdit }: { onEdit: () => void }) {
   useEvent<MetricsSample>("monitor.sample", (d) => { if (online) { setM(d); setPoints((p) => addPoint(p, d)); } });
 
   const items = lib.data?.items;
-  const games = homeGames(items, hist.data, variant === "controller" ? 3 : 3);
+  const games = homeGames(items, hist.data, 4);
   const recent = homeRecent(items, hist.data, 5);
   const quick = homeQuick(items, 4);
   const hours = totalHours(hist.data);
@@ -139,11 +145,11 @@ export function HomeShowcase({ onEdit }: { onEdit: () => void }) {
     <section className="hs-section" aria-label={t("Deine Spiele")}>
       <div className="hs-head"><h2><Gamepad2 size={22} />{t("Deine Spiele")}</h2><Link to="/games" className="hs-all">{t("Alle anzeigen")} <ArrowRight size={14} /></Link></div>
       <div className="hs-tiles">
-        {games.map((g) => <GameTile key={g.id} item={g} launch={launch} busy={launching.has(g.id)} />)}
+        {games.map((g) => <GameTile key={g.id} item={g} launch={launch} busy={launching.has(g.id)} fromCdn={lib.data?.coversFromCdn === true} />)}
         {games.length === 0 && [["/steam", "Steam", <SteamMark key="s" />], ["/launchers", t("Xbox App"), <XboxMark key="x" />], ["/gamepass", "Game Pass", <GamePassMark key="g" />]].map(([to, label, mark]) => (
           <Link key={to as string} to={to as string} className="hs-tile link"><span className="hs-tile-art logo" style={{ background: gradientFor(label as string) }}>{mark}</span><span className="hs-tile-name">{label}</span><span className="hs-tile-go"><ArrowRight size={16} /></span></Link>
         ))}
-        <Link to="/games" className="hs-tile add" aria-label={t("Spiel hinzufügen")}><span className="hs-tile-art plain"><Plus size={40} /></span><span className="hs-tile-name">{t("Spiel hinzufügen")}</span></Link>
+        {games.length < 4 && <Link to="/games" className="hs-tile add" aria-label={t("Spiel hinzufügen")}><span className="hs-tile-art plain"><Plus size={28} /></span><span className="hs-tile-name">{t("Spiel hinzufügen")}</span></Link>}
       </div>
     </section>
   );

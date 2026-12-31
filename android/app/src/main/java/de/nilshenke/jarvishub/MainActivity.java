@@ -91,9 +91,61 @@ public class MainActivity extends Activity {
                 whereAsk = () -> cb.invoke(origin, checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED, false);
                 requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, 61);
             }
+            // Without this a file field in a WebView does nothing at all when tapped.
+            @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
+                return pick(cb, Pick.types(p.getAcceptTypes()), p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+            }
         });
         web.loadUrl(start(getIntent()));
         ui.postDelayed(autoCheck, 2500);
+    }
+
+    // ------------------------------------------------------------------ choosing a file (gallery, files, camera)
+
+    private static final int PICK = 62;
+    private android.webkit.ValueCallback<Uri[]> picking;
+    private Uri photo;
+
+    private boolean pick(android.webkit.ValueCallback<Uri[]> cb, String[] types, boolean many) {
+        if (picking != null) picking.onReceiveValue(null);   // the page waits for every answer, also for "nothing chosen"
+        picking = cb;
+        photo = null;
+        Intent open = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(types.length == 1 ? types[0] : "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many);
+        if (types.length > 1) open.putExtra(Intent.EXTRA_MIME_TYPES, types);
+        Intent choose = Intent.createChooser(open, "Auswählen");
+        if (Pick.camera(types)) try {
+            File dir = new File(getCacheDir(), "photos");
+            dir.mkdirs();
+            File[] old = dir.listFiles();
+            if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 24L * 3600_000L) f.delete();
+            photo = FileProvider.getUriForFile(this, getPackageName() + ".files", new File(dir, "foto-" + System.currentTimeMillis() + ".jpg"));
+            Intent cam = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT, photo)
+                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            cam.setClipData(android.content.ClipData.newRawUri("", photo));
+            choose.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+        } catch (Exception e) { photo = null; }   // no camera: gallery and files are still there
+        try { startActivityForResult(choose, PICK); return true; }
+        catch (Exception e) { picking = null; Toast.makeText(this, "Keine App zum Auswählen gefunden", Toast.LENGTH_LONG).show(); return false; }
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PICK || picking == null) return;
+        android.webkit.ValueCallback<Uri[]> cb = picking;
+        picking = null;
+        Uri[] got = null;
+        if (result == RESULT_OK) {
+            android.content.ClipData c = data == null ? null : data.getClipData();
+            if (c != null && c.getItemCount() > 0) {
+                java.util.List<Uri> l = new java.util.ArrayList<>();
+                for (int i = 0; i < c.getItemCount(); i++) if (c.getItemAt(i).getUri() != null) l.add(c.getItemAt(i).getUri());
+                if (!l.isEmpty()) got = l.toArray(new Uri[0]);
+            }
+            if (got == null && data != null && data.getData() != null) got = new Uri[]{data.getData()};
+            if (got == null && photo != null) got = new Uri[]{photo};
+        }
+        cb.onReceiveValue(got);
     }
 
     private Runnable whereAsk;

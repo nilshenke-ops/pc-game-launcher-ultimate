@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.304.0 – 2026-12-31
+## 3.305.0 – 2026-12-31
 
 ### Verbessert
 - ABSAUFEN!: Der Muschel-Automat hat jetzt einen einzigen glatten Bildschirm. Alle drei Walzen laufen darauf als ein Bild, bei einem Gewinn leuchtet das Feld golden.
@@ -13,6 +13,15 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ### Behoben
 - ABSAUFEN!: Der Regenschirm auf dem Automaten ist wieder ganz.
 - ABSAUFEN!: Die Namen vom Krabbenrennen scheinen nicht mehr durch andere Tische hindurch.
+
+## 3.304.0 – 2026-12-31
+
+### Verbessert
+- Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist.
+- Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln.
+
+### Behoben
+- Android-App 1.5.0: Bilder und Dateien lassen sich auswählen (Galerie, Dateien, Kamera), zum Beispiel mit der Büroklammer bei JARVIS. Vorher passierte beim Tippen nichts. Eine ältere App sagt jetzt, dass sie das Update braucht.
 
 ## 3.303.0 – 2026-12-31
 
