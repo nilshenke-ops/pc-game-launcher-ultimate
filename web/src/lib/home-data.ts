@@ -65,3 +65,10 @@ export function greetingName(typed: string, account?: string | null): string {
   const letters = first.replace(/[^\p{L}]/gu, "");
   return letters ? letters.charAt(0).toUpperCase() + letters.slice(1).toLowerCase() : "";
 }
+
+/** The picture of a big tile on the home screen: the cover, with the small icon as a stand-in. An icon chosen by hand always wins; covers from Steam's servers only if allowed. */
+export function homeArt(i: LibraryItem, fromCdn: boolean): { cover?: string; icon?: string } {
+  const icon = i.iconData ? { icon: i.iconData } : {};
+  if (i.iconCustom && i.iconData) return icon;
+  return i.coverUrl && (fromCdn || !i.coverUrl.includes("steamstatic")) ? { cover: i.coverUrl, ...icon } : icon;
+}

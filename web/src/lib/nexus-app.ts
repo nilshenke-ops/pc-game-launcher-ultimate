@@ -17,3 +17,11 @@ export function askApp(q: Record<string, unknown>): Promise<AppAnswer> {
   return new Promise((ok) => { wait.set(id, ok); p.postMessage(JSON.stringify({ ...q, id })); setTimeout(() => { if (wait.delete(id)) ok({ id, ok: false, error: "send" }); }, 15_000); });
 }
 export const tellApp = (q: Record<string, unknown>) => port().postMessage(JSON.stringify(q));
+
+/** The app before 1.5.0 has no file chooser: a tap on "attach a picture" does nothing there. */
+export const cannotPick = (app: { versionCode(): number } | undefined) => { try { return !!app && app.versionCode() < 8; } catch { return false; } };
+/** In such an old app every file field says what to do and starts the update check, instead of staying silent. */
+export function watchFilePicks(tell: () => void) {
+  if (typeof window === "undefined" || !cannotPick(window.JarvisApp)) return;
+  document.addEventListener("click", (e) => { const x = e.target; if (x instanceof HTMLInputElement && x.type === "file") { e.preventDefault(); tell(); window.JarvisApp?.checkForUpdates(); } }, true);
+}
