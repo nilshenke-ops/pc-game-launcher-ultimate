@@ -1,5 +1,29 @@
 [
   {
+    "version": "3.307.1",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.1/PCGameLauncherCompanion.exe",
+    "size": 287680738,
+    "sha256": "a78042cf74cf77aaa9fb16ce0a92f35361743b664ede53000b6e364187b4e2d3",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.307.1-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.1/PCGameLauncherCompanion-3.307.1-win-x64.zip",
+      "size": 246145880,
+      "sha256": "9e3ee46e46f4395bf77d5dfcdac411bfe517f86416efb854ef033d3598958932"
+    },
+    "notes": "ABSAUFEN!: Der Spielserver rechnet in der großen Stadt deutlich schneller, wenn viele Dinge herumliegen.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Der Spielserver rechnet in der großen Stadt deutlich schneller, wenn viele Dinge herumliegen."
+      ],
+      "behoben": []
+    },
+    "signature": "WFa7c7QbsNhFNNU122afhzxJsmzEFlioHcF9YxqGn4Cbz/RQlAxVgcQTgscRilCwjtBAy9I8lBQDnfD1ZcaBig=="
+  },
+  {
     "version": "3.307.0",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1399,29 +1423,5 @@
       "behoben": []
     },
     "signature": "pGW49RpTdhJcCp3uhX4LUN/iSoZaBbShddlDaAxa3n9FZZ1R8U2fwIrGdlWuYL58BiqxD24SLoAorClfDGl6VA=="
-  },
-  {
-    "version": "3.264.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.264.0/PCGameLauncherCompanion.exe",
-    "size": 175879394,
-    "sha256": "739ac35f5136fc3032df75528a95b7265378b915d5e07299584fc0c3addfa5e8",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.264.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.264.0/PCGameLauncherCompanion-3.264.0-win-x64.zip",
-      "size": 152554617,
-      "sha256": "88ad63e223493ccb278ade2b5c810a826c84b73de55826c2a44ff67e4321a120"
-    },
-    "notes": "ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal.",
-    "changes": {
-      "neu": [
-        "ABSAUFEN!: Jede Halle hat ihren eigenen Grundriss in drei Varianten: Brunnen, Förderbänder, Dampfdüsen, Leitern zum Kranstand, runder Ballsaal mit Drehbühne und Logen, Glaskammern um eine Kuppel mit Wal."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "CAPiDhyqLBAam1cGCbdQIik+1bWpaJCHBAjWIYiEzLkXoSdxPHLFkPmKewKiFPIymPj+pcTl78wBbbKC1X3VyA=="
   }
 ]

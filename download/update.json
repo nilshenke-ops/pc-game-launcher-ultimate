@@ -1,29 +1,24 @@
 {
-  "version": "3.307.0",
+  "version": "3.307.1",
   "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.0/PCGameLauncherCompanion.exe",
-  "size": 287680226,
-  "sha256": "15e33ae9a2999a2b664d01fb06e59661a4c95f2d82ec635066075fccf7f40979",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.1/PCGameLauncherCompanion.exe",
+  "size": 287680738,
+  "sha256": "a78042cf74cf77aaa9fb16ce0a92f35361743b664ede53000b6e364187b4e2d3",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.307.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.0/PCGameLauncherCompanion-3.307.0-win-x64.zip",
-    "size": 246146156,
-    "sha256": "c45cc6a354b2a03e6e455cc60c42ce00caf86163df04f1996b4913717b8cdd89"
+    "fileName": "PCGameLauncherCompanion-3.307.1-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.1/PCGameLauncherCompanion-3.307.1-win-x64.zip",
+    "size": 246145880,
+    "sha256": "9e3ee46e46f4395bf77d5dfcdac411bfe517f86416efb854ef033d3598958932"
   },
-  "notes": "ABSAUFEN!: Hinter dem Fahrpark gibt es einen Sportpark mit sieben Minispielen: Tennis, Tischtennis, Volleyball, Basketball, Bowling, Bogenschießen und Dosenwerfen. · ABSAUFEN!: Jede Sportart geht gegen die Crew oder gegen den Computer in drei Stärken. Bei Bowling, Bogenschießen, Basketball und Dosenwerfen spielen bis zu vier mit. · ABSAUFEN!: An jeder Tafel steht in drei Sätzen, wie es geht. Gespielt wird mit Maus, Tasten, Finger oder Controller.",
+  "notes": "ABSAUFEN!: Der Spielserver rechnet in der großen Stadt deutlich schneller, wenn viele Dinge herumliegen.",
   "changes": {
-    "neu": [
-      "ABSAUFEN!: Hinter dem Fahrpark gibt es einen Sportpark mit sieben Minispielen: Tennis, Tischtennis, Volleyball, Basketball, Bowling, Bogenschießen und Dosenwerfen.",
-      "ABSAUFEN!: Jede Sportart geht gegen die Crew oder gegen den Computer in drei Stärken. Bei Bowling, Bogenschießen, Basketball und Dosenwerfen spielen bis zu vier mit.",
-      "ABSAUFEN!: An jeder Tafel steht in drei Sätzen, wie es geht. Gespielt wird mit Maus, Tasten, Finger oder Controller.",
-      "ABSAUFEN!: Für den ersten Sieg des Tages in einer Sportart gibt es eine Marke, höchstens drei am Tag."
-    ],
+    "neu": [],
     "verbessert": [
-      "ABSAUFEN!: Die Hafenkarte zeigt den Sportpark mit allen Plätzen."
+      "ABSAUFEN!: Der Spielserver rechnet in der großen Stadt deutlich schneller, wenn viele Dinge herumliegen."
     ],
     "behoben": []
   },
-  "signature": "AnjQ/pvMdc1S4U9wImOwY2p/GUhve9JOmx9n1igZXu6mFmp92MfC9gxvedfsj79v11+oTKbSetR7ok3LJJi0KA=="
+  "signature": "WFa7c7QbsNhFNNU122afhzxJsmzEFlioHcF9YxqGn4Cbz/RQlAxVgcQTgscRilCwjtBAy9I8lBQDnfD1ZcaBig=="
 }
