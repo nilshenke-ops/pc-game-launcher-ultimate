@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.307.0 – 2026-12-31
+
+### Neu
+- ABSAUFEN!: Hinter dem Fahrpark gibt es einen Sportpark mit sieben Minispielen: Tennis, Tischtennis, Volleyball, Basketball, Bowling, Bogenschießen und Dosenwerfen.
+- ABSAUFEN!: Jede Sportart geht gegen die Crew oder gegen den Computer in drei Stärken. Bei Bowling, Bogenschießen, Basketball und Dosenwerfen spielen bis zu vier mit.
+- ABSAUFEN!: An jeder Tafel steht in drei Sätzen, wie es geht. Gespielt wird mit Maus, Tasten, Finger oder Controller.
+- ABSAUFEN!: Für den ersten Sieg des Tages in einer Sportart gibt es eine Marke, höchstens drei am Tag.
+
+### Verbessert
+- ABSAUFEN!: Die Hafenkarte zeigt den Sportpark mit allen Plätzen.
+
 ## 3.306.0 – 2026-12-31
 
 ### Neu

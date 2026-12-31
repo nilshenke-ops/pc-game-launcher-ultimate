@@ -71,7 +71,7 @@ def s_tennis():
     r = J["RALLY"]["tennis"]; h, b = 4.1, 8.5; o = [flatp(-6, 6, -11, 11, 0.02, "clay2", 6, 11), flatp(-h, h, -b, b, 0.028, "clay", 4, 9)]
     o += [line(s * h, -b, s * h, b) for s in (-1, 1)] + [line(s * (h - 0.8), -b, s * (h - 0.8), b) for s in (-1, 1)] + [line(-h, s * b, h, s * b, 0.1) for s in (-1, 1)] + [line(-h + 0.8, s * 4.4, h - 0.8, s * 4.4) for s in (-1, 1)] + [line(0, -4.4, 0, 4.4), line(0, -b, 0, -b + 0.3), line(0, b - 0.3, 0, b)]
     o += netting(-h - 0.3, h + 0.3, 0.06, 0.86, 0, 0.17) + [box((h * 2 + 0.6, 0.05, 0.08), (0, 0, 0.9), "w", bevel=0.015), box((0.07, 0.04, 0.86), (0, 0, 0.45), "w", bevel=0)] + [pipe([(s * (h + 0.35), 0, 0), (s * (h + 0.35), 0, 1.0)], 0.055, "navy", sides=10) for s in (-1, 1)] + [ball(0.08, (s * (h + 0.35), 0, 1.04), "sun", "brass") for s in (-1, 1)]
-    o += fence(-6, 11, 6, 11) + fence(-6, -11, -1.6, -11) + fence(1.6, -11, 6, -11) + fence(-6, -11, -6, -5) + fence(-6, 5, -6, 11) + fence(6, -11, 6, -5) + fence(6, 5, 6, 11)
+    o += fence(-6, 11, 6, 11, 1.1) + fence(-6, -11, -1.6, -11, 1.1) + fence(1.6, -11, 6, -11, 1.1) + fence(-6, -11, -6, -5) + fence(-6, 5, -6, 11) + fence(6, -11, 6, -5) + fence(6, 5, 6, 11)
     o += [pipe([(5.3 + a * 0.32, b_ * 0.32, 0), (5.3 + a * 0.2, b_ * 0.2, 1.5)], 0.035, "plank", sides=6) for a in (-1, 1) for b_ in (-1, 1)] + [box((0.55, 0.5, 0.07), (5.3, 0, 1.5), "plank2", bevel=0.02), box((0.06, 0.5, 0.5), (5.56, 0, 1.78), "plank2", bevel=0.02), box((0.9, 0.7, 0.05), (5.3, 0, 2.5), "coral2", bevel=0.02)] + [pipe([(5.05, 0.31 * s, 0.4 * k), (5.55, 0.31 * s, 0.4 * k)], 0.02, "plank", sides=5) for s in (-1, 1) for k in (1, 2, 3)] + [pipe([(5.56, s * 0.2, 1.6), (5.4, s * 0.2, 2.48)], 0.018, "sun", "brass", sides=5) for s in (-1, 1)]
     return o + bench2(-5.4, -2.2, P2) + bench2(-5.4, 2.2, P2, "teal") + [q for x in (-6.2, 6.2) for y in (-6.6, 6.6) for q in shift(lamp(0, 0, 4.8), x, y, P2 if x > 0 else -P2)]
 @prop
@@ -112,14 +112,14 @@ def s_basket(): # the hoop hangs over the origin, one plays from the south (-y)
 @prop
 def s_bowling():
     L = J["LANE"]; lane, long, half = C["bowling"]["lane"], L["long"], L["half"]; W = lane * 2 + 1.3; Y0, Y1 = -4.6, long + 2.9; o = [flatp(-W, W, Y0, 0, 0.03, "plank", 8, 4)] # approach
-    o += [flatp(-W, W, Y0 + 0.0, Y0 + 0.5, 0.036, "sun", 8, 1)] + [flatp(-W, W, 0, Y1, 0.0, "navy", 8, 12)]
+    o += [flatp(-W, W, Y0 + 0.0, Y0 + 0.5, 0.036, "sun", 8, 1)] + [flatp(-W, W, 0, Y1, 0.02, "navy", 8, 12)]
     for i in range(4):
         x = (i - 1.5) * lane; n = 7
         for k in range(n): o.append(flatp(x - half + 2 * half * k / n, x - half + 2 * half * (k + 1) / n, 0, long + 1.5, 0.05, "lane" if k % 2 else "lane2", 1, 10))
         o += [flatp(x - half, x + half, -0.05, 0.05, 0.056, "red")] + [raw([(x + dx, y + 0.0, 0.056), (x + dx - 0.045, y - 0.2, 0.056), (x + dx + 0.045, y - 0.2, 0.056)], [(0, 2, 1)] if False else [(0, 1, 2)], "red") for dx, y in ((0, 3.6), (-0.2, 3.35), (0.2, 3.35), (-0.4, 3.1), (0.4, 3.1))]
         for q in o[-5:]: q.data.polygons[0].normal.z < 0 and q.data.flip_normals()
         for s in (-1, 1): # gutters
-            gx = x + s * (half + 0.13); o.append(raw([(gx + a, y, z) for y in (0, long * 0.33, long * 0.66, long + 1.5) for a, z in ((-0.13, 0.05), (-0.09, 0.0), (0, -0.02), (0.09, 0.0), (0.13, 0.05))], [(j * 5 + k, j * 5 + k + 1, j * 5 + k + 6, j * 5 + k + 5) for j in range(3) for k in range(4)], "inky")); o[-1].data.polygons[0].normal.z < 0 and o[-1].data.flip_normals()
+            gx = x + s * (half + 0.13); o.append(raw([(gx + a, y, z) for y in (0, long * 0.33, long * 0.66, long + 1.5) for a, z in ((-0.13, 0.05), (-0.09, 0.03), (0, 0.024), (0.09, 0.03), (0.13, 0.05))], [(j * 5 + k, j * 5 + k + 1, j * 5 + k + 6, j * 5 + k + 5) for j in range(3) for k in range(4)], "inky")); o[-1].data.polygons[0].normal.z < 0 and o[-1].data.flip_normals()
         o += [box((half * 2 + 0.5, 0.12, 1.2), (x, long + 0.95 + 1.35, 0.6), "inky", bevel=0), box((lane - 0.1, 0.2, 0.95), (x, long - 0.55, 1.75), ("coral2", "teal", "sun", "lila")[i], bevel=0.05), box((lane - 0.3, 0.04, 0.72), (x, long - 0.67, 1.75), "navy", bevel=0.02)] + [lathe([(0.055 * 1.6, 0), (0.12, 0.16), (0.055, 0.36), (0.075, 0.46), (0.0, 0.54)], (x + dx, long - 0.7, 1.48), "w", sides=12) for dx in (-0.45, 0, 0.45)] + [torus(0.06, 0.016, (x + dx, long - 0.7, 1.83), "red", seg=12, sides=5) for dx in (-0.45, 0, 0.45)]
         if i < 3: o += [box((0.5, long + 1.6, 0.12), (x + lane / 2, long / 2 + 0.75, 0.08), "teal2", bevel=0.03), box((0.09, long + 1.2, 0.02), (x + lane / 2, long / 2 + 0.6, 0.15), "neon", "glow", bevel=0)]
     for x in (-lane, lane): # the ball return

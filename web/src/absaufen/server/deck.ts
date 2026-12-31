@@ -296,7 +296,7 @@ export abstract class RoomDeck extends RoomThings {
     if (!this.gullAt || this.gullAt > this.now + 60) this.gullAt = this.now + 32;
     if (this.now < this.gullAt) return;
     this.gullAt = this.now + 41;
-    const idle = [...this.players.values()].filter((p) => p.pub.hat && !p.pub.bot && Math.hypot(p.body.vx, p.body.vz) < 0.5 && p.body.y < 4);
+    const idle = [...this.players.values()].filter((p) => p.pub.hat && !p.pub.bot && !this.st.sports?.some((m) => m.phase !== "wait" && m.seats.some((s) => s.pid === p.id)) && Math.hypot(p.body.vx, p.body.vz) < 0.5 && p.body.y < 4);
     if (!idle.length) return;
     const p = idle[Math.floor(this.now * 7) % idle.length]; p.pub.hat = false; this.hatBack.push({ id: p.id, at: this.now + 12 }); this.dirty = true;
     this.fx("gull_hat", { pid: p.id, x: p.body.x, y: p.body.y, z: p.body.z }); this.note("note.gull", { name: p.pub.name }, "info");

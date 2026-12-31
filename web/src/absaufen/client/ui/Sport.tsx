@@ -17,7 +17,7 @@ const colorOf = (s: { pid: string; bot?: number }) => (s.bot !== undefined ? BOT
 
 export function SportWindow() {
   const list = useUi((u) => u.state?.sports), you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), sport = useUi((u) => u.sport), m = list?.find((x) => x.seats.some((s) => s.pid === you)), open = overlay === "sport";
-  const seated = useRef(false); if (m) seated.current = true;
+  const seated = useRef(false); useEffect(() => { if (m && open) seated.current = true; }, [m, open]);
   useEffect(() => { if (m && !open && ui().overlay === "none") send({ do: "leave" }); }, [m, open]); // the window is gone: so is the place
   useEffect(() => { if (open && !m && seated.current) { seated.current = false; setUi({ overlay: "none", sport: "" }); game.world?.input.lock(); } }, [m, open]); // the match is over for everybody
   useEffect(() => { if (!open) seated.current = false; }, [open]);
