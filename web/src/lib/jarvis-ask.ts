@@ -2,6 +2,7 @@
 // everywhere (research, bingo, setup of the website, the PC's assistant, the free AIs without a PC) and the same AIs/keys answer.
 // Where the answer is shown is the caller's business (hooks): the page puts it into its chat, the island shows it in its card.
 import { client } from "./rpc";
+import { startClock } from "./answer-clock";
 import { t } from "./i18n";
 import { getPrefs } from "./prefs";
 import { navItems } from "./nav";
@@ -49,6 +50,7 @@ export interface JarvisHooks {
 
 export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisExtra, hooks: JarvisHooks): Promise<void> {
   const add = hooks.add;
+  startClock();   // an answer within 20 seconds: from here on
   // JARVIS 3.0 control centre: preparing a session, "wenn ich X starte …" or a technical problem becomes a plan of fixed,
   // confirmable steps with real measurements (built on the PC, nothing runs before the person confirms).
   if (env.online && !extra.lookup && !extra.ai && !extra.research && !extra.sources) {
@@ -165,7 +167,7 @@ export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisE
       // JARVIS: understands the request, runs named gaming actions and website changes directly, reports the real result.
       const { jarvisAsk } = await import("../lib/jarvis-chat");
       const previousBingo = [...env.turns].reverse().find((x) => x.bingoId)?.bingoId ?? null;
-      const r = await jarvisAsk(question, { online: env.online, conversationId: env.conversationId, previousBingo, bingoProvider: env.bingoProvider, bingoWeb: extra.bingoWeb, lookup: extra.lookup, ai: extra.ai, sources: extra.sources, engine: env.engine, requestId: env.requestId, contextGame: ctx.game, history: ctx.history, direct: env.direct });
+      const r = await jarvisAsk(question, { online: env.online, conversationId: env.conversationId, previousBingo, bingoProvider: env.bingoProvider, bingoWeb: extra.bingoWeb, lookup: extra.lookup, ai: extra.ai, sources: extra.sources, engine: env.engine, requestId: env.requestId, contextGame: ctx.game, history: ctx.history, live: hooks.setLive, direct: env.direct });
       if (!add(r.reply, { bingoId: r.bingoId, undo: r.undo }, r.conversationId)) return;
       hooks.speak(r.reply.text);
       if (r.navigate) hooks.navigate(r.navigate);

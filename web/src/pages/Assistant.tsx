@@ -218,7 +218,7 @@ export default function Assistant() {
     }
   }, [chat]);
 
-  const pickMedia = async (files: FileList | null) => {
+  const pickMedia = async (files: FileList | File[] | null) => {
     if (!files?.length) return;
     setMediaBusy(true);
     try { const { prepareMedia } = await import("../lib/jarvis-vision"); setMedia(await prepareMedia([...files])); }
@@ -231,7 +231,7 @@ export default function Assistant() {
     const m = media; if (!m || busy) return;
     const fa = await import("../lib/free-ai");
     if (fa.freeAiConsent() !== "yes") {
-      const ok = await confirmDialog(t("Bild an freie KI schicken?"), t("Zum Ansehen schicke ich das Bild (bzw. Einzelbilder aus dem Video) an den freien Dienst Pollinations – ohne Konto, aber außerhalb dieses Geräts. Das passiert nur mit deinem Ja."), { ok: t("Ja, schicken") });
+      const ok = await confirmDialog(t("Bild an freie KI schicken?"), t("Zum Ansehen schicke ich das Bild (bzw. Einzelbilder aus dem Video) an die freien Dienste Pollinations und LLM7 oder, wenn beide ausgelastet sind, an die Nexus-KI – ohne Konto, aber außerhalb dieses Geräts. Gespeichert wird das Bild von der Nexus-KI nicht. Das passiert nur mit deinem Ja."), { ok: t("Ja, schicken") });
       if (!ok) return;
       fa.setFreeAiConsent("yes");
     }
@@ -242,7 +242,7 @@ export default function Assistant() {
     try {
       const { askAboutMedia } = await import("../lib/jarvis-vision");
       const hist = chat.turns.filter((x) => x.role === "user" || x.reply).slice(-6).map((x) => ({ role: x.role === "user" ? ("user" as const) : ("bot" as const), text: x.role === "user" ? (x.text ?? "") : (x.reply?.text ?? "") }));
-      const reply = await askAboutMedia(question, m, hist as never, (sec) => setLive(t("Die freie KI ist ausgelastet – neuer Versuch in {s} s …", { s: sec })));
+      const reply = await askAboutMedia(question, m, hist as never, { onPartial: (x) => { if (running.current === requestId) setLive(x); } });
       if (running.current !== requestId) return;
       setChat((c) => ({ ...c, turns: [...c.turns, { role: "bot", reply }] }));
     } catch (e) {
@@ -389,8 +389,8 @@ export default function Assistant() {
         )}
         <form className="as-input" onSubmit={(e) => { e.preventDefault(); void (media ? askMedia(text) : ask(text)); }}>
           <input ref={fileIn} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => void pickMedia(e.target.files)} />
-          <Button variant="ghost" icon={<Paperclip size={18} />} aria-label={t("Bild oder Video anhängen")} title={t("Bild oder Video anhängen – JARVIS sieht es sich an und beantwortet Fragen dazu")} disabled={mediaBusy || busy} onClick={() => fileIn.current?.click()} />
-          <input className="input" value={voice.listening ? voice.interim : text} readOnly={voice.listening} maxLength={2000} placeholder={voice.listening ? t("Ich höre zu …") : jv.enabled ? t("Dein Auftrag an JARVIS, z. B. „Starte Minecraft und aktiviere mein Minecraft-Profil“") : t("Frag etwas oder gib einen Befehl, z. B. „Starte Rocket League“")} aria-label={t("Nachricht an den Assistenten")} onChange={(e) => setText(e.target.value)} />
+          <Button variant="ghost" icon={<Paperclip size={18} />} aria-label={t("Bild oder Video anhängen")} title={t("Bild oder Video anhängen – JARVIS sieht es sich an und beantwortet Fragen dazu. Ein kopiertes Bild kannst du auch mit Strg+V einfügen.")} disabled={mediaBusy || busy} onClick={() => fileIn.current?.click()} />
+          <input className="input" onPaste={(e) => { const f = [...e.clipboardData.files].filter((x) => x.type.startsWith("image/")); if (f.length) { e.preventDefault(); void pickMedia(f); } }} value={voice.listening ? voice.interim : text} readOnly={voice.listening} maxLength={2000} placeholder={voice.listening ? t("Ich höre zu …") : jv.enabled ? t("Dein Auftrag an JARVIS, z. B. „Starte Minecraft und aktiviere mein Minecraft-Profil“") : t("Frag etwas oder gib einen Befehl, z. B. „Starte Rocket League“")} aria-label={t("Nachricht an den Assistenten")} onChange={(e) => setText(e.target.value)} />
           {voice.supported && <Button variant="ghost" icon={listening ? <MicOff size={18} /> : <Mic size={18} />} aria-label={listening ? t("Zuhören beenden") : t("Spracheingabe")} aria-pressed={listening} onClick={toggleMic} />}
           <Button type="submit" variant="primary" icon={<Send size={16} />} disabled={(!text.trim() && !media) || (busy && !QUICK_COMMAND.test(text.trim()))} aria-label={t("Senden")} />
         </form>

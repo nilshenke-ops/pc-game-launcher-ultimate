@@ -19,7 +19,7 @@ export function freeAiOffer(question: string, lead?: string): AssistantReply {
  * The answer for a general question without the PC. With this device's yes: the free AI answers (marked, with its name);
  * not asked yet: the offer; "no": the built-in answer stays as it is.
  */
-export async function freeAiAnswer(question: string, history: Turn[], fallback: AssistantReply, onWait?: (seconds: number) => void, onPartial?: (text: string) => void): Promise<AssistantReply> {
+export async function freeAiAnswer(question: string, history: Turn[], fallback: AssistantReply, onWait?: (seconds: number) => void, onPartial?: (text: string) => void, more: { strict?: boolean; max?: number; found?: { title: string; source: string; text: string }[] } = {}): Promise<AssistantReply> {
   const c = freeAiConsent();
   // The person's own keys on this device (OpenRouter, Groq – unlocked with the password) need no further yes; the anonymous service does.
   const own = readyProviders().length > 0;
@@ -28,7 +28,7 @@ export async function freeAiAnswer(question: string, history: Turn[], fallback: 
   if (!own && c === "no" && (await deviceAiState()) !== "ready") return locked ? base(`${fallback.text}\n\n${t("Dein Schlüssel auf diesem Gerät ist gesperrt – unten in der KI-Verwaltung entsperren, dann antwortet OpenRouter bzw. Groq.")}`, { mode: fallback.mode }) : fallback;
   if (!own && c === "ask" && (await deviceAiState()) !== "ready") return freeAiOffer(question, fallback.text);
   try {
-    const r = await askLocalChain(question, history, { onWait, onPartial });
+    const r = await askLocalChain(question, history, { onWait, onPartial, ...more });
     return base(r.text, { mode: "free", model: r.model || null, costUsd: 0, sources: [r.provider === "pollinations" ? FREE_AI_NAME : r.label], research: undefined });
   } catch (e) {
     return base(`${e instanceof FreeAiError ? e.message : t("Die freie KI hat nicht geantwortet.")}\n\n${fallback.text}`, { failed: false });

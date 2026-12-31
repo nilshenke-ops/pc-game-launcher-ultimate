@@ -328,7 +328,7 @@ public sealed class LocalAssistant
             };
         }
         var top = hits[0].section;
-        var reply = new AssistantReply { Text = top.Text, Sources = { $"{top.Source}: {top.Title}" }, Confident = hits[0].score >= 5 };
+        var reply = new AssistantReply { Text = KnowledgeBase.Focus(raw, top.Text), Sources = { $"{top.Source}: {top.Title}" }, Confident = hits[0].score >= 5 };
         if (top.Page != null) reply.Actions.Add(_d.Navigate(top.Page));
         foreach (var (s, score) in hits.Skip(1).Where(h => h.score >= hits[0].score * 0.6))
             reply.Suggestions.Add(s.Title.EndsWith('?') ? s.Title : $"Mehr zu: {s.Title}");

@@ -158,6 +158,34 @@ public sealed class KnowledgeBase
         return sum > 0 ? hit / sum : 0;
     }
 
+    static readonly Regex SentenceEnd = new(@"(?<=[.!?…][""“”)]?)(?<!\b(?:z|B|d|h|u|a|o|ca|bzw|usw|etc|Nr|St|Dr|inkl|max|min|evtl|ggf|vgl|\d{1,3})\.)\s+(?=[A-ZÄÖÜ„""(0-9])", RegexOptions.CultureInvariant);
+
+    /// <summary>The sentences of a text that answer the question, in their order; a short text stays as it is. Same rule as focusText() in web/src/lib/answer-fit.ts.</summary>
+    public static string Focus(string question, string text, int max = 420)
+    {
+        if (text.Length <= 160) return text;
+        var list = SentenceEnd.Split(Regex.Replace(text, @"\s+", " ").Trim()).Where(s => s.Length > 0).ToList();
+        var q = Tokens(question).Distinct().ToList();
+        if (list.Count < 2 || q.Count == 0) return text.Length <= max ? text : list[0][..Math.Min(max, list[0].Length)];
+        var words = list.Select(Tokens).ToList();
+        static bool Has(List<string> w, string t) => w.Any(x => x == t || (x.Length >= 4 && t.Length >= 4 && (x.StartsWith(t, StringComparison.Ordinal) || t.StartsWith(x, StringComparison.Ordinal))));
+        // A word in every sentence (the topic itself) says nothing about which sentence it is.
+        var weight = q.ToDictionary(t => t, t => Math.Log((list.Count + 1) / (words.Count(w => Has(w, t)) + 0.5)));
+        var much = Regex.IsMatch(question, @"\bwie ?viele?\b|\bwie (hoch|gro(ß|ss)|lang\w*|schwer|alt|weit|tief|teuer|schnell|breit)\b", RegexOptions.IgnoreCase);
+        var when = Regex.IsMatch(question, @"^\s*(ab |seit |bis )?wann\b", RegexOptions.IgnoreCase);
+        var how = Regex.IsMatch(question, @"^\s*(wie|wo|womit)\b", RegexOptions.IgnoreCase);
+        var score = list.Select((s, i) => q.Where(t => Has(words[i], t)).Sum(t => weight[t]) + (much && s.Any(char.IsDigit) ? 0.6 : 0)
+            + (when && Regex.IsMatch(s, @"\b(19|20)\d\d\b") ? 0.8 : 0) + (how && s.Contains('→') ? 0.6 : 0) + (i == 0 ? 0.3 : 0)).ToList();
+        var order = Enumerable.Range(0, list.Count).OrderByDescending(i => score[i]).ToList();
+        var pick = new List<int>(); var left = max;
+        foreach (var i in order)
+        {
+            if (pick.Count >= 3 || (pick.Count > 0 && (score[i] < score[order[0]] * 0.55 || list[i].Length > left))) break;
+            pick.Add(i); left -= list[i].Length;
+        }
+        return string.Join(" ", pick.OrderBy(i => i).Select(i => list[i]));
+    }
+
     /// <summary>Page title by path, e.g. "/deals" → "Deal Radar".</summary>
     public string? PageTitle(string path) => Sections.FirstOrDefault(s => s.Page == path)?.Title;
 }

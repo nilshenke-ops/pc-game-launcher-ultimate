@@ -7,28 +7,18 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ## 3.300.0 – 2026-12-30
 
 ### Neu
+- ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art.
+- ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive.
+- ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.
 - ABSAUFEN!: In der Bordmappe gibt es deine eigene Statistik über alle Fahrten: größter Gewinn, größter Verlust, Glückstisch, Pechtisch und deine letzten Runden.
 - ABSAUFEN!: Mit „Fehler melden“ in der Bordmappe schreibst du auf, was nicht geht, und kopierst einen Bericht. Verschickt wird nichts.
 - ABSAUFEN!: Wer am Hafen eine Freundin oder einen Freund durch den Korb wirft, bekommt den Treffer gezählt.
 - ABSAUFEN!: Ein Gummi-Kugelfisch zum Drücken, Werfen und Wegkicken. Er quietscht.
 
 ### Verbessert
-- ABSAUFEN!: Der Mindesteinsatz steigt mit jeder Halle. Unten reicht weiter Kleingeld, und die letzten Chips darfst du überall setzen.
-
-### Behoben
-- ABSAUFEN!: Der Verstärker wirkt jetzt wirklich auf alle Gegenstände, auch auf Goldene Auster, Haifischzahn und Saugnapfhandschuh.
-- ABSAUFEN!: Im Spanisch für Lateinamerika und im brasilianischen Portugiesisch standen noch einzelne englische Sätze.
-
-## 3.299.0 – 2026-12-30
-
-### Neu
-- ABSAUFEN!: Fast jedes Spiel hat jetzt mehrere Spielarten, umschaltbar mit einem Knopf am Pult. Zum Beispiel ruhig, normal oder wild, Blackjack mit offener Krake oder Fünf-Karten-Sieg, Krabben auf Sieger, die ersten zwei oder die letzte. Das Schild zeigt immer die echten Chancen der gewählten Art.
-- ABSAUFEN!: Der Muschel-Automat hat zehn Bilder mit Joker statt fünf, frei laufende Walzen, eine Gewinntafel mit Bildern und in jeder Halle eigene Motive.
-- ABSAUFEN!: Jede Halle hat ihren Charakter: unten bekannte Spiele mit kleinen Limits, weiter oben wildere Maschinen und höhere Einsätze. In jeder Halle steht ein Goldtisch mit doppeltem Limit und höherem Mindesteinsatz.
-
-### Verbessert
 - ABSAUFEN!: Blackjack hat ein bedrucktes Tuch mit Plätzen, große Karten und gut lesbare Punkte. Poker, Hafenwürfel, Truhen, Keno, Würfel, Hafenquerung und Kanonenrad zeigen direkt am Tisch, was gewinnt und was es zahlt.
 - ABSAUFEN!: In den Hallen stehen mehr und verschiedenere Tische, sinnvoll verteilt und mit genug Platz dazwischen.
+- ABSAUFEN!: Der Mindesteinsatz steigt mit jeder Halle. Unten reicht weiter Kleingeld, und die letzten Chips darfst du überall setzen.
 
 ### Behoben
 - ABSAUFEN!: Die neuen Hängelampen verdecken die Gewinnanzeige über den Tischen nicht mehr.
@@ -36,6 +26,31 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Auf der ganzen Karte ist jetzt fest, was fest aussieht: Marktstände, Auslagen, Zäune, offene Türen und Leute. Niemand läuft mehr hindurch.
 - ABSAUFEN!: Popcorn, Limo, Suppe und Brötchen werden mit jedem Bissen weniger. Am Ende bleibt eine leere Tüte, ein leerer Becher oder eine leere Schüssel.
 - ABSAUFEN!: Im Ballsaal steht kein goldenes Geländer mehr frei im Raum. Wagen und Spaziergänger gehen nicht mehr durch Auslagen.
+- ABSAUFEN!: Der Verstärker wirkt jetzt wirklich auf alle Gegenstände, auch auf Goldene Auster, Haifischzahn und Saugnapfhandschuh.
+- ABSAUFEN!: Im Spanisch für Lateinamerika und im brasilianischen Portugiesisch standen noch einzelne englische Sätze.
+
+## 3.299.1 – 2026-12-30
+
+### Verbessert
+- Bilderkennung: JARVIS notiert erst für sich, was im Bild steht, und antwortet dann daraus. So verwechselt er zum Beispiel die Werte von Grafikkarte und Prozessor nicht mehr, und gezählt wird nur im ganzen Bild.
+- Die Nexus-KI beantwortet bis zu 120 Fragen am Tag je Anschluss (vorher 60), weil sie jetzt sofort einspringt. Das kostenlose Tageskontingent bleibt die feste Obergrenze.
+
+### Behoben
+- War ein einzelnes Bild zu groß, machte die Nexus-KI danach 10 Minuten Pause.
+
+## 3.299.0 – 2026-12-30
+
+### Neu
+- Bilder: Ein kopiertes Bild lässt sich mit Strg+V direkt in den Chat einfügen.
+
+### Verbessert
+- JARVIS antwortet schneller: Sind zwei kostenlose KIs ausgelastet, fragt er sofort die nächste, statt 20 Sekunden zu warten. Die Antwort erscheint schon, während sie geschrieben wird.
+- Nach 20 Sekunden ist im Chat Schluss: Dann steht da, was bis dahin fertig ist, oder ein ehrlicher Hinweis.
+- Antworten gehen genau auf die Frage ein: Der erste Satz ist die Antwort. Statt ganzer Hilfe- und Wiki-Absätze kommt der passende Teil, Quellen stehen als Knöpfe darunter.
+- Bilderkennung: Große Bilder werden zusätzlich in vergrößerten Ausschnitten angesehen, damit auch kleine Schrift lesbar bleibt. Sind die freien Dienste ausgelastet, sieht sich die Nexus-KI das Bild an. Videos: schärfere Einzelbilder.
+
+### Behoben
+- Eine alte Notiz zu einem Thema wurde auch auf ganz andere Fragen zum selben Thema wiederholt.
 
 ## 3.298.0 – 2026-12-30
 
