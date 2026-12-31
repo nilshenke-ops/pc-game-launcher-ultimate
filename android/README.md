@@ -36,14 +36,12 @@ Nur wenn auf der Seite „Genauen Ort anzeigen“ eingeschaltet wird, fragt Andr
 
 ## Updates
 
-1. **Automatisch:** Beim Start und danach alle 6 Stunden fragt die App
-   `…/android/latest.json` ab. Ist dort eine höhere `versionCode` als die installierte, erscheint oben eine
-   Leiste „Version x.y.z verfügbar“ mit **Installieren** und **Später**. „Installieren“ lädt die APK, prüft die
-   SHA-256 und übergibt sie an die Android-Installation.
+1. **Von selbst (ab 1.6.0, Android 12 und neuer):** Beim Start und danach alle 6 Stunden fragt die App `…/android/latest.json` ab.
+   Eine höhere `versionCode` wird still geladen, per SHA-256 geprüft und eingespielt, sobald man die App verlässt (nicht während Musik,
+   Anruf oder Bildauswahl). Einmalige Voraussetzung: „Unbekannte Apps installieren“ ist für die App erlaubt. Siehe `Quiet.java`.
+   Fragt Android trotzdem nach oder ist es älter, erscheint wie früher oben die Leiste mit **Installieren** und **Später**.
 2. **Von Hand:** In der App auf der Seite „Cloud“ (Karte „Android-App“) auf **Nach Updates suchen** tippen –
    das geht über die Brücke `window.JarvisApp` direkt an die App.
-3. Android verlangt beim Installieren immer eine Bestätigung – ein stilles Selbst-Update ist ohne
-   Systemrechte nicht möglich. Deshalb: ein Tipp statt „ganz ohne“.
 
 ## Neue Version veröffentlichen
 

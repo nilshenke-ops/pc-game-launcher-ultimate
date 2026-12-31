@@ -38,7 +38,7 @@ try {
 declare const __BUILD_ID__: string;
 
 trackVisibleHeight();
-watchFilePicks(() => toast(t("Zum Auswählen von Bildern braucht die Nexus-App das Update 1.5.0 – tippe oben auf „Installieren“."), "error"));
+watchFilePicks(() => toast(t("Zum Auswählen von Bildern braucht die Nexus-App das neue Update – tippe oben auf „Installieren“."), "error"));
 captureAdminToken();
 captureHandoff();
 if (DEMO_BUILD || demoRequested()) client.startDemo();
