@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.304.0",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.304.0/PCGameLauncherCompanion.exe",
+    "size": 253747426,
+    "sha256": "3c92e4d94d318d1a6fec895ab42d6fb1bc6c5b1d5c5c9d8228606f65f19da965",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.304.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.304.0/PCGameLauncherCompanion-3.304.0-win-x64.zip",
+      "size": 214709292,
+      "sha256": "ef5d0e5df5f889caa633e4854067a879461276dbac0b796b221e1c90723292b5"
+    },
+    "notes": "Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist. · Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist.",
+        "Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln."
+      ],
+      "behoben": [
+        "Android-App 1.5.0: Bilder und Dateien lassen sich auswählen (Galerie, Dateien, Kamera), zum Beispiel mit der Büroklammer bei JARVIS. Vorher passierte beim Tippen nichts. Eine ältere App sagt jetzt, dass sie das Update braucht."
+      ]
+    },
+    "signature": "ytS2OXV65dvgwz2H4zFSdMsb73bJlGXDQrOAXrmxo4UZ+/pKSjGS0YCnWX7E33ASd1fxSQLAr5dhOIEFxb+GPg=="
+  },
+  {
     "version": "3.303.0",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1398,37 +1425,5 @@
       ]
     },
     "signature": "tsYNMukeLYXLiYyfO/J7F/rZAjsNGYPI+9Wq9DN6PJCfnPbVGPhz6btDh15e8W5UJZsKWwWz2PBchfamq51s2A=="
-  },
-  {
-    "version": "3.258.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.258.0/PCGameLauncherCompanion.exe",
-    "size": 175702754,
-    "sha256": "96f9c0b53b4a3f33957de3b5813c6951ce09a96949c6438e9d47e4b12d3e9c34",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.258.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.258.0/PCGameLauncherCompanion-3.258.0-win-x64.zip",
-      "size": 152470733,
-      "sha256": "37c4615d3abbb2e700bcd02f59ec918477a61592dee095687b815a3d27663fc9"
-    },
-    "notes": "Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“. · Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten. · Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.",
-    "changes": {
-      "neu": [
-        "Gezeitenwerk: Eigene Lotsenfigur in Ölmantel, Seestiefeln und Messingkragen, mit passender Bewegung beim Gehen, Rennen, Rutschen, Klettern und Schwimmen. Die Mantelfarbe wählst du in den Einstellungen unter „Bild“.",
-        "Gezeitenwerk: An Kanten kannst du dich hochziehen: vorwärts laufen und Springen halten.",
-        "Gezeitenwerk: Alle sieben Tierarten haben neue Körper, schauen dich an, verhalten sich unterschiedlich und haben je drei eigene Laute.",
-        "Gezeitenwerk: Wattläuferlinge beobachten deine Bänder, schlafen auf warmen Torfkesseln und tragen dir Funde bis vor die Füße.",
-        "Gezeitenwerk: Stiefel und Tiere hinterlassen Spuren im Watt, die die Flut wieder wegwäscht."
-      ],
-      "verbessert": [
-        "Gezeitenwerk: Laufen fühlt sich schwerer an, Rutschen nimmt bergab Schwung auf, Landungen federn, und vom Band springst du mit dessen Tempo ab."
-      ],
-      "behoben": [
-        "Gezeitenwerk: Die Laterne überstrahlt in der Außenansicht nicht mehr die eigene Figur."
-      ]
-    },
-    "signature": "GUF/LLmT30V22kLh29Eb5r0grYpN5m0BWbHqoa9rxLRGmE39i2pbA4uTlDUd0Y0y1yqOyDLwX94t/1+/NTVRrQ=="
   }
 ]

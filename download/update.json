@@ -1,28 +1,27 @@
 {
-  "version": "3.303.0",
+  "version": "3.304.0",
   "date": "2026-12-31",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.303.0/PCGameLauncherCompanion.exe",
-  "size": 253743842,
-  "sha256": "e4eb202499f008ce42fdea848129919723d91ffd2a79d3be9095a8d58d1b00f7",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.304.0/PCGameLauncherCompanion.exe",
+  "size": 253747426,
+  "sha256": "3c92e4d94d318d1a6fec895ab42d6fb1bc6c5b1d5c5c9d8228606f65f19da965",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.303.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.303.0/PCGameLauncherCompanion-3.303.0-win-x64.zip",
-    "size": 214700232,
-    "sha256": "9f825b2efd3a33da1a058b5c19e9944a770714de441cf3388be2d9ceb4ba2463"
+    "fileName": "PCGameLauncherCompanion-3.304.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.304.0/PCGameLauncherCompanion-3.304.0-win-x64.zip",
+    "size": 214709292,
+    "sha256": "ef5d0e5df5f889caa633e4854067a879461276dbac0b796b221e1c90723292b5"
   },
-  "notes": "ABSAUFEN!: Der Muschel-Automat sieht wieder aus wie früher: Die Bilder sind auf gewölbte Walzen gedruckt, die genau in den Fenstern sitzen, ohne schwarze Tafel davor. Bei einem Gewinn leuchtet das Papier golden. Die Gewinne stehen auf einem goldenen Zettel an einem Ständer daneben, im selben Stil wie die Erklärung am Pult. · ABSAUFEN!: Auch beim Poker steht die Gewinnliste jetzt auf so einem Zettel. · ABSAUFEN!: Am Riesenrad steht ein richtiges Kassenhäuschen mit Schalter, Verkäufer, Markise und Lichtern. Auch die Preisbuden haben jetzt Verkäufer und volle Regale.",
+  "notes": "Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist. · Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln.",
   "changes": {
     "neu": [],
     "verbessert": [
-      "ABSAUFEN!: Der Muschel-Automat sieht wieder aus wie früher: Die Bilder sind auf gewölbte Walzen gedruckt, die genau in den Fenstern sitzen, ohne schwarze Tafel davor. Bei einem Gewinn leuchtet das Papier golden. Die Gewinne stehen auf einem goldenen Zettel an einem Ständer daneben, im selben Stil wie die Erklärung am Pult.",
-      "ABSAUFEN!: Auch beim Poker steht die Gewinnliste jetzt auf so einem Zettel.",
-      "ABSAUFEN!: Am Riesenrad steht ein richtiges Kassenhäuschen mit Schalter, Verkäufer, Markise und Lichtern. Auch die Preisbuden haben jetzt Verkäufer und volle Regale."
+      "Startseite „Deine Spiele“: Das Titelbild füllt jetzt die ganze Kachel, dazu ein klarer Startknopf. Es stehen vier Spiele da; „Spiel hinzufügen“ erscheint nur noch, wenn Platz ist.",
+      "Design „Chrom Dunkel“: Der helle Lichtstreifen läuft am Handy nicht mehr störend durch Texte und Kacheln."
     ],
     "behoben": [
-      "ABSAUFEN!: Bei einigen Häusern steckte die Fassade hinter einer kahlen Wand. Jetzt sieht man überall Türen und Fenster."
+      "Android-App 1.5.0: Bilder und Dateien lassen sich auswählen (Galerie, Dateien, Kamera), zum Beispiel mit der Büroklammer bei JARVIS. Vorher passierte beim Tippen nichts. Eine ältere App sagt jetzt, dass sie das Update braucht."
     ]
   },
-  "signature": "NuJET5Qyd/i/lZBGB/aC5Rp6w4GoFFhb+v1KVkwAQeNZVU75qlUGwl6lsNh12AwcSi9kAQKB8Z0FyQKtQlu/5g=="
+  "signature": "ytS2OXV65dvgwz2H4zFSdMsb73bJlGXDQrOAXrmxo4UZ+/pKSjGS0YCnWX7E33ASd1fxSQLAr5dhOIEFxb+GPg=="
 }
