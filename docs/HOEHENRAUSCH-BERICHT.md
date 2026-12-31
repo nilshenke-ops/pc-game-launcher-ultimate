@@ -49,7 +49,8 @@ Acht Welten, eigene Kletterphysik mit Prüfläufer, Abkürzungen und Nebenwege, 
 
 ### Vierte Überarbeitung: Gesichter und Haare
 - **Mimik** (`client/face.ts`): Blinzeln, Blicke, Kopfdrehung, dazu Ausdruck passend zur Lage: Lachen, Angst beim Fallen, Anstrengung beim Hochziehen, Schmerz. Vorher war allen acht ein starrer, grimmiger Ausdruck eingestellt.
-- **Haare** (`client/scalp.ts`, `client/hair.ts`): Lena, Jonas, Kenji und Björn haben Haare, die aus der Kopfhaut wachsen; Sofia und Yuki feine Strähnen auf der bisherigen Form. Amaras Zöpfe und Tundes Kurzhaar behalten ihre Form.
+- **Haare** (`client/scalp.ts`, `client/hair.ts`): Bei Lena, Jonas, Kenji, Sofia, Björn und Yuki wachsen die Haare aus der Kopfhaut, ebenso Björns Bart. Weicher Haaransatz mit getönter Kopfhaut, helle und dunkle Strähnen, Wellen, lose Haare am Gesicht. Lange Haare schwingen beim Laufen und Fallen. Amaras Zöpfe und Tundes Kurzhaar behalten ihre Form.
+- Der erste Aufbau einer Frisur dauerte im Test etwa 0,25 s, danach wird sie wiederverwendet (2 bis 3 ms). Auf „Niedrig“ entfallen weiche Haarränder und lose Gesichtssträhnen.
 - **Gesicht** (`client/figure.ts`): Augen mit Glanz, weiche Brauen und Wimpern, Zähne, Hautstruktur, doppelt so scharfe Haut- und Haartexturen.
 - **Editor:** Beim Reiter „Person“ fährt die Kamera ans Gesicht.
 - Aus der Entfernung werden Strähnen und weiche Haarränder reduziert. Aus der Nähe kosten Figuren mehr als vorher; eine Bildrate auf echter Grafikkarte ist nicht gemessen.
@@ -68,7 +69,7 @@ Mittelwerte über 24 Stellen, nur „Hoch nachher“ über 8. Das Spiel ist also
 ## 7. Ausgeführte Tests
 Alle hier genannten Läufe wurden wirklich ausgeführt.
 
-- **Gesamte App:** 2.453 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 59 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
+- **Gesamte App:** 2.462 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 59 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
 - **Jeder der 1.635 Sprünge** der ausgelieferten Welt ist mit der echten Spielphysik geschafft worden, nach Welten getrennt; der Hauptweg ist von Feuer zu Feuer lückenlos; alle 18 Zeitprüfungen schafft der Prüfläufer unter der Vorgabe.
 - **Mechaniken einzeln:** Schaukel, Aufzug, Förderband, Zeitplatte, Sirup, Butter, Böen, Aufwind.
 - **Boutique und Speichern:** Kauf, Doppelkauf, zu wenig Geld, nie unter null, Neuladen, abgeschnittene und gefälschte Stände, voller Speicher, Übernahme alter Stände.

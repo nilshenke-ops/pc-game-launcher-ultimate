@@ -17,7 +17,7 @@ for(const n of names){const anim=n==='anim';const d=await io.read(anim?'t1/anim.
    if(mn==='Beard'){ // whole hair cards only: every n-th stays
      const ix=p.getIndices(),A=ix.getArray(),pc=p.getAttribute('POSITION').getCount();const par=new Uint32Array(pc).map((_,i)=>i);const f=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x};
      for(let i=0;i<A.length;i+=3){par[f(A[i])]=f(A[i+1]);par[f(A[i+1])]=f(A[i+2])}
-     const o=[];const seen=new Map();for(let i=0;i<A.length;i+=3){const r=f(A[i]);if(!seen.has(r))seen.set(r,seen.size);if(seen.get(r)%2===0)o.push(A[i],A[i+1],A[i+2])}
+     const o=[];const seen=new Map();for(let i=0;i<A.length;i+=3){const r=f(A[i]);if(!seen.has(r))seen.set(r,seen.size);if(seen.get(r)%10===0)o.push(A[i],A[i+1],A[i+2])}
      ix.setArray(new Uint32Array(o));}
   }
   // the face keeps every triangle, clothes are simplified; mouth shapes for speech are not needed
