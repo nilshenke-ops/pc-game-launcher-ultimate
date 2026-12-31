@@ -4,6 +4,10 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.305.1 – 2026-12-31
+### Verbessert
+- Android app 1.6.0: updates itself, finds the PC with a VPN running; clearer phone state
+
 ## 3.305.0 – 2026-12-31
 
 ### Neu
