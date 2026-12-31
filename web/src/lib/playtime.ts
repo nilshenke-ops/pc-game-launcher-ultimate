@@ -153,7 +153,14 @@ const cleanGame = (s: string) => s
   .replace(/\b(habe|hab|bin|ist|sind|werde|noch|ungefähr|ungefaehr|etwa|denn|eigentlich)\b/gi, " ")
   .replace(/[?!.,"„“]+/g, " ").replace(/\s+/g, " ").trim();
 
+/** "wie lange dauert das / der Download" is not about a game. */
+const NO_GAME = /^(?:das|es|dies\w*|sowas|so etwas|der|die|ein|eine|noch|jetzt|er|sie)$|\b(?:download|update|installation|installieren|laden|lädt)\b/i;
 export function playtimeIntent(raw: string): PlaytimeIntent | null {
+  if (/\b\d+(?:[.,]\d+)?\s*(?:gb|mb|tb|mbit|gbit|mbps)\b/i.test(raw)) return null;
+  const i = findPlaytime(raw);
+  return i && "game" in i && typeof i.game === "string" && NO_GAME.test(i.game.trim()) ? null : i;
+}
+function findPlaytime(raw: string): PlaytimeIntent | null {
   // "Ich möchte Hogwarts Legacy abschließen. Wie lange brauche ich noch, und was sollte ich als Nächstes machen?"
   // – the game comes from the first sentence; the "what next" part is answered by the Quest-Coach.
   const full = raw.trim().replace(/^jarvis[,:]?\s*/i, "");

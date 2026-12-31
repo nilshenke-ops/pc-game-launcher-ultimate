@@ -53,6 +53,10 @@ public sealed class SportsClient
         catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException or KeyNotFoundException) { return false; }
     }
 
+    /// <summary>Everyday words that are also part of a club's name ("kann man", "was soll ich essen"): they count only next to another word of that name or a clear football word.</summary>
+    static readonly HashSet<string> Everyday = new() { "man", "rot", "weiss", "real", "city", "villa", "union", "united", "energie", "viking", "como", "inter", "sporting", "essen", "lens", "rom" };
+    static readonly Regex Football = new(@"\b(?:fußball|fussball|\w*liga|tabelle\w*|tabellenplatz|spieltag|pokal|gegen|gewonnen|verloren|anpfiff|torsch\w*)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     /// <summary>Which teams does the question name, in the order they are named (at most two)?</summary>
     public static List<Team> TeamsInQuestion(string q, IEnumerable<Team> teams)
     {
@@ -63,6 +67,7 @@ public sealed class SportsClient
             var at = -1;
             foreach (var a in AliasesOf(team))
             {
+                if (Everyday.Contains(a) && (a == "man" || !Football.IsMatch(q)) && !Words(team.Name + " " + team.Short).Any(w => w.Length >= 3 && w != a && w != "man" && tokens.Contains(w))) continue;
                 var i = Array.FindIndex(tokens, w => w == a || (a.Length >= 6 && w.StartsWith(a, StringComparison.Ordinal)));   // "Bayerns", "Dortmunds"
                 if (i >= 0 && (at < 0 || i < at)) at = i;
             }

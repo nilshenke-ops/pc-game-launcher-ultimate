@@ -26,7 +26,7 @@ import { getPrefs, setPrefs } from "../lib/prefs";
 import type { SetupOp } from "../lib/assistant-setup";
 import { useJournal } from "../lib/journal";
 import type { Card as BingoCard } from "../lib/bingo";
-import { chosenEngine, phaseText, setChosenEngine, setWebSwitch, webSwitch, type Cite, type Phase } from "../lib/research-chat";
+import { chosenEngine, phaseText, setChosenEngine, type Cite, type Phase } from "../lib/research-chat";
 
 
 const doneText = (kind: string) => ({
@@ -190,9 +190,8 @@ export default function Assistant() {
   const setTab = (v: "chat" | "tasks" | "ai") => { const n = new URLSearchParams(params); if (v !== "chat") n.set("tab", v); else n.delete("tab"); setParams(n, { replace: true }); };
   const jv = useJarvis();
   const navTo = useNavigate();
-  // The AI chosen for this chat (only the ones set up at the PC are offered) and the switch "Im Internet suchen".
+  // The AI chosen for this chat (only the ones set up at the PC are offered). The internet is always searched where it helps – no switch.
   const [engine, setEngine] = useState(chosenEngine);
-  const [web, setWeb] = useState(webSwitch);
   // Running request: its id (for "Abbrechen"), the phase and the text Claude is writing right now.
   const running = useRef<string | null>(null);
   const [phase, setPhase] = useState<Phase | null>(null);
@@ -242,7 +241,7 @@ export default function Assistant() {
     try {
       const { askAboutMedia } = await import("../lib/jarvis-vision");
       const hist = chat.turns.filter((x) => x.role === "user" || x.reply).slice(-6).map((x) => ({ role: x.role === "user" ? ("user" as const) : ("bot" as const), text: x.role === "user" ? (x.text ?? "") : (x.reply?.text ?? "") }));
-      const reply = await askAboutMedia(question, m, hist as never, { onPartial: (x) => { if (running.current === requestId) setLive(x); } });
+      const reply = await askAboutMedia(question, m, hist as never, { onPartial: (x) => { if (running.current === requestId) setLive(x); }, onSlow: () => { if (running.current === requestId) setLive(t("Das braucht etwas länger – ich sehe es mir noch genauer an …")); } });
       if (running.current !== requestId) return;
       setChat((c) => ({ ...c, turns: [...c.turns, { role: "bot", reply }] }));
     } catch (e) {
@@ -282,7 +281,7 @@ export default function Assistant() {
       // (not a web lookup and not split into JARVIS steps). Also after "im Internet nachsehen?" for such a change.
       // The same brain as the island (lib/jarvis-ask.ts): one JARVIS, whichever place it is asked from.
       const { askJarvis } = await import("../lib/jarvis-ask");
-      await askJarvis(question, { online, engine: eng, web, webSearch: !!st.data?.webSearch, bingoProvider: st.data?.bingoProvider ?? null, conversationId: chat.conversationId, turns: chat.turns, requestId }, extra,
+      await askJarvis(question, { online, engine: eng, web: false, webSearch: !!st.data?.webSearch, bingoProvider: st.data?.bingoProvider ?? null, conversationId: chat.conversationId, turns: chat.turns, requestId }, extra,
         { add, speak: (x) => speak(x), navigate: navTo, setPhase, setLive });
     } catch (e) {
       // The real error (key, limit, timeout, no connection) – never a made-up answer instead.
@@ -369,17 +368,14 @@ export default function Assistant() {
           )}
           <div ref={end} />
         </div>
-        <div className="row as-options">
-          {online && (s?.engines?.length ?? 0) > 1 && (
+        {online && (s?.engines?.length ?? 0) > 1 && (<div className="row as-options">
             <label className="as-engine">
               <span className="tiny muted">{t("KI")}</span>
               <select className="input" value={s!.engines!.some((x) => x.id === engine) ? engine : "auto"} aria-label={t("KI-Modell für diesen Chat")} onChange={(e) => { setEngine(e.target.value); setChosenEngine(e.target.value); }}>
                 {s!.engines!.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
               </select>
             </label>
-          )}
-          <button type="button" className={`chip ${web ? "on" : ""}`} aria-pressed={web} title={s?.webSearch ? t("Claude-Websuche am PC (kostet pro Suche)") : online ? t("Offene Wikis + offizielle Patchnotes, zusammengefasst von der KI am PC") : t("Ohne PC: nur offene Wikis")} onClick={() => { setWeb(!web); setWebSwitch(!web); }}><Globe size={14} aria-hidden /> {t("Im Internet suchen")}</button>
-        </div>
+        </div>)}
         {(media || mediaBusy) && (
           <div className="row" style={{ gap: 8, alignItems: "center", padding: "4px 0", flexWrap: "wrap" }}>
             {media ? <img src={media.thumb} alt="" width={40} height={40} style={{ borderRadius: 6, objectFit: "cover" }} /> : null}

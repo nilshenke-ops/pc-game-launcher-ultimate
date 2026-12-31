@@ -39,6 +39,8 @@ function isDark(hex: string) {
 }
 
 export function designIntent(raw: string, current: Theme): DesignIntent | null {
+  // "Warum ist mein Spiel so dunkel?" is about the game or the screen, not about this website.
+  if (/^\s*(?:warum|wieso|weshalb)\b/i.test(raw) || (/\b(?:spiel|game|monitor|bildschirm|fernseher|video|foto|bild)\b/i.test(raw) && !/\b(?:design|theme|website|webseite|seite|app|dashboard|startseite|oberfläche|hintergrund\w*|farbe\w*|kachel\w*|knöpfe|schaltfläch\w*)\b/i.test(raw))) return null;
   const f = lc(raw.trim().replace(/^jarvis[,:]?\s*/i, "")).replace(/[!?.]+$/, "");
   // Answers to a preview.
   if (/^(ja,?\s*)?(design |vorschau |aenderung(en)? )?(uebernehmen|uebernimm|speichern|passt so|so lassen)( (das|die)? ?(design|vorschau|aenderung(en)?))?$/.test(f)) return { kind: "apply" };

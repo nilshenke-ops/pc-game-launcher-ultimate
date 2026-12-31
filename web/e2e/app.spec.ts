@@ -230,23 +230,23 @@ const islandTab = (panel: import("@playwright/test").Locator, name: string) => p
 test("Leiste bearbeiten: Bereich entfernen → „Weitere Funktionen“, dort erreichbar, wieder hinzufügen, bleibt nach Neuladen", async () => {
   await pc.goto(`${COMPANION}/#/`);
   let sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toBeVisible();
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Freunde" })).toBeVisible();
   await sheet.getByRole("button", { name: "Bearbeiten" }).click();
-  await pc.getByRole("button", { name: "Rund ums Spielen in „Weitere Funktionen“ verschieben" }).click();
+  await pc.getByRole("button", { name: "Freunde & Gruppe in „Weitere Funktionen“ verschieben" }).click();
   // Home, Einstellungen and PC verbinden cannot be removed.
   await expect(pc.getByRole("button", { name: "Home in „Weitere Funktionen“ verschieben" })).toHaveCount(0);
   await pc.getByRole("button", { name: "Fertig" }).click();
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toHaveCount(0);
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Freunde" })).toHaveCount(0);
   // Still one tap away in the folder.
-  await sheet.locator(".sheet-folder").getByRole("link", { name: "Rund ums Spielen" }).click();
-  await expect(pc.getByRole("heading", { name: "Rund ums Spielen" }).first()).toBeVisible();
+  await sheet.locator(".sheet-folder").getByRole("link", { name: "Freunde" }).click();
+  await expect(pc.getByRole("heading", { name: "Freunde & Gruppe" }).first()).toBeVisible();
   await pc.reload();
   sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toHaveCount(0);
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Freunde" })).toHaveCount(0);
   await sheet.getByRole("button", { name: "Bearbeiten" }).click();
-  await pc.getByRole("button", { name: "Rund ums Spielen wieder in die Leiste" }).click();
+  await pc.getByRole("button", { name: "Freunde & Gruppe wieder in die Leiste" }).click();
   await pc.getByRole("button", { name: "Fertig" }).click();
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Rund ums Spielen" })).toBeVisible();
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Freunde" })).toBeVisible();
   await pc.keyboard.press("Escape");
 });
 
@@ -981,19 +981,19 @@ test("Netzwerkdiagnose mit eigenem Ziel und anpassbare Navigation", async () => 
 
   // Navigation: categories like in the plan, hide a section, it is gone from the sidebar but still found by search.
   let sheet = await openMore(pc);
-  for (const g of ["Start & Alltag", "Spielen", "PC & System", "Konto & Hilfe"]) await expect(sheet.getByRole("region", { name: g })).toBeVisible();
+  for (const g of ["Start & Alltag", "Spielen", "Ton & Musik", "PC & System", "Geräte & Konto"]) await expect(sheet.getByRole("region", { name: g })).toBeVisible();
   await pc.keyboard.press("Escape");
   await pc.goto(`${COMPANION}/#/settings?s=design`);
-  await pc.getByRole("button", { name: "Ton & Musik ausblenden" }).click();
+  await pc.getByRole("button", { name: "Deal Radar ausblenden" }).click();
   // Gone from the categories – it waits in the folder "Weitere Funktionen".
   sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Ton & Musik" })).toHaveCount(0);
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Deals" })).toHaveCount(0);
   await expect(sheet.locator(".sheet-folder")).toContainText("Weitere Funktionen");
   await pc.keyboard.press("Escape");
   await expect(pc.getByRole("button", { name: "Einstellungen ausblenden" })).toBeDisabled();
-  await pc.getByRole("button", { name: "Ton & Musik einblenden" }).click();
+  await pc.getByRole("button", { name: "Deal Radar einblenden" }).click();
   sheet = await openMore(pc);
-  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Ton & Musik" })).toBeVisible();
+  await expect(sheet.locator(".sheet-group:not(.sheet-folder)").getByRole("link", { name: "Deals" })).toBeVisible();
   await pc.keyboard.press("Escape");
   await pc.goto(`${COMPANION}/#/`);
 });
@@ -2074,17 +2074,16 @@ test("KI-Chat: Weiche vor jeder Antwort, Recherche mit Quellen und Datum, Abbrec
   await expect(last().locator(".as-meta")).toBeVisible();
   await expect(last().locator(".as-sources")).toHaveCount(0);
 
-  // Switch "Im Internet suchen" + cancel: the request stops, a late answer is dropped.
-  await p.getByRole("button", { name: "Im Internet suchen" }).click();
+  // There is no switch for the internet any more (it is always searched). Cancel: the request stops, a late answer is dropped.
   const slow = async (route: import("@playwright/test").Route) => { await new Promise((r) => setTimeout(r, 2500)); await empty(route).catch(() => undefined); };
   await p.route(/api\.php|wikipedia\.org|api\.stackexchange\.com/, slow);   // slow enough to be cancelled
+  await expect(p.getByRole("button", { name: "Im Internet suchen" })).toHaveCount(0);
   await say.fill("Suche die neuesten offiziellen Patchnotes für Minecraft."); await say.press("Enter");
   await p.locator(".as-progress").getByRole("button", { name: "Abbrechen" }).click();
   await expect(last()).toContainText("Abgebrochen – die Anfrage wurde gestoppt.");
   await p.waitForTimeout(3500);
   await expect(last()).toContainText("Abgebrochen"); // nothing arrived afterwards
   await p.unroute(/api\.php|wikipedia\.org|api\.stackexchange\.com/, slow);
-  await p.getByRole("button", { name: "Im Internet suchen" }).click();
 
   // Phone, tablet and PC: the chat fits without sideways scrolling.
   for (const size of [{ width: 390, height: 844 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
@@ -2102,7 +2101,6 @@ test("KI-Chat ohne PC: nur offene Wikis, offen gesagt – keine vorgetäuschte W
   await ctx.addInitScript(() => localStorage.setItem("pgl.freeai", JSON.stringify("no")));   // the free AI would answer otherwise
   await p.goto(`${HOSTED_SITE}/#/assistant`);
   const say = p.getByRole("textbox", { name: "Nachricht an den Assistenten" });
-  await p.getByRole("button", { name: "Im Internet suchen" }).click();
   await say.fill("Was gibt es Neues zu Hollow Knight?"); await say.press("Enter");
   const last = p.locator(".as-turn.bot").last();
   await expect(last).toContainText("raten will ich nicht", { timeout: 20000 });
@@ -2168,7 +2166,8 @@ test("Handy (Pixel 7, mit Daten des PCs): Startseite ohne Überlauf, Kacheln nor
   await p.locator(".bottom-nav").getByRole("button", { name: "Mehr", exact: true }).click();
   const sheet = p.getByRole("dialog", { name: "Alle Bereiche" });
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Rund ums Spielen" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Minispiele" })).toBeVisible();
+  await expect(sheet.locator(".sheet-more").getByRole("link", { name: "Rund ums Spielen" })).toBeVisible();
   await sheet.getByRole("button", { name: "Schließen" }).first().click().catch(async () => { await p.keyboard.press("Escape"); });
   await expect(sheet).toHaveCount(0);
   await p.getByRole("button", { name: "Alle Bereiche öffnen" }).click();

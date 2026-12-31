@@ -318,10 +318,9 @@ export const IslandPanel = memo(function IslandPanel({ mood, floating, onClose }
       const { appendChat, readChat } = await import("../lib/assistant");
       const { jarvisEnabled, openJarvis } = await import("../lib/jarvis-session");
       openJarvis();                                                    // asking here starts the JARVIS session like opening the page does (named commands run at once)
-      const { webSwitch } = await import("../lib/research-chat");
       const chat = readChat();
       let shown = false;
-      await askJarvis(v, { online: true, engine: engineNow === "auto" ? "auto" : engineNow, web: webSwitch(), webSearch: !!ai.data?.webSearch, bingoProvider: ai.data?.bingoProvider ?? null, conversationId: chat.conversationId, turns: chat.turns, requestId: "i" + Math.random().toString(36).slice(2, 10), direct: true }, {},
+      await askJarvis(v, { online: true, engine: engineNow === "auto" ? "auto" : engineNow, web: false, webSearch: !!ai.data?.webSearch, bingoProvider: ai.data?.bingoProvider ?? null, conversationId: chat.conversationId, turns: chat.turns, requestId: "i" + Math.random().toString(36).slice(2, 10), direct: true }, {},
         {
           add: (reply, more, conversationId) => {
             shown = true;

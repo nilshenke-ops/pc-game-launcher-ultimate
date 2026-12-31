@@ -34,6 +34,19 @@ public class SportsTests
         Assert.Empty(SportsClient.TeamsInQuestion("Borussia ist ein Name", teams));
     }
 
+    [Theory]
+    [InlineData("Welche Spiele kann man gut zu dritt auf der Couch spielen?", 0)]
+    [InlineData("Was soll ich heute essen?", 0)]
+    [InlineData("Ist das real oder nur ein Spiel?", 0)]
+    [InlineData("Wie hat Union Berlin gespielt?", 4)]
+    [InlineData("Wann spielt Real Madrid?", 3)]
+    [InlineData("Wie steht Essen in der Tabelle?", 2)]
+    public void Everyday_words_are_no_clubs(string q, int id)
+    {
+        var teams = new List<SportsClient.Team> { new(1, "Manchester City", "Man City"), new(2, "Rot-Weiss Essen", "Essen"), new(3, "Real Madrid", "Real"), new(4, "1. FC Union Berlin", "Union") };
+        Assert.Equal(id, SportsClient.TeamsInQuestion(q, teams).FirstOrDefault()?.Id ?? 0);
+    }
+
     [Fact]
     public async Task Next_game_last_result_and_a_running_game_come_from_OpenLigaDB_without_a_key()
     {

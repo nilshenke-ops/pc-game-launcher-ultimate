@@ -28,6 +28,10 @@ export function aliasesOf(t: Team): string[] {
   return [...new Set([...words, ...extra])];
 }
 
+/** Everyday words that are also part of a club's name ("kann man", "was soll ich essen"): they count only next to another word of that name or a clear football word. */
+const EVERYDAY = new Set(["man", "rot", "weiss", "real", "city", "villa", "union", "united", "energie", "viking", "como", "inter", "sporting", "essen", "lens", "rom"]);
+const FOOTBALL = /\b(?:fußball|fussball|\w*liga|tabelle\w*|tabellenplatz|spieltag|pokal|gegen|gewonnen|verloren|anpfiff|torsch\w*)\b/i;
+
 /** Which teams does the question name, in the order they are named? */
 export function teamsInQuestion(q: string, teams: Team[]): Team[] {
   const tokens = q.toLowerCase().split(/[^a-zäöüß0-9]+/).filter(Boolean);
@@ -35,6 +39,7 @@ export function teamsInQuestion(q: string, teams: Team[]): Team[] {
   for (const team of teams) {
     let at = -1;
     for (const a of aliasesOf(team)) {
+      if (EVERYDAY.has(a) && (a === "man" || !FOOTBALL.test(q)) && !`${team.name} ${team.short}`.toLowerCase().split(/[^a-zäöüß0-9]+/).some((w) => w.length >= 3 && w !== a && w !== "man" && tokens.includes(w))) continue;
       const i = tokens.findIndex((w) => w === a || (a.length >= 6 && w.startsWith(a)));   // "Bayerns", "Dortmunds"
       if (i >= 0 && (at < 0 || i < at)) at = i;
     }

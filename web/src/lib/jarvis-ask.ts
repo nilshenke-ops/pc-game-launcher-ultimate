@@ -2,7 +2,7 @@
 // everywhere (research, bingo, setup of the website, the PC's assistant, the free AIs without a PC) and the same AIs/keys answer.
 // Where the answer is shown is the caller's business (hooks): the page puts it into its chat, the island shows it in its card.
 import { client } from "./rpc";
-import { startClock } from "./answer-clock";
+import { MAX_ANSWER_MS, startClock } from "./answer-clock";
 import { t } from "./i18n";
 import { getPrefs } from "./prefs";
 import { navItems } from "./nav";
@@ -48,7 +48,14 @@ export interface JarvisHooks {
   setLive?(text: string): void;
 }
 
+/** Best within 20 seconds. Nothing on the screen until then: JARVIS says that he thinks on – and does so, whichever way the question goes. */
 export async function askJarvis(question: string, env: JarvisEnv, extra: JarvisExtra, hooks: JarvisHooks): Promise<void> {
+  let shown = false;
+  const live = hooks.setLive && ((x: string) => { shown = true; hooks.setLive!(x); });
+  const timer = setTimeout(() => { if (!shown) hooks.setLive?.(t("Das braucht etwas länger – ich überlege noch weiter …")); }, MAX_ANSWER_MS);
+  try { await askJarvisNow(question, env, extra, { ...hooks, ...(live ? { setLive: live } : {}) }); } finally { clearTimeout(timer); }
+}
+async function askJarvisNow(question: string, env: JarvisEnv, extra: JarvisExtra, hooks: JarvisHooks): Promise<void> {
   const add = hooks.add;
   startClock();   // an answer within 20 seconds: from here on
   // JARVIS 3.0 control centre: preparing a session, "wenn ich X starte …" or a technical problem becomes a plan of fixed,

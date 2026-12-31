@@ -11,7 +11,7 @@ const MUCH = /\bwie ?viele?\b|\bwie (?:hoch|gro(?:ß|ss)|lang\w*|schwer|alt|weit
 
 /** The sentences that answer the question, in their order; a short text stays as it is. */
 export function focusText(question: string, text: string, max = 420): string {
-  if (text.length <= 160) return text;
+  if (text.length <= 160 || (text.length <= 1500 && /(?:^|\n)\s*1\. /.test(text) && /\n\s*2\. /.test(text))) return text;   // steps belong together
   const list = sentences(text), q = [...new Set(tokens(question))];
   if (list.length < 2 || !q.length) return text.length <= max ? text : list[0].slice(0, max);
   const words = list.map((s) => tokens(s)), has = (w: string[], t: string) => w.some((x) => x === t || (x.length >= 4 && t.length >= 4 && (x.startsWith(t) || t.startsWith(x))));

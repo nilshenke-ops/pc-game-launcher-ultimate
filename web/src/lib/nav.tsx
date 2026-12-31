@@ -1,5 +1,6 @@
 import { Calculator, CloudSun, Joystick, PenLine, Mail as MailNavIcon, Brain, Send, Activity, Images, Info, BarChart3, Archive, ArchiveRestore, BookMarked, Bug, Dices, Globe2, NotebookPen, Users, UserRound, Wrench, Cpu, Camera, FolderUp, Gamepad, LayoutTemplate, Package, AudioLines, Bell, Bot, CalendarDays, Command, Crosshair, Download, Gamepad2, Gauge, Globe, Grid3x3, HardDrive, Headphones, Heart, HelpCircle, History, Home, Keyboard, LayoutGrid, Link2, ListTodo, Mic, Monitor, MonitorSmartphone, Moon, Music, Palette, Play, Puzzle, Radio, Rocket, Settings, Shapes, ShieldCheck, Smartphone, Sparkles, Star, Stethoscope, Swords, Tag, Timer, Trophy, Tv, Video, Volume2, Wand2, Wifi, Zap, type LucideIcon , Power } from "lucide-react";
 import { t } from "./i18n";
+import { MENU_DIRECT } from "./prefs-core";
 
 export interface NavItem { /** Reached from a hub page (Werkzeuge): only in the search, not in the menu. */ sub?: boolean; path: string; label: string; short?: string; icon: LucideIcon; group: string; keywords?: string; /** Stable id of the category (for "eingeklappt", independent of the language). */ gid?: string }
 
@@ -20,12 +21,12 @@ export const HUBS: Record<string, string[]> = {
 export const NAV_SUB = new Set(["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/weltuhr", "/skizze", "/mail", "/memory", "/minispiele", "/kahoot", "/aim", ...Object.values(HUBS).flat()]);
 
 /** Inside a group page, but used so often that they are in the menu as well. */
-export const NAV_DIRECT = new Set(["/friends", "/calendar", "/journal", "/media", "/deals", "/control", "/wake", "/remote", "/monitor", "/profiles", "/soundboard", "/profile"]);
+export const NAV_DIRECT = new Set(MENU_DIRECT);
 
 /** Single definition of all sections, used by sidebar, mobile menu and global search. */
 export function navItems(): NavItem[] {
-  const g = { dash: t("Start & Alltag"), play: t("Spielen"), sys: t("PC & System"), admin: t("Konto & Hilfe"), ctrl: "", audio: "", conn: "", ext: "" };
-  g.ctrl = g.audio = g.sys; g.conn = g.admin; g.ext = g.play;
+  const g = { dash: t("Start & Alltag"), play: t("Spielen"), sys: t("PC & System"), admin: t("Geräte & Konto"), ctrl: "", audio: t("Ton & Musik"), conn: "", ext: "" };
+  g.ctrl = g.sys; g.conn = g.admin; g.ext = g.play;
   const gid = new Map(Object.entries(g).reverse().map(([k, v]) => [v, k]));
   const list: NavItem[] = [
     { path: "/", label: t("Home"), icon: Home, group: g.dash, keywords: "dashboard übersicht" },
@@ -50,7 +51,7 @@ export function navItems(): NavItem[] {
     { path: "/insights", label: t("Auswertungen"), short: t("Auswertung"), icon: BarChart3, group: g.play, keywords: "jahresrückblick rückblick jahr wrapped statistik auswertung spielstil spielertyp tageszeit wochentag bewertungen favoriten leistung leistungsarchiv fps frametime gpu cpu temperatur messung benchmark vergleich" },
     { path: "/backlog", label: t("Backlog"), icon: ListTodo, group: g.play, keywords: "noch spielen als nächstes durchgespielt pausiert priorität zufall spielplanung liste" },
     { path: "/tools", label: t("Werkzeuge"), icon: Calculator, group: g.dash, keywords: "werkzeuge tools notizen aufgaben todo timer pomodoro stoppuhr rechner umrechner download zeit tastenkürzel shortcuts windows würfel teams passwort radio musik spotify" },
-    { path: "/streaming", label: t("Musik & Video"), icon: Music, group: g.dash, keywords: "spotify youtube twitch musik video stream player playlist kanal" },
+    { path: "/streaming", label: t("Musik & Video"), short: t("Musik"), icon: Music, group: g.audio, keywords: "spotify youtube twitch musik video stream player playlist kanal" },
     { path: "/notizen", label: t("Notizen"), icon: NotebookPen, group: g.dash, keywords: "notizen notiz memo schreiben" },
     { path: "/aufgaben", label: t("Aufgaben"), icon: ListTodo, group: g.dash, keywords: "aufgaben todo to-do liste abhaken" },
     { path: "/timer", label: t("Timer"), icon: Timer, group: g.dash, keywords: "timer pomodoro stoppuhr countdown wecker" },
@@ -111,7 +112,7 @@ export function navItems(): NavItem[] {
     { path: "/mehr", label: t("Konto & Hilfe"), icon: HelpCircle, group: g.admin, keywords: "konto profil hilfe updates plugins diagnose" },
     { path: "/settings", label: t("Einstellungen"), short: t("Einstell."), icon: Settings, group: g.admin, keywords: "design sprache backup update navigation" },
   ];
-  return list.map((i) => ({ ...i, gid: gid.get(i.group), sub: (NAV_SUB.has(i.path) && !NAV_DIRECT.has(i.path)) || undefined }));
+  return list.map((i) => ({ ...i, gid: gid.get(i.group), sub: (NAV_SUB.has(i.path) && !NAV_DIRECT.has(i.path)) || i.path in HUBS || undefined }));
 }
 
 /** The removed sections ("Weitere Funktionen"), in the usual order. Fixed sections are never in it. */

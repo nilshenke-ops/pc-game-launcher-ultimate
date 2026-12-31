@@ -120,7 +120,7 @@ describe("navigation", () => {
     expect(paths).not.toContain("/help");
     expect(paths).toContain("/settings"); // cannot be hidden
     expect(paths.indexOf("/audio")).toBeLessThan(paths.indexOf("/soundboard"));
-    expect(new Set(nav.map((i) => i.group)).size).toBe(4); // Start & Alltag, Spielen, PC & System, Konto & Hilfe
+    expect(new Set(nav.map((i) => i.group)).size).toBe(5); // Start & Alltag, Spielen, PC & System, Konto & Hilfe
   });
   it("sanitizes navigation prefs", () => {
     const p = sanitizePrefs({ nav: { order: ["/games", "javascript:x", 5], hidden: ["/x/../y"], bottom: [] } });
@@ -130,7 +130,7 @@ describe("navigation", () => {
     expect(p.nav.tidied).toBe(true);
     // After that, the own choice stays – also "alle anzeigen" (nothing hidden) and an own list.
     expect(sanitizePrefs({ nav: { hidden: [], tidied: true } }).nav.hidden).toEqual([]);
-    expect(sanitizePrefs({ nav: { hidden: ["/deals"] } }).nav.hidden).toEqual(["/deals"]);
+    expect(sanitizePrefs({ nav: { hidden: ["/deals"], menu: 2 } }).nav.hidden).toEqual(["/deals"]);
     expect(sanitizePrefs({ nav: { collapsed: ["sys", "BAD!", 3] } }).nav.collapsed).toEqual(["sys"]);
     // Tabs moved into "Weitere" per page: only plain ids survive.
     expect(sanitizePrefs({ tabs: { friends: ["servers", "teams", "servers", "<x>"], "BAD key": ["a"], media: "x" } }).tabs).toEqual({ friends: ["servers", "teams"] });

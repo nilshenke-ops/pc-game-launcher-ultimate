@@ -87,3 +87,5 @@
   .modal:has(.sheet-group) > footer .btn, .modal:has(.sheet-group) .modal-foot .btn { flex: 1 1 auto; padding-inline: 8px; font-size: .78rem; gap: 5px; white-space: nowrap; }
 }
 @media (min-width: 900px) { .modal:has(.sheet-group) { width: min(800px, 92vw); max-width: none; } .modal:has(.sheet-group) .sheet-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.sheet-more { margin-top: 16px; } .sheet-more h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); margin: 0 0 8px 2px; }
+.sheet-more .chips { display: flex; flex-wrap: wrap; gap: 8px; } .sheet-more .chip { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
