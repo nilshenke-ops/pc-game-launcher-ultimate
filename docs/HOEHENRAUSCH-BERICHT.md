@@ -47,6 +47,14 @@ Acht Welten, eigene Kletterphysik mit Prüfläufer, Abkürzungen und Nebenwege, 
 - **Dazu:** Fotomodus mit Bilddatei, Zahlen in der Pause, Zwischenzeiten im Ergebnis, drei neue Erfolge.
 - Kosten auf „Hoch“ an denselben acht Stellen: Zeichenaufrufe unverändert, Dreiecke 2,25 auf 2,29 Mio.
 
+### Vierte Überarbeitung: Gesichter und Haare
+- **Mimik** (`client/face.ts`): Blinzeln, Blicke, Kopfdrehung, dazu Ausdruck passend zur Lage: Lachen, Angst beim Fallen, Anstrengung beim Hochziehen, Schmerz. Vorher war allen acht ein starrer, grimmiger Ausdruck eingestellt.
+- **Haare** (`client/locks.ts`, `tools/hoehenrausch/hair`): Frisuren aus 9.000 bis 22.000 Einzelhaaren, an den Kopf angepasst und zu 137 bis 1.000 breiten Bündeln zusammengefasst; jedes Bündel trägt ein Bild seiner eigenen Haare. Grundlage sind die Blender-Demofrisuren von Daniel Bystedt (CC BY-SA, siehe CREDITS.md), Björns Haar und Bart sind selbst erzeugt. Tunde behält sein Kurzhaar.
+- Lange Haare schwingen mit; der Bart folgt dem Kiefer. Auf „Niedrig“ entfällt die weiche zweite Schicht. Der Download des Spiels wächst dadurch um rund 25 MB.
+- **Gesicht** (`client/figure.ts`): Augen mit Glanz, weiche Brauen und Wimpern, Zähne, Hautstruktur, doppelt so scharfe Haut- und Haartexturen.
+- **Editor:** Beim Reiter „Person“ fährt die Kamera ans Gesicht.
+- Aus der Entfernung werden Strähnen und weiche Haarränder reduziert. Aus der Nähe kosten Figuren mehr als vorher; eine Bildrate auf echter Grafikkarte ist nicht gemessen.
+
 ## 6. Leistung
 Gemessen wurden Zeichenaufrufe und Dreiecke je Bild entlang des Wegs, **keine Bildraten auf echter Grafikkarte**. Vorher ist die veröffentlichte Fassung.
 
@@ -61,7 +69,7 @@ Mittelwerte über 24 Stellen, nur „Hoch nachher“ über 8. Das Spiel ist also
 ## 7. Ausgeführte Tests
 Alle hier genannten Läufe wurden wirklich ausgeführt.
 
-- **Gesamte App:** 2.401 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 59 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
+- **Gesamte App:** 2.464 Einheitentests bestanden, 15 übersprungen, keiner fehlgeschlagen. Darin 59 für dieses Spiel (`web/src/games/hoehenrausch/tests/`).
 - **Jeder der 1.635 Sprünge** der ausgelieferten Welt ist mit der echten Spielphysik geschafft worden, nach Welten getrennt; der Hauptweg ist von Feuer zu Feuer lückenlos; alle 18 Zeitprüfungen schafft der Prüfläufer unter der Vorgabe.
 - **Mechaniken einzeln:** Schaukel, Aufzug, Förderband, Zeitplatte, Sirup, Butter, Böen, Aufwind.
 - **Boutique und Speichern:** Kauf, Doppelkauf, zu wenig Geld, nie unter null, Neuladen, abgeschnittene und gefälschte Stände, voller Speicher, Übernahme alter Stände.

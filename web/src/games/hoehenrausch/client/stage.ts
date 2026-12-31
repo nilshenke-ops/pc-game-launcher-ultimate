@@ -11,6 +11,7 @@ import { World, type Level, type Pose } from "../sim/world";
 import type { Shapes } from "../sim/shapes";
 import { U, base, fogged, setAniso, surface, texturesReady, disposeMaterials, type Quality } from "./materials";
 import { applySky, makeLive, mixSky, skyDome } from "./skies";
+import { HAIR } from "./locks";
 import { Scenery } from "./scenery";
 import { SunLight } from "three/addons/lights/SunLight.js";
 import { Clouds, Specks, flames, sea, tufts } from "./nature";
@@ -56,6 +57,7 @@ export class Stage {
   constructor(public canvas: HTMLCanvasElement, public models: Models, public shapes: Shapes, public level: Level, public set: GfxSet) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false }); setAniso(set.quality === "low" ? 1 : Math.min(set.quality === "ultra" ? 16 : 6, this.r.capabilities.getMaxAnisotropy()));
     this.r.toneMapping = THREE.NoToneMapping; this.r.shadowMap.enabled = set.shadows; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.info.autoReset = false; this.pmrem = new THREE.PMREMGenerator(this.r); this.skyScene.add(this.envSky); this.envSky.material.uniforms.env.value = 1;
+    HAIR.share = { low: .35, mid: .65, high: 1, ultra: 1.3 }[set.quality];
     this.scene.add(this.sky, this.sun, this.sun.target, this.hemi, this.fire, this.fill, this.fill.target); const s = this.sun, q = set.quality; s.castShadow = set.shadows; s.shadow.mapSize.setScalar({ low: 1024, mid: 1536, high: 2048, ultra: 4096 }[q]); const e = { low: 20, mid: 26, high: 32, ultra: 42 }[q]; Object.assign(s.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 1, far: 190 }); s.shadow.bias = -.0004; s.shadow.normalBias = .045; s.shadow.radius = 1.6;
     if (set.shadows && (q === "high" || q === "ultra")) { const n = (this.wide = new SunLight(0xffffff, 3)); n.castShadow = true; n.shadow.mapSize.setScalar(q === "ultra" ? 2048 : 1536); n.shadow.camera.far = q === "ultra" ? 130 : 80; n.shadow.bias = -.0005; n.shadow.normalBias = .05; n.shadow.radius = 1.6; s.castShadow = false; s.visible = false; this.scene.add(n); }
     this.build(); this.compose();
