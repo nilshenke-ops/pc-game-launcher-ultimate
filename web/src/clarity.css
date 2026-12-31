@@ -76,3 +76,14 @@
 @media (prefers-reduced-motion: reduce) { .fold-arrow { transition: none; } }
 .as-page:not(.as-chat-tab) > :is(.banner, .fold, .card) { margin-top: 12px; }
 @media (max-width: 899px) { .as-chat-tab .page-head.page-head.page-head > .text { flex-basis: auto; } }
+
+/* 6 – "Alle Bereiche": more areas at a glance, so the tiles are smaller; the three buttons below share one line. */
+.modal:has(.sheet-group) .sheet-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 9px; }
+@media (max-width: 699px) { .modal:has(.sheet-group) .sheet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.modal:has(.sheet-group) .sheet-grid a { gap: 6px; padding: 10px 3px 9px; border-radius: 16px; font-size: .76rem; line-height: 1.2; text-align: center; hyphens: auto; }
+.modal:has(.sheet-group) .sheet-grid .nav-tile { width: 40px; height: 40px; border-radius: 13px; }
+@media (max-width: 699px) {
+  .modal:has(.sheet-group) > footer, .modal:has(.sheet-group) .modal-foot { flex-wrap: nowrap; gap: 6px; padding: 10px 12px; }
+  .modal:has(.sheet-group) > footer .btn, .modal:has(.sheet-group) .modal-foot .btn { flex: 1 1 auto; padding-inline: 8px; font-size: .78rem; gap: 5px; white-space: nowrap; }
+}
+@media (min-width: 900px) { .modal:has(.sheet-group) { width: min(800px, 92vw); max-width: none; } .modal:has(.sheet-group) .sheet-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }

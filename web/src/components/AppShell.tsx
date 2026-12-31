@@ -259,8 +259,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Modal title={sheetEdit ? t("Bereiche bearbeiten") : t("Alle Bereiche")} onClose={() => { setMore(false); setSheetEdit(false); }}
           footer={<>
             <Button icon={sheetEdit ? <Check size={16} /> : <Pencil size={16} />} variant={sheetEdit ? "primary" : undefined} onClick={() => setSheetEdit(!sheetEdit)}>{sheetEdit ? t("Fertig") : t("Bearbeiten")}</Button>
-            <Button icon={<Shield size={16} />} onClick={() => { setMore(false); setSheetEdit(false); window.dispatchEvent(new Event("pgl-open-privacy")); }}>{t("Datenschutz-Knopf")}</Button>
-            <Button icon={<PanelBottom size={16} />} onClick={() => { setMore(false); setSheetEdit(false); setBarEdit(true); }}>{t("Leiste anpassen")}</Button>
+            <Button icon={<Shield size={16} />} onClick={() => { setMore(false); setSheetEdit(false); window.dispatchEvent(new Event("pgl-open-privacy")); }}>{t("Datenschutz")}</Button>
+            <Button icon={<PanelBottom size={16} />} onClick={() => { setMore(false); setSheetEdit(false); setBarEdit(true); }}>{t("Leiste")}</Button>
           </>}>
           <SheetNav items={all.filter((i) => !i.sub)} edit={sheetEdit} />
         </Modal>

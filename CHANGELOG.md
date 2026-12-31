@@ -15,6 +15,19 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Die Figur über dem Pokertisch und anderen Tischen steckt nicht mehr in der Gewinnanzeige.
 - ABSAUFEN!: Beim Blackjack stehen Name und Punkte neben den Karten und verdecken die Regel auf dem Tuch nicht mehr.
 
+## 3.300.2 – 2026-12-31
+
+### Verbessert
+- „Alle Bereiche“ zeigt wieder die oft genutzten Bereiche direkt: Freunde, Kalender, Journal, Medien, Deals, Steuerung, Wecken, Remote, Monitor, Profile, Sounds und Profil. Es sind 24 statt 12, in sechs vollen Reihen. Alles Weitere liegt wie bisher auf den Sammelseiten. Die drei Knöpfe darunter stehen in einer Zeile. Was du selbst ausgeblendet hast, bleibt ausgeblendet.
+
+### Behoben
+- Fenster mit Knöpfen am unteren Rand öffneten sich schon heruntergescrollt.
+
+## 3.300.1 – 2026-12-30
+
+### Verbessert
+- Bilderkennung: Spielanzeigen werden richtig gedeutet (Leben, Rüstung und Munition nicht mehr verwechselt). Bei Fragen, die über das Bild hinausgehen („Eignet sich der Hund für Familien?“), antwortet JARVIS mit seinem Wissen, statt auszuweichen.
+
 ## 3.300.0 – 2026-12-30
 
 ### Neu
