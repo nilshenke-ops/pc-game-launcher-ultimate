@@ -40,6 +40,7 @@ export class World extends WorldShows {
   /** The rooms of the later sections come after the start. Whoever is faster than them sees the ship without its floors for a moment. */
   protected lateRooms() {
     void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.stage.addPark(); } }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "inside").then(() => { if (!this.disposed) this.ship?.addRooms(); }, () => undefined);
     this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
       if (this.disposed || !this.ship?.incomplete || !this.level) return;
       const key = this.levelKey; this.levelKey = ""; this.setLevel(key, this.level, this.kind);

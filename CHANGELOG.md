@@ -14,6 +14,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Die Stadtwagen halten jetzt an zwei Haltestellen. Dort kann man einsteigen und mitfahren.
 
 ### Verbessert
+- ABSAUFEN!: Alle Läden und Häuser sind innen neu in Blender gebaut, mit Tapeten, Holzvertäfelung, Stuck, Parkett und Teppichen. Kleiderkiste, Treibgut-Laden, Büro und Pfandpresse sind komplett neu eingerichtet.
 - ABSAUFEN!: Stadtwagen und Fahrräder in den Straßen sind neu in Blender gebaut.
 - ABSAUFEN!: Riesenrad, Gondeln, Freier Fall, Seilbahn, Karussell und Buden sind in Blender komplett neu gebaut.
 - ABSAUFEN!: Neue Möwen mit richtigen Flügeln: Sie schlagen, gleiten, legen sich in die Kurve und fliegen vom Kai auf, wenn jemand kommt.

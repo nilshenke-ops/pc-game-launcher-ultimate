@@ -93,7 +93,7 @@ export class Stage {
       [P(cyl(0.24, 0.24, 0.03, 0.02), "#17303C"), P(cyl(0.15, 0.14, 0.28, 0.17), "#3D6FB5"), P(cyl(0.155, 0.152, 0.06, 0.08), "#FFC53A", "brass"), P(new THREE.BoxGeometry(0.03, 0.22, 0.03).translate(0.13, 0.42, 0), "#FF6B57")],
       [P(new THREE.TorusGeometry(0.2, 0.035, 8, 22), "#FF6B57"), P(new THREE.BoxGeometry(0.4, 0.04, 0.04), "#FFC53A", "brass"), P(new THREE.BoxGeometry(0.04, 0.4, 0.04), "#FFC53A", "brass")],
     ];
-    this.moving = things.map((parts, i) => { const m = one(parts), at = HARBOUR.touch[i]; m.position.set(at.x, i === 3 ? 1.25 : 0.95, at.z); this.root.add(m); return m; });
+    this.moving = things.map((parts, i) => { const m = one(parts), at = HARBOUR.touch[i]; m.visible = i !== 2; /* the hat stand is part of the room now */ m.position.set(at.x, i === 3 ? 1.25 : 0.95, at.z); this.root.add(m); return m; });
     this.tags = HARBOUR.shelf.map((at) => { const t = new TextSprite({ size: 0.13, back: "#FFF2DC", color: "#17303C", border: "#8A5232" }); t.position.set(at.x, at.y - 0.13, at.z + 0.42); t.visible = false; this.root.add(t); return t; });
     for (let i = 0; i < 4; i++) { const f = this.mesh("flying_fish"); f.castShadow = false; f.visible = false; this.fish.push(f); }
   }

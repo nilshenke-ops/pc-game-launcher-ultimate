@@ -159,7 +159,7 @@ export class Ship {
     const left = b.x0 + hx, right = hx - b.x1;
     for (let i = 0; i < 11; i++) if (i !== 9) /* the way out to the wrecks */ parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
-    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark();
+    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark(); this.addRooms();
     // the town around it in parts of its own, so that what is behind you is not drawn
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
@@ -172,6 +172,12 @@ export class Ship {
     LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => { for (const lamps of [true, false]) { const here = things.filter((d) => lifeZone(d.x, d.z) === i && (d.model === "harbour_lamp") === lamps); if (!here.length) continue; const g = this.chunk(here.map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) }))); if (!lamps) this.small.push({ group: g, x0, x1, z0, z1 }); } });
   }
 
+  private hasRooms = false;
+  /** The rooms of all the houses, from a file of their own. */
+  addRooms() {
+    if (this.kind !== "harbour" || this.hasRooms || !this.assets.has("i_shop")) return; this.hasRooms = true;
+    for (const h of [...HOUSES, ...CITY_HOUSES]) this.rooms.push({ group: this.chunk([{ name: `i_${h.id}`, m: at(0, 0, 0) }]), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 });
+  }
   private hasPark = false; private grand: { group: THREE.Object3D; far: number; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** What stands still of the fair and the park, as soon as its models are there. */
   addPark() {

@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { STILLS } from "../client/engine/fair";
 import { proc, PROCS } from "../client/engine/kit";
-import { CITY } from "../shared/city";
-import { harbourLevel, type Box } from "../shared/level";
+import { CITY, CITY_HOUSES } from "../shared/city";
+import { harbourLevel, HOUSES, type Box } from "../shared/level";
 import { TOWN_SOLID } from "../shared/solid-town";
 
 const C = 0.2, NAMES = Object.keys(PROCS).filter((n) => /^(c_|ci_|l_|q_|fair_staff)/.test(n) && !/garland|q_ground|q_cheer|q_fame/.test(n));
@@ -16,9 +16,9 @@ interface Cell { i: number; j: number; top: number }
 async function drawn(): Promise<Map<string, Cell>> {
   const all = new Map<string, Cell>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   // the models from Blender, where the game puts them
-  const file = readFileSync(new URL("../../../absaufen-assets/models/park.glb", import.meta.url)), park = await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer, ""); park.scene.updateMatrixWorld(true);
+  const load = async (n: string) => { const file = readFileSync(new URL(`../../../absaufen-assets/models/${n}.glb`, import.meta.url)), g = await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer, ""); g.scene.updateMatrixWorld(true); return g.scene.children; }, models = [...await load("park"), ...await load("inside")];
   const shapes: { p: THREE.BufferAttribute; ix: THREE.BufferAttribute }[] = NAMES.map((n) => { const g = proc(n, 0); return { p: g.getAttribute("position") as THREE.BufferAttribute, ix: g.index! }; });
-  for (const q of STILLS.flatMap((s) => s.parts)) { const node = park.scene.children.find((o) => o.userData.name === q.name || o.name === q.name); if (!node) throw new Error(q.name); const m = new THREE.Matrix4().makeRotationY(q.rot ?? 0).scale(new THREE.Vector3().setScalar(q.size ?? 1)).setPosition(q.x, 0, q.z); node.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (!g) return; const from = g.getAttribute("position"), to = new Float32Array(from.count * 3), v = new THREE.Vector3(); for (let i = 0; i < from.count; i++) v.fromBufferAttribute(from, i).applyMatrix4(o.matrixWorld).applyMatrix4(m).toArray(to, i * 3); shapes.push({ p: new THREE.BufferAttribute(to, 3), ix: g.index! }); }); }
+  for (const q of [...STILLS.flatMap((s) => s.parts), ...[...HOUSES, ...CITY_HOUSES].map((h) => ({ name: `i_${h.id}`, x: 0, z: 0, rot: 0, size: 1 }))]) { const node = models.find((o) => o.userData.name === q.name || o.name === q.name); if (!node) throw new Error(q.name); const m = new THREE.Matrix4().makeRotationY(q.rot ?? 0).scale(new THREE.Vector3().setScalar(q.size ?? 1)).setPosition(q.x, 0, q.z); node.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (!g) return; const from = g.getAttribute("position"), to = new Float32Array(from.count * 3), v = new THREE.Vector3(); for (let i = 0; i < from.count; i++) v.fromBufferAttribute(from, i).applyMatrix4(o.matrixWorld).applyMatrix4(m).toArray(to, i * 3); shapes.push({ p: new THREE.BufferAttribute(to, 3), ix: g.index! }); }); }
   for (const { p, ix } of shapes) {
     for (let t = 0; t < ix.count; t += 3) {
       a.fromBufferAttribute(p, ix.getX(t)); b.fromBufferAttribute(p, ix.getX(t + 1)); c.fromBufferAttribute(p, ix.getX(t + 2)); if (Math.max(a.y, b.y, c.y) < 0.55 || Math.min(a.y, b.y, c.y) > 1.35) continue;

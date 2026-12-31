@@ -314,10 +314,8 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
   },
 };
 /** What every room has: a panelled wall, a ceiling with beams, and the mark of the house behind the counter. */
+/** The mark of the shop behind the counter; walls, ceiling, floor and carpet come from Blender (inside.py). */
 function room(k: Kit, h: CityHouse) {
-  const w = h.x1 - h.x0 - 0.6, d = h.z1 - h.z0 - 0.6, mx = (h.x0 + h.x1) / 2, mz = (h.z0 + h.z1) / 2, dado = tone(h.wall, 0.62);
-  k.box(w, 0.05, d, mx, h.h - 0.13, mz, "#F0DDBE"); for (let i = 0; i <= w / 1.5; i++) k.box(0.16, 0.14, d, h.x0 + 0.5 + i * 1.5, h.h - 0.2, mz, WOOD);
-  for (const side of ["left", "right", "back"] as const) onWall(k, h, side, (len) => { const n = Math.round(len / 0.7), one = len / n; k.box(len, 0.08, 0.06, 0, 1.05, 0.03, W).box(len, 0.14, 0.05, 0, 0.08, 0.025, W).box(len, 0.1, 0.06, 0, h.h - 0.24, 0.03, W); for (let i = 0; i < n; i++) k.box(one - 0.12, 0.7, 0.03, -len / 2 + (i + 0.5) * one, 0.56, 0.015, dado).box(one - 0.26, 0.54, 0.03, -len / 2 + (i + 0.5) * one, 0.56, 0.025, tone(dado, 1.2)); });
   if (h.id !== "ice" && h.id !== "hotel" && h.id !== "home") { k.to(h.cx, 0, h.z0 + 0.3); k.cyl(0.92, 0.92, 0.06, 0, 2.15, 0.03, GOLD, "brass", 30, Math.PI / 2).cyl(0.84, 0.84, 0.05, 0, 2.15, 0.06, tone(h.roof, 0.95), "matte", 30, Math.PI / 2); k.to(h.cx, 1.68, h.z0 + 0.46, 0, 0, 0, 0.66); SIGNS[h.id](k); k.to(); for (const s of [-1.5, 1.5]) k.box(0.7, 0.05, 0.3, h.cx + s, 1.75, h.z0 + 0.46, WOOD).ball(0.12, h.cx + s - 0.16, 1.9, h.z0 + 0.46, [CORAL, SEA][s > 0 ? 1 : 0]).cyl(0.08, 0.1, 0.3, h.cx + s + 0.14, 1.93, h.z0 + 0.46, GOLD, "brass", 12); }
 }
 const SIGNS: Record<CityHouse["id"], (k: Kit) => void> = {
