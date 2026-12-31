@@ -139,6 +139,8 @@ export const TABLE_SOLID: Record<GameId, [number, number, number]> = { // half w
 };
 /** Where the console of a table stands, seen from the middle of the table: at the right end of its front. */
 export const DESK = { half: 0.44, depth: 0.24, height: 1.02 };
+/** The sheet with the wins on its brass stand, left of these machines: x, z, turn. */
+export const NOTES: Partial<Record<GameId, readonly [x: number, z: number, turn: number]>> = { slots: [-1.55, 0.1, 0.34], poker: [-1.62, -0.1, 0.32] };
 export const deskAt = (game: GameId): [x: number, z: number] => { const [hx, hz, dz] = TABLE_SOLID[game]; return [hx + 0.42, dz + hz - 0.1]; };
 /** The two tables somebody stands at, nearest first. All face +z: one you stand behind only counts when there is none in front of you. */
 export function tablesAt(tables: readonly { id: string; game: GameId; x: number; y: number; z: number }[], b: { x: number; y: number; z: number }): string[] {
@@ -183,6 +185,7 @@ export function solids(level: { decor: Decor[]; tables: TableSpot[]; walls: Box[
     const [hx, hz, dz] = TABLE_SOLID[t.game], [cx, cz] = deskAt(t.game);
     box(t.x - hx, t.x + hx, t.z + dz - hz, t.z + dz + hz, t.y, 1.8, TABLE_TOP[t.game]);
     box(t.x + cx - DESK.half, t.x + cx + DESK.half, t.z + cz - DESK.depth, t.z + cz + DESK.depth, t.y, DESK.height);
+    const note = NOTES[t.game]; if (note) box(t.x + note[0] - 0.42, t.x + note[0] + 0.42, t.z + note[1] - 0.14, t.z + note[1] + 0.2, t.y, 2);
   }
 }
 /** The dressing room of the lobby: a small closed box with a ball and a horn. */

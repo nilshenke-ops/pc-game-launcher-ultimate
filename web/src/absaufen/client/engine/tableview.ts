@@ -2,10 +2,10 @@
 import * as THREE from "three";
 import { slanted } from "./slant";
 import { COLORS } from "../../shared/balance";
-import { LEAN, TABLE_SOLID, type TableSpot } from "../../shared/level";
+import { LEAN, NOTES, TABLE_SOLID, type TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
 import { fmt, gameName, money, T } from "../i18n";
-import { primitive, type Assets } from "./assets";
+import { merge, primitive, type Assets } from "./assets";
 import { PAL, TextSprite, type SolidMaterial } from "./materials";
 import type { Fx } from "./fx";
 import { proc } from "./kit";
@@ -119,6 +119,12 @@ export abstract class TableView {
   protected keep<X extends { dispose(): void }>(x: X): X { this.boards.push(x); return x; }
   protected text(size: number, o: { back?: string; depthTest?: boolean } = {}) { const s = this.keep(new TextSprite({ size, ...o })); s.visible = false; this.root.add(s); return s; }
   protected board(w: number, h: number, px: number, py: number) { const b = this.keep(new Board(w, h, px, py)); this.root.add(b.mesh); return b; }
+  /** Hangs a sheet on its brass stand beside the machine; `y` is the middle of the sheet. */
+  protected stand(sheet: THREE.Mesh, y: number) {
+    const [x, z, turn] = NOTES[this.spot.game]!, at = (h: number) => new THREE.Matrix4().setPosition(0, h, 0); sheet.position.set(x, y, z + 0.03); sheet.rotation.y = turn;
+    const m = new THREE.Mesh(this.c.sheets.shared("gear:note", () => merge([{ geo: primitive(new THREE.CylinderGeometry(0.028, 0.028, 2.02, 12), PAL.brass, "brass"), matrix: at(1.01) }, { geo: primitive(new THREE.CylinderGeometry(0.2, 0.22, 0.05, 20), PAL.brass, "brass"), matrix: at(0.025) }, { geo: primitive(new THREE.SphereGeometry(0.055, 14, 10), PAL.brass, "brass"), matrix: at(2.05) }])), this.c.mat);
+    m.position.set(x - Math.sin(turn) * 0.03, 0, z - 0.02); m.castShadow = true; this.root.add(m);
+  }
   /** A printed sheet lying on the table (or standing, with `up`). */
   protected felt(key: string, w: number, d: number, px: number, draw: Draw, up = false): THREE.Mesh {
     const m = new THREE.Mesh(this.c.sheets.geometry(new THREE.PlaneGeometry(w, d)), this.c.sheets.material(`${this.spot.game}:${key}`, px, Math.round((px * d) / w), draw));

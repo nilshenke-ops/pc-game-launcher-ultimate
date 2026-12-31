@@ -1,5 +1,6 @@
 // The moving parts of the first eight games. Every view only plays back what the server already decided.
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ALLIN, BOILER, CANNON, CRABS, DICE } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
 import type { TableState } from "../../shared/protocol";
@@ -7,6 +8,7 @@ import { BLACK_Z, blackHand, FIELDS, wayOf } from "../../shared/spots";
 import { handInfo } from "../../server/games/blackjack";
 import { factor, fmt, pickName, short, T, wayName } from "../i18n";
 import { CANNONS, chestFactor, fieldPays, JOKER, REEL_PAYS, reelFactor } from "../../shared/ways";
+import { PAPER_INK, PAPER_MARK, PAPER_SOFT, sheet } from "./paper";
 import { picture, PICTURES } from "./pictures";
 import { merge, primitive } from "./assets";
 import { PAL, TextSprite } from "./materials";
@@ -88,14 +90,20 @@ const kind = CANNONS[way].fields[t.result];
 /** Three printed reels behind the window. Every hall has pictures of its own; the table below the reels shows what they pay. */
 class SlotsView extends TableView {
   private lever = this.add("slot_lever", [1.08, 1.2, -0.05]);
-  private reels: THREE.PlaneGeometry[] = []; private offs = [0, 3.7, 7.1]; private speeds = [13, 13, 13]; private spin = -1; private mix = false;
-  private names = PICTURES[this.spot.deck]; private pays = this.board(1.62, 0.44, 1134, 308); private frame = this.board(1.62, 0.5, 810, 250);
+  /** two pieces a reel are enough: more never look through the window at once */
+  private pieces: THREE.Mesh[][] = []; private shapes: THREE.BufferGeometry[];
+  private offs = [0, 3.7, 7.1]; private speeds = [13, 13, 13]; private spin = -1; private mix = false;
+  private names = PICTURES[this.spot.deck]; private note = this.board(0.92, 1.42, 644, 994);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 3.15, 2.62); this.back = 1; this.aim.set(0, 1.5, 0);
-    const mat = c.sheets.material(`slots:reel${s.deck}`, 256, 2560, (g) => { this.names.forEach((n, i) => { const y = 2560 - (i + 0.5) * 256; g.fillStyle = i === JOKER ? "#FFE9A8" : i % 2 ? "#FFF8EA" : "#FFF1D6"; g.fillRect(0, y - 128, 256, 256); g.fillStyle = "#E2CFA6"; g.fillRect(0, y + 125, 256, 5); picture(g, n, 128, y, 92); }); }), map = mat.map!;
-    if (map.wrapT !== THREE.RepeatWrapping) { map.wrapT = THREE.RepeatWrapping; map.needsUpdate = true; }
-    for (let r = 0; r < 3; r++) { const g = this.keep(new THREE.PlaneGeometry(0.48, 0.6)), m = new THREE.Mesh(g, mat); m.position.set(-0.52 + r * 0.52, 1.65, 0.27); this.root.add(m); this.reels.push(g); }
-    this.pays.mesh.position.set(0, 1.03, 0.6); this.pays.mesh.rotation.x = -0.12; this.frame.mesh.position.set(0, 1.65, 0.285); this.frame.mesh.renderOrder = 1;
+    // every picture is cut out of wood: the painted front, and behind it the same outline a few times in a dark colour
+    const P = 192, mat = c.sheets.material(`slots:cut${s.deck}`, P * 10, P * 2, (g, w, h) => {
+      g.clearRect(0, 0, w, h); this.names.forEach((n, i) => { picture(g, n, (i + 0.5) * P, P / 2, 80); picture(g, n, (i + 0.5) * P, P * 1.5, 80); });
+      g.globalCompositeOperation = "source-atop"; g.fillStyle = "#6E4526"; g.fillRect(0, P, w, P); g.globalCompositeOperation = "source-over";
+    }); mat.transparent = false; mat.alphaTest = 0.5; mat.side = THREE.DoubleSide;
+    this.shapes = this.names.map((_, i) => c.sheets.shared(`slots:piece${i}`, () => mergeGeometries([0, 1, 2, 3, 4].map((k) => { const g = new THREE.PlaneGeometry(0.44, 0.44).translate(0, 0, k * 0.013), uv = g.getAttribute("uv"); for (let q = 0; q < 4; q++) uv.setXY(q, (i + uv.getX(q)) / 10, (uv.getY(q) + (k === 4 ? 1 : 0)) / 2); return g; }))));
+    for (let r = 0; r < 3; r++) this.pieces.push([0, 1].map(() => { const m = new THREE.Mesh(this.shapes[0], mat); this.root.add(m); return m; }));
+    this.stand(this.note.mesh, 1.36);
   }
   update(t: TableState, now: number, dt: number, entered: boolean) {
     const e = now - t.startedAt, spinning = t.state === "running", way = wayOf(t), won = t.state === "show" && t.reels ? reelFactor(t.reels, way) : null;
@@ -111,13 +119,22 @@ class SlotsView extends TableView {
       if (spinning && e < stop) { if (e > 0.3) this.offs[r] += dt * this.speeds[r]; }
       else if (target >= 0) { const d = target - mod, w = d > 5 ? d - 10 : d < -5 ? d + 10 : d; this.offs[r] += w * Math.min(1, dt * 11); }
       else this.offs[r] += (Math.round(this.offs[r]) - this.offs[r]) * Math.min(1, dt * 8);
-      const v = (this.offs[r] + 0.5) / 10, half = 0.0625, uv = this.reels[r].getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < 4; i++) uv.setY(i, v + (i < 2 ? half : -half)); uv.needsUpdate = true;
+      const at = Math.floor(this.offs[r]), hit = !!won?.f && (t.reels![r] === won.what || t.reels![r] === JOKER);
+      this.pieces[r].forEach((m, k) => { // the one that leaves and the one that comes, flat where the reel turns away
+        const y = at + k - this.offs[r], flat = 1 - Math.max(0, Math.abs(y) - 0.3) * 1.9; m.visible = Math.abs(y) < 0.62; m.geometry = this.shapes[(((at + k) % 10) + 10) % 10];
+        const big = hit ? 1.06 + Math.sin(now * 8) * 0.06 : 1; m.position.set(-0.52 + r * 0.52, 1.65 + y * 0.42, 0.19); m.scale.set(big, Math.max(0.05, flat) * big, 1); m.rotation.y = hit ? Math.sin(now * 8) * 0.5 : 0;
+      });
     }
-    const hits = won?.f ? t.reels!.map((x) => x === won.what || x === JOKER) : [], blink = won?.f ? Math.floor(now * 5) % 2 : 0;
-    this.frame.show(`${hits.join()}|${blink}`, (g, w, h) => hits.forEach((x, r) => { if (!x) return; g.strokeStyle = blink ? "#FFE27A" : "#F2694B"; g.lineWidth = 14; g.beginPath(); g.roundRect((r * w) / 3 + 14, 12, w / 3 - 28, h - 24, 22); g.stroke(); }));
-    this.pays.show(`${way}|${won?.what ?? ""}|${won?.n ?? ""}|${T.desk.start}`, (g, w, h) => {
-      const p = REEL_PAYS[way], cw = w / 5, ch = h / 2; g.fillStyle = "#0E2F38"; g.beginPath(); g.roundRect(0, 0, w, h, 26); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 7; g.stroke();
-      for (let k = 0; k < 10; k++) { const s = 9 - k, x = (k % 5) * cw, y = Math.floor(k / 5) * ch, on = won?.f && won.what === s; if (on) { g.fillStyle = "#8A3A1E"; g.fillRect(x + 6, y + 8, cw - 12, ch - 16); } g.fillStyle = "#FFF6E2"; g.beginPath(); g.arc(x + 50, y + ch / 2, 40, 0, 7); g.fill(); picture(g, this.names[s], x + 50, y + ch / 2, 29); label(g, `×${short(p.three[s])}`, x + 158, y + ch / 2 - (p.two[s] ? 24 : 0), 48, on && won.n === 3 ? "#FFE27A" : GOLD, 126); if (p.two[s]) label(g, `2: ×${short(p.two[s])}`, x + 158, y + ch / 2 + 30, 34, on && won.n === 2 ? "#FFE27A" : "#CFEDE6", 126); }
+    this.note.show(`${way}|${won?.what ?? ""}|${won?.n ?? ""}|${T.desk.start}`, (g, w, h) => {
+      const p = REEL_PAYS[way], ink = PAPER_INK, y0 = 130, row = (h - y0 - 40) / 10; sheet(g, w, h);
+      // what the two columns mean: three or two of the same picture
+      for (const [x, n] of [[w * 0.53, 3], [w * 0.81, 2]] as const) for (let i = 0; i < n; i++) { g.fillStyle = PAPER_MARK; g.beginPath(); g.arc(x + (i - (n - 1) / 2) * 40, 82, 14, 0, 7); g.fill(); }
+      g.fillStyle = "rgba(90,60,16,.45)"; g.fillRect(56, 112, w - 112, 4);
+      for (let k = 0; k < 10; k++) {
+        const s = 9 - k, y = y0 + (k + 0.5) * row, on = !!won?.f && won.what === s; if (on) { g.fillStyle = PAPER_MARK; g.beginPath(); g.roundRect(36, y - row / 2 + 4, w - 72, row - 8, 20); g.fill(); }
+        g.fillStyle = "#FFF6E2"; g.beginPath(); g.arc(112, y, row * 0.44, 0, 7); g.fill(); picture(g, this.names[s], 112, y, row * 0.33);
+        label(g, `×${short(p.three[s])}`, w * 0.53, y, 54, on ? (won.n === 3 ? "#FFE27A" : "#FFF3D0") : ink, 210); if (p.two[s]) label(g, `×${short(p.two[s])}`, w * 0.81, y, 44, on ? (won.n === 2 ? "#FFE27A" : "#FFF3D0") : PAPER_SOFT, 160);
+      }
     });
   }
 }

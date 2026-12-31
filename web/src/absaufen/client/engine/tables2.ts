@@ -1,4 +1,5 @@
 // The moving parts of the eleven newer games. Felts and scales are printed from shared/balance.ts.
+import { PAPER_INK, PAPER_MARK, sheet } from "./paper";
 import * as THREE from "three";
 import { CROSSING, HELM, KENO, MINES, PLINKO, ROULETTE_RED, ROULETTE_WHEEL, TOWER, type GameId } from "../../shared/balance";
 import type { TableSpot } from "../../shared/level";
@@ -109,15 +110,17 @@ class BaccaratView extends TableView {
 }
 
 class PokerView extends TableView {
-  private cards = this.keep(new CardSet(this.c, this.root, 0.29)); private list = this.board(1.15, 1.32, 690, 792);
+  private cards = this.keep(new CardSet(this.c, this.root, 0.29)); private list = this.board(1.05, 1.21, 690, 792);
   constructor(c: ViewCtx, s: TableSpot) {
     super(c, s, 2.75, 2.05); this.back = 0.15; this.lift = 0.4; this.aim.set(0, 1.05, 0);
-    this.list.mesh.position.set(-1.62, 1.72, -0.1); this.list.mesh.rotation.y = 0.32;
+    this.stand(this.list.mesh, 1.42);
   }
   update(t: TableState, _now: number, dt: number, entered: boolean) {
     const live = t.state !== "idle", held = t.held, pays = POKERS[wayOf(t)], rank = live && t.hand ? pokerRank(t.hand) : 0;
     // the list beside the cards: what every hand pays, and which one you have right now
-    this.list.show(`${wayOf(t)}|${rank}|${t.state}`, (g, w, h) => { g.fillStyle = PAL.night; g.beginPath(); g.roundRect(0, 0, w, h, 34); g.fill(); g.strokeStyle = PAL.brass; g.lineWidth = 9; g.stroke(); for (let i = 9; i >= 1; i--) { const y = 48 + (9 - i) * 87; if (i === rank) { g.fillStyle = t.state === "show" ? "#D9A441" : "#8A3A1E"; g.beginPath(); g.roundRect(18, y - 38, w - 36, 78, 16); g.fill(); } const ink = i === rank && t.state === "show" ? PAL.ink : PAL.cream; label(g, T.pokerHands[i], w * 0.39, y, 46, ink, w * 0.64); label(g, `×${short(pays[i])}`, w * 0.86, y, 48, i === rank && t.state === "show" ? PAL.ink : GOLD, w * 0.24); } });
+    this.list.show(`${wayOf(t)}|${rank}|${t.state}`, (g, w, h) => {
+      sheet(g, w, h); for (let i = 9; i >= 1; i--) { const y = 74 + (9 - i) * 81, on = i === rank; if (on) { g.fillStyle = PAPER_MARK; g.beginPath(); g.roundRect(34, y - 37, w - 68, 74, 16); g.fill(); } label(g, T.pokerHands[i], w * 0.4, y, 45, on ? "#FFF3D0" : PAPER_INK, w * 0.6); label(g, `×${short(pays[i])}`, w * 0.83, y, 47, on ? "#FFE27A" : PAPER_MARK, w * 0.22); }
+    });
     this.cards.sync(live ? (t.hand ?? []).map((card, i) => ({ key: `${i}`, card, x: (i - 2) * 0.3, y: 1.18 + (held?.includes(i) ? 0.06 : 0), z: -0.12, tilt: -0.55 })) : [], dt);
     this.big.visible = t.state === "show" && t.result !== undefined;
     if (this.big.visible) this.big.set(T.pokerHands[t.result!], pays[t.result!] > 0 ? GOLD : PAL.cream);

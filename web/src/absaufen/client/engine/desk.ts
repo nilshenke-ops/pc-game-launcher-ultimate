@@ -1,5 +1,6 @@
 // The console of a table: number pad, the red button under its flap, three big buttons, a bright screen and the brass
 // plate with the odds. What can be pressed and where comes from shared/spots.ts; here it only gets a body.
+import { sheet } from "./paper";
 import { chestFactor, fieldPays, laneFactor, towerPays } from "../../shared/ways";
 import * as THREE from "three";
 import { slanted } from "./slant";
@@ -69,9 +70,7 @@ function body(game: GameId, vip = false): THREE.BufferGeometry {
 export const plateAt = (game: GameId): [number, number, number] => { const [cx, cz] = deskAt(game); return [cx, PLATE.y, cz + 0.235]; };
 /** The word on the brass plate: name, one sentence, all chances. */
 function plate(g: CanvasRenderingContext2D, w: number, h: number, game: GameId, way = 0) {
-  const r = g.createLinearGradient(0, 0, w, h); r.addColorStop(0, "#F3D58A"); r.addColorStop(0.45, "#D9AE55"); r.addColorStop(0.6, "#F0CF80"); r.addColorStop(1, "#C79A44");
-  g.fillStyle = r; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 34); g.fill(); g.strokeStyle = "#7A5520"; g.lineWidth = 8; g.beginPath(); g.roundRect(18, 18, w - 36, h - 36, 24); g.stroke();
-  g.fillStyle = "#8A6428"; for (const [x, y] of [[40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]]) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
+  sheet(g, w, h);
   const ink = "#3A2508", max = w - 92; let px = 68; g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = ink;
   do { g.font = `${px}px AbsaufenDisplay, serif`; px -= 3; } while (g.measureText(gameName(game)).width > max - 40 && px > 24);
   g.fillText(gameName(game), w / 2, 82);

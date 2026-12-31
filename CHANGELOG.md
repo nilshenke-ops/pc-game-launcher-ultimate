@@ -4,6 +4,12 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.302.0 – 2026-12-31
+
+### Verbessert
+- ABSAUFEN!: Der Muschel-Automat sieht wieder aus wie früher: plastische Bilder in echten Fenstern, ohne schwarze Tafel davor. Die Gewinne stehen auf einem goldenen Zettel an einem Ständer daneben, im selben Stil wie die Erklärung am Pult.
+- ABSAUFEN!: Auch beim Poker steht die Gewinnliste jetzt auf so einem Zettel.
+
 ## 3.301.0 – 2026-12-31
 
 ### Verbessert
