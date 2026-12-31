@@ -4,9 +4,9 @@ import { t } from "./i18n";
 import type { AssistantReply } from "./assistant";
 import { askFreeAi, FreeAiError, type Turn } from "./free-ai";
 import { askBackupAi } from "./free-ai-backup";
-import { askReserveAi, RESERVE_NAME } from "./reserve-ai";
+import { askReserveAi, RESERVE_NAME, resetReservePause } from "./reserve-ai";
 import { answerHint, tidyAnswer } from "./answer-fit";
-import { allErrors, firstOf, MAX_ANSWER_MS, wholeSentences, within } from "./answer-clock";
+import { allErrors, firstOf, LONGEST, MAX_ANSWER_MS, wholeSentences, within } from "./answer-clock";
 
 export interface Media { kind: "image" | "video"; name: string; frames: string[]; thumb: string; /** The frames are one picture: first the whole, then enlarged parts of it. */ parts?: boolean }
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024, MAX_VIDEO_BYTES = 200 * 1024 * 1024, MAX_IMAGES = 4, VIDEO_FRAMES = 6, OVERVIEW = 1280, PART = 1152;
@@ -111,17 +111,21 @@ async function downscale(url: string, max: number, q: number): Promise<string> {
   return shrink(img, img.naturalWidth, img.naturalHeight, max, q);
 }
 
-/** The answer about a picture or video (the caller has asked for the yes to use the free services first) – at most 20 seconds. */
-export async function askAboutMedia(question: string, m: Media, history: Turn[], o: { fetcher?: typeof fetch; signal?: AbortSignal; onPartial?: (text: string) => void; max?: number; hedge?: number } = {}): Promise<AssistantReply> {
+/** The answer about a picture or video (the caller has asked for the yes to use the free services first) – best within 20 seconds, otherwise JARVIS looks on. */
+export async function askAboutMedia(question: string, m: Media, history: Turn[], o: { fetcher?: typeof fetch; signal?: AbortSignal; onPartial?: (text: string) => void; max?: number; hedge?: number; /** Nothing to show after 20 seconds: he looks on. */ onSlow?: () => void } = {}): Promise<AssistantReply> {
   const base = (text: string, more: Partial<AssistantReply> = {}) => ({ text, actions: [], sources: [], suggestions: [], mode: "device" as const, ...more });
   const what = m.kind === "video" ? t("{n} Einzelbilder aus dem Video", { n: m.frames.length }) : t("Bild");
   const from = (r: { text: string; model: string }, name: string) => base(tidyAnswer(onlyAnswer(r.text, true)) || r.text, { mode: "free", model: r.model || null, costUsd: 0, sources: [`${name} – ${what}`] });
   // Counting: the whole picture only, or things in the overlapping parts are counted twice.
   if (m.parts && COUNT.test(question)) m = { ...m, parts: false, frames: m.frames.slice(0, 1) };
   const prompt = visionPrompt(question, m), sorry = t("Gerade kann keine freie KI das Bild ansehen – alle sind ausgelastet. Versuch es in einer Minute noch einmal.");
-  return within(o.max ?? MAX_ANSWER_MS, o.signal, async (signal, part) => {
+  let seen = false; const slow = o.onSlow ? setTimeout(() => { if (!seen) o.onSlow!(); }, MAX_ANSWER_MS) : undefined;
+  return within(o.max ?? LONGEST, o.signal, async (signal, part) => {
     let frames = m.frames, why = "";
-    for (const max of [0, 768]) {
+    // Everybody busy: a short pause and once more, up to four rounds.
+    for (let round = 0; round < 4; round++) {
+    if (round) { await new Promise((r) => setTimeout(r, 6000)); if (signal.aborted) break; resetReservePause(); }
+    for (const max of round ? [768] : [0, 768]) {
       try {
         if (max) frames = await Promise.all(frames.map((f) => downscale(f, max, 0.7)));
         const net = { history, images: frames, fetcher: o.fetcher, signal }; let won = false;
@@ -129,12 +133,13 @@ export async function askAboutMedia(question: string, m: Media, history: Turn[],
         return await firstOf([
           first(askFreeAi(prompt, { ...net, noWait: true })).then((r) => from(r, t("Freie KI ohne Konto (Pollinations)"))),
           first(askBackupAi(prompt, net)).then((r) => from(r, t("Freie KI ohne Konto (LLM7)"))),
-        ], () => askReserveAi(prompt, history, { fetcher: o.fetcher, signal, images: frames, onPartial: (x) => { const a = onlyAnswer(x); if (won || !a) return; part(a); o.onPartial?.(a); } }).then((r) => from(r, t("{n} (kostenlose Reserve)", { n: RESERVE_NAME }))), o.hedge ?? 2500);
+        ], () => askReserveAi(prompt, history, { fetcher: o.fetcher, signal, images: frames, onPartial: (x) => { const a = onlyAnswer(x); if (won || !a) return; seen = true; part(a); o.onPartial?.(a); } }).then((r) => from(r, t("{n} (kostenlose Reserve)", { n: RESERVE_NAME }))), o.hedge ?? 2500);
       } catch (e) {
         const all = allErrors(e); why = all.map((x) => x.message).find((x) => /aufgebraucht|erlaubt/.test(x)) ?? "";
         if (max || !all.some((x) => x instanceof FreeAiError && x.status === 413)) break;   // too big for a service: once more, smaller
       }
     }
+    }
     return base(why ? `${sorry}\n(${why})` : sorry);
-  }, (soFar) => { const text = wholeSentences(soFar); return base(text || sorry, text ? { mode: "free", sources: [`${t("Freie KI ohne Konto – nach 20 Sekunden abgeschlossen")} – ${what}`] } : {}); });
+  }, (soFar) => { const text = wholeSentences(soFar); return base(text || sorry, text ? { mode: "free", sources: [`${t("Freie KI ohne Konto – nach 90 Sekunden abgeschlossen")} – ${what}`] } : {}); }).finally(() => clearTimeout(slow));
 }

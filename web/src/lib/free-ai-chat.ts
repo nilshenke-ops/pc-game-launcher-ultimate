@@ -19,7 +19,7 @@ export function freeAiOffer(question: string, lead?: string): AssistantReply {
  * The answer for a general question without the PC. With this device's yes: the free AI answers (marked, with its name);
  * not asked yet: the offer; "no": the built-in answer stays as it is.
  */
-export async function freeAiAnswer(question: string, history: Turn[], fallback: AssistantReply, onWait?: (seconds: number) => void, onPartial?: (text: string) => void, more: { strict?: boolean; max?: number; found?: { title: string; source: string; text: string }[] } = {}): Promise<AssistantReply> {
+export async function freeAiAnswer(question: string, history: Turn[], fallback: AssistantReply, onWait?: (seconds: number) => void, onPartial?: (text: string) => void, more: { strict?: boolean; max?: number; loose?: boolean; found?: { title: string; source: string; text: string }[] } = {}): Promise<AssistantReply> {
   const c = freeAiConsent();
   // The person's own keys on this device (OpenRouter, Groq – unlocked with the password) need no further yes; the anonymous service does.
   const own = readyProviders().length > 0;

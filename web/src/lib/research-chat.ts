@@ -1,7 +1,7 @@
 // The decision before every chat answer (routing) and JARVIS' research with sources.
 //
 //  A knowledge   – stable knowledge ("Unterschied RAM und VRAM"): straight to the chosen AI model.
-//  B research    – current or explicitly researched ("neueste Patchnotes", "Was gibt es Neues …", switch "Im Internet suchen"):
+//  B research    – current or explicitly researched ("neueste Patchnotes", "Was gibt es Neues …"):
 //                  a real search first – Claude's web search at the PC, else free official sources (Mojang patch notes,
 //                  Steam announcements, open wikis) summarised by the AI at the PC – answer with numbered, clickable sources.
 //  C notes       – the user's own gaming notes / memory: answered from the journal (game coach, JARVIS memory).
@@ -61,11 +61,8 @@ export function clarifyReply(text: string, recent: string[]): AssistantReply {
 // ------------------------------------------------------------------ settings of this device (conveniences)
 
 const ENGINE_KEY = "pgl.assistant.engine";
-const WEB_KEY = "pgl.assistant.webSearch";
 export const chosenEngine = (): string => readJson<string>(ENGINE_KEY) ?? "auto";
 export const setChosenEngine = (v: string) => writeJson(ENGINE_KEY, v === "auto" ? null : v);
-export const webSwitch = (): boolean => readJson<boolean>(WEB_KEY) === true;
-export const setWebSwitch = (v: boolean) => writeJson(WEB_KEY, v || null);
 
 // ------------------------------------------------------------------ research
 

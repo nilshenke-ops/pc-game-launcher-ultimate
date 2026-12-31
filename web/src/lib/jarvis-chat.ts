@@ -63,6 +63,16 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
   const mem = coach(question) || (vault && !/protokoll|gemacht|erledigt/i.test(question)) ? null : memoryIntent(question);
   if (mem) return { reply: memoryReply(mem, reply), steps: [] };
 
+  // "Und lohnt sich dann auch 240?" belongs to the talk before: the AI answers it with the talk.
+  if (ctx.history?.some((h) => h.role === "bot") && !coach(question)) {
+    const { isFollowUp } = await import("./web-lookup"), { freeAiConsent } = await import("./free-ai");
+    if (isFollowUp(question) && freeAiConsent() === "yes") {
+      const { freeAiAnswer } = await import("./free-ai-chat");
+      const f = await freeAiAnswer(question, ctx.history, { text: "", actions: [], sources: [], suggestions: [], mode: "device" }, wait(ctx), ctx.live, { max: ctx.online ? 12_000 : undefined, strict: ctx.online });
+      if (f.mode === "free") return { reply: { ...reply(f.text, [], f.sources), mode: "device" }, steps: [{ text: question, ok: null }] };
+    }
+  }
+
   // "Was sollte ich in X als Nächstes machen?" is one question, not two steps around "als Nächstes".
   const parts = coach(question) ? [question.trim()] : splitSteps(question);
   const steps: JarvisStep[] = [];
@@ -155,11 +165,14 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
       buttons.push(...a.links.map((l) => ({ kind: "openUrl", label: l.label, params: { url: l.url } })), ...a.navigate.map((n) => ({ kind: "navigate", label: n.label, path: n.path })));
     } else if (gi) {
       // Gaming knowledge beyond the app: free games, news, sensitivity, health, setup, lag, controller, spending.
-      const { gamingAnswer } = await import("./gaming-intel");
+      const { asksOpenly, gamingAnswer } = await import("./gaming-intel");
       for (let i = 0; !ctx.online && gi.kind === "news" && client.status.phase === "connecting" && i < 40; i++) await new Promise((res) => setTimeout(res, 100));
       const online = ctx.online || (client.status.phase === "online" && client.status.auth === "ok" && !client.demo);
       const a = await gamingAnswer(gi, online);
-      r = { text: a.text, ok: a.ok };
+      // A real question ("60 oder 144 Hz?"): the list of tips is only the help, the answer goes to the question.
+      const own = gi.kind === "advice" && asksOpenly(part) ? await fitted(part, [{ title: "Tipps", source: "App", text: a.text }], ctx) : null;
+      if (own?.source) sources.add(own.source);
+      r = { text: own?.text ?? a.text, ok: a.ok };
       a.sources.forEach((x) => sources.add(x));
       buttons.push(...a.links.map((l) => ({ kind: "openUrl", label: l.label, params: { url: l.url } })), ...(a.navigate ?? []).map((n) => ({ kind: "navigate", label: n.label, path: n.path })));
     } else if (ri && found) {
@@ -274,6 +287,7 @@ export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<Jarvi
         if (a.source) sources.add(a.source);
         buttons.push(...a.actions);
       } else {
+        // About the app itself the help speaks in its own words: an AI made up buttons that do not exist, even when told not to.
         r = { text: o.text, ok: null };
         buttons.push(...o.actions);
       }
@@ -296,6 +310,15 @@ function mentions(text: string, topic: string): boolean {
   const words = norm(topic).split(/[^a-z0-9äöüß]+/).filter((w) => w.length >= 3);
   const t = norm(text);
   return words.length === 0 || words.some((w) => t.includes(w.length > 5 ? w.slice(0, -1) : w));
+}
+
+/** An answer to exactly this question with what the app knows about it; null = no AI answered in time (then the text itself is shown). */
+async function fitted(question: string, found: { title: string; source: string; text: string }[], ctx: JarvisCtx): Promise<{ text: string; source?: string } | null> {
+  const { freeAiConsent } = await import("./free-ai");
+  if (ctx.lookup === false || freeAiConsent() !== "yes") return null;
+  const { freeAiAnswer } = await import("./free-ai-chat");
+  const f = await freeAiAnswer(question, ctx.history ?? [], { text: "", actions: [], sources: [], suggestions: [], mode: "device" }, undefined, ctx.live, { strict: true, max: Math.min(16_000, timeLeft()), found, loose: true });
+  return f.mode === "free" && f.text ? { text: f.text, source: f.sources[0] } : null;
 }
 
 /** The countdown while a free service makes one wait. */

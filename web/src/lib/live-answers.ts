@@ -229,6 +229,8 @@ export async function latestVideoAnswer(channel: string, fetcher: typeof fetch =
 
 /** A live answer for this question, or null when it is none of these questions (or the data is not reachable – then the normal way answers). */
 export async function liveAnswer(question: string, fetcher: typeof fetch = fetch): Promise<AssistantReply | null> {
+  const exact = await (await import("./quick-answers")).exactAnswer(question, fetcher).catch(() => null);
+  if (exact) return exact;
   const ch = latestVideoChannel(question);
   if (ch) return latestVideoAnswer(ch, fetcher);
   const budget = steamBudget(question);

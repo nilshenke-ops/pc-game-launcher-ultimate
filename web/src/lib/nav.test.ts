@@ -5,23 +5,22 @@ import { OLD_TIDY_HIDDEN, sanitizePrefs, TIDY_HIDDEN } from "./prefs-core";
 const all = navItems(), menu = all.filter((i) => !i.sub);
 describe("menu", () => {
   it("shows the often used areas directly, not only the big groups", () => {
-    for (const p of ["/", "/deck", "/assistant", "/tools", "/games", "/meine-spiele", "/friends", "/calendar", "/journal", "/media", "/deals", "/control", "/wake", "/remote", "/monitor", "/profiles", "/soundboard", "/profile", "/settings"]) expect(menu.some((i) => i.path === p), p).toBe(true);
-    // Clear at a glance: full rows of four on the phone, six in all.
-    expect(menu).toHaveLength(24);
-    for (const g of new Set(menu.map((i) => i.group))) expect(menu.filter((i) => i.group === g).length % 4, g).toBe(0);
+    for (const p of ["/", "/deck", "/assistant", "/tools", "/games", "/meine-spiele", "/minispiele", "/friends", "/deals", "/control", "/wake", "/remote", "/monitor", "/soundboard", "/streaming", "/files", "/devices", "/profile", "/settings"]) expect(menu.some((i) => i.path === p), p).toBe(true);
+    // What the user marked as not needed (2026-12-31) stays out; everything is still in the group pages and the search.
+    expect(menu).toHaveLength(23);
+    for (const p of ["/calendar", "/play", "/media", "/audio", "/profiles", "/journal", "/rund-ums-spielen", "/mehr"]) expect(menu.some((i) => i.path === p), p).toBe(false);
   });
-  it("keeps every group page, after the single areas, and everything inside it stays reachable", () => {
-    for (const [hub, inside] of Object.entries(HUBS)) {
-      const h = menu.find((i) => i.path === hub)!; expect(h, hub).toBeTruthy();
-      const same = menu.filter((i) => i.group === h.group && !(i.path in HUBS) && i.path !== "/settings"); expect(Math.max(...same.map((i) => menu.indexOf(i)))).toBeLessThan(menu.indexOf(h));
-      for (const p of inside) expect(all.some((i) => i.path === p), p).toBe(true);
-    }
+  it("keeps the group pages for the rest, and everything stays reachable", () => {
+    for (const [hub, inside] of Object.entries(HUBS)) for (const p of [hub, ...inside]) expect(all.some((i) => i.path === p), p).toBe(true);
+    for (const i of all.filter((x) => x.sub && !(x.path in HUBS))) expect(Object.values(HUBS).flat().includes(i.path) || ["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/weltuhr", "/skizze", "/mail", "/memory", "/kahoot", "/aim"].includes(i.path), i.path).toBe(true);
   });
   it("shows them also to people whose saved settings still have the old suggestion – but keeps what somebody hid", () => {
     expect([...NAV_DIRECT].filter((p) => TIDY_HIDDEN.includes(p))).toEqual([]);
-    const nav = (hidden: string[]) => sanitizePrefs({ nav: { order: [], hidden, bottom: ["/"], colors: false, uniform: true, collapsed: [], tidied: true } }).nav.hidden;
+    const nav = (hidden: string[], menu?: number) => sanitizePrefs({ nav: { order: [], hidden, bottom: ["/"], colors: false, uniform: true, collapsed: [], tidied: true, ...(menu ? { menu } : {}) } }).nav.hidden;
     expect(nav([...OLD_TIDY_HIDDEN])).toEqual([...TIDY_HIDDEN]);
-    expect(nav([...OLD_TIDY_HIDDEN].reverse())).toEqual([...TIDY_HIDDEN]);
-    expect(nav(["/friends", "/deals"])).toEqual(["/friends", "/deals"]);
+    // An older mixture (seen on a real phone: friends were missing): the often used ones come back, the own choice stays.
+    expect(nav(["/friends", "/deals", "/wiki"])).toEqual(["/wiki"]);
+    // Hidden after the new menu: stays hidden.
+    expect(nav(["/friends", "/deals"], 2)).toEqual(["/friends", "/deals"]);
   });
 });

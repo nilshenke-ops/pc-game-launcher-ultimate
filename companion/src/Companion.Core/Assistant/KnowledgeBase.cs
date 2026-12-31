@@ -163,7 +163,7 @@ public sealed class KnowledgeBase
     /// <summary>The sentences of a text that answer the question, in their order; a short text stays as it is. Same rule as focusText() in web/src/lib/answer-fit.ts.</summary>
     public static string Focus(string question, string text, int max = 420)
     {
-        if (text.Length <= 160) return text;
+        if (text.Length <= 160 || (text.Length <= 1500 && Regex.IsMatch(text, @"(^|\n)\s*1\. ") && Regex.IsMatch(text, @"\n\s*2\. "))) return text;   // steps belong together
         var list = SentenceEnd.Split(Regex.Replace(text, @"\s+", " ").Trim()).Where(s => s.Length > 0).ToList();
         var q = Tokens(question).Distinct().ToList();
         if (list.Count < 2 || q.Count == 0) return text.Length <= max ? text : list[0][..Math.Min(max, list[0].Length)];

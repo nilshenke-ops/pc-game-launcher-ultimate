@@ -53,7 +53,7 @@ export function siteIntent(raw: string): SiteIntent | null {
   const f = fold(raw).replace(/[!?.]+$/, "").trim();
   const home = /(startseite|dashboard|home|anordnung|startbildschirm)/.test(f);
   const create = /(erstell|leg|mach|bau|richte|neue)/.test(f);
-  if (/(zu zweit|zu dritt|koop|co.?op|mehrspieler|multiplayer|mit freunden|zusammen spielen|splitscreen)/.test(f) && /(welche|zeig|liste|finde|was kann|gibt es|spielbar)/.test(f)) return { kind: "coopGames" };
+  if (/(zu zweit|zu dritt|koop|co.?op|mehrspieler|multiplayer|mit freunden|zusammen spielen|splitscreen)/.test(f) && /(welche|zeig|liste|finde|was kann|gibt es|spielbar)/.test(f) && /\b(mein\w*|unser\w*|hab\w*|besitz\w*|bibliothek|installiert\w*)\b/.test(f)) return { kind: "coopGames" };
   if (/soundboard/.test(f) && /(bereit|vorbereit|laden)/.test(f)) return { kind: "soundboardReady" };
   if (/profil/.test(f) && home && /(pass|anpass|abstimm|verknuepf|zuordn)/.test(f)) {
     const name = /profil\s+(?:„|")?([^„“"]+?)(?:“|")?\s+(?:an|$)/i.exec(raw)?.[1];

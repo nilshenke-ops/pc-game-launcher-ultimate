@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.302.0 – 2026-12-31
+## 3.303.0 – 2026-12-31
 
 ### Verbessert
 - ABSAUFEN!: Der Muschel-Automat sieht wieder aus wie früher: Die Bilder sind auf gewölbte Walzen gedruckt, die genau in den Fenstern sitzen, ohne schwarze Tafel davor. Bei einem Gewinn leuchtet das Papier golden. Die Gewinne stehen auf einem goldenen Zettel an einem Ständer daneben, im selben Stil wie die Erklärung am Pult.
@@ -13,6 +13,24 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Behoben
 - ABSAUFEN!: Bei einigen Häusern steckte die Fassade hinter einer kahlen Wand. Jetzt sieht man überall Türen und Fenster.
+
+## 3.302.0 – 2026-12-31
+
+### Neu
+- JARVIS kennt Fußball: „Wie hat Bayern das letzte Spiel gespielt?“ nennt sofort Ergebnis, Halbzeit und Torschützen. Auch das nächste Spiel, Tabelle, Tabellenplatz und Spieltag gehen, ohne KI und ohne Schlüssel.
+- Exakt statt geschätzt: Rabatte, Download-Zeiten und Minecraft-Rezepte (mit Lage in der Werkbank).
+
+### Verbessert
+- JARVIS sucht immer im Internet, wo es hilft. Den Knopf „Im Internet suchen“ gibt es nicht mehr.
+- 20 Sekunden bleiben das Ziel. Dauert es länger, sagt JARVIS das und überlegt weiter, bis zu 90 Sekunden, auch bei Bildern.
+- Fragen wie „60 oder 144 Hz?“ oder „Hilft mehr RAM?“ bekommen eine Antwort auf die Frage statt einer fertigen Tippliste. Anschlussfragen („Und lohnt sich dann auch 240?“) gehören zum Gespräch.
+- Bei Fragen zur App antwortet JARVIS mit dem echten Hilfetext, und Anleitungen kommen immer vollständig statt mit fehlenden Schritten.
+- „Alle Bereiche“: Minispiele sind wieder dabei, Ton & Musik hat eine eigene Gruppe. Kalender, Vorschläge, Medien, Audio, Profile, Journal und „Rund ums Spielen“ stehen nicht mehr als Kachel da; sie sind über „Seltener gebraucht“ und die Suche erreichbar.
+
+### Behoben
+- Fragen wie „Welche Spiele kann man zu dritt spielen?“ bekamen Fußballdaten, weil „man“ als Kurzname von Manchester galt (Website und PC).
+- Auf manchen Geräten fehlten nach der letzten Änderung Kacheln wie Freunde, weil eine alte Voreinstellung sie weiter ausblendete.
+- „Warum ist mein Spiel so dunkel?“ stellt nicht mehr das Design der Website um.
 
 ## 3.301.0 – 2026-12-31
 

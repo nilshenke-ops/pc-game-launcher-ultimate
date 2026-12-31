@@ -36,7 +36,7 @@ Ohne Claude fasst die am PC eingerichtete KI (Ollama, Gemini kostenlos, DeepSeek
 | Weg | Wann | Was passiert |
 |---|---|---|
 | A Wissen | stabile Wissensfrage („Unterschied RAM und VRAM“) | direkt an das gewählte Modell |
-| B Recherche | Neuigkeiten, Patchnotes, Updates, Release, Version, Preis … zu einem Spiel; „Such im Internet …“; Schalter „Im Internet suchen“ | erst Erlaubnis (außer Schalter/„immer erlauben“), dann echte Suche, Antwort mit Quellen |
+| B Recherche | Neuigkeiten, Patchnotes, Updates, Release, Version, Preis … zu einem Spiel; „Such im Internet …“ | je nach Einstellung „Unbekanntes nachschlagen“ (Standard: immer), dann echte Suche, Antwort mit Quellen |
 | C Notizen | „Wo war ich in …“, „meine Projekte“, „Was weißt du über mich“ | aus dem Spiele-Journal/JARVIS-Gedächtnis |
 | D Funktion | „Starte …“, „Öffne …“ … | nur die eingebaute Funktion, Ergebnis wird geprüft (wie bisher) |
 | E mehrere Schritte | „… und dann …“ | Schritte nacheinander, bei Fehler Stopp (wie bisher) |
@@ -47,7 +47,6 @@ Ohne Claude fasst die am PC eingerichtete KI (Ollama, Gemini kostenlos, DeepSeek
 ## 4. Oberfläche
 
 - **Modellwahl** im Chat: nur, was am PC eingerichtet ist (Automatisch, Eingebaut, lokale KI, Gemini, Claude-Modelle). Unter jeder Antwort steht das Modell, das wirklich geantwortet hat (bei Ersatzmodell mit Hinweis).
-- **Schalter „Im Internet suchen“** (merkt sich das Gerät).
 - **Phasen**: „Suche läuft“, „Quellen werden ausgewertet“, „Antwort wird erstellt“; mit Claude erscheint der Text **live**, während er geschrieben wird.
 - **Abbrechen**: stoppt die Anfrage am PC (nur das fragende Gerät darf abbrechen); eine späte Antwort wird verworfen.
 - **Quellenbereich** unter recherchierten Antworten (aufklappbar): nummeriert, anklickbar (nur https), Anbieter, Datum, zitierte Stelle, weitere nicht zitierte Treffer, gesuchte Begriffe, Suchfehler – oder „Keine Internetsuche durchgeführt“.

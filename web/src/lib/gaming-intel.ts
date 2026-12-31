@@ -46,6 +46,9 @@ export function cm360(sens: number, dpi: number, game: keyof typeof YAW) {
 const num = (s: string) => Number(s.replace(",", "."));
 
 // ------------------------------------------------------------------------------------------------ what was asked
+/** A real question about the topic ("Was bedeutet Input Lag?") – the ready list of tips does not answer it, it only helps the AI. */
+export const asksOpenly = (q: string) => /^(?:und |aber )?(?:was|wer|wie|wo|wann|warum|wieso|weshalb|welche\w*|lohnt|ist|sind|kann|soll|sollte|hilft|bringt|brauch\w*|reicht|gibt|macht|merkt)\b/i.test(q.trim()) && !/\b(?:mein|meine|meinem|meinen|mir|bei mir)\b/i.test(q);
+
 export function gamingIntent(text: string): GamingIntent | null {
   const q = text.trim();
   const l = q.toLowerCase();

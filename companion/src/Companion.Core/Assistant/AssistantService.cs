@@ -760,6 +760,10 @@ public sealed class AssistantService
             }
             order = order.Where(id => !raceIds.Contains(id)).ToList();
         }
+        // 20 seconds are the aim. Was somebody only too slow (not full, not refused), JARVIS thinks on: one more round with more time.
+        var slow = false;
+        for (var round = 0; round < 2 && (round == 0 || (slow && only == null)); round++)
+        {
         for (var oi = 0; oi < order.Count; oi++)
         {
             var id = order[oi];
@@ -783,23 +787,23 @@ public sealed class AssistantService
             try
             {
                 // Not the last one in line: give up after 9 s and ask the next; the last one may use the time that is left and wait out a short rate limit.
-                var a = await FreeAi.AskAsync(id, FreeSystem(), history, ct, last && !reserveReady ? Left() : TimeSpan.FromSeconds(Math.Min(9, Left(last ? 6 : 8).TotalSeconds)), last && !reserveReady ? Left(5) : TimeSpan.Zero);
+                var a = await FreeAi.AskAsync(id, FreeSystem(), history, ct, last && !reserveReady && round == 0 ? Left() : round > 0 ? TimeSpan.FromSeconds(30) : TimeSpan.FromSeconds(Math.Min(9, Left(last ? 6 : 8).TotalSeconds)), last && !reserveReady ? Left(5) : TimeSpan.Zero);
                 history.Add(new ChatTurn("model", a.Text));
                 openTurn = false;
                 var reply = new AssistantReply { Text = a.Text, Mode = id, Model = a.Model, CostUsd = 0 };
                 reply.Sources.Add("ohne Live-Daten vom PC");
                 return Tag(reply, a.Label);
             }
-            catch (ProviderException e) { failed.Add(only == null ? $"{FreeAiHub.Name(id)}: {Plain(e.Kind)}" : e.Message); if (only != null) throw new RpcException(e.Kind == "key" ? "assistant-key" : e.Kind == "limit" ? "assistant-limit" : "assistant-unavailable", e.Message); }
+            catch (ProviderException e) { slow |= e.Kind == "busy"; failed.Add(only == null ? $"{FreeAiHub.Name(id)}: {Plain(e.Kind)}" : e.Message); if (only != null) throw new RpcException(e.Kind == "key" ? "assistant-key" : e.Kind == "limit" ? "assistant-limit" : "assistant-unavailable", e.Message); }
         }
         // Nobody answered: the keyless reserve – only where keyless services are allowed, and not when one certain AI was chosen.
         if (reserveReady)
         {
             EnsureTurn();
-            using var end = CancellationTokenSource.CreateLinkedTokenSource(ct); end.CancelAfter(Left());
+            using var end = CancellationTokenSource.CreateLinkedTokenSource(ct); end.CancelAfter(round > 0 ? TimeSpan.FromSeconds(30) : Left());
             ReserveAi.Answer? spare = null;
             try { spare = await Reserve!.AskAsync(FreeSystem(), history.Select(t => new ChatTurn(t.Role, t.Text)).ToList(), _now(), end.Token); }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { failed.Add("Reserve: zu langsam"); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { slow = true; failed.Add("Reserve: zu langsam"); }
             if (spare is { } ra)
             {
                 history.Add(new ChatTurn("model", ra.Text)); openTurn = false;
@@ -807,6 +811,7 @@ public sealed class AssistantService
                 reply.Sources.Add("ohne Live-Daten vom PC");
                 return Tag(reply, ra.Label);
             }
+        }
         }
         if (openTurn && history.Count > 0 && history[^1].Role == "user") history.RemoveAt(history.Count - 1);
         var local = await Local.AnswerAsync(text);

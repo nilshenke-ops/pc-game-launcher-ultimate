@@ -81,4 +81,9 @@ describe("„Wie viel hat Bayern gespielt?“ ist eine Sportfrage, keine Frage n
     for (const q of ["Wie viel hat Bayern gespielt?", "wie viel Bayern gespielt hat", "Wie hat Bayern gestern gespielt?", "Was hat Dortmund heute gespielt?"]) expect(looksSporty(q), q).toBe(true);
     expect(teamsInQuestion("wie viel Bayern gespielt hat", TEAMS).map((t) => t.id)).toEqual([40]);
   });
+  it("everyday words are no clubs: man, essen, real, city, rot", () => {
+    const more: Team[] = [{ id: 1, name: "Manchester City", short: "Man City" }, { id: 2, name: "Rot-Weiss Essen", short: "Essen" }, { id: 3, name: "Real Madrid", short: "Real" }, { id: 4, name: "1. FC Union Berlin", short: "Union" }, ...TEAMS];
+    for (const q of ["Welche Spiele kann man gut zu dritt auf der Couch spielen?", "Was soll ich heute essen?", "Welches Spiel spielt in einer City?", "Wer weiss das letzte Ergebnis?", "Ist das real oder nur ein Spiel?"]) expect(teamsInQuestion(q, more), q).toEqual([]);
+    for (const [q, id] of [["Wie hat Union Berlin gespielt?", 4], ["Wann spielt Real Madrid?", 3], ["Wann spielt Manchester City?", 1], ["Wie steht Essen in der Tabelle?", 2], ["Wie hat Union gegen Bayern gespielt?", 4]] as const) expect(teamsInQuestion(q, more)[0]?.id, q).toBe(id);
+  });
 });

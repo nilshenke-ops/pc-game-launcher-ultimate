@@ -281,8 +281,13 @@ export interface NavPrefs {
   collapsed: string[];
   /** The tidy default was applied once (from 2.61.0). */
   tidied: boolean;
+  /** The menu of 3.301 (often used areas shown directly) was applied once; what is hidden after that stays hidden. */
+  menu?: number;
 }
 /** A calm bar to start with: everyday sections stay, the rest waits in "Weitere Funktionen" (one tap away, nothing is lost). */
+/** Inside a group page, but used so often that they are in the menu as well (nav.tsx). */
+export const MENU_DIRECT = ["/minispiele", "/friends", "/deals", "/control", "/wake", "/remote", "/monitor", "/storage", "/captures", "/network",
+  "/soundboard", "/streaming", "/voice-changer", "/profile", "/files", "/devices"];
 /** The suggestion until 3.300: it also put away what is used often. Saved settings that still look like it get the new one. */
 export const OLD_TIDY_HIDDEN = [
   "/mods", "/vault", "/gamestate", "/calendar", "/wiki", "/worlds", "/builds", "/friends", "/media", "/studio", "/infos", "/insights", "/widgets",
@@ -291,10 +296,10 @@ export const OLD_TIDY_HIDDEN = [
 ];
 export const TIDY_HIDDEN = [
   "/vault", "/gamestate", "/wiki", "/worlds", "/builds", "/studio", "/infos", "/insights", "/widgets",
-  "/automations", "/layouts", "/hotkeys", "/input", "/peripherals", "/move", "/network", "/start-times", "/inventory", "/crashes",
+  "/automations", "/layouts", "/hotkeys", "/input", "/peripherals", "/move", "/start-times", "/inventory", "/crashes",
   "/history", "/overlay-settings", "/quests", "/room", "/trophies",
 ];
-export const DEFAULT_NAV: NavPrefs = { order: [], hidden: [...TIDY_HIDDEN], bottom: ["/", "/deck", "/games", "/soundboard"], colors: false, uniform: true, collapsed: [], tidied: true };
+export const DEFAULT_NAV: NavPrefs = { order: [], hidden: [...TIDY_HIDDEN], bottom: ["/", "/deck", "/games", "/soundboard"], colors: false, uniform: true, collapsed: [], tidied: true, menu: 2 };
 /** The bar before 2.7.0 – untouched old defaults get the new bar (with the deck). */
 const OLD_DEFAULT_BOTTOM = "/,/games,/soundboard,/quick";
 
@@ -395,13 +400,14 @@ function sanitizeNav(n: unknown): NavPrefs {
   const paths = (x: unknown, max: number) => (Array.isArray(x) ? [...new Set(x.filter((p): p is string => typeof p === "string" && NAV_PATH.test(p)))].slice(0, max) : []);
   const bottom = paths(v.bottom, 4);
   const migrated = bottom.join() === OLD_DEFAULT_BOTTOM ? [...DEFAULT_NAV.bottom] : bottom;
-  const hidden = paths(v.hidden, 60);
+  // Older suggestions hid what is used often (in several versions): brought back once. From then on hidden stays hidden.
+  const hidden = paths(v.hidden, 60).filter((p) => v.menu === 2 || !MENU_DIRECT.includes(p));
   // Until 2.60 nothing was tucked away by default: an untouched bar gets the tidy one once (all sections stay reachable).
   // The old suggestion, never changed by hand (nearly all of it, nothing else): the new one, which leaves the often used areas in the menu.
-  const old = hidden.length >= OLD_TIDY_HIDDEN.length - 3 && hidden.every((p) => OLD_TIDY_HIDDEN.includes(p));
+  const old = v.menu !== 2 && hidden.length >= 15 && hidden.every((p) => OLD_TIDY_HIDDEN.includes(p));
   const tidy = old || (v.tidied !== true && hidden.length === 0);
   const collapsed = Array.isArray(v.collapsed) ? [...new Set(v.collapsed.filter((x): x is string => typeof x === "string" && /^[a-z]{2,12}$/.test(x)))].slice(0, 20) : [];
-  return { order: paths(v.order, 60), hidden: tidy ? [...TIDY_HIDDEN] : hidden, bottom: migrated.length ? migrated : [...DEFAULT_NAV.bottom], colors: v.uniform === true ? v.colors === true : false, uniform: true, collapsed, tidied: true };
+  return { order: paths(v.order, 60), hidden: tidy ? [...TIDY_HIDDEN] : hidden, bottom: migrated.length ? migrated : [...DEFAULT_NAV.bottom], colors: v.uniform === true ? v.colors === true : false, uniform: true, collapsed, tidied: true, menu: 2 };
 }
 
 // ------------------------------------------------------------------ colours & theme application

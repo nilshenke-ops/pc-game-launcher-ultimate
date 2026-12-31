@@ -51,12 +51,19 @@ export function contextOf(raw: string): string | null {
 }
 
 /** Something to be written, planned or recommended ("Schreib mir eine Einladung", "Empfiehl mir …"): the AI does that; no wiki has it. */
-export const asksToCreate = (raw: string) => /^(?:jarvis[,:]?\s*)?(?:(?:kannst|könntest) du\s+)?(?:bitte\s+)?(?:mir\s+)?(?:schreib|formulier|verfass|dicht|entwirf|reim|empfiehl|empfehl|schlag\w*\s+(?:mir|uns)|gib\s+(?:mir|uns)\s+(?:\S+\s+)?(?:tipps?|ideen|vorschl[äa]g)|was\s+(?:soll|sollte|könnte|kann)\s+ich\s+(?:\S+\s+){0,3}(?:spielen|zocken|kochen|schenken)|hast\s+du\s+(?:\S+\s+)?(?:tipps?|ideen|rezept)|(?:mach|erstell|plan)\w*\s+(?:mir|uns)\s+(?:einen?|ein)\s+(?!bingo|profil|backup|deck|dashboard|startseite|sammlung|liste|kategorie|notiz|termin|screenshot))/i.test(raw.trim());
+export const asksToCreate = (raw: string) => /^(?:jarvis[,:]?\s*)?(?:(?:kannst|könntest) du\s+)?(?:bitte\s+)?(?:mir\s+)?(?:schreib|formulier|verfass|dicht|entwirf|reim|empfiehl|empfehl|schlag\w*\s+(?:mir|uns)|gib\s+(?:mir|uns)\s+(?:\S+\s+)?(?:tipps?|ideen|vorschl[äa]g)|was\s+(?:soll|sollte|könnte|kann)\s+ich\s+(?:\S+\s+){0,3}(?:spielen|zocken|kochen|schenken)|welche\w*\s+(?!.*\b(?:mein\w*|hab\w*|besitz\w*)\b).{0,60}\b(?:gut|gute|empfehl\w*|empfiehl\w*|lohn\w*|beste\w*)\b|was\s+(?:kann|könnte|soll|sollte)\s+(?:ich|man|wir)\s+.{0,40}\b(?:essen|kochen|trinken|schenken|anziehen|unternehmen)\b|was\s+sind\s+(?:die\s+)?(?:besten|gute)\b|hast\s+du\s+(?:\S+\s+)?(?:tipps?|ideen|rezept)|(?:mach|erstell|plan)\w*\s+(?:mir|uns)\s+(?:einen?|ein)\s+(?!bingo|profil|backup|deck|dashboard|startseite|sammlung|liste|kategorie|notiz|termin|screenshot))/i.test(raw.trim());
 /** "Wie baue ich in Minecraft eine Eisenfarm?" – about playing, not about this app. */
 export const asksHowInGame = (raw: string) => { const g = /^(?:wie|wo|womit|warum|wann|was)\b/i.test(raw.trim()) ? gameInText(raw) ?? gameMentioned(raw) : null; return !!g && new RegExp(`\\b(?:in|bei)\\s+${g.split(/[\s:]/)[0].replace(/[^\wäöüß]/gi, ".")}`, "i").test(raw) && !/\b(?:screenshot|clip|aufnahme|aufnehm|backup|sicher|profil|sound|discord|overlay|spielzeit|stehen geblieben|mod|server)/i.test(raw); };
 
 /** "Was ist ein Creeper?", "Wer war Gustave Eiffel?" – the only questions an earlier note about the topic answers as it is. */
 export const isDefinition = (raw: string) => /^(?:jarvis[,:]?\s*)?(?:was|wer) (?:ist|sind|war|waren|bedeutet) (?:(?:ein|eine|einen|der|die|das)\s+)?(?:\S+\s*){1,3}[?.!]*$/i.test(raw.trim()) && !/\b\S+(?:ste|ster|stes|sten)\b/i.test(raw);
+
+/** Belongs to what was just talked about ("Und lohnt sich dann auch 240?", "Warum das?") – the AI answers it with the talk, nothing else fits. */
+export function isFollowUp(raw: string): boolean {
+  const q = raw.trim().replace(/^jarvis[,:]?\s*/i, ""); if (q.split(/\s+/).length > 12 || !/[a-zäöü]{3}/i.test(q)) return false;
+  if (/^(?:und|aber|dann|also)?\s*(?:bitte\s+)?(?:starte?|öffne|schlie(?:ß|ss)e?|beende|mach|stell|setz|spiel|zeig|leg|lösch|erstell|füg|merk|wechsel|aktivier|deaktivier|schalt|weck|such|stopp)\w*\b/i.test(q)) return false;
+  return /^(?:und|aber|also|dann)\s+\S+\s+\S/i.test(q) || /^(?:warum|wieso|weshalb|echt|wirklich|sicher|wie meinst du)(?:\s+(?:das|denn|nicht|so))*[?!. ]*$/i.test(q) || /\b(?:davon|von (?:denen|beiden|diesen)|das genauer|genauer erklären|mehr dazu|ein beispiel|was meinst du)\b/i.test(q);
+}
 
 export function lookupIntent(raw: string): LookupIntent | null {
   const q = raw.trim();

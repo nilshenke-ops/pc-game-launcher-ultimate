@@ -1,7 +1,8 @@
-// "At most 20 seconds": the time counts from the moment the question was sent, whatever JARVIS does before he asks an AI.
+// "Best within 20 seconds": the time counts from the moment the question was sent, whatever JARVIS does before he asks an AI.
 import { sentences } from "./answer-fit";
 
-export const MAX_ANSWER_MS = 20_000;
+/** 20 seconds are the aim; an answer that is not there by then may still come, up to LONGEST. */
+export const MAX_ANSWER_MS = 20_000, LONGEST = 90_000;
 let started = 0;
 export const startClock = (now = Date.now()) => { started = now; };
 /** What is left of the 20 seconds; a question that did not start the clock (the island) has all of them. */

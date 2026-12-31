@@ -1,6 +1,7 @@
 // "Was habe ich zuletzt gespielt?", "Meistgespielt", "Wie lange habe ich Minecraft gespielt?", "Wie viel Spielzeit insgesamt?" –
 // answered from the PC's play history. It works with the PC off too: the cloud copy of the library and history on this device is used then
 // (the same data the Home page shows). Nothing is sent anywhere.
+import { asksFootball } from "./sports-direct";
 import { t } from "./i18n";
 import { fold } from "./knowledge";
 import { client } from "./rpc";
@@ -16,7 +17,7 @@ export type PlayIntent = { kind: "last" | "top" | "total" } | { kind: "game"; ga
 
 export function playIntent(raw: string): PlayIntent | null {
   const q = fold(raw).replace(/[?!.]+$/g, "").trim();
-  if (q.length > 90) return null;
+  if (q.length > 90 || asksFootball(raw)) return null;   // "Wie hat Bayern das letzte Spiel gespielt" is football
   if (/\b(zuletzt|zuletzt|als letztes|letzte[sn]?|kuerzlich|neulich)\b.*\b(gespielt|gezockt|gestartet|benutzt|verwendet)\b|\bwas (habe|hab) ich (zuletzt|gestern|heute|kuerzlich|neulich) (gespielt|gezockt)\b|\bwas ich zuletzt\b/.test(q)) return { kind: "last" };
   if (/\b(meistgespielt\w*|am meisten gespielt|am haeufigsten gespielt|lieblingsspiel|top[- ]?spiele?|haeufigsten gezockt|am meisten gezockt)\b/.test(q)) return { kind: "top" };
   if (/\b(wie viel|wieviel|wie viele|wie lange)\b.*\b(spielzeit|stunden|zeit)\b.*\b(insgesamt|gesamt|total|ueberhaupt|alles)\b|\b(gesamt|insgesamt)\w*\s*spielzeit\b|\bspielzeit\s+(gesamt|insgesamt)\b/.test(q)) return { kind: "total" };
