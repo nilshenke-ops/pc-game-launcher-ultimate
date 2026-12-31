@@ -1,5 +1,33 @@
 [
   {
+    "version": "3.303.0",
+    "date": "2026-12-31",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.303.0/PCGameLauncherCompanion.exe",
+    "size": 253743842,
+    "sha256": "e4eb202499f008ce42fdea848129919723d91ffd2a79d3be9095a8d58d1b00f7",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.303.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.303.0/PCGameLauncherCompanion-3.303.0-win-x64.zip",
+      "size": 214700232,
+      "sha256": "9f825b2efd3a33da1a058b5c19e9944a770714de441cf3388be2d9ceb4ba2463"
+    },
+    "notes": "ABSAUFEN!: Der Muschel-Automat sieht wieder aus wie früher: Die Bilder sind auf gewölbte Walzen gedruckt, die genau in den Fenstern sitzen, ohne schwarze Tafel davor. Bei einem Gewinn leuchtet das Papier golden. Die Gewinne stehen auf einem goldenen Zettel an einem Ständer daneben, im selben Stil wie die Erklärung am Pult. · ABSAUFEN!: Auch beim Poker steht die Gewinnliste jetzt auf so einem Zettel. · ABSAUFEN!: Am Riesenrad steht ein richtiges Kassenhäuschen mit Schalter, Verkäufer, Markise und Lichtern. Auch die Preisbuden haben jetzt Verkäufer und volle Regale.",
+    "changes": {
+      "neu": [],
+      "verbessert": [
+        "ABSAUFEN!: Der Muschel-Automat sieht wieder aus wie früher: Die Bilder sind auf gewölbte Walzen gedruckt, die genau in den Fenstern sitzen, ohne schwarze Tafel davor. Bei einem Gewinn leuchtet das Papier golden. Die Gewinne stehen auf einem goldenen Zettel an einem Ständer daneben, im selben Stil wie die Erklärung am Pult.",
+        "ABSAUFEN!: Auch beim Poker steht die Gewinnliste jetzt auf so einem Zettel.",
+        "ABSAUFEN!: Am Riesenrad steht ein richtiges Kassenhäuschen mit Schalter, Verkäufer, Markise und Lichtern. Auch die Preisbuden haben jetzt Verkäufer und volle Regale."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Bei einigen Häusern steckte die Fassade hinter einer kahlen Wand. Jetzt sieht man überall Türen und Fenster."
+      ]
+    },
+    "signature": "NuJET5Qyd/i/lZBGB/aC5Rp6w4GoFFhb+v1KVkwAQeNZVU75qlUGwl6lsNh12AwcSi9kAQKB8Z0FyQKtQlu/5g=="
+  },
+  {
     "version": "3.302.0",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1402,33 +1430,5 @@
       ]
     },
     "signature": "GUF/LLmT30V22kLh29Eb5r0grYpN5m0BWbHqoa9rxLRGmE39i2pbA4uTlDUd0Y0y1yqOyDLwX94t/1+/NTVRrQ=="
-  },
-  {
-    "version": "3.257.0",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion.exe",
-    "size": 175672546,
-    "sha256": "9eb38321bcac4264a4d5fd4b683ed584527b80944bd15a8918dcff463698bb33",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.257.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.257.0/PCGameLauncherCompanion-3.257.0-win-x64.zip",
-      "size": 152458562,
-      "sha256": "12228a9d42d404e1989f857f981a30bf68c69a03a53d096839987a8e8556d52a"
-    },
-    "notes": "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams · NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger",
-    "changes": {
-      "neu": [
-        "NULLPEGEL: live zuschauen bei Matches mit Freunden. In der Lobby gibt es zwei Zuschauerplätze mit Sicht jeder Person, freier Kamera, Karte zum Zeichnen, Geld und Ausrüstung beider Teams"
-      ],
-      "verbessert": [
-        "NULLPEGEL: Bots halten auf Plattform, Siel und Leuchtfeuer bessere Plätze. Angriff und Verteidigung gewinnen dort jetzt gleichmäßiger"
-      ],
-      "behoben": [
-        "NULLPEGEL: im Match mit Freunden sehen Gäste jetzt auch die Lackierungen und das Aussehen der anderen"
-      ]
-    },
-    "signature": "HFDjnLPtYFWyszd03EavFk11rU8LW+5yE6VG22YWvayZv3spz4z40OJKV7wF1P8CnUvA31XQ4PA6jn8DwQ45/w=="
   }
 ]
