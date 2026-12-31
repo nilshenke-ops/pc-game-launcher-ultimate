@@ -256,8 +256,9 @@ class BlackjackView extends TableView {
       const cx = (j - (n - 1) / 2) * wide, step = Math.min(0.3, (wide - 0.26) / Math.max(1, h.cards.length - 1)), on = run && t.active === j, sum = handInfo(h.cards), win = h.factor !== undefined && h.factor > 1;
       h.cards.forEach((card, i) => want.push({ key: `${j}:${i}`, card, x: cx + (i - (h.cards.length - 1) / 2) * step, y: 1.14 + i * 0.006 + (on ? 0.07 + Math.sin(now * 4) * 0.015 : 0), z: 0.5 + i * 0.008, tilt: -0.8 }));
       const s = this.sums[j + 1], who = this.who2[j];
-      if (s) { s.visible = true; s.position.set(cx, 1.55, 0.4); s.set(h.factor !== undefined ? (win ? `${sum.sum} ✓ ×${short(h.factor)}` : h.factor === 1 ? `${sum.sum} =` : `${sum.sum} ✗`) : sum.soft && sum.sum < 21 ? `${sum.sum - 10}/${sum.sum}` : String(sum.sum), h.factor !== undefined ? (win ? "#7FE6B4" : h.factor ? PAL.cream : PAL.coral) : on ? GOLD : PAL.cream); }
-      if (who) { who.visible = true; who.position.set(cx, 1.74, 0.38); who.set(this.c.name(t.bets[h.bet]?.pid ?? "")); }
+      const aside = n < 3 ? ((h.cards.length - 1) / 2) * step + 0.36 : 0; // with one or two hands there is room beside the cards, and the rule on the cloth stays readable
+      if (s) { s.visible = true; if (aside) s.position.set(cx - aside, 1.24, 0.5); else s.position.set(cx, 1.55, 0.4); s.set(h.factor !== undefined ? (win ? `${sum.sum} ✓ ×${short(h.factor)}` : h.factor === 1 ? `${sum.sum} =` : `${sum.sum} ✗`) : sum.soft && sum.sum < 21 ? `${sum.sum - 10}/${sum.sum}` : String(sum.sum), h.factor !== undefined ? (win ? "#7FE6B4" : h.factor ? PAL.cream : PAL.coral) : on ? GOLD : PAL.cream); }
+      if (who) { who.visible = true; if (aside) who.position.set(cx - aside, 1.42, 0.48); else who.position.set(cx, 1.74, 0.38); who.set(this.c.name(t.bets[h.bet]?.pid ?? "")); }
     });
     dealer.forEach((card, i) => want.push({ key: `d${i}`, card, x: (i - (Math.max(2, dealer.length) - 1) / 2) * 0.34, y: 1.2, z: -0.5, tilt: -0.75 }));
     if (dealer.length === 1) want.push({ key: "d1", card: -1, x: 0.17, y: 1.2, z: -0.5, tilt: -0.75 });

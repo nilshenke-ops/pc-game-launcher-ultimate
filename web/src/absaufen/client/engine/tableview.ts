@@ -68,6 +68,8 @@ export class Board {
   dispose() { this.tex.dispose(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
 
+/** So far in front of its bar a landmark may reach. */
+const CROWN_FRONT = 0.4;
 export abstract class TableView {
   root = new THREE.Group();
   sign: TextSprite;
@@ -101,7 +103,9 @@ export abstract class TableView {
     // landmark, two posts and the bar between them are one piece: one draw call per table
     const make = () => {
       const part = (name: string, x: number, py: number, tall = 1, turn = 0) => proc(name, 0).clone().scale(1, tall, 1).rotateZ(turn).translate(x, py, z);
-      return mergeGeometries([part(`crown_${spot.game}`, 0, y), ...[-1, 1].map((s) => part("crown_post", s * (hx - 0.12), 0.8 - lift, y - 1.15 + lift)), part("crown_post", -(hx - 0.12), y - 0.35, 2 * (hx - 0.12), -Math.PI / 2)]);
+      // the display hangs half a metre in front: whatever is deeper than that moves back, or it would stick through the figures
+      const top = part(`crown_${spot.game}`, 0, y); top.computeBoundingBox(); top.translate(0, 0, Math.min(0, z + CROWN_FRONT - top.boundingBox!.max.z));
+      return mergeGeometries([top, ...[-1, 1].map((s) => part("crown_post", s * (hx - 0.12), 0.8 - lift, y - 1.15 + lift)), part("crown_post", -(hx - 0.12), y - 0.35, 2 * (hx - 0.12), -Math.PI / 2)]);
     };
     const m = new THREE.Mesh(this.c.sheets.shared(`crown_full_${spot.game}_${y.toFixed(2)}`, make), this.c.mat); m.castShadow = true; this.root.add(m);
   }
