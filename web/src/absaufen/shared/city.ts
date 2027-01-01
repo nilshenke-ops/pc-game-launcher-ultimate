@@ -76,7 +76,11 @@ export const CITY_BOUNCE = { x0: -38.7, x1: -36.5, z0: -46.3, z1: -44.1, y0: 0, 
 export const BED = { half: 0.55, long: 1.05, y: 0.56, /** where the feet of a sleeper are */ feet: 0.6 } as const;
 const row = (x: number, z: number, gap: number) => Array.from({ length: 6 }, (_, i) => ({ x: x + i * gap, z }));
 /** Six places each; only as many stand there as there are people on board. The first six are in the hotel, the others in the crew's house. */
-export const BEDS = [...row(-1.2, cityHouse("hotel").z0 + 1.45, 1.75), ...row(25.4, cityHouse("home").z0 + 1.45, 1.42)] as const;
+/** Three rooms for two in the hotel, side by side behind the hall: walls, a door each to the south. */
+export const ROOMS = (() => { const h = cityHouse("hotel"), x0 = -2.5, wide = (h.x1 - 0.3 - x0) / 3; return [0, 1, 2].map((i) => ({ n: 101 + i, x0: x0 + i * wide, x1: x0 + (i + 1) * wide, z0: h.z0 + 0.3, z1: h.z0 + 4.5, /** middle of the door */ door: x0 + (i + 0.5) * wide, half: 0.62 })); })();
+export const ROOM_WALLS: readonly (readonly [number, number, number, number])[] = ROOMS.flatMap((r, i) => [[r.x0 - 0.06, r.x0 + 0.06, r.z0, r.z1], [r.x0, r.door - r.half, r.z1 - 0.12, r.z1], [r.door + r.half, i === 2 ? r.x1 : r.x1, r.z1 - 0.12, r.z1]] as [number, number, number, number][]);
+const hotelBeds = ROOMS.flatMap((r) => [-1, 1].map((s) => ({ x: Math.round(((r.x0 + r.x1) / 2 + s * 1.16) * 100) / 100, z: cityHouse("hotel").z0 + 1.45 })));
+export const BEDS = [...hotelBeds, ...row(25.4, cityHouse("home").z0 + 1.45, 1.42)] as const;
 export const bedStands = (i: number, crew: number) => i % 6 < Math.max(1, crew);
 
 // ───────────────────────── what one can buy ─────────────────────────

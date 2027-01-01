@@ -1,4 +1,5 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
+import { carry } from "../../shared/rides";
 import { SCOPES } from "../../shared/explore";
 import { FLAG } from "../../shared/protocol";
 import { aimZ, HOOPS } from "../../shared/hoops";
@@ -314,6 +315,7 @@ export abstract class WorldShows extends WorldHands {
     this.sound.play(fx, you || !at || fx === "ex_open" ? null : at, { gain: 0.9 }); if (!at) return;
     if (fx === "ex_star" || fx === "ex_chest" || fx === "ex_song") this.fx.coins(at, fx === "ex_star" ? 14 : 30); else if (fx === "ex_dig" || fx === "ex_snow") this.fx.splash(at, 26); else if (fx === "ex_rune" || fx === "ex_fly" || fx === "ex_cat") this.fx.ring(at, fx === "ex_cat" ? "#FF9EB8" : "#8DF3E4");
   }
+  private rideEye = { x: 0, y: 0, z: 0 }; private rideK = 0;
   private courtShot = { from: new THREE.Vector3(), at: new THREE.Vector3() }; private courtAt = new THREE.Vector3(); private onCourt = ""; private gliding = false; private camYaw = 0; private lookedAt = -9;
   protected updateCamera(dt: number, passenger: TableView["passenger"]) {
     const c = this.camera, s = ui().state, set = settings(), b = this.body, u = ui();
@@ -368,7 +370,10 @@ export abstract class WorldShows extends WorldHands {
       return;
     }
     const k = this.acc / DT, speed = Math.hypot(b.vx, b.vz), calm = set.lessShake;
-    const px = lerp(this.prevPos.x, b.x, k) + this.off.x, py = lerp(this.prevPos.y, b.y, k) + this.off.y, pz = lerp(this.prevPos.z, b.z, k) + this.off.z;
+    let px = lerp(this.prevPos.x, b.x, k) + this.off.x, py = lerp(this.prevPos.y, b.y, k) + this.off.y, pz = lerp(this.prevPos.z, b.z, k) + this.off.z;
+    // on a ride the eyes are exactly where the ride is in this picture; getting on and off is a short, soft change
+    const aboard = this.kind === "harbour" && b.z < 20 && b.grounded && (b.ride ?? -1) >= 0 && !this.mine(); if (aboard) { const q = this.rideEye; q.x = b.x; q.y = b.y; q.z = b.z; carry(b.ride!, b.at ?? this.serverNow(), this.serverNow(), q); }
+    this.rideK = Math.max(0, Math.min(1, this.rideK + (aboard ? dt : -dt) * 4)); if (aboard) { const e = this.rideK * this.rideK * (3 - 2 * this.rideK), q = this.rideEye; px += (q.x - px) * e; py += (q.y - py) * e; pz += (q.z - pz) * e; }
     const cab = this.mine(), wantEye = cab ? WHEELS[cab.v.kind].eye : this.carried ? 0.75 : b.swimming ? 1.32 : this.mods.roll ? PLAYER.rollEye : b.crouching ? ((b.ride ?? -1) >= 0 && b.z < 20 && this.kind === "harbour" ? 1.14 : PLAYER.crouchEye) : this.tumbling ? 0.34 : this.myEmote === "sit" && this.time < this.myEmoteUntil ? 1.0 : PLAYER.eye;
     this.eyeY += (wantEye - this.eyeY) * Math.min(1, dt * 11);
     if (b.grounded && speed > 0.4) this.bob += dt * (3.4 + speed * 1.75);
@@ -383,7 +388,7 @@ export abstract class WorldShows extends WorldHands {
     }
     const sh = calm ? this.shake * 0.12 : this.shake;
     // smooth the camera height on stairs
-    this.camY = this.camY < -50 || Math.abs(this.camY - py) > 1.2 ? py : this.camY + (py - this.camY) * Math.min(1, dt * 16);
+    this.camY = (aboard && this.rideK === 1) || this.camY < -50 || Math.abs(this.camY - py) > 1.2 ? py : this.camY + (py - this.camY) * Math.min(1, dt * 16);
     // floating at the surface: keep the eyes clearly above (or below) the water, never exactly in it
     const depth = this.waterNow - this.camY, wantLift = b.swimming && depth < 1.62 && depth > 1 ? Math.max(0, depth + 0.2 - this.eyeY) : 0;
     this.swimLift += (wantLift - this.swimLift) * Math.min(1, dt * 7);

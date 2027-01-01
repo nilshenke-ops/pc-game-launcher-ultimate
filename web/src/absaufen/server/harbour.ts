@@ -5,7 +5,7 @@ import { BED, BEDS, bedStands, CITY_HOUSES, counterOf, GOODS, shopAt, type ShopI
 import { bellOf, dealJobs, dealWares, HIDES, PARCEL, PLACES, running, type JobOffer, type Reward } from "../shared/errands";
 import { buildLevel } from "../shared/halls";
 import { aboard, DEALER, fromMiddle, middleOf, parkingOf, seatAt, WHEELS, type Vehicle, type WheelKind } from "../shared/vehicles";
-import { rideNumber, ridePose } from "../shared/rides";
+import { locked, mustSit, rideNumber, ridePose, RIDES, seatCount, seatNear, seatSpot } from "../shared/rides";
 import { newBody } from "../shared/movement";
 import { cartAt, cartHits } from "../shared/traffic";
 import { HARBOUR, inBoat, onSeat } from "../shared/level";
@@ -237,9 +237,25 @@ export abstract class RoomHarbour extends RoomItems {
     this.letGo(p); Object.assign(p.body, newBody(at.x, at.y, at.z), { ride: i, at: this.now }); this.fx("aboard", { pid: p.id, x: at.x, y: 0, z: at.z, n: Math.round((cartAt(n, this.now).yaw + Math.PI) * 100) });
   }
 
+  /** Somebody else sits there. */
+  private sitsOn(i: number, k: number, not: string) { for (const q of this.players.values()) if (q.id !== not && q.body.ride === i) { const s = seatNear(i, this.now, q.body.x, q.body.z); if (s.k === k && s.d < 0.2) return true; } return false; }
+  /** Sits down on the nearest free seat of a ride that is waiting. */
+  protected onTake(p: Player, i: number) {
+    if (this.st.phase !== "harbour" || this.riding() || !Number.isInteger(i) || !RIDES[i] || !seatCount(i) || locked(i, this.now) || p.carriedBy.length || p.pub.off.includes("legs")) return;
+    const k = seatNear(i, this.now, p.body.x, p.body.z, (q) => this.sitsOn(i, q, p.id)); if (k.k < 0 || k.d > 2.6) return; const s = seatSpot(i, k.k, this.now, { x: 0, y: 0, z: 0, yaw: 0 }); if (Math.abs(p.body.y - s.y) > 1.2) return;
+    this.letGo(p); Object.assign(p.body, newBody(s.x, s.y, s.z), { ride: i, at: this.now, crouching: true }); p.yaw = s.yaw; this.fx("aboard", { pid: p.id, x: s.x, y: s.y, z: s.z, n: Math.round(s.yaw * 100) });
+  }
+  /** When the bar comes down everybody gets a seat of their own. */
+  private updateSeats() {
+    const taken = new Set<string>(); for (const p of this.players.values()) {
+      const i = p.body.ride ?? -1; if (i < 0 || p.body.z > 20 || !mustSit(i) || !locked(i, this.now)) continue; const k = seatNear(i, this.now, p.body.x, p.body.z).k; if (!taken.has(`${i},${k}`)) { taken.add(`${i},${k}`); continue; }
+      const near = [i, ...RIDES.map((_, q) => q).filter((q) => q !== i && RIDES[q].kind === RIDES[i].kind && locked(q, this.now)).sort((a, b) => Math.abs(a - i) - Math.abs(b - i))]; for (const q of near) { const f = seatNear(q, this.now, p.body.x, p.body.z, (x) => taken.has(`${q},${x}`)); if (f.k < 0) continue; const s = seatSpot(q, f.k, this.now); p.body.x = s.x; p.body.y = s.y; p.body.z = s.z; p.body.ride = q; p.body.at = this.now; taken.add(`${q},${f.k}`); break; }
+    }
+  }
   /** A cart rings and nobody gets hurt: whoever stands in the way hops aside. */
   private rung = new Map<string, number>();
   protected updateTraffic() {
+    this.updateSeats();
     for (const p of this.players.values()) {
       const b = p.body; if (aboard(this.st.vehicles, p.id) || (b.ride ?? -1) >= 0 || b.z > -20 || b.z < -41 || b.y > 1.2 || p.carriedBy.length || p.emote === "sleep") continue;
       const to = cartHits(this.now, b.x, b.z, 0.35); if (!to) continue;

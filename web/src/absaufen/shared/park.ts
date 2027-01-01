@@ -47,4 +47,4 @@ export const PARK_SOLID: readonly Solid[] = [
   ...[-1, 1].flatMap((s) => { const c = [-222, ...GAPS.map((g) => g.z).sort((a, b) => a - b).flatMap((z) => [z - 2.4, z + 2.4]), -86.6]; return [0, 2, 4].map((i): Solid => [s < 0 ? -44 : 42.2, s < 0 ? -42.2 : 44, c[i], c[i + 1], 6]); }), [-44, 7.6, -152, -150.2, 6], [16, 44, -152, -150.2, 6], [-44, 12.4, -222, -220.6, 6], [18.4, 44, -222, -220.6, 6], ...PRIZES.map(([x, z]): Solid => [x - 1.6, x + 1.6, z - 1.35, z + 0.5, 2.6]),
   [KRAKEN.x - 1.5, KRAKEN.x + 1.5, KRAKEN.z - 1.5, KRAKEN.z + 1.5, 3.4],
 ];
-export const PARK_FLOORS = Object.values(STATIONS).map(([x0, x1, z0, z1, y]) => ({ x0, x1, z0, z1, y }));
+export const PARK_FLOORS = [...Object.values(STATIONS).map(([x0, x1, z0, z1, y]) => ({ x0, x1, z0, z1, y })), /* the deck under the drop tower stays below when the seats go up */ { x0: TOWER.x - 2.6, x1: TOWER.x + 2.6, z0: TOWER.z - 2.6, z1: TOWER.z + 2.6, y: TOWER.low }];

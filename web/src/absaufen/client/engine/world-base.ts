@@ -141,7 +141,10 @@ export abstract class WorldBase {
     // follow the fastest messages; drift back slowly if the line gets worse for good
     this.offset = this.offset === null || o < this.offset || o - this.offset > 1.5 ? o : this.offset + (o - this.offset) * 0.004;
   }
-  serverNow() { return performance.now() / 1000 - (this.offset ?? performance.now() / 1000); }
+  private frameAt = 0; private shown: number | null = null;
+  /** One moment for everything that is drawn in one picture; the clock never jumps, it only runs a little faster or slower. */
+  protected tick(dt: number) { this.frameAt = performance.now() / 1000; if (this.offset === null) { this.shown = null; return; } const d = this.offset - (this.shown ?? this.offset); this.shown = this.shown === null || Math.abs(d) > 0.4 ? this.offset : this.shown + Math.max(-dt * 0.04, Math.min(dt * 0.04, d)); }
+  serverNow() { const real = performance.now() / 1000, at = real - this.frameAt < 0.1 ? this.frameAt : real; return at - (this.shown ?? this.offset ?? at); }
   protected timeLeft() { const s = ui().state; return s ? (s.phase === "round" && s.rules.minutes && !s.frozen ? Math.max(0, s.timeLeft - Math.max(0, this.serverNow() - s.now)) : s.timeLeft) : 360; }
   /** Share of the round that is left; without a clock it is always early. */
   protected share() { const s = ui().state; return s?.roundSeconds ? this.timeLeft() / s.roundSeconds : 1; }

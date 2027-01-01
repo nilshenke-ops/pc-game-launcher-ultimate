@@ -6,7 +6,7 @@ import { TOWN_SOLID } from "./solid-town";
 import { PARK_FLOORS, PARK_SOLID } from "./park";
 import { CAROUSEL } from "./rides";
 import { WRECK } from "./wreck";
-import { BED, BEDS, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, SOLIDS } from "./city";
+import { BED, BEDS, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, ROOM_WALLS, SOLIDS } from "./city";
 import { GAME_INFO, QUIET, SECTION_GAMES, TWICE, type ChoreId, type GameClass, type GameId } from "./balance";
 
 export const HALL_STEP = 14;   // one hall every so many metres; only the one you are in is ever drawn
@@ -282,6 +282,7 @@ export function harbourLevel(section = 0): Level {
   platforms.push(...PARK_FLOORS, ...WOOD_FLOORS, ...MOUNT_FLOORS, ...LAND_FLOORS); for (const [x0, x1, z0, z1, h] of WOOD_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h }); for (const [x0, x1, z0, z1, y0, y1] of [...WOOD_HIGH, ...MOUNT_HIGH, ...FIR_HIGH, ...SMALL_SOLID, ...LAND_BLOCKS]) walls.push({ x0, x1, z0, z1, y0, y1 }); const cave = { ...CAVE_DOOR }; walls.push(cave);
   for (const [x0, x1, z0, z1, h] of TOWN_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h });
   // beds: the ones nobody needs are switched off (see makeBeds)
+  for (const [x0, x1, z0, z1] of ROOM_WALLS) walls.push(wall(x0, x1, z0, z1, 3.1));
   const beds = BEDS.map((q) => wall(q.x - BED.half, q.x + BED.half, q.z - BED.long, q.z + BED.long, BED.y)); walls.push(...beds);
   const mattresses: Platform[] = beds.map((b) => ({ x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, y: b.y1 })); platforms.push(...mattresses);
   for (const [a, b] of [[4.6, 1.9], [1.9, 4.6], [3.3, 3.3]]) platforms.push({ x0: CAROUSEL.x - a, x1: CAROUSEL.x + a, z0: CAROUSEL.z - b, z1: CAROUSEL.z + b, y: CAROUSEL.y });

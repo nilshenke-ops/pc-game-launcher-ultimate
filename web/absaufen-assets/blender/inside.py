@@ -209,6 +209,55 @@ def f_press(h):
 def table(i): t = H["touch"][i]; return put([lathe([(0.22, 0), (0.2, 0.04), (0.05, 0.1), (0.04, 0.5), (0.05, 0.8), (0.26, 0.86), (0.31, 0.87), (0.31, 0.9), (0.0, 0.9)], color="plank2", sides=22), torus(0.305, 0.014, (0, 0, 0.885), "sun", "brass", seg=26, sides=6)], w(t["x"], 0.05, t["z"]))
 FURNISH = dict(office=f_office, shop=f_shop, wardrobe=f_wardrobe, press=f_press)
 only = os.environ.get("ONLY_MODEL")
+# ───────── the hotel: three rooms for two, each with a colour of its own ─────────
+def hotel(h):
+    o = []; top = h["h"] - 0.21; cols = (("#D6E4E0", "#C6D9D4", "#2E6E6A", "teal"), ("#F3DDC8", "#EBCFB4", "#8A3A3F", "coral2"), ("#DDD7EA", "#CFC7E0", "#54407A", "lila")); wood = "#8A5232"; wood2 = "#A8683C"; dark = "#6A2A33"; PAL.update({c: hex_rgb(c) for c in (wood, wood2, dark)})
+    def b(x0, x1, z0, z1, y0, y1, c, bevel=0.01, mat="matte"): return box((x1 - x0, z1 - z0, y1 - y0), ((x0 + x1) / 2, -(z0 + z1) / 2, (y0 + y1) / 2), col(c), mat, bevel=bevel)
+    for i, r in enumerate(H["rooms"]):
+        x0, x1, z0, z1, d, k = r["x0"], r["x1"], r["z0"], r["z1"], r["door"], r["half"]; pa, pb, pan, acc = cols[i]; xl, xr = x0 + 0.06, x1 - (0.06 if i < 2 else 0.0)
+        # walls: the side wall, the front with its door, papered inside in the colour of the room, panelled outside like the hall
+        sides = [(x0 - 0.06, x0 + 0.06, z0, z1)]
+        for a, c, e, f in sides: o += [b(a, c, e, f, 0.05, top, "#F1DCC9" if i == 0 else cols[i - 1][0], 0)]
+        for a, c in ((x0 - 0.06, d - k), (d + k, x1)): o += [b(a, c, z1 - 0.12, z1, 0.05, top, "#F1DCC9", 0), b(a, c, z1 - 0.01, z1 + 0.03, 0.05, 1.0, dark, 0), b(a, c, z1 - 0.01, z1 + 0.05, 1.0, 1.06, "sun", 0.01, "brass"), b(a, c, z1, z1 + 0.05, 0.05, 0.22, dark, 0.01)] + [b(a + 0.1 + q * (c - a - 0.1) / 2, a + 0.1 + (q + 1) * (c - a - 0.1) / 2 - 0.1, z1 + 0.02, z1 + 0.05, 0.32, 0.9, "#7D3540", 0.01) for q in range(2)]
+        o += [b(d - k, d + k, z1 - 0.12, z1, 2.2, top, "#F1DCC9", 0)]
+        # paper in stripes inside, a rail and a skirting
+        n = 12
+        for q in range(n): a, c = xl + (xr - xl) * q / n, xl + (xr - xl) * (q + 1) / n; o.append(b(a, c, z0 + 0.02, z0 + 0.05, 0.05, top, (pa, pb)[q % 2], 0))
+        n = 13
+        for q in range(n):
+            a, c = z0 + (z1 - 0.12 - z0) * q / n, z0 + (z1 - 0.12 - z0) * (q + 1) / n
+            for X, s in ((xl, 1), (xr, -1)): o.append(b(min(X, X + s * 0.02), max(X, X + s * 0.02), a, c, 0.05, top, (pa, pb)[q % 2], 0))
+        for a, c in ((xl, d - k), (d + k, xr)): o.append(b(a, c, z1 - 0.15, z1 - 0.12, 0.05, top, pa, 0))
+        for X, s in ((xl, 1), (xr, -1)): o += [b(min(X, X + s * 0.05), max(X, X + s * 0.05), z0, z1 - 0.12, 0.05, 0.2, pan, 0.01), b(min(X, X + s * 0.04), max(X, X + s * 0.04), z0, z1 - 0.12, 0.92, 0.98, pan, 0.01)]
+        o += [b(xl, xr, z0, z0 + 0.08, 0.05, 0.2, pan, 0.01), b(xl, xr, z0, z0 + 0.1, top - 0.12, top, "#FBF1E4", 0.02)]
+        # the door: frame, leaf folded back into the room, number, a little lamp above
+        o += [b(d + s * (k + 0.04) - 0.06, d + s * (k + 0.04) + 0.06, z1 - 0.17, z1 + 0.06, 0.05, 2.28, wood, 0.015) for s in (-1, 1)] + [b(d - k - 0.1, d + k + 0.1, z1 - 0.17, z1 + 0.06, 2.18, 2.3, wood, 0.015)]
+        leaf = [box((1.16, 0.06, 2.1), (0.58, 0, 1.1), col(wood2), bevel=0.015)] + [box((0.42, 0.075, 0.8), (0.31 + q * 0.54, 0, 0.62 + w_ * 0.96), col(wood), bevel=0.02) for q in (0, 1) for w_ in (0, 1)] + [ball(0.045, (1.06, s * 0.06, 1.05), "sun", "brass", sub=2) for s in (-1, 1)]
+        o += hang(Matrix.Translation((d + k - 0.02, -(z1 - 0.16), 0)) @ Matrix.Rotation(P2 + 0.1, 4, "Z"), leaf)
+        o += [b(d - 0.24, d + 0.24, z1 + 0.05, z1 + 0.08, 2.38, 2.62, "navy", 0.02)]; x = d - 0.13
+        for ch in str(r["n"]): # the number in strokes
+            on = {"1": "bc", "0": "abcdef", "2": "abged", "3": "abgcd"}[ch]; seg = {"a": (0, 0.07, 0.07, 0.018), "b": (0.035, 0.035, 0.018, 0.07), "c": (0.035, -0.035, 0.018, 0.07), "d": (0, -0.07, 0.07, 0.018), "e": (-0.035, -0.035, 0.018, 0.07), "f": (-0.035, 0.035, 0.018, 0.07), "g": (0, 0, 0.07, 0.018)}
+            o += [box((seg[q][2], 0.02, seg[q][3]), (x + seg[q][0], -(z1 + 0.09), 2.5 + seg[q][1]), "sun", "brass", bevel=0) for q in on]; x += 0.13
+        for s in (-1, 1): X = d + s * (k + 0.55); o += [cyl(0.06, 0.03, (X, -(z1 + 0.05), 1.75), "sun", "brass", sides=14, rot=(P2, 0, 0)), lathe([(0.05, 0), (0.1, 0.09), (0.08, 0.17)], (X, -(z1 + 0.14), 1.76), "glow", "glow", sides=12)]
+        # a window between the beds, with curtains; below it a chest with a lamp
+        o += [b(d - 0.52, d + 0.52, z0 + 0.05, z0 + 0.1, 1.15, 2.45, "w", 0.015), b(d - 0.45, d + 0.45, z0 + 0.06, z0 + 0.115, 1.22, 2.38, "glow", 0, "glow"), b(d - 0.025, d + 0.025, z0 + 0.06, z0 + 0.13, 1.2, 2.4, "w", 0), b(d - 0.45, d + 0.45, z0 + 0.06, z0 + 0.13, 1.85, 1.9, "w", 0), b(d - 0.6, d + 0.6, z0 + 0.05, z0 + 0.2, 1.08, 1.15, "w", 0.015), pipe([(d - 0.8, -(z0 + 0.17), 2.56), (d + 0.8, -(z0 + 0.17), 2.56)], 0.022, "sun", "brass", sides=8)]
+        for s in (-1, 1): o += hang(Matrix.Translation((d, -(z0 + 0.05), 0)), [drape(s * 0.58, 0.36, 0.95, 2.54, col(acc), -0.12, s)])
+        o += [b(d - 0.48, d + 0.48, z0 + 0.1, z0 + 0.52, 0.12, 0.62, wood2, 0.03), b(d - 0.52, d + 0.52, z0 + 0.08, z0 + 0.55, 0.62, 0.67, wood, 0.015)] + [b(d - 0.44 + q * 0.46, d - 0.02 + q * 0.46, z0 + 0.52, z0 + 0.54, 0.18 + w_ * 0.22, 0.37 + w_ * 0.22, wood, 0.01) for q in (0, 1) for w_ in (0, 1)] + [ball(0.022, (d - 0.23 + q * 0.46, -(z0 + 0.555), 0.28 + w_ * 0.22), "sun", "brass", sub=1) for q in (0, 1) for w_ in (0, 1)]
+        for s in (-1, 1): X = d + s * 0.3; o += [lathe([(0.09, 0), (0.07, 0.03), (0.025, 0.08), (0.025, 0.2)], (X, -(z0 + 0.3), 0.67), "sun", "brass", sides=14), lathe([(0.14, 0), (0.09, 0.17)], (X, -(z0 + 0.3), 0.85), "glow", "glow", sides=16)]
+        o += [cyl(0.05, 0.1, (d, -(z0 + 0.3), 0.72), "w", sides=12), b(d - 0.09, d + 0.05, z0 + 0.38, z0 + 0.48, 0.67, 0.7, acc, 0.005)]
+        for s in (-1, 1): # behind every bed a padded headboard and a picture
+            X = d + s * 1.16; o += [b(X - 0.62, X + 0.62, z0 + 0.05, z0 + 0.13, 0.3, 1.16, pan, 0.03)] + [b(X - 0.56 + q * 0.38, X - 0.2 + q * 0.38, z0 + 0.12, z0 + 0.17, 0.62, 1.1, acc, 0.035) for q in range(3)]
+            o += [b(X - 0.36, X + 0.36, z0 + 0.05, z0 + 0.09, 1.5, 2.04, "sun", 0.015, "brass"), b(X - 0.31, X + 0.31, z0 + 0.085, z0 + 0.1, 1.55, 1.99, "#BFE0E6", 0), b(X - 0.31, X + 0.31, z0 + 0.095, z0 + 0.105, 1.55, 1.7, "#2E7F95", 0)] + [raw([(X - 0.13, -(z0 + 0.11), 1.7), (X + 0.13, -(z0 + 0.11), 1.7), (X + 0.02, -(z0 + 0.11), 1.94)], [(0, 1, 2)], ("coral2", "w", "sun")[(i + (s > 0)) % 3], smooth_normals=False), b(X - 0.17, X + 0.17, z0 + 0.1, z0 + 0.115, 1.66, 1.71, wood, 0)]
+        # wardrobe on the left of the door, a desk with mirror and stool on the right
+        a = xl + 0.06; o += [b(a, a + 1.04, z1 - 0.66, z1 - 0.16, 0.1, 2.1, wood2, 0.03), b(a - 0.03, a + 1.07, z1 - 0.69, z1 - 0.15, 2.1, 2.18, wood, 0.02), b(a + 0.02, a + 1.02, z1 - 0.64, z1 - 0.18, 0.05, 0.12, wood, 0)] + [b(a + 0.05 + q * 0.48, a + 0.51 + q * 0.48, z1 - 0.68, z1 - 0.65, 0.2, 2.0, wood, 0.015) for q in (0, 1)] + [ball(0.025, (a + 0.47 + q * 0.1, -(z1 - 0.7), 1.1), "sun", "brass", sub=1) for q in (0, 1)]
+        e = xr - 0.05; o += [b(e - 0.5, e, z1 - 1.06, z1 - 0.18, 0.7, 0.75, wood, 0.015)] + [pipe([(e - 0.45 + q * 0.4, -(z1 - 1.0 + w_ * 0.76), 0.05), (e - 0.45 + q * 0.4, -(z1 - 1.0 + w_ * 0.76), 0.7)], 0.025, wood2, sides=7) for q in (0, 1) for w_ in (0, 1)]
+        o += [b(e - 0.02, e + 0.03, z1 - 0.92, z1 - 0.32, 0.95, 1.75, "sun", 0.02, "brass"), b(e - 0.035, e + 0.0, z1 - 0.88, z1 - 0.36, 1.0, 1.7, "#CFE6EE", 0), cyl(0.17, 0.09, (e - 0.62, -(z1 - 0.62), 0.45), acc, sides=18), pipe([(e - 0.62, -(z1 - 0.62), 0.05), (e - 0.62, -(z1 - 0.62), 0.42)], 0.035, "sun", "brass", sides=8), cyl(0.05, 0.12, (e - 0.2, -(z1 - 0.95), 0.81), "w", sides=12)] + [ball(0.045, (e - 0.2 + q * 0.05, -(z1 - 0.95) + 0.03 * (q % 2), 0.93), ("coral2", "sun", "pink2")[q + 1], sub=1) for q in (-1, 0, 1)]
+        # a rug between the beds and a lamp with a shade
+        for g, c, t in ((0, "#F3E3C4", 0.058), (0.08, acc, 0.062), (0.2, "#F3E3C4", 0.065), (0.24, acc, 0.068)): o.append(quad_floor(d - 0.55 + g, d + 0.55 - g, z0 + 0.85 + g, z0 + 2.9 - g, t, c))
+        o += [pipe([(d, -(z0 + 2.3), top), (d, -(z0 + 2.3), top - 0.3)], 0.015, "sun", "brass", sides=6), lathe([(0.28, 0), (0.2, 0.2), (0.05, 0.24)], (d, -(z0 + 2.3), top - 0.5), acc, sides=18), ball(0.09, (d, -(z0 + 2.3), top - 0.46), "glow", "glow", sub=2)]
+    return o
+def quad_floor(x0, x1, z0, z1, y, c): q = raw([(x0, -z0, y), (x1, -z0, y), (x1, -z1, y), (x0, -z1, y)], [(0, 1, 2, 3)], col(c), smooth_normals=False); return q if q.data.polygons[0].normal.z > 0 else (q.data.flip_normals() or q)
+FURNISH["hotel"] = hotel
 for i, h in ALL.items():
     if only and i not in only.split(","): continue
     parts = shell(h) + (FURNISH[i](h) if i in FURNISH else []); used = set(id(p) for p in flat(parts))

@@ -117,37 +117,49 @@ for n, (c, c2) in enumerate((("coral2", "teal"), ("teal", "coral2"), ("sun", "bl
 
 # ───────── drop tower ─────────
 TO = D["TOWER"]
+PAL.update({k: hex_rgb(v) for k, v in dict(steeld="#3B4658", steelm="#5D6B80", grip="#2A303B", hazard="#F2B92E", padr="#C8352E").items()})
 @prop
-def p_tower_mast():
-    o = [cyl(2.1, 0.12, (0, 0, 0.04), "stone", sides=8, rot=(0, 0, math.pi / 8)), box((1.0, 1.0, 0.3), (0, 0, 0.13), "navy", bevel=0.08)]
-    for a in (-0.3, 0.3):
-        for b in (-0.3, 0.3): o += [pipe([(a, b, 0.1), (a, b, 17.6)], 0.075, "coral2", sides=8)] + bulbs((a * 1.33, b * 1.33, 1.2), (a * 1.33, b * 1.33, 17.2), 1.0, 0.06)
-    for i in range(18):
-        z = 0.6 + i * 0.96
-        for r in range(4): q = Matrix.Rotation(r * P2, 3, "Z"); o += [pipe([q @ Vector((-0.3, -0.3, z)), q @ Vector((0.3, -0.3, z))], 0.04, "w", sides=5), pipe([q @ Vector((-0.3, -0.3, z)), q @ Vector((0.3, -0.3, z + 0.96))], 0.032, "w", sides=5)]
-    o += [lathe([(0.5, 0), (1.15, 0.25), (1.2, 0.5), (0.95, 0.62)], (0, 0, 17.4), "navy", sides=20), torus(1.17, 0.07, (0, 0, 17.8), "sun", "brass", seg=28, sides=6)] + [ball(0.1, (math.sin(a) * 1.2, math.cos(a) * 1.2, 17.66), BULB[i % 4], "glow", sub=1) for i, a in ((i, TAU * i / 14) for i in range(14))]
-    # an anchor on the very top
-    o += [lathe([(0.85, 0), (0.6, 0.5), (0.2, 0.8), (0.1, 1.0)], (0, 0, 18.0), "coral2", sides=20), pipe([(0, 0, 18.9), (0, 0, 20.5)], 0.09, "sun", "brass", sides=8), torus(0.17, 0.055, (0, 0, 20.7), "sun", "brass", seg=16, sides=6, rot=(P2, 0, 0)), pipe([(-0.42, 0, 20.2), (0.42, 0, 20.2)], 0.06, "sun", "brass", sides=8), pipe(arc(0, 19.9, 0.62, math.pi + 0.2, TAU - 0.2, 10), 0.09, "sun", "brass", sides=8)]
+def p_tower_mast(): # a real drop tower: a lattice mast with rails, brakes, a deck to board from and a head with the winch
+    H = TO["top"] + 4.4; g = 0.36; L = TO["low"]; o = [box((5.3, 5.3, L - 0.02), (0, 0, L / 2 - 0.01), "stone", bevel=0.05)] + [box((5.2, 0.5, 0.03), (0, -2.35 + i * 0.522, L - 0.012), ("stone2", "stone")[i % 2], bevel=0) for i in range(10)]
+    for q in range(4): # yellow edge where the seats stand, and a riffled plate in front of them
+        m = Matrix.Rotation(q * P2, 3, "Z"); put = lambda b, v: setattr(b, "location", m @ Vector(v)) or setattr(b, "rotation_euler", (0, 0, q * P2)) or b
+        o += [put(box((3.0, 0.1, 0.02), (0, 0, 0), "hazard", bevel=0), (0, -1.72, L + 0.006))] + [put(box((0.14, 0.1, 0.022), (0, 0, 0), "grip", bevel=0), (-1.33 + k * 0.38, -1.72, L + 0.008)) for k in range(8)]
+    o += [box((2.0, 0.34, 0.15), (0, -2.8, 0.07), "plank2", bevel=0.02), box((1.1, 1.1, 0.5), (0, 0, L + 0.2), "steeld", bevel=0.08)]
+    for a in (-g, g):
+        for b in (-g, g): o += [pipe([(a, b, 0.1), (a, b, H)], 0.085, "coral2", sides=10)] + bulbs((a * 1.3, b * 1.3, 2.6), (a * 1.3, b * 1.3, H - 0.5), 1.2, 0.055)
+    n = round((H - 0.5) / 1.1)
+    for i in range(n):
+        z, d = 0.5 + i * (H - 0.5) / n, (H - 0.5) / n
+        for r in range(4): q = Matrix.Rotation(r * P2, 3, "Z"); o += [pipe([q @ Vector((-g, -g, z)), q @ Vector((g, -g, z))], 0.045, "w", sides=6), pipe([q @ Vector(((-g, g)[i % 2], -g, z)), q @ Vector(((g, -g)[i % 2], -g, z + d))], 0.036, "w", sides=6)]
+    for q in range(4): # guide rails, and the copper fins of the magnet brake on the lower third
+        m = Matrix.Rotation(q * P2, 3, "Z"); o += [pipe([m @ Vector((0, -g - 0.1, 0.5)), m @ Vector((0, -g - 0.1, H - 0.6))], 0.05, "steelb", "brass", sides=8)]
+        for k in range(16): b = box((0.05, 0.16, 0.34), (0, 0, 0), "cork", "brass", bevel=0); b.location = m @ Vector((0, -g - 0.2, 1.0 + k * 0.46)); b.rotation_euler = (0, 0, q * P2); o.append(b)
+    o += [pipe([(0.12 * s, 0.05, 0.6), (0.12 * s, 0.05, H - 0.2)], 0.018, "grip", sides=4) for s in (-1, 1)] # the ropes
+    o += [box((1.9, 1.9, 0.16), (0, 0, H - 0.35), "steeld", bevel=0.04), lathe([(0.9, 0), (1.5, 0.3), (1.5, 1.15), (0.9, 1.4)], (0, 0, H - 0.25), "navy", sides=24), torus(1.52, 0.06, (0, 0, H + 0.1), "sun", "brass", seg=32, sides=6), torus(1.52, 0.06, (0, 0, H + 0.86), "sun", "brass", seg=32, sides=6)]
+    o += [ball(0.1, (math.sin(a) * 1.54, math.cos(a) * 1.54, H + 0.48), BULB[i % 4], "glow", sub=1) for i, a in ((i, TAU * i / 20) for i in range(20))]
+    for s in (-1, 1): o += [cyl(0.52, 0.12, (s * 0.24, 0, H + 1.55), "steelb", "brass", sides=22, rot=(0, P2, 0)), cyl(0.1, 0.2, (s * 0.24, 0, H + 1.55), "grip", sides=12, rot=(0, P2, 0)), box((0.1, 0.3, 0.7), (s * 0.44, 0, H + 1.3), "coral2", bevel=0.03)]
+    o += [pipe([(0, 0, H + 1.9), (0, 0, H + 3.3)], 0.06, "sun", "brass", sides=8), ball(0.17, (0, 0, H + 3.4), "coral2", "glow")]
+    # the booth of the operator beside the way in
+    o += [box((0.75, 0.55, 0.95), (1.95, -2.15, L + 0.47), "blue", bevel=0.05), box((0.85, 0.65, 0.06), (1.95, -2.15, L + 0.98), "w", bevel=0.02), cyl(0.07, 0.05, (1.8, -2.25, L + 1.03), "red", sides=14), cyl(0.07, 0.05, (2.05, -2.25, L + 1.03), "leaf3", sides=14)]
     return o
 @prop
-def p_tower_car():
-    h, o = TO["hx"], []
-    for x, y, a, b in ((0, h * 0.655, h * 2, h * 0.69), (0, -h * 0.655, h * 2, h * 0.69), (h * 0.655, 0, h * 0.69, h * 0.62), (-h * 0.655, 0, h * 0.69, h * 0.62)): o += [box((a, b, 0.12), (x, y, -0.06), "blue", bevel=0.0), box((a - 0.08, b - 0.08, 0.02), (x, y, 0.0), "cork", bevel=0.0)]
-    o += [box((h * 2 + 0.1, 0.12, 0.26), (0, s * h, -0.1), "coral2", bevel=0.05) for s in (-1, 1)] + [box((0.12, h * 2 + 0.1, 0.26), (s * h, 0, -0.1), "coral2", bevel=0.05) for s in (-1, 1)]
-    for i in range(4): # the collar with rollers around the mast, with padded seats
-        q = Matrix.Rotation(i * P2, 3, "Z"); ang = i * P2
-        def put(ob, p, t=ang): ob.location = q @ Vector(p); ob.rotation_euler = (0, 0, t); return ob
-        o += [put(box((1.16, 0.1, 1.9), (0, 0, 0), "navy", bevel=0.03), (0, -0.53, 0.92)), put(box((1.0, 0.34, 0.12), (0, 0, 0), "seat", bevel=0.05), (0, -0.74, 0.42)), put(box((1.0, 0.08, 0.9), (0, 0, 0), "seat", bevel=0.035), (0, -0.6, 1.0)), put(box((0.9, 0.24, 0.36), (0, 0, 0), "plank2", bevel=0.02), (0, -0.7, 0.19)), put(box((1.2, 0.14, 0.1), (0, 0, 0), "sun", "brass", bevel=0.03), (0, -0.56, 1.9))]
-    # railing all round with panels; the way in is in front, between two posts with an arch
-    def rail(a, b):
-        a, b = Vector(a), Vector(b); n = max(1, round((b - a).length / 0.44)); d = (b - a) / n; r = [pipe([a + Vector((0, 0, 0.98)), b + Vector((0, 0, 0.98))], 0.055, "sun", "brass", sides=8), pipe([a + Vector((0, 0, 0.14)), b + Vector((0, 0, 0.14))], 0.035, "w", sides=6)]
-        for i in range(n + 1): r.append(pipe([a + d * i, a + d * i + Vector((0, 0, 0.98))], 0.035, "w", sides=6))
-        m = (a + b) / 2; al = abs(d.x) > abs(d.y); L = (b - a).length - 0.12; r.append(box((L if al else 0.03, 0.03 if al else L, 0.5), m + Vector((0, 0, 0.5)), "blue", bevel=0.01)); return r
-    o += rail((-h, h, 0), (h, h, 0)) + rail((-h, -h, 0), (-h, h, 0)) + rail((h, -h, 0), (h, h, 0)) + rail((-h, -h, 0), (-0.85, -h, 0)) + rail((0.85, -h, 0), (h, -h, 0))
-    for s in (-1, 1): o += [box((0.13, 0.13, 2.15), (s * 0.85, -h, 1.07), "coral2", bevel=0.03), ball(0.12, (s * 0.85, -h, 2.2), "sun", "brass")]
-    o += [pipe([(-0.85, -h, 2.0), (-0.45, -h, 2.24), (0, -h, 2.32), (0.45, -h, 2.24), (0.85, -h, 2.0)], 0.07, "coral2", sides=8)] + [ball(0.07, (x, -h - 0.08, 2.32 - x * x * 0.42), BULB[i % 4], "glow", sub=1) for i, x in enumerate((-0.6, -0.3, 0, 0.3, 0.6))]
-    for sx in (-1, 1):
-        for sy in (-1, 1): o.append(ball(0.11, (sx * h, sy * h, 1.04), "sun", "brass"))
+def p_tower_car(): # the car: a frame on rollers around the mast, on every side three seats that look outwards, legs free, a padded bar over the shoulders
+    out, side, o = TO["out"], TO["side"], []; z0 = -0.3 + 0.3
+    for q in range(4):
+        m = Matrix.Rotation(q * P2, 4, "Z"); part = []
+        part += [box((1.72, 0.12, 0.16), (0, -0.66, 0.34), "coral2", bevel=0.03), box((1.72, 0.12, 0.16), (0, -0.66, 1.78), "coral2", bevel=0.03), box((1.9, 0.08, 1.3), (0, -0.72, 1.06), "navy", bevel=0.03), box((1.94, 0.1, 0.1), (0, -0.74, 1.98), "sun", "brass", bevel=0.03)]
+        part += [cyl(0.09, 0.07, (s * 0.1, -0.55, h), "grip", sides=14, rot=(0, P2, 0)) for s in (-1, 1) for h in (0.34, 1.78)] + [ball(0.055, (-0.8 + 0.4 * k, -0.8, 1.98), BULB[k % 4], "glow", sub=1) for k in range(5)]
+        for k in (-1, 0, 1):
+            x = k * side; y = -out + 0.06
+            part += [box((0.5, 0.46, 0.1), (x, y + 0.02, 0.36), "grip", bevel=0.04), box((0.44, 0.42, 0.1), (x, y, 0.43), "padr", bevel=0.045), box((0.1, 0.44, 0.16), (x - 0.25, y, 0.46), "grip", bevel=0.045), box((0.1, 0.44, 0.16), (x + 0.25, y, 0.46), "grip", bevel=0.045)]
+            part += [box((0.52, 0.1, 1.05), (x, y + 0.27, 0.93), "grip", bevel=0.045), box((0.42, 0.08, 0.84), (x, y + 0.21, 0.86), "padr", bevel=0.04), box((0.34, 0.12, 0.26), (x, y + 0.22, 1.42), "padr", bevel=0.05)] + [box((0.07, 0.24, 0.3), (x + s * 0.21, y + 0.17, 1.42), "grip", bevel=0.03) for s in (-1, 1)]
+            # the bar, swung up over the head so that it does not hang in front of the eyes
+            part += [pipe([(x + s * 0.17, y + 0.3, 1.56), (x + s * 0.18, y + 0.1, 1.8), (x + s * 0.17, y - 0.12, 1.86)], 0.045, "hazard", sides=9) for s in (-1, 1)] + [pipe([(x - 0.17, y - 0.12, 1.86), (x + 0.17, y - 0.12, 1.86)], 0.045, "hazard", sides=9)] + [pipe([(x + s * 0.18, y - 0.18, 0.5), (x + s * 0.18, y - 0.3, 0.62)], 0.03, "steelb", "brass", sides=7) for s in (-1, 1)] + [pipe([(x - 0.18, y - 0.3, 0.62), (x + 0.18, y - 0.3, 0.62)], 0.045, "hazard", sides=9)]
+        bpy.context.view_layer.update()
+        for b in flat(part): b.matrix_world = m @ b.matrix_world
+        o += part
+    for a in (-0.72, 0.72):
+        for b in (-0.72, 0.72): o.append(pipe([(a, b, 0.26), (a, b, 2.02)], 0.07, "sun", "brass", sides=8))
     return o
 
 # ───────── cable car ─────────
@@ -294,7 +306,11 @@ def p_log(): # a hollowed trunk; it looks along +x
     for s in (-1, 1):
         o += [raw([(x, s * a, 0.42) for x, a in ((-1.25, 0.72), (1.25, 0.72), (1.05, 0.64), (-1.05, 0.64))], [(0, 1, 2, 3)], "bark2"), pipe([(-1.2, s * 0.7, 0.44), (1.2, s * 0.7, 0.44)], 0.07, "bark2", sides=6)]
         x = s * 1.16; o += [cyl(0.66, 0.2, (x, 0, 0.14), "bark", sides=20, rot=(0, P2, 0)), cyl(0.56, 0.22, (x, 0, 0.14), "cork", sides=20, rot=(0, P2, 0)), torus(0.36, 0.025, (x + s * 0.11, 0, 0.14), "bark", seg=18, sides=4, rot=(0, P2, 0)), torus(0.18, 0.025, (x + s * 0.11, 0, 0.14), "bark", seg=14, sides=4, rot=(0, P2, 0))]
-    o += bench(-0.5, 0, 0.96, 0.36, "leaf", -1, 0.26) + bench(0.36, 0, 0.96, 0.36, "leaf", -1, 0.26)
+    o += [box((2.1, 0.2, 0.07), (0, -0.4 + k * 0.2, 0.02), ("plank", "plank2", "cork")[k % 3], bevel=0.008) for k in range(5)] + [box((2.1, 0.06, 0.42), (0, sy * 0.6, 0.21), "plank", bevel=0.015) for sy in (-1, 1)] + [box((2.1, 0.03, 0.025), (0, sy * 0.56, q), "plank2", bevel=0) for sy in (-1, 1) for q in (0.14, 0.28)] # a dry floor to put the feet on
+    for x in (-0.52, 0.34): # two benches for two, with cushions, a rest each and a bar to hold on to
+        o += [box((0.4, 1.06, 0.1), (x, 0, 0.27), "plank2", bevel=0.03), box((0.34, 1.0, 0.22), (x, 0, 0.13), "bark2", bevel=0.02), box((0.09, 1.06, 0.5), (x - 0.22, 0, 0.5), "plank2", bevel=0.03)]
+        for sy in (-0.25, 0.25): o += [box((0.36, 0.44, 0.08), (x + 0.01, sy, 0.35), "leaf", bevel=0.035), box((0.07, 0.44, 0.36), (x - 0.15, sy, 0.55), "leaf", bevel=0.03)]
+        if x < 0: o.append(pipe([(x + 0.42, -0.52, 0.4), (x + 0.38, -0.46, 0.66), (x + 0.38, 0.46, 0.66), (x + 0.42, 0.52, 0.4)], 0.035, "sun", "brass", sides=7))
     # a beaver as figurehead
     o += [ball(0.24, (1.28, 0, 0.86), "bark2", scale=(1, 1, 0.95)), ball(0.14, (1.48, 0, 0.8), "cork", scale=(0.9, 1.2, 0.8)), box((0.03, 0.12, 0.12), (1.59, 0, 0.69), "w", bevel=0.01), ball(0.05, (1.6, 0, 0.87), "inky", sub=1)] + face(1.38, 0, 1.0, 0.16, (1, 0), 0.75) + [ball(0.08, (1.16, sy * 0.17, 1.05), "bark2", sub=1) for sy in (-1, 1)]
     return o + [pipe([(0.72, -0.5, 0.42), (0.72, -0.4, 0.66), (0.72, 0.4, 0.66), (0.72, 0.5, 0.42)], 0.045, "sun", "brass", sides=7)]

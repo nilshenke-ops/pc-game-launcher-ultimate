@@ -13,6 +13,8 @@ import { gear, house, LEAF, LIGHT, onWall, plinth, resident, residentArm, reside
 const W = "#FFF2DC", WOOD = "#8A5232", DARK = "#5A3522", GOLD = "#FFC53A", INK = "#17303C", CORAL = "#FF6B57", SEA = "#18A999", STONE = "#8E8494", COPPER = "#C58A50", STEEL = "#AAB4C0";
 const BLOOM = [CORAL, "#FFD36B", "#F4A0C0", W, "#8C7BE0"];
 
+/** Drains lie in the gutter at the edge of a road, never under its markings. */
+export const DRAINS = [[-31, -16.75], [33, -20.85], [-10.5, -37.95], [17.5, -40.05], [-36, -37.95], [36, -40.05]] as const;
 // ───────────────────────── ground ─────────────────────────
 function streets(k: Kit) {
   k.edge = true; // of a slab in the ground only the top is ever seen
@@ -103,7 +105,7 @@ function garlands(k: Kit) {
     for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, sag = (u: number) => Math.sin(u * Math.PI) * 0.7; if (i < n) k.box(step + 0.04, 0.022, 0.022, x + (x1 - x0) / n / 2, y - sag((i + 0.5) / n), z + (z1 - z0) / n / 2, INK, "matte", 0, yaw); if (i && i < n) k.ball(0.11, x, y - sag(t) - 0.15, z, [LIGHT, "#FF9F7A", "#8FE3DA", "#FFD36B"][i % 4], "glow", 1, 1.25, 1, 6); }
   }
   for (const [x, z] of [[25, 9], [39, 9], [-38, 12.6], [-24, 12.6]]) k.cyl(0.05, 0.08, 3.7, x, 1.85, z, DARK).ball(0.09, x, 3.72, z, GOLD, "brass");
-  for (const [x, z] of [[-31, -19], [33, -18.4], [-12, -39.6], [15, -38.4], [-36, -39.4], [36, -39]]) { k.cyl(0.42, 0.42, 0.02, x, 0.032, z, "#4A4452", "matte", 18).ring(0.4, 0.025, x, 0.04, z, STEEL, "brass"); for (let i = 0; i < 3; i++) k.box(0.5, 0.01, 0.05, x, 0.046, z - 0.14 + i * 0.14, "#6B6474"); }
+  for (const [x, z] of DRAINS) { k.cyl(0.42, 0.42, 0.02, x, 0.032, z, "#4A4452", "matte", 18).ring(0.4, 0.025, x, 0.04, z, STEEL, "brass"); for (let i = 0; i < 3; i++) k.box(0.5, 0.01, 0.05, x, 0.046, z - 0.14 + i * 0.14, "#6B6474"); }
 }
 /** Four faces, a bell and a pointed roof: seen from everywhere in town. */
 function clockTower(k: Kit) {
@@ -279,11 +281,10 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
     [[h.x1 - 0.9, h.z0 + 1.6, "#B23A48"], [h.x1 - 0.9, h.z0 + 3, "#1F4E6B"], [h.x1 - 0.9, h.z0 + 4.4, "#3F6B52"]].forEach(([x, z, c], i) => { const q = c as string; k.to(x as number, 0, z as number, -Math.PI / 2); k.cyl(0.26, 0.3, 0.05, 0, 0.03, 0, DARK, "matte", 16).cyl(0.03, 0.03, 0.8, 0, 0.42, 0, GOLD, "brass").cyl(0.24, 0.4, 0.7, 0, 1.05, 0, q, "matte", 18).ball(0.26, 0, 1.42, 0, q, "matte", 1.1, 0.7, 0.85, 16).ball(0.1, 0, 1.68, 0, "#E4C9A0"); for (let j = 0; j < 4; j++) k.ball(0.025, 0, 0.85 + j * 0.16, 0.33 - j * 0.03, GOLD, "brass", 1, 1, 1, 6); if (i === 1) k.ring(0.24, 0.05, 0, 1.52, 0.04, GOLD); k.to(); });
     const c = counterOf(h); k.box(0.5, 0.06, 0.24, c.x - 0.2, 1.03, c.z, INK).box(0.1, 0.3, 0.12, c.x + 0.0, 1.18, c.z, INK).box(0.42, 0.1, 0.12, c.x - 0.16, 1.32, c.z, INK).cyl(0.09, 0.09, 0.04, c.x + 0.09, 1.2, c.z, GOLD, "brass", 14, 0, 0, Math.PI / 2);
   },
-  hotel(k, h) { // the key board, a carpet, and the row of beds (they are put up by the stage)
+  hotel(k, h) { // the key board and the carpets; the rooms come from Blender, the beds are put up by the stage
     counter(k, h, "#7A2F3A"); const c = counterOf(h);
     k.to(c.x, 0, h.z0 + 0.3); k.box(2.6, 1.3, 0.06, 0, 2.1, 0.03, DARK); for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) k.cyl(0.02, 0.02, 0.08, -1.1 + i * 0.31, 2.5 - j * 0.4, 0.1, GOLD, "brass", 6, Math.PI / 2).box(0.06, 0.16, 0.02, -1.1 + i * 0.31, 2.38 - j * 0.4, 0.12, (i * 5 + j) % 4 ? GOLD : COPPER, "brass"); k.to();
-    k.box(1.9, 0.02, 6.2, 0, 0.06, h.z1 - 3.2, "#B23A48").box(0.08, 0.024, 6.2, -0.86, 0.062, h.z1 - 3.2, GOLD).box(0.08, 0.024, 6.2, 0.86, 0.062, h.z1 - 3.2, GOLD).box(8, 0.02, 1.2, 4.4, 0.055, h.z0 + 3.4, "#B23A48");
-    for (let i = 0; i < 6; i++) { const x = -1.2 + i * 1.75; if (i) k.box(0.08, 2.2, 2.2, x - 0.87, 1.1, h.z0 + 1.4, "#E4C9A0").box(0.12, 0.08, 2.24, x - 0.87, 2.22, h.z0 + 1.4, GOLD, "brass"); k.box(0.7, 0.5, 0.04, x, 2.2, h.z0 + 0.33, GOLD, "brass").box(0.6, 0.4, 0.03, x, 2.2, h.z0 + 0.36, ["#2E7F95", CORAL, "#3F6B52", GOLD, "#7B3F6B", SEA][i]).ball(0.09, x + 0.45, 1.65, h.z0 + 0.42, LIGHT, "glow"); }
+    k.box(1.9, 0.02, 6.2, 0, 0.06, h.z1 - 3.2, "#B23A48").box(0.08, 0.024, 6.2, -0.86, 0.062, h.z1 - 3.2, GOLD).box(0.08, 0.024, 6.2, 0.86, 0.062, h.z1 - 3.2, GOLD).box(11.4, 0.02, 1.5, 3.3, 0.056, h.z0 + 5.5, "#B23A48").box(11.4, 0.024, 0.07, 3.3, 0.058, h.z0 + 4.84, GOLD).box(11.4, 0.024, 0.07, 3.3, 0.058, h.z0 + 6.16, GOLD);
     for (const x of [h.x0 + 1, h.x1 - 1]) { pot(k, x, 0, h.z1 - 1, 1, 2.6); }
     k.cyl(0.02, 0.02, 0.4, 0, 2.95, h.z1 - 3, GOLD, "brass"); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5; k.ball(0.09, Math.sin(a) * 0.62, 2.68, h.z1 - 3 + Math.cos(a) * 0.62, LIGHT, "glow").cyl(0.03, 0.03, 0.62, Math.sin(a) * 0.31, 2.62, h.z1 - 3 + Math.cos(a) * 0.31, GOLD, "brass", 6, Math.PI / 2, a); }
   },

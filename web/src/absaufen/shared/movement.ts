@@ -1,6 +1,6 @@
 // Character movement shared by server (authoritative) and client (prediction). Fixed time step,
 // circle-versus-box collision, platforms and ramps as ground. No allocations per step.
-import { CAROUSEL, fend, locked, rideAt, rideGround, ridePose, RIDES, seated } from "./rides";
+import { carry, CAROUSEL, fend, locked, mustSit, rideAt, rideGround, ridePose, RIDES, seatCount, seated, seatNear } from "./rides";
 import { moverAt, WALKS } from "./traffic";
 import { WHEELS, type WheelKind } from "./vehicles";
 import { EVENTS, FLOOD, PLAYER, TIMING } from "./balance";
@@ -29,23 +29,28 @@ export const newBody = (x: number, y: number, z: number): Body =>
 
 interface Near { walls: Box[]; platforms: Platform[]; ramps: Ramp[] }
 const CELL = 4, MARGIN = PLAYER.radius + 0.7, NOTHING: Near = { walls: [], platforms: [], ramps: [] };
-const maps = new WeakMap<Level, { n: number; cells: Map<number, Near> }>();
+const maps = new WeakMap<Level, { n: number; cells: Map<number, Near>; rough: Map<number, Near> }>();
 const cellKey = (x: number, y: number, z: number) => (Math.floor(y / 7) + 8) * 65536 + (Math.floor(x / CELL) + 100) * 256 + Math.floor(z / CELL) + 100;
 /** What stands around a point. A hall has hundreds of boxes; a step only ever touches a handful. */
+/** Side of the coarse squares that say what lies roughly where; the fine cells are made out of them when somebody gets there for the first time. */
+const COARSE = CELL * 4;
 export function around(level: Level, x: number, y: number, z: number): Near {
   let m = maps.get(level); const n = level.walls.length * 1e6 + level.platforms.length * 1e3 + level.ramps.length;
   if (!m || m.n !== n) {
-    maps.set(level, m = { n, cells: new Map() });
-    const put = (k: keyof Near, b: { x0: number; x1: number; z0: number; z1: number }, y0: number, y1: number) => {
-      for (let i = Math.floor((b.x0 - MARGIN) / CELL); i <= Math.floor((b.x1 + MARGIN) / CELL); i++) for (let j = Math.floor((b.z0 - MARGIN) / CELL); j <= Math.floor((b.z1 + MARGIN) / CELL); j++) for (let h = Math.floor(Math.max(-40, y0) / 7); h <= Math.floor(Math.min(140, y1) / 7); h++) {
-        const key = cellKey(i * CELL, h * 7, j * CELL); let c = m!.cells.get(key); if (!c) m!.cells.set(key, c = { walls: [], platforms: [], ramps: [] }); (c[k] as unknown[]).push(b);
-      }
+    const rough = new Map<number, Near>(); maps.set(level, m = { n, cells: new Map(), rough });
+    const put = (k: keyof Near, b: { x0: number; x1: number; z0: number; z1: number }) => {
+      for (let i = Math.floor((b.x0 - MARGIN) / COARSE); i <= Math.floor((b.x1 + MARGIN) / COARSE); i++) for (let j = Math.floor((b.z0 - MARGIN) / COARSE); j <= Math.floor((b.z1 + MARGIN) / COARSE); j++) { const key = (i + 2000) * 4000 + j + 2000; let c = rough.get(key); if (!c) rough.set(key, c = { walls: [], platforms: [], ramps: [] }); (c[k] as unknown[]).push(b); }
     };
-    for (const w of level.walls) put("walls", w, w.y0 - PLAYER.height - 0.5, w.y1 + 0.5);
-    for (const p of level.platforms) put("platforms", p, p.y - 1, 140); // the floor far below is still the floor
-    for (const r of level.ramps) put("ramps", r, Math.min(r.y0, r.y1) - 1, 140);
+    for (const w of level.walls) put("walls", w); for (const p of level.platforms) put("platforms", p); for (const r of level.ramps) put("ramps", r);
   }
-  return m.cells.get(cellKey(x, y, z)) ?? NOTHING;
+  const key = cellKey(x, y, z), have = m.cells.get(key); if (have) return have;
+  // a new cell: everything from the rough square that reaches into it
+  const i = Math.floor(x / CELL), j = Math.floor(z / CELL), h = Math.floor(y / 7), q = m.rough.get((Math.floor((i * CELL) / COARSE) + 2000) * 4000 + Math.floor((j * CELL) / COARSE) + 2000); let out = NOTHING;
+  if (q) {
+    const flat = (b: { x0: number; x1: number; z0: number; z1: number }) => Math.floor((b.x0 - MARGIN) / CELL) <= i && Math.floor((b.x1 + MARGIN) / CELL) >= i && Math.floor((b.z0 - MARGIN) / CELL) <= j && Math.floor((b.z1 + MARGIN) / CELL) >= j, high = (y0: number, y1: number) => Math.floor(Math.max(-40, y0) / 7) <= h && Math.floor(Math.min(140, y1) / 7) >= h;
+    out = { walls: q.walls.filter((w) => flat(w) && high(w.y0 - PLAYER.height - 0.5, w.y1 + 0.5)), platforms: q.platforms.filter((p) => flat(p) && high(p.y - 1, 140)) /* the floor far below is still the floor */, ramps: q.ramps.filter((r) => flat(r) && high(Math.min(r.y0, r.y1) - 1, 140)) };
+  }
+  m.cells.set(key, out); return out;
 }
 const rampHeight = (r: Ramp, x: number, z: number) => r.y0 + (r.axis === "z" ? (z - r.z0) / (r.z1 - r.z0) : (x - r.x0) / (r.x1 - r.x0)) * (r.y1 - r.y0);
 /** The slide somebody stands on. */
@@ -128,6 +133,8 @@ function walk(level: Level, b: Body, inp: Input, mods: MoveMods, dt: number): vo
   // the bar is down: on a running ride one can move about in the cabin, but neither jump nor fall out of it
   const seat = b.ride ?? -1, now = mods.t ?? 0;
   if (level.rides && now && seat >= 0 && b.z < 20 && Math.abs(now - (b.at ?? 0)) < 2 && locked(seat, now)) {
+    if (mustSit(seat)) { carry(seat, b.at!, now, b); b.vx = b.vy = b.vz = 0; b.grounded = b.crouching = true; b.coyote = b.jumpBuffer = 0; b.at = now; return; } // everybody has a seat
+    const sat = !mx && !mz && seatCount(seat) > 0 && seatNear(seat, b.at!, b.x, b.z).d < 0.08; if (sat) { carry(seat, b.at!, now, b); b.vx = b.vy = b.vz = 0; b.grounded = b.crouching = true; b.at = now; return; }
     ridePose(seat, b.at!, WAS); ridePose(seat, now, IS); const r = RIDES[seat], lx = Math.max(0, r.hx - 0.32), lz = Math.max(0, r.hz - 0.32);
     b.x = IS.x + Math.max(-lx, Math.min(lx, b.x - WAS.x + b.vx * dt)); b.z = IS.z + Math.max(-lz, Math.min(lz, b.z - WAS.z + b.vz * dt)); b.y = IS.y; b.vy = 0; b.grounded = true; b.crouching = seated(seat, now); b.coyote = b.jumpBuffer = 0; b.at = now; return;
   }
@@ -171,7 +178,7 @@ function walk(level: Level, b: Body, inp: Input, mods: MoveMods, dt: number): vo
     const i = b.ride ?? -1; if (i >= 0 && WRECK_PARTS[i].go && Math.abs(t - (b.at ?? 0)) < 2) { poseAt(i, b.at!, wreck, wreck.tempo, WAS); poseAt(i, t, wreck, wreck.tempo, IS); b.x += IS.x - WAS.x; b.y += IS.y - WAS.y; b.z += IS.z - WAS.z; }
   }
   const rides = level.rides && mods.t && !wreck;
-  if (rides && b.grounded && (b.ride ?? -1) >= 0 && Math.abs(t - (b.at ?? 0)) < 2) { ridePose(b.ride!, b.at!, WAS); ridePose(b.ride!, t, IS); b.x += IS.x - WAS.x; b.y += IS.y - WAS.y; b.z += IS.z - WAS.z; }
+  if (rides && b.grounded && (b.ride ?? -1) >= 0 && Math.abs(t - (b.at ?? 0)) < 2) carry(b.ride!, b.at!, t, b);
   if (rides) { aside(b, mods.t!); fend(b, mods.t!, b.grounded ? b.ride ?? -1 : -1, height, PLAYER.radius); }
   if (mods.parked && b.y < 1 && b.z < 20) for (const [x, z, r] of mods.parked) { const dx = b.x - x, dz = b.z - z, d = Math.hypot(dx, dz), far = r + (w ? w.radius : PLAYER.radius) * 0.9; if (d < far && d > 1e-4) { b.x = x + (dx / d) * far; b.z = z + (dz / d) * far; } }
   if (w) { b.z = Math.min(b.z, HARBOUR.half.z - 1); const x = b.x, z = b.z; collide(level, b, height, w.radius); const px = b.x - x, pz = b.z - z, d = Math.hypot(px, pz); if (d > 1e-4) { const into = (b.vx * px + b.vz * pz) / d; if (into < 0) { b.vx *= 0.86; b.vz *= 0.86; } } } else collide(level, b, height);
@@ -186,7 +193,7 @@ function walk(level: Level, b: Body, inp: Input, mods: MoveMods, dt: number): vo
     // a trampoline throws everybody up again; crouching stops it
     if (!inp.crouch && !mods.frozen) for (const t of level.bounce ?? []) if (b.x > t.x0 && b.x < t.x1 && b.z > t.z0 && b.z < t.z1 && b.y >= t.y0 && b.y < t.y1) { b.vy = t.v ?? (inp.jump ? 9.2 : 6.4); if (t.push) [b.vx, b.vz] = t.push; b.grounded = false; b.coyote = 0; b.jumpBuffer = 0; }
   } else b.grounded = false;
-  if (wreck) { b.ride = b.grounded ? partAt(t, wreck, wreck.tempo, b.x, b.y, b.z) : -1; b.at = t; } else if (rides) { b.ride = b.grounded ? rideAt(t, b.x, b.y, b.z) : -1; b.at = t; } else b.ride = -1;
+  if (wreck) { b.ride = b.grounded ? partAt(t, wreck, wreck.tempo, b.x, b.y, b.z) : -1; b.at = t; } else if (rides) { b.ride = b.grounded ? rideAt(t, b.x, b.y, b.z) : -1; b.at = t; if (b.ride >= 0 && !mx && !mz && seatCount(b.ride) && seatNear(b.ride, t, b.x, b.z).d < 0.06) b.crouching = true; } else b.ride = -1;
   if (b.y < -3) { b.x = level.spawn.x; b.y = level.spawn.y; b.z = level.spawn.z; b.vx = b.vy = b.vz = 0; }
 }
 

@@ -99,13 +99,17 @@ export abstract class WorldMotion extends WorldGuests {
     const at = seatAt(m.v.kind, m.seat, d.x, d.z, d.yaw), b = this.body; b.x = at.x; b.y = d.y; b.z = at.z; b.vx = b.vy = b.vz = 0; b.grounded = true; b.ride = -1; this.prevPos.set(b.x, b.y, b.z); this.off.set(0, 0, 0);
     if (this.wheelYaw !== null) this.input.yaw += Math.atan2(Math.sin(d.yaw - this.wheelYaw), Math.cos(d.yaw - this.wheelYaw)); this.wheelYaw = d.yaw; return true;
   }
-  private rideDir: number | null = null; private rideSteep: number | null = null;
+  private rideOn = -1; private rideDir: number | null = null; private rideSteep: number | null = null;
   protected simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
     this.acc += dt;
     this.mods.water = this.waterForMe(); const seat = this.mine(), along = this.takenAlong(), at = ui().state; this.mods.keep = this.hoops()?.m.phase === "play" ? HOOP_KEEP : undefined; this.mods.wheels = seat?.seat === 0 ? seat.v.kind : undefined;
     if (this.kind === "harbour") { const of = (at?.vehicles ?? []).map((v) => `${v.x},${v.z},${v.crew.length}`).join(); if (of !== this.parkedOf) { this.parkedOf = of; this.mods.parked = parked(at?.vehicles); } this.mods.parked ??= parked(at?.vehicles); } else this.mods.parked = undefined;
     if (seat?.seat === 0 && !still && i.mx) { const v = -this.body.vx * Math.sin(i.yaw) - this.body.vz * Math.cos(i.yaw); i.yaw -= i.mx * dt * WHEELS[seat.v.kind].turn * Math.max(-1, Math.min(1, v / 2.5)); }
+    { // the seat turns and tilts, and the head with it: with every picture, not in steps
+      const now = this.serverNow(), on = this.level.rides && b.z < 20 ? b.ride ?? -1 : -1, dir = on >= 0 ? rideYaw(on, now) : null; if (on !== this.rideOn) { this.rideDir = this.rideSteep = null; this.rideOn = on; } if (dir !== null && this.rideDir !== null) i.yaw += Math.atan2(Math.sin(dir - this.rideDir), Math.cos(dir - this.rideDir)); this.rideDir = dir;
+      const steep = on >= 0 ? ridePitch(on, now) : null; if (steep !== null && this.rideSteep !== null) i.pitch = Math.max(-1.45, Math.min(1.45, i.pitch + (steep - this.rideSteep) * 0.9)); this.rideSteep = steep;
+    }
     while (this.acc >= DT) {
       this.acc -= DT;
       const mx = still || seat ? 0 : i.mx, mz = still ? 0 : i.mz, bits = still ? 0 : (i.run ? 1 : 0) | (i.jump ? 2 : 0) | (i.crouch ? 4 : 0);
@@ -116,8 +120,6 @@ export abstract class WorldMotion extends WorldGuests {
       this.mods.t = Math.round((this.serverNow() - this.acc) * 1000) / 1000; const sea = carriedAlong(this.level, b);
       const wasStill = !sea && Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vz) < 0.03 && b.grounded;
       if (!along) stepBody(this.level, b, p, this.mods, DT);
-      const dir = this.level.rides && b.z < 20 && (b.ride ?? -1) >= 0 ? rideYaw(b.ride!, this.mods.t) : null; if (dir !== null && this.rideDir !== null) i.yaw += Math.atan2(Math.sin(dir - this.rideDir), Math.cos(dir - this.rideDir)); this.rideDir = dir; // the seat turns, and the head with it
-      const steep = dir === null ? null : ridePitch(b.ride!, this.mods.t); if (steep !== null && this.rideSteep !== null) i.pitch = Math.max(-1.45, Math.min(1.45, i.pitch + (steep - this.rideSteep) * 0.9)); this.rideSteep = steep;
       const rest = wasStill && !mx && !mz && !bits && Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.y - this.prevPos.y) < 0.03;
       const looked = Math.abs(p.yaw - this.lastYaw) + Math.abs(i.pitch - this.lastPitch) > 0.02;
       if (rest && !(looked && this.time - this.lookSent > 0.1)) { const h = this.hist[this.seq % HIST]; if (h.seq === this.seq) this.record(h); continue; }

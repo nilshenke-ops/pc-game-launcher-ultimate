@@ -8,7 +8,7 @@ import { CAROUSEL } from "../../shared/rides";
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
-import { CITY, CITY_DECOR, CITY_HOUSES, FLATS, LANDMARKS, cityHouse } from "../../shared/city";
+import { ROOMS, CITY, CITY_DECOR, CITY_HOUSES, FLATS, LANDMARKS, cityHouse } from "../../shared/city";
 import { hasProc, FAR, proc } from "./kit";
 import { LIFE_ZONES, LIVED, lifeZone } from "./zones";
 import { STILLS } from "./fair";
@@ -78,7 +78,7 @@ export class Ship {
     }
     if (this.kind === "harbour") {
       for (const h of [...HOUSES, ...CITY_HOUSES]) add((h.x0 + h.x1) / 2, h.h - 0.9, (h.z0 + h.z1) / 2 + 0.4, "#FFC982", 1.25, 6, 1.1, 0);
-      { const h = cityHouse("hotel"); for (const s of [-5.6, 5.6]) add(s, h.h - 0.8, h.z0 + 3, "#FFC982", 1.25, 6.5, 0.8, 0); } for (const x of [-33, 0, 33]) { add(x, 12, -26, "#F2A07A", 0.55, 40, 0, 0); add(x, 12, -66, "#FFB07A", 0.7, 38, 0, 0); } add(CAROUSEL.x, 3.4, CAROUSEL.z, "#FFD08A", 1.3, 9, 0, 0); add(0, 5.5, -51, "#FFC27A", 1, 9, 0, 0);
+      { const h = cityHouse("hotel"); for (const s of [-5.6, 3]) add(s, h.h - 0.8, h.z0 + 6.2, "#FFC982", 1.25, 6.5, 0.8, 0); for (const r of ROOMS) add(r.door, h.h - 0.9, h.z0 + 2.3, "#FFD08E", 1.1, 4.2, 0.6, 0); } for (const x of [-33, 0, 33]) { add(x, 12, -26, "#F2A07A", 0.55, 40, 0, 0); add(x, 12, -66, "#FFB07A", 0.7, 38, 0, 0); } add(CAROUSEL.x, 3.4, CAROUSEL.z, "#FFD08A", 1.3, 9, 0, 0); add(0, 5.5, -51, "#FFC27A", 1, 9, 0, 0);
       const l = HARBOUR.lighthouse; add(l.x, 10.4, l.z, "#FFE2A8", 1.4, 9, 5, 0);
       for (const [x, z] of [[-3.5, 1], [3.5, 1], [-12.5, 9], [12.5, 9], [-9.3, -7.4], [9.8, -7.4]]) add(x, 2.8, z, "#FFB878", 0.7, 5, 0, 0);
       add(0, 11, 0, "#F2A07A", 0.6, 36, 0, 0); return;

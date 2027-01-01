@@ -1,4 +1,5 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { locked, ridePose, RIDES, seatNear, seatSpot } from "../../shared/rides";
 import { BALLOONS, CATS, CAVE, CHESTS, DIGS, FRIENDS, MOUNT, RUNES, SCOPES, STARS, stoneAt, WOOD } from "../../shared/explore";
 import { HOOPS } from "../../shared/hoops";
 import { hoopOut } from "../sportin";
@@ -93,6 +94,7 @@ export abstract class WorldHands extends WorldMotion {
           case "horn": send({ t: "interact", target: "horn" }); return;
           case "sit": send({ t: "interact", target: `sit:${f.id}` }); return;
           case "errand": send({ t: "errand", id: f.id }); return;
+          case "ride": send({ t: "interact", target: `take:${f.id}` }); return;
           case "wheels": case "cart": case "buy": case "bed": send({ t: "interact", target: `${f.kind}:${f.id}` }); return;
           case "touch": send({ t: "interact", target: `touch:${f.id}` }); return;
           case "lift": send({ t: "interact", target: "lift" }); return;
@@ -158,6 +160,10 @@ export abstract class WorldHands extends WorldMotion {
     }
     if (this.body.z < -150) for (const k of SPORTS) { const b = COURTS[k].board; test(b.x, 0, b.z, 2.6, 0.5, 0.2, 1.3, () => ({ kind: "sport", id: k, label: fmt(T.sport.play, { name: T.sport.names[k] }), ...(s.sports?.some((m) => m.sport === k && m.phase !== "wait") ? { hint: T.sport.busy } : {}) })); }
     this.findFocus(s, test);
+    const clock = this.serverNow(), mine = this.body.ride ?? -1; if (!this.body.crouching) RIDES.forEach((r, i) => { // a free seat close by
+      if (r.kind === "cart" || (mine >= 0 && mine !== i) || locked(i, clock)) return; ridePose(i, clock, this.ridePlace); if (Math.hypot(this.ridePlace.x - this.body.x, this.ridePlace.z - this.body.z) > 3.4) return;
+      const q = seatNear(i, clock, this.body.x, this.body.z, (k) => { const s = seatSpot(i, k, clock); return [...this.remotes.values()].some((o) => Math.hypot(o.x - s.x, o.z - s.z) < 0.25); }); if (q.k < 0) return; const s = seatSpot(i, q.k, clock), x = s.x, y = s.y, z = s.z; test(x, y, z, 2, 0.25, 0.25, 1.25, () => ({ kind: "ride", id: String(i), label: T.fair.sit, hint: T.fair.sitHint }));
+    });
     const now = this.serverNow(); if ((this.body.ride ?? -1) < 0) for (const i of CARTS) { const c = cartAt(i, now); if (!c.go) test(c.x, 0, c.z, 2.4, 0.7, 0.7, 1.1, () => ({ kind: "cart", id: String(i), label: W.cart })); }
     const e = s.errand, job = running(e), bells = e?.state === "run" && (job?.work === "tour" || job?.work === "recall"), crew = s.players.length;
     for (const h of CITY_HOUSES) {
@@ -170,6 +176,7 @@ export abstract class WorldHands extends WorldMotion {
     }
     if (!s.slept && this.myBed < 0) BEDS.forEach((b, i) => { if (bedStands(i, crew) && Math.abs(b.x - this.body.x) < 4) test(b.x, 0, b.z, 1.6, 0.5, 1, 1, () => ({ kind: "bed", id: String(i), label: T.city.sleep })); });
   }
+  private ridePlace = { x: 0, y: 0, z: 0, on: true };
   /** Everything one can lay hands on in the wood, on the mountain and around the town. */
   private findFocus(s: GameState, test: (x: number, y: number, z: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => void) {
     const e = s.explore, t = T.ex, b = this.body, f = (id: string, label: string, hint?: string): Focus => ({ kind: "ex", id, label, ...(hint ? { hint } : {}) }); if (!e) return;
