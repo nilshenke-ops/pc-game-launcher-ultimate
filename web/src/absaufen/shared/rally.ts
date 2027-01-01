@@ -38,9 +38,11 @@ export function aimSpot(sport: RallyId, side: 0 | 1, x: number, z: number, yaw: 
 }
 /** Volleyball: a high ball for somebody on the own side, in the direction one looks, near the net. */
 export function passSpot(side: 0 | 1, x: number, z: number, yaw: number, mate?: { x: number; z: number }): [number, number] { const s = sgn(side), dx = -Math.sin(yaw), at = mate ? mate.x * 0.55 + (x + dx * 2.4) * 0.45 : x + dx * 1.6; void z; return [Math.max(-3.1, Math.min(3.1, at)), s * 1.9]; }
+/** Against easy computer players the own arm reaches further. */
+export const HELP = [1.3, 1.12, 1] as const;
 /** How well the ball can be struck from here: 0 in the best place, 1 just in reach, more = out of reach. Jumping lifts the arm. */
-export function contact(sport: RallyId, p: readonly number[], x: number, y: number, z: number): number {
-  const F = FIELD[sport], h = p[1] - y, d = Math.hypot(p[0] - x, p[2] - z); if (d > F.arm || h < F.low || h > F.high) return 9; return Math.max(Math.abs(d - F.arm * 0.4) / (F.arm * 0.6), Math.abs(h - F.ideal) / 1.9);
+export function contact(sport: RallyId, p: readonly number[], x: number, y: number, z: number, help = 1): number {
+  const F = FIELD[sport], h = p[1] - y, d = Math.hypot(p[0] - x, p[2] - z); if (d > F.arm * help || h < F.low || h > F.high) return 9; return Math.max(Math.abs(d - F.arm * 0.4) / (F.arm * (help - 0.4)), Math.abs(h - F.ideal) / 1.9);
 }
 export const gradeAt = (q: number): Grade => (q < 0.42 ? 2 : q < 0.74 ? 1 : 0);
 /** May this seat strike now? In table tennis the ball has to touch the own half of the table first. */

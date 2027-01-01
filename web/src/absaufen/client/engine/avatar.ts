@@ -353,13 +353,13 @@ export class Hands {
   root = new THREE.Group();
   mat: SolidMaterial;
   private L = new THREE.Group(); private R = new THREE.Group();
-  private t = 0; private phase = 0; private grab = 0; private push = 0; private throwing = 0; private gear = -1; private sleeve!: THREE.Mesh; private wrist = 0.3; private gloves: [THREE.Mesh, string, number, number, number][] = [];
+  private t = 0; private phase = 0; private grab = 0; private push = 0; private throwing = 0; private gear = -1; private sleeve!: THREE.Mesh; private sleeveL!: THREE.Mesh; /** how long the arms are, left and right, 1 = normal */ private long: [number, number] = [1, 1]; private wrist = 0.3; private gloves: [THREE.Mesh, string, number, number, number][] = [];
   constructor(private assets: Assets, quality: Level, look: Look) {
     this.mat = solid(quality);
     const joint = (n: string) => assets.joints.get(n)!;
     for (const [g, arm, sleeve, glove] of [[this.L, "armL", "sleeveL", "gloveL"], [this.R, "armR", "sleeveR", "gloveR"]] as const) {
       const a = joint(arm);
-      for (const n of [sleeve, glove]) { const m = new THREE.Mesh(assets.pivoted(n, a.x, a.y, a.z), this.mat); m.frustumCulled = false; g.add(m); if (n === glove) this.gloves.push([m, n, a.x, a.y, a.z]); else if (g === this.R) { this.sleeve = m; this.wrist = a.y - joint("handR").y; } }
+      for (const n of [sleeve, glove]) { const m = new THREE.Mesh(assets.pivoted(n, a.x, a.y, a.z), this.mat); m.frustumCulled = false; g.add(m); if (n === glove) this.gloves.push([m, n, a.x, a.y, a.z]); else if (g === this.R) { this.sleeve = m; this.wrist = a.y - joint("handR").y; } else this.sleeveL = m; }
       g.rotation.order = "YXZ"; g.scale.setScalar(0.54);
       this.root.add(g);
     }
@@ -430,13 +430,14 @@ export class Hands {
       case "hug": { const c = p.duet === undefined ? 0 : Math.min(1, p.duet * 2.5); lp = rp = 1.62; ly2 = 0.5 - c * 0.95; ry2 = -ly2; lz = rz = -0.2; ly = ry = -0.17; break; }
       case "rps": { const d = p.duet, c = d === undefined ? Math.max(0, Math.sin(t * 5)) * 0.4 : d < 1.35 ? Math.abs(Math.sin((d / 1.35) * Math.PI * 3)) : 0; lp = 1.4; lx = -0.1; ly2 = -0.5; rp = 1.55 + c * 0.7; rx = 0.08; rz = -0.22; ry = -0.15; break; }
     }
+    let stretchL = 1, stretchR = 0; /** from a shoulder outside the picture to a point in it: the arm gets as long as it has to */ const toward = (sx: number, sy: number, sz: number, x: number, y: number, z: number) => { const dx = x - sx, dy = y - sy, dz = z - sz, flat = Math.hypot(dx, dz); return { p: Math.atan2(flat, -dy), y: Math.atan2(-dx, -dz), s: Math.max(0.6, (Math.hypot(flat, dy) - 0.06) / (this.wrist * 0.54)) }; };
     this.equip(); const sk = sportArm.kind; if (sk) { // at a sport both arms have work to do
       const since = (performance.now() - sportArm.swing) / 1000, d = sportArm.draw, ease = (q: number) => { const c = Math.max(0, Math.min(1, q)); return c * c * (3 - 2 * c); };
       if (sk === "racket" || sk === "bat") { // ready in front of the body; the stroke goes from far back on the right through to the left
         const long = sk === "racket" ? 0.34 : 0.24, on = since < long + 0.22, q = ease(since / long), back = on ? 1 - ease((since - long) / 0.22) : 0; rx = 0.36 + bobX; ry = -0.22 + bobY; rz = -0.24; rp = 1.62; ry2 = -0.05; rr = -0.35; lp = 1.25; lx = -0.34; if (on) { const w = -1.15 + q * 2.35; ry2 = -0.05 + (w + 0.05) * back; rp = 1.62 + (Math.sin(q * Math.PI) * 0.16 + (sportArm.high ? 0.75 * (1 - q) : 0)) * back; rz -= Math.sin(q * Math.PI) * 0.16; rx -= q * 0.14 * back; rr = -0.35 + q * 0.9 * back; }
-      } else if (sk === "volley") { const on = since < 0.42, q = Math.sin(Math.min(1, since / 0.42) * Math.PI); if (sportArm.high) { lp = rp = 2.3 + (on ? q * 0.3 : 0); lx = -0.2; rx = 0.2; ly2 = -0.25; ry2 = 0.25; ly = ry = -0.3 + (on ? q * 0.1 : 0); lz = rz = -0.22 - (on ? q * 0.1 : 0); } else { lp = rp = 1.28 + (on ? q * 0.55 : 0); lx = -0.12; rx = 0.12; ly2 = -0.2; ry2 = 0.2; ly = ry = -0.27 + (on ? q * 0.08 : 0); lz = rz = -0.16 - (on ? q * 0.06 : 0); } }
-      else if (sk === "bow") { const rest = since < 0.5 ? 1 - since / 0.5 : 0; lp = 1.8; lx = 0; ly = -0.29; lz = -0.24; ly2 = -0.32; lr = 0.05; rp = 1.6; rx = 0.17 + d * 0.06; ry = -0.13 + d * 0.02; rz = -0.3 + d * 0.27 + rest * 0.06; ry2 = 0.14; rr = -0.1; if (this.arrow) { this.arrow.visible = sportArm.ball; this.arrow.position.set(0.12, -0.1, -0.62 + d * 0.24); } if (this.tool) this.tool.scale.set(0.62, 0.62 + d * 0.12, 0.62 - d * 0.03); }
-      else if (sk === "bowl") { const on = since < 0.5, q = ease(since / 0.5); lp = 1.2; rx = 0.24; ry2 = 0; rr = -0.1; rp = on ? 0.35 + q * 1.6 : 1.5 - d * 1.15; ry = -0.22 - (on ? Math.sin(q * Math.PI) * 0.08 : d * 0.03); rz = on ? 0.02 - q * 0.34 : -0.24 + d * 0.26; if (this.ball) this.ball.position.set(rx - 0.03, ry - 0.02 - d * 0.1, rz - 0.3 + d * 0.28); }
+      } else if (sk === "volley") { const on = since < 0.42, q = Math.sin(Math.min(1, since / 0.42) * Math.PI); if (sportArm.high) { lp = rp = 2.3 + (on ? q * 0.3 : 0); lx = -0.2; rx = 0.2; ly2 = -0.25; ry2 = 0.25; ly = ry = -0.3 + (on ? q * 0.1 : 0); lz = rz = -0.22 - (on ? q * 0.1 : 0); } else { lp = rp = 1.28 + (on ? q * 0.55 : 0); lx = -0.12; rx = 0.12; ly2 = -0.2; ry2 = 0.2; ly = ry = -0.235 + bobY + (on ? q * 0.08 : 0); lz = rz = -0.2 - (on ? q * 0.06 : 0); } }
+      else if (sk === "bow") { const rest = since < 0.5 ? 1 - since / 0.5 : 0, hand = [0.14 + d * 0.02, -0.13, -0.4 + d * 0.2 + rest * 0.05] as const, L = toward(-0.16, -0.36, -0.14, 0.08, -0.15, -0.49), q = toward(0.44, -0.34, -0.02, ...hand); lx = -0.16; ly = -0.36; lz = -0.14; lp = L.p; ly2 = L.y; lr = 0; stretchL = L.s; rx = 0.44; ry = -0.34; rz = -0.02; rp = q.p; ry2 = q.y; rr = 0; stretchR = q.s; if (this.arrow) { this.arrow.visible = sportArm.ball; this.arrow.position.set(0.12, -0.1, -0.66 + d * 0.16); } if (this.tool) this.tool.scale.set(0.62, 0.62 + d * 0.12, 0.62 - d * 0.03); }
+      else if (sk === "bowl") { const on = since < 0.5, q = ease(since / 0.5), bx = 0.2, by = on ? -0.3 + Math.sin(q * 2.2) * 0.12 : -0.2 - d * 0.1, bz = on ? -0.12 - q * 0.42 : -0.46 + d * 0.3, R = toward(0.36, -0.36, 0.02, bx + 0.02, by + 0.05, bz + 0.05); rx = 0.36; ry = -0.36; rz = 0.02; rp = R.p; ry2 = R.y; rr = 0; stretchR = R.s; lp = 1.2; if (this.ball) this.ball.position.set(bx - 0.02, by - 0.03, bz - 0.06); }
       else { const two = sk === "basket", on = since < 0.35, q = Math.sin(Math.min(1, since / 0.35) * Math.PI); if (two) { const up = on ? 1 : d > 0 ? 0.35 + d * 0.65 : 0; lp = rp = 1.38 + up * 0.2 + (on ? 0.75 : 0); lx = -0.17; rx = 0.17; ly2 = -0.24; ry2 = 0.24; ly = ry = -0.28 + up * 0.05; lz = rz = -0.2 - (on ? q * 0.1 : 0); if (this.ball) this.ball.position.set(0, -0.3 + up * 0.06, -0.46); } else { rp = on ? 2.75 - ease(since / 0.35) * 1.5 : 1.55 + d * 1.25; rx = 0.27; ry = -0.17; rz = on ? -0.1 - ease(since / 0.35) * 0.3 : -0.22 + d * 0.16; lp = 1.25; if (this.ball) this.ball.position.set(rx - 0.02, ry + 0.02 + Math.max(0, rp - 1.55) * 0.13, rz - 0.2 + d * 0.1); } if (this.ball) this.ball.scale.setScalar(two ? 0.78 : 0.62); }
     }
     let k = sk ? Math.min(1, dt * 34) : Math.min(1, dt * 16), stretch = 1;
@@ -446,7 +447,8 @@ export class Hands {
       rx += (sx - rx) * go; ry += (sy - ry) * go; rz += (sz - rz) * go; stretch = Math.max(1, (d / 0.5 - 0.2) / this.wrist) * go + 1 - go; // the arm is made of rubber
       rp += (Math.atan2(Math.hypot(dx, dz), -dy) - rp) * go; ry2 += (Math.atan2(-dx, -dz) - ry2) * go; k = Math.min(1, dt * 30); this.holding = false;
     }
-    this.sleeve.scale.y += (stretch - this.sleeve.scale.y) * k; this.gloves[1][0].position.y = -(this.sleeve.scale.y - 1) * this.wrist;
+    if (stretchR) stretch = stretchR; // only the sleeve grows: it has to end where the glove begins
+    for (const [n, want, sleeve] of [[0, stretchL, this.sleeveL], [1, stretch, this.sleeve]] as const) { const a = this.long[n] += (want - this.long[n]) * k, g = sleeve.geometry; if (!g.boundingBox) g.computeBoundingBox(); const len = -g.boundingBox!.min.y || this.wrist; sleeve.scale.y = Math.max(0.3, (len + (a - 1) * this.wrist) / len); this.gloves[n][0].position.y = -(a - 1) * this.wrist; }
     this.L.position.x += (lx - this.L.position.x) * k; this.L.position.y += (ly - this.L.position.y) * k; this.L.position.z += (lz - this.L.position.z) * k;
     this.R.position.x += (rx - this.R.position.x) * k; this.R.position.y += (ry - this.R.position.y) * k; this.R.position.z += (rz - this.R.position.z) * k;
     this.L.rotation.x += (lp - this.L.rotation.x) * k; this.R.rotation.x += (rp - this.R.rotation.x) * k;

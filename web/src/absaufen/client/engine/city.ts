@@ -54,11 +54,10 @@ function streets(k: Kit) {
 }
 
 // ───────────────────────── green and street furniture ─────────────────────────
+/** The bed of a tree between the slabs; the tree itself is a model (engine/lands.ts). */
 function tree(k: Kit, x: number, z: number, n: number) {
-  k.to(x, 0, z, n * 1.7);
-  k.ring(0.62, 0.09, 0, 0.05, 0, STONE).cyl(0.13, 0.2, 1.9, 0, 0.95, 0, "#7A4E33", "matte", 10).cyl(0.05, 0.08, 0.9, 0.3, 1.9, 0, "#7A4E33", "matte", 8, 0, 0, -0.7).cyl(0.05, 0.08, 0.8, -0.26, 1.85, 0.1, "#7A4E33", "matte", 8, 0.2, 0, 0.65);
-  for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 0.62 : 0; k.ball(0.62 - (i % 3) * 0.1, Math.cos(a) * r, 2.5 + (i % 4) * 0.27, Math.sin(a) * r, LEAF[(i + n) % 3], "matte", 1.1, 0.85, 1.1, 10); }
-  if (n % 2) for (let i = 0; i < 10; i++) { const a = i * 2.1; k.ball(0.07, Math.cos(a) * 1.02, 2.4 + (i % 5) * 0.2, Math.sin(a) * 1.02, BLOOM[(i + n) % 5], "matte", 1, 1, 1, 6); }
+  k.to(x, 0, z, n * 1.7); k.ring(0.66, 0.1, 0, 0.05, 0, STONE).cyl(0.62, 0.62, 0.05, 0, 0.03, 0, "#6B4A34", "matte", 20);
+  for (let i = 0; i < 7; i++) { const a = i * 2.4 + n; k.ball(0.07, Math.cos(a) * 0.48, 0.09, Math.sin(a) * 0.48, BLOOM[(i + n) % 5], "matte", 1, 1, 1, 6).ball(0.1, Math.cos(a) * 0.5, 0.04, Math.sin(a) * 0.5, LEAF[i % 3], "matte", 1, 0.6, 1, 6); }
   k.to();
 }
 const grove = (k: Kit) => TREES.forEach(([x, z], i) => { if (z < -50) tree(k, x, z, i); });
@@ -297,10 +296,8 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
     shelves(k, h, "left", [0.8, 1.5, 2.2], 7, (x, y, i, r) => k.cyl(0.15, 0.08, 0.13, x, y + 0.07, 0.22, [W, "#3D6FB5", CORAL][(i + r) % 3], "matte", 16).ring(0.15, 0.012, x, y + 0.13, 0.22, GOLD, "brass"));
     onWall(k, h, "right", (len) => { for (let i = 0; i < 4; i++) k.box(0.5, 1.5, 0.03, -len / 2 + 0.7 + i * 1.1, 1.8, 0.05, [W, CORAL][i % 2]).box(0.3, 0.05, 0.02, -len / 2 + 0.7 + i * 1.1, 2.2, 0.075, INK).box(0.34, 0.05, 0.02, -len / 2 + 0.7 + i * 1.1, 2.0, 0.075, INK).ball(0.12, -len / 2 + 0.7 + i * 1.1, 1.6, 0.06, [CORAL, GOLD][i % 2], "matte", 1, 1, 0.2); });
   },
-  home(k, h) { // the crew's own four walls
-    onWall(k, h, "left", (len) => { k.soft(1.5, 1.9, 0.5, -len / 2 + 0.95, 0.95, 0.27, WOOD, 0.05).box(0.02, 1.6, 0.02, -len / 2 + 0.95, 0.95, 0.53, DARK).ball(0.04, -len / 2 + 0.85, 0.95, 0.54, GOLD, "brass").ball(0.04, -len / 2 + 1.05, 0.95, 0.54, GOLD, "brass"); k.box(1.5, 1.0, 0.05, 0.9, 1.9, 0.03, GOLD, "brass").box(1.36, 0.86, 0.03, 0.9, 1.9, 0.06, "#2E9AA0").box(0.6, 0.12, 0.02, 0.9, 1.72, 0.08, CORAL).box(0.05, 0.4, 0.02, 0.9, 1.95, 0.08, W); });
-    onWall(k, h, "right", (len) => { k.soft(1.9, 1.3, 0.6, 0.3, 0.65, 0.32, "#8E5864", 0.05).box(1.0, 0.7, 0.06, 0.3, 0.5, 0.63, INK).ball(0.22, 0.3, 0.36, 0.64, "#FF9F4A", "glow", 1.5, 1, 0.3).box(2.1, 0.1, 0.7, 0.3, 1.34, 0.32, WOOD); pot(k, -len / 2 + 0.7, 0, 0.5, 2, 2.2); for (let i = 0; i < 3; i++) k.cyl(0.05, 0.05, 0.2, -0.3 + i * 0.6, 1.5, 0.3, W).ball(0.035, -0.3 + i * 0.6, 1.64, 0.3, LIGHT, "glow"); });
-    k.box(6, 0.02, 1.6, (h.x0 + h.x1) / 2, 0.056, h.z0 + 3.6, SEA);
+  home(k, h) { // the picture over the sofa; everything else in the house of the crew is a model (inside.py)
+    onWall(k, h, "left", () => { k.box(1.5, 1.0, 0.05, 0.9, 1.9, 0.03, GOLD, "brass").box(1.36, 0.86, 0.03, 0.9, 1.9, 0.06, "#2E9AA0").box(0.6, 0.12, 0.02, 0.9, 1.72, 0.08, CORAL).box(0.05, 0.4, 0.02, 0.9, 1.95, 0.08, W); });
   },
   gym(k, h) { // weights made of pumpkins, a rope and the trampoline
     counter(k, h, "#3E5680"); shelves(k, h, "left", [0.45, 1.05, 1.65], 5, (x, y, i, r) => { const s = 0.08 + ((i + r) % 3) * 0.03; for (const q of [-0.14, 0.14]) k.ball(s, x + q, y + s, 0.22, ["#F59E3A", CORAL, SEA][r], "matte", 0.8, 1, 1, 10); k.cyl(0.02, 0.02, 0.3, x, y + s, 0.22, STEEL, "brass", 8, 0, 0, Math.PI / 2); });

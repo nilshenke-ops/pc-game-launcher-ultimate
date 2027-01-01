@@ -4,6 +4,23 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.312.0 – 2027-01-01
+
+### Neu
+- ABSAUFEN!: Auf den Tribünen am Sportplatz sitzen Zuschauer. Bei Punkten springen sie auf und jubeln.
+- ABSAUFEN!: Das Haus der Crew ist eingerichtet: Sofa, Kartentisch, Küche, Schatzkommode und ein Kamin mit Feuer.
+- ABSAUFEN!: Ist der Ball beim Sport nicht im Bild, zeigt ein Pfeil, wo er ist.
+
+### Verbessert
+- ABSAUFEN!: In Stadt, Park und Sportpark stehen jetzt die gleichen schönen Bäume und Tannen wie im Umland.
+- ABSAUFEN!: Auf dem Rasen im Park wachsen Gras und Blumen.
+- ABSAUFEN!: Treffer spürt man: Funken, ein kleiner Ruck im Bild, Vibration am Handy und am Controller.
+- ABSAUFEN!: Gegen leichte Computer-Spieler triffst du den Ball leichter. Wildes Dauerklicken hilft dagegen nicht mehr.
+- ABSAUFEN!: Arme und Hände sehen beim Bogenschießen und beim Bowling richtig aus.
+
+### Behoben
+- ABSAUFEN!: In den Hotelzimmern kommt man an jedes Bett.
+
 ## 3.311.0 – 2027-01-01
 
 ### Neu

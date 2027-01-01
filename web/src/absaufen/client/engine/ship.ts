@@ -191,7 +191,7 @@ export class Ship {
   private hasSport = false;
   /** The sports ground, from a file of its own. */
   addSport() {
-    if (this.kind !== "harbour" || this.hasSport || !this.assets.has("s_gate") || !this.assets.has("p_tree")) return; this.hasSport = true;
+    if (this.kind !== "harbour" || this.hasSport || !this.assets.has("s_gate") || !this.assets.has("p_balloons")) return; this.hasSport = true;
     SPORT_STILLS.forEach(({ far, parts }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, 0, p.z, p.rot ?? 0, p.size ?? 1) }))), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
   }
   private hasRooms = false;

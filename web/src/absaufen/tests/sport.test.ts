@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { harbourLevel } from "../shared/level";
 import { newBody, type Body } from "../shared/movement";
 import { ARCHERY, BASKET, basket, bits, bowlScore, CANS, COURTS, decided, drift, FULL, GROUND, isRally, knock, PINS, ringOf, roll, SEATS, shoot, SPORTS, STACKS, stackFull, teamSum, standOf, swayOf, tennisWords, type RallyMatch, type SoloMatch, type SportId } from "../shared/sport";
-import { aimed, aimSpot, ballAt, bounces, contact, FIELD, flight, gradeAt, keepOf, mayHit, tossed } from "../shared/rally";
+import { aimed, aimSpot, ballAt, bounces, contact, FIELD, flight, gradeAt, HELP, keepOf, mayHit, tossed } from "../shared/rally";
 import { setup } from "./helpers";
 import { act, person, type Person } from "./rallyplayer";
 
@@ -34,6 +34,7 @@ describe("Sportpark: Regeln", () => {
   });
   it("treffen kann nur, wer nah genug steht; am Tisch muss der Ball erst aufkommen, beim Volleyball nie zweimal derselbe", () => {
     expect(contact("tennis", [1, 1, 5], 0.4, 0, 5.5)).toBeLessThan(0.6); expect(contact("tennis", [4, 1, 5], 0, 0, 5)).toBeGreaterThan(1); expect(contact("volley", [0, 3.1, 1], 0, 0, 1.3)).toBeGreaterThan(1); expect(contact("volley", [0, 3.1, 1], 0, 0.7, 1.3)).toBeLessThan(1); expect([0.1, 0.6, 0.9].map(gradeAt)).toEqual([2, 1, 0]);
+    expect(contact("tennis", [2.2, 1, 5], 0, 0, 5)).toBeGreaterThan(1); expect(contact("tennis", [2.2, 1, 5], 0, 0, 5, HELP[0])).toBeLessThanOrEqual(1); // gegen leichte Computer-Spieler reicht der Arm weiter
     const p = [0, 1.1, -2.2], f = flight("pingpong", p, aimed("pingpong", p, 0.3, 1.2, 4), 0, 1, "drive", 1); expect(mayHit("pingpong", f, 0, 1, 0.1)).toBe(false); expect(bounces(f, f.land[2] + 0.05)).toBe(1); expect(mayHit("pingpong", f, 0, 1, f.land[2] + 0.05)).toBe(true); expect(mayHit("pingpong", f, 1, 1, f.land[2] + 0.05)).toBe(false);
     const v = flight("volley", [0, 1.4, 4], aimed("volley", [0, 1.4, 4], 1, 2, 7, 2), 0, 0, "bump", 1); expect(mayHit("volley", v, 0, 2, 1)).toBe(false); expect(mayHit("volley", v, 2, 2, 1)).toBe(true); expect(tossed("tennis", 0, 0, 7.8, 3).legs[0].v[1]).toBeGreaterThan(4);
   });

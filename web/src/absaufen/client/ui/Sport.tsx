@@ -54,14 +54,15 @@ function Lobby({ m, busy, sport, you }: { m?: Match; busy: boolean; sport: Sport
 }
 
 function Playing({ m, you }: { m: Exclude<Match, HoopMatch>; you: string }) {
-  const t = T.sport, seat = m.seats.findIndex((s) => s.pid === you), rally = rallyOf(m), bar = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), sight = useRef<HTMLDivElement>(null), overlay = useUi((u) => u.overlay), sport = m.sport, [away, setAway] = useState(false);
+  const t = T.sport, seat = m.seats.findIndex((s) => s.pid === you), rally = rallyOf(m), bar = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), sight = useRef<HTMLDivElement>(null), where = useRef<HTMLDivElement>(null), overlay = useUi((u) => u.overlay), sport = m.sport, [away, setAway] = useState(false);
   useEffect(() => { let id = 0; const step = () => { id = requestAnimationFrame(step);
     const held = sportIn.since ? now() - sportIn.since : 0, p = sport === "bowling" ? bowlNow(now()).p : sport === "archery" ? held / 0.7 : sport === "basket" ? held / BASKET.fill : held ? 0.25 + held / 0.9 : 0; if (bar.current) bar.current.style.transform = `scaleX(${held ? Math.min(1, p) : 0})`; if (box.current) box.current.style.opacity = held ? "1" : "0.55";
+    if (where.current) { const a = sportOut.edge; where.current.hidden = a === null; if (a !== null) where.current.style.transform = `translate(${Math.cos(a) * 38}vw, ${-Math.sin(a) * 34}vh) rotate(${-a}rad)`; }
     if (sight.current) { sight.current.hidden = sport === "archery" && held > 0; sight.current.dataset.near = sportOut.mine && sportOut.reach <= 1 ? (sportOut.reach < 0.5 ? "best" : "yes") : ""; } setAway(sport === "basket" && sportOut.away); };
     id = requestAnimationFrame(step); return () => { cancelAnimationFrame(id); sportIn.since = 0; sportOut.throwNow = null; sportOut.zoom = 1; sportOut.reach = 9; sportOut.mine = false; }; }, [sport]);
   return (
     <div className="ab-hoop" data-testid="sport-play" data-phase={m.phase} data-sport={sport} hidden={overlay !== "none"}>
-      <div className="ab-sight" ref={sight} aria-hidden="true" />
+      <div className="ab-sight" ref={sight} aria-hidden="true" /><div className="ab-where" ref={where} aria-hidden="true" hidden />
       <Btn kind="quiet" className="ab-sport-out" aria-label={t.leave} data-testid="sport-out" onClick={close}><Icon n="close" size={22} /></Btn>
       {rally ? <RallyHud m={m} seat={seat} /> : soloOf(m) && <SoloHud m={m} seat={seat} away={away} />}
       {!rally && <div className={`ab-sport-bar ab-bar-${sport}`} ref={box} aria-hidden="true">{soloOf(m) && sport === "basket" && <Zone m={m} seat={seat} />}<div ref={bar} /></div>}

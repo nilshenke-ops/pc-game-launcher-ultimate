@@ -29,6 +29,8 @@ import { SECTION_THEME } from "./themes";
 import { DT, Remote, lerp, lerpAngle, AIR, AIR_OF, RED, playingWater } from "./world-base";
 import { WorldHands } from "./world-hands";
 
+/** A short push in the hand: phone or controller, if it can. */
+function buzz(k: number) { try { if (ui().touch) navigator.vibrate?.(Math.round(12 + k * 18)); else if (ui().pad) for (const p of navigator.getGamepads?.() ?? []) void p?.vibrationActuator?.playEffect?.("dual-rumble", { duration: 90, strongMagnitude: 0.5 * k, weakMagnitude: 0.8 * k }); } catch { /* not every device can */ } }
 export abstract class WorldShows extends WorldHands {
   protected onFx(m: Extract<ServerMessage, { t: "fx" }>) {
     const you = m.pid === ui().you, at = this.tableOf(m.table) ?? (m.x !== undefined ? new THREE.Vector3(m.x, m.y, m.z) : this.posOf(m.pid)), r = m.pid ? this.remotes.get(m.pid) : undefined;
@@ -111,6 +113,7 @@ export abstract class WorldShows extends WorldHands {
       case "photo": setUi({ flash: this.serverNow() }); if (you) this.takePhoto = m.n ?? 0; if (m.pid) this.gadgets.photo(this.who(m.pid), this.time, this.colorOf(m.pid)); break;
       case "part_off": if (this.kind === "harbour") this.stage.press = 1; if (at && m.n !== undefined) this.gadgets.part(PART_IDS[m.n], at.x, at.y - 1, at.z, this.time); if (at) this.fx.burst(at, 12, PAL.cream, 2.6); if (you) this.shake = 0.7; break;
       case "part_on": case "crate_open": case "reroll": if (at) this.fx.burst(at, 12, PAL.brass, 2.2); break;
+      case "sport_tennis": case "sport_pingpong": case "sport_volley": case "sport_block": if (at) this.fx.burst(at, (m.n ?? 1) >= 2 ? 16 : 7, (m.n ?? 1) >= 2 ? "#FFD04A" : "#FFF6E0", (m.n ?? 1) >= 2 ? 2.2 : 1.3); if (you) { this.shake = Math.max(this.shake, (m.n ?? 1) >= 2 ? 0.22 : 0.1); buzz((m.n ?? 1) >= 2 ? 1 : 0.5); } break; // one feels the stroke
       case "hoop": if (at) { this.fx.coins(at, 30); this.fx.burst(at, 24, "#FFD23F", 1.8); } break;
       case "zap": if (at) this.fx.burst(at, 18, "#FFE27A", 3); break;
       case "fizz": if (at) for (let i = 0; i < 12; i++) this.fx.bubble(at.clone()); break;

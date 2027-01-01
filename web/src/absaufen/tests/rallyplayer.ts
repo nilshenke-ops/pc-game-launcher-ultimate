@@ -13,7 +13,7 @@ export function act(q: Person, m: RallyMatch, now: number): { step: object; hit?
   else if (m.phase === "toss" && m.serve === q.seat && f) { if (now > f.t0 + f.legs[0].v[1] / F.g + 0.08 && q.done !== f.t0) { q.done = f.t0; hit = { do: "hit", yaw, pitch, at: now }; } }
   else if (m.phase === "play" && f) {
     const mine = mayHit(m.sport, f, q.seat, m.size, m.sport === "pingpong" ? f.end - 0.01 : now), here = f.land[1] * s > 0, mate = m.size > 1 ? q.seat ^ 2 : -1, near = (k: number) => { const r = m.seats[k].run; return Math.hypot(r.x1 - f.land[0], r.z1 - f.land[1]); };
-    if (mine && here && !f.out && (mate < 0 || m.seats[mate].bot === undefined || sideOf(f.by) === side || Math.hypot(x - f.land[0], z - f.land[1]) < near(mate) + 1.5)) {
+    if (mine && here && !f.out && (mate < 0 || sideOf(f.by) === side || (m.seats[mate].bot === undefined ? Math.abs(f.land[0] - home(m.sport, q.seat, m.size).x) <= Math.abs(f.land[0] - home(m.sport, mate, m.size).x) : Math.hypot(x - f.land[0], z - f.land[1]) < near(mate) + 1.5))) { // two people share the court, each takes the own half
       const w = meet(m.sport, f, side, { x, z }, now - 0.05, 0.95); if (w) to = { x: w.x, z: w.z };
       if (q.asked !== f.t0) { q.asked = f.t0; if (q.skip?.(f.t0)) q.left = f.t0; } const p = ballAt(f, m.sport, now);
       if (q.left !== f.t0 && now > q.until && mayHit(m.sport, f, q.seat, m.size, now) && contact(m.sport, p, x, q.body.y, z) < q.good) { q.until = now + 0.45; const alt = m.sport === "volley" && m.touch < 2 && !q.selfish && m.size > 1; hit = { do: "hit", yaw: alt ? 0 : yaw, pitch, alt, at: now }; }

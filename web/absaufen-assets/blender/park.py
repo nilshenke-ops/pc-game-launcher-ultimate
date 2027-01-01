@@ -434,21 +434,6 @@ def p_prizes():
         o += [raw(vs, [(j * 2, j * 2 + 1, j * 2 + 3, j * 2 + 2) for j in range(3)] + [(8 + j * 2, 9 + j * 2, 11 + j * 2, 10 + j * 2) for j in range(3)] + [(6, 7, 15, 14), (0, 1, 9, 8)], c), ball(0.06, ((a + b) / 2, -0.8, 2.3), BULB[i % 4], "glow", sub=1)]
     return o + [torus(0.13, 0.03, (-1 + i * 0.3, -0.05, 1.11 + i % 2 * 0.0), ("teal", "sun", "pink2")[i % 3], seg=14, sides=5) for i in range(3)]
 @prop
-def p_tree():
-    r = random.Random(4); o = [pipe([(0, 0, 0), (0.06, 0.02, 1.1), (0, 0.05, 2.2)], 0.24, "bark", sides=9, r2=0.15), pipe([(0.03, 0, 1.4), (0.55, 0.2, 2.2)], 0.1, "bark", sides=6, r2=0.06), pipe([(0.03, 0, 1.6), (-0.5, -0.25, 2.3)], 0.1, "bark", sides=6, r2=0.06)]
-    for x, y, z, q, c in ((0, 0, 3.0, 1.1, "leaf"), (0.75, 0.25, 2.6, 0.75, "leaf2"), (-0.7, -0.3, 2.65, 0.78, "leaf3"), (0.1, -0.7, 2.75, 0.7, "leaf"), (-0.1, 0.72, 2.8, 0.72, "leaf2"), (0.15, 0.05, 3.85, 0.72, "leaf3")):
-        b = ball(q, (x, y, z), c, sub=2, scale=(1, 1, 0.85)); 
-        for v in b.data.vertices: v.co *= 1 + r.uniform(-0.07, 0.07)
-        o.append(b)
-    return o
-@prop
-def p_pines(): # a clump for the edge of the park
-    o = []
-    for x, y, s, c in ((-1.5, 0.1, 1.0, "leaf2"), (0.1, -0.2, 1.35, "leaf"), (1.6, 0.2, 0.9, "leaf2")):
-        o.append(cyl(0.16 * s, 1.0 * s, (x, y, 0.5 * s), "bark2", sides=7, bevel=0))
-        for i in range(4): R = (1.25 - i * 0.26) * s; z = (0.9 + i * 0.95) * s; o.append(raw([(x, y, z + 1.35 * s)] + [(x + math.sin(TAU * k / 14) * R * (1 if k % 2 else 0.78), y + math.cos(TAU * k / 14) * R * (1 if k % 2 else 0.78), z - (0.12 * s if k % 2 else 0)) for k in range(14)], [(0, k + 1, (k + 1) % 14 + 1) for k in range(14)] + [tuple(range(1, 15))], c))
-    return o
-@prop
 def p_balloons():
     o = []
     for i in range(7): a = i * 0.9; x, y, z = math.cos(a) * 0.42, math.sin(a) * 0.42, 2.8 + (i % 3) * 0.36; c = ("coral2", "sun", "teal", "pink2", "blue", "lila", "leaf3")[i]; o += [ball(0.27, (x, y, z), c, scale=(1, 1, 1.18)), cyl(0.05, 0.06, (x, y, z - 0.33), c, sides=8, r2=0.02, bevel=0), pipe([(x, y, z - 0.34), (x * 0.5, y * 0.5, 1.9), (0, 0, 1.0)], 0.008, "w", sides=3)]

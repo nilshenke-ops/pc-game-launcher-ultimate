@@ -185,6 +185,25 @@ def shade2(c, f): c = PAL[c]; return tuple(x * f for x in c)
 def plush(c): return [ball(0.16, (0, 0, 0.16), c, sub=2)]
 @prop
 def s_stands(): return stands(9, 3)
+PAL.update({c: hex_rgb(c) for c in ("#E9A57E", "#C98A62", "#8A5A3C", "#F4C9A0")})
+def fan(x, y, z, c, hat, skin, k): # sits with the hands on the knees and looks along -y
+    o = [lathe([(0.15, 0), (0.19, 0.1), (0.17, 0.3), (0.1, 0.42)], (x, y, z), c, sides=12), ball(0.15, (x, y - 0.02, z + 0.56), skin, sub=2), ball(0.022, (x, y - 0.17, z + 0.55), skin, sub=1)] + [ball(0.02, (x + s * 0.055, y - 0.155, z + 0.6), "inky", sub=1) for s in (-1, 1)]
+    o += [pipe([(x + s * 0.085, y - 0.02, z + 0.07), (x + s * 0.1, y - 0.3, z + 0.08), (x + s * 0.1, y - 0.33, z - 0.28)], 0.062, "navy" if k % 2 else "plank2", sides=7) for s in (-1, 1)] + [pipe([(x + s * 0.16, y, z + 0.34), (x + s * 0.22, y - 0.12, z + 0.2), (x + s * 0.13, y - 0.26, z + 0.17)], 0.045, c, sides=7) for s in (-1, 1)] + [ball(0.05, (x + s * 0.13, y - 0.27, z + 0.17), skin, sub=1) for s in (-1, 1)]
+    if hat == 0: o += [ball(0.155, (x, y + 0.0, z + 0.62), ("coral2", "sun", "teal")[k % 3], scale=(1, 1, 0.75), sub=2), cyl(0.1, 0.015, (x, y - 0.14, z + 0.63), ("coral2", "sun", "teal")[k % 3], sides=12, bevel=0)]
+    elif hat == 1: o += [cyl(0.24, 0.015, (x, y, z + 0.65), "cork", sides=18, bevel=0), cyl(0.13, 0.1, (x, y, z + 0.7), "cork", sides=14), torus(0.132, 0.014, (x, y, z + 0.67), "coral2", seg=14, sides=4)]
+    else: o += [ball(0.16, (x, y + 0.03, z + 0.6), ("plank2", "inky", "sun")[k % 3], scale=(1, 1, 0.95), sub=2)]
+    return o
+def fans(seed):
+    g = random.Random(seed); o = []; n = 15; wide = 9
+    for r in range(3):
+        for i in range(n):
+            if (i + r * 2 + seed) % 2 or g.random() < 0.38: continue
+            o += fan(-wide / 2 + (i + 0.5) * wide / n, r * 0.75 - 0.03, 0.455 + r * 0.36, g.choice(("coral2", "teal", "sun", "lila", "blue", "pink2", "w")), g.randrange(3), g.choice(("#E9A57E", "#C98A62", "#8A5A3C", "#F4C9A0")), i + r)
+    return o
+@prop
+def s_fans0(): return fans(0)
+@prop
+def s_fans1(): return fans(1)
 @prop
 def s_podium(): # a cup as high as a person between the courts
     o = [lathe([(1.5, 0), (1.45, 0.25), (1.2, 0.3), (1.2, 0.55), (0.9, 0.6), (0.85, 0.95)], color="stone2", sides=26), lathe([(0.45, 0), (0.42, 0.12), (0.12, 0.3), (0.1, 0.7), (0.2, 0.85), (0.55, 1.1), (0.7, 1.6), (0.74, 2.1), (0.66, 2.1), (0.6, 1.6), (0.0, 1.2)], (0, 0, 0.95), "sun", "brass", sides=28)]

@@ -53,6 +53,22 @@ def l_west():
     for k in range(60): x = -131 + k * 1.47; o.append(lump((x, -19.9 + g.uniform(-0.25, 0.2), 0.1), g.uniform(0.5, 1.15), ("rock", "rock2", "rock3")[k % 3], k, 2, 0.2, (1, 1, 0.8))) # the shore
     return o
 @prop
+def l_parkgrass(): # grass, flowers and bushes on the lawn of the park, not on its ways and not under the rides
+    D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "park.json"))); low = [(a[0], a[2]) for a in D["coaster"] + D["flume"] if a[1] < 1.6]; K = D["KRAKEN"]
+    W_ = [([(0, -85.4), (0, -91)], 6.0), ([(0, -90.4), (-14, -93.6), (-27, -93.6), (-38, -93.4)], 4.0), ([(-27.1, -93.4), (-27.1, -96.6)], 3.4), ([(0, -90.4), (12, -92), (17, -96.6), (21.4, -97.4)], 4.0), ([(21.4, -96), (21.4, -99.6)], 3.2), ([(16, -94), (22, -90.4), (32, -86.8)], 3.0), ([(0, -90), (0, -93.6)], 5.4), ([(-11.4, -92.8), (-12.6, -104.4), (-2, -109.6), (10, -109.6), (13.2, -100), (14, -94.6)], 2.4), ([(10.6, -109.4), (12.2, -118), (12.4, -134), (11.8, -153)], 3.0)]
+    def no(x, z):
+        if math.hypot(x, z + 90.4) < 6.2 or math.hypot(x + 27, z + 94) < 3.8 or math.hypot(x - 21.4, z + 97) < 3.8 or math.hypot(x + 37, z + 94) < 3.8 or math.hypot(x - K["x"], z - K["z"]) < 7.6 or abs(x) < 6 and -102 < z < -90 or 11 < x < 21 and -121 < z < -107 or abs(x) > 41.4 or z > -87.5: return True
+        if (-37 < x < -15 or 12 < x < 29) and -106 < z < -94: return True
+        if any(math.hypot(x - a, z - b) < 1.7 for a, b in low[::4]): return True
+        for l, q in W_:
+            for (ax, az), (bx_, bz) in zip(l, l[1:]):
+                t = max(0, min(1, ((x - ax) * (bx_ - ax) + (z - az) * (bz - az)) / max(0.01, (bx_ - ax) ** 2 + (bz - az) ** 2)))
+                if math.hypot(ax + (bx_ - ax) * t - x, az + (bz - az) * t - z) < q / 2 + 0.6: return True
+        return False
+    o = [blades(4200, -42, 42, -149.5, -87, 21, no, tall=0.26)]; g = R(22) # nothing one could run into
+    for k in range(200): x, z = g.uniform(-41, 41), g.uniform(-149, -88); o += [] if no(x, z) else bloom(x, z, k) if k % 2 else tuft(x, z, k, ("moss2", "oakl", "oakl2")[k % 3], 1.5)
+    return o
+@prop
 def l_beach():
     wx = J["BEACH"]["water"]; edge = lambda z: wx + 3.2 * math.sin(z * 0.11) + 1.3 * math.sin(z * 0.27 + 1); g = R(6)
     o = [meadow(44, 132, -58, 20, 2, ("sand2", "sand", "sand3", "sand"), seed=12), meadow(44, 56, -60, 20, 2, GREEN, 0.008, 13, hole=lambda x, z: x > 51 + 2 * math.sin(z * 0.3))] + ways((9, 10, 11, 12), 2.4, "plank2", "plank")

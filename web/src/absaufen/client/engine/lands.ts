@@ -1,4 +1,7 @@
 // What stands still in the lands on both sides of the town. Trees come in two kinds: with all their leaves near by, simple from afar.
+import { TREES } from "../../shared/city";
+import { PARK_TREES, PINES } from "../../shared/park";
+import { SPORT_SPOTS } from "../../shared/sport";
 import { BALES, HIVES, LAND_TREES, MILL, PALMS, PUMPKINS, SHADES, SUNFLOWERS, TENTS, TRACTOR, WORLD } from "../../shared/lands";
 import type { Still } from "./fair";
 
@@ -17,4 +20,8 @@ export const LAND_STILLS: readonly Scene[] = [
   { far: 50, parts: [at("l_corn")] }, { far: 45, parts: SUNFLOWERS.map(([x, z], i) => at("l_sunflower", x, z, ((i * 7) % 5) * 0.12 - 0.25, 0.9 + (i % 4) * 0.08)) }, { far: 45, parts: PUMPKINS.map(([x, z, r], i) => at("l_pumpkin", x, z, i * 2.1, r * 1.05)) },
   { far: 55, parts: [...TENTS.map(([x, z, r], i) => at(`l_tent${i}`, x, z, r))] }, { far: 45, parts: HIVES.map(([x, z], i) => at("l_hive", x, z, i * 0.5)) },
   ...patches(LAND_TREES.map(([x, z, k, kind], i) => at(`w_oak${kind}`, x, z, i * 2.1, k)), 30).map((parts) => ({ far: 110, near: 26, parts })), ...patches(BORDER.map(([x, z], i) => at("w_pines", x, z, i * 1.3, 0.95 + (i % 3) * 0.12)), 40).map((parts) => ({ far: 110, near: 22, parts })),
+  // the trees of the town, the park and the sports ground: the same ones as in the country, smaller in the streets
+  ...patches([...TREES.map(([x, z], i) => at(`w_oak${i % 5 === 4 ? 2 : i % 2}`, x, z, i * 1.7, 0.6 + (i % 3) * 0.04)), ...PARK_TREES.map(([x, z, k], i) => at(`w_oak${i % 6 === 5 ? 2 : i % 2}`, x, z, i * 1.7, k * 0.8)), ...SPORT_SPOTS.trees.map(([x, z, k], i) => at(`w_oak${i % 2}`, x, z, i * 2.3, k * 0.8))], 26).map((parts) => ({ far: 110, near: 24, parts })),
+  ...patches(PINES.map(([x, z], i) => at("w_pines", x, z, Math.abs(x) > 42 ? Math.PI / 2 + (i % 3) * 0.2 : (i % 3) * 0.2, 1.02 + ((i * 7) % 5) * 0.08)), 30).map((parts) => ({ far: 110, near: 20, parts })),
+  { far: 45, parts: [at("l_parkgrass")] },
 ];

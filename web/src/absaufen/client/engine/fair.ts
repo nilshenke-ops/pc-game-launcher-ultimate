@@ -2,7 +2,7 @@
 // what turns, swings and rolls is moved here by the clock of the server.
 import * as THREE from "three";
 import { STREET } from "../../shared/city";
-import { BOOTHS, HALTS, PARK_GATE, PARK_TREES, PINES, PRIZES } from "../../shared/park";
+import { BOOTHS, HALTS, PARK_GATE, PRIZES } from "../../shared/park";
 import { CABLE, CAROUSEL, KRAKEN, krakenRun, ridePose, RIDES, SHIP, shipAngle, TOWER, towerY, trainSpot, WHEEL } from "../../shared/rides";
 import { HARBOUR } from "../../shared/level";
 import type { Pose } from "../../shared/wreck";
@@ -35,7 +35,7 @@ export const STILLS: readonly { far: number; parts: readonly Still[] }[] = [
   { far: 45, parts: [s1("p_fountain", HARBOUR.fountain.x, HARBOUR.fountain.z), ...STREET.filter((q) => q[0] === "bike").map(([, x, z, turn], i) => s1(`v_bikestill${i % 3}`, x, z, turn + Math.PI / 2)), ...HALTS.map(([x, z]) => s1("v_stop", x, z))] },
   { far: 60, parts: [...PRIZES.map(([x, z]) => s1("p_prizes", x, z)), ...BOOTHS.slice(4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -9.4, -54.2), s1("p_balloons", 9.4, -54.2)] },
   { far: 100, parts: [s1("p_ground"), s1("p_pond"), s1("p_coaster_track"), s1("p_flume_track"), s1("p_gate2", PARK_GATE.x, PARK_GATE.z), s1("p_ship_stand", SHIP.x, SHIP.z), s1("p_kraken_base", KRAKEN.x, KRAKEN.z)] },
-  { far: 80, parts: [s1("p_fence"), ...BOOTHS.slice(0, 4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -6.6, -87.8), s1("p_balloons", 6.6, -87.8), ...PARK_TREES.map(([x, z, k], i) => s1("p_tree", x, z, i * 1.7, k)), ...PINES.map(([x, z], i) => s1("p_pines", x, z, Math.abs(x) > 42 ? Math.PI / 2 + (i % 3) * 0.2 : (i % 3) * 0.2, 1.05 + ((i * 7) % 5) * 0.09))] },
+  { far: 80, parts: [s1("p_fence"), ...BOOTHS.slice(0, 4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -6.6, -87.8), s1("p_balloons", 6.6, -87.8)] },
 ];
 const AT: Pose = { x: 0, y: 0, z: 0, on: true };
 const CARS = ["p_coaster_head", "p_coaster_mid2", "p_coaster_mid", "p_coaster_mid2", "p_coaster_tail"];

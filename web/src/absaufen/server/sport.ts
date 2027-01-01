@@ -1,7 +1,7 @@
 // The matches on the sports ground: who plays, what the balls do, how the computer players play. The pages send only presses; what
 // counts is worked out here.
 import { ARCHERY, BASKET, basket, bits, bowlScore, CANS, COURTS, decided, FULL, GAMES, hoopsOf, home, isRally, knock, LANE, MOST, PAUSE, rallyOf, roll, runAt, sgn, shoot, sideOf, soloOf, stackFull, STACKS, stageOf, standOf, teamSum, TRIES, TWIN, type Grade, type Match, type RallyId, type RallyMatch, type SoloId, type SoloMatch, type SoloSeat, type SportId, type SportLevel, type Stroke, type Throw } from "../shared/sport";
-import { aimed, aimSpot, ballAt, contact, FIELD, flight, gradeAt, fieldFor, mayHit, meet, passSpot, tossed } from "../shared/rally";
+import { aimed, aimSpot, ballAt, contact, FIELD, flight, gradeAt, HELP, fieldFor, mayHit, meet, passSpot, tossed } from "../shared/rally";
 import { newBody } from "../shared/movement";
 import { aboard } from "../shared/vehicles";
 import type { Player } from "./base";
@@ -100,11 +100,11 @@ export abstract class RoomSport extends RoomHoops {
   }
   private reachBall(m: RallyMatch, seat: number, w: Swing, at: number): boolean {
     const f = m.ball!, t = Math.max(f.t0, at); if (m.phase === "toss" && this.now < f.t0 + 0.2) return false; if (!mayHit(m.sport, f, seat, m.size, t)) { if (m.sport === "volley" && f.by === seat && contact(m.sport, ballAt(f, m.sport, t), ...this.xyz(m, seat)) <= 1) { m.note = { side: sideOf(seat), seat, grade: -2, at: this.now }; this.dirty = true; } return false; }
-    const ball = ballAt(f, m.sport, t), q = contact(m.sport, ball, ...this.xyz(m, seat)); if (q > 1.02) return false; this.strike(m, seat, ball, gradeAt(q), w); return true;
+    const ball = ballAt(f, m.sport, t), q = contact(m.sport, ball, ...this.xyz(m, seat), HELP[m.level]); if (q > 1.02) return false; this.strike(m, seat, ball, gradeAt(q), w); return true;
   }
   private xyz(m: RallyMatch, i: number): [number, number, number] { const a = this.whereAt(m, i); return [a.x, a.y, a.z]; }
   private strike(m: RallyMatch, seat: number, p: readonly number[], g: Grade, w: Swing) {
-    const side = sideOf(seat), me = this.whereAt(m, seat), F = FIELD[m.sport], serving = m.phase === "toss", volley = m.sport === "volley", mate = m.size > 1 ? this.whereAt(m, (seat + 2) % 4) : undefined, wide = F.scatter * [1, 0.42, 0.14][g];
+    const side = sideOf(seat), me = this.whereAt(m, seat), F = FIELD[m.sport], serving = m.phase === "toss", volley = m.sport === "volley", mate = m.size > 1 ? this.whereAt(m, (seat + 2) % 4) : undefined, wide = F.scatter * [2, 0.45, 0.14][g];
     const smash = !serving && p[1] > (volley ? 2.05 : m.sport === "tennis" ? 1.9 : 1.45) && (!volley || (me.y > 0.15 && Math.abs(p[2]) < 3.6)), pass = volley && !serving && w.alt && m.touch < 2, n = () => this.gauss() * 0.5 * wide;
     const [x, z] = pass ? passSpot(side, me.x, me.z, w.yaw, mate) : aimSpot(m.sport, side, me.x, me.z, w.yaw, w.pitch), stroke: Stroke = serving ? "serve" : pass ? (m.touch ? "set" : "bump") : smash ? "spike" : w.alt ? "lob" : "drive";
     this.launch(m, seat, p, x + n(), z + n() * 1.3, stroke, g);
@@ -186,7 +186,7 @@ export abstract class RoomSport extends RoomHoops {
   private served = new Map<string, number>();
   private updateRally(m: RallyMatch) {
     if (m.phase === "serve") { if (this.now > m.until + (m.seats[m.serve].bot !== undefined ? 0 : 14)) this.toss(m); return; }
-    if (m.phase === "toss" || m.phase === "play") { for (const [k, w] of this.rackets) { const [sport, n] = k.split("/"); if (sport !== m.sport) continue; if (this.reachBall(m, Number(n), w, this.now)) break; if (this.now > w.until) { this.rackets.delete(k); m.note = { side: sideOf(Number(n)), seat: Number(n), grade: -1, at: this.now }; this.dirty = true; } } if (m.sport === "volley" && m.phase === "play") this.block(m); }
+    if (m.phase === "toss" || m.phase === "play") { for (const [k, w] of this.rackets) { const [sport, n] = k.split("/"); if (sport !== m.sport) continue; if (this.reachBall(m, Number(n), w, this.now)) break; if (this.now > w.until) { this.rackets.delete(k); this.tired.set(k, this.now + 0.75); /* a stroke into the air takes longer to recover from: wild clicking is no way to win */ m.note = { side: sideOf(Number(n)), seat: Number(n), grade: -1, at: this.now }; this.dirty = true; } } if (m.sport === "volley" && m.phase === "play") this.block(m); }
     const f = m.ball; if (m.phase === "toss") { if (this.now < m.until) return; if (m.fails) { delete m.fails; return this.point(m, (1 - sideOf(m.serve)) as 0 | 1, "serve"); } m.fails = 1; m.phase = "serve"; delete m.ball; m.until = this.now + 0.5; this.rackets.clear(); this.dirty = true; return; } // let it drop: once more
     if (m.phase === "play" && f) {
       if (this.now >= f.land[2] && this.judged !== f.t0) { // the first touch of the ground decides whether it was in
