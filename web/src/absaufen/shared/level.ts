@@ -6,7 +6,7 @@ import { TOWN_SOLID } from "./solid-town";
 import { PARK_FLOORS, PARK_SOLID } from "./park";
 import { CAROUSEL } from "./rides";
 import { WRECK } from "./wreck";
-import { BED, BEDS, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, ROOM_WALLS, SOLIDS } from "./city";
+import { BED, BEDS, bedStands, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, ROOM_WALLS, SOLIDS } from "./city";
 import { GAME_INFO, QUIET, SECTION_GAMES, TWICE, type ChoreId, type GameClass, type GameId } from "./balance";
 
 export const HALL_STEP = 14;   // one hall every so many metres; only the one you are in is ever drawn
@@ -251,7 +251,7 @@ export const onSeat = (x: number, y: number, z: number) => Math.abs(x - HARBOUR.
 export const inBoat = (x: number, z: number) => x > HARBOUR.boat.x0 && x < HARBOUR.boat.x1 && z > HARBOUR.boat.z0 - 0.1 && z < HARBOUR.boat.z1;
 
 /** As many beds as there are people; the others are not there. */
-export function makeBeds(l: Level, crew: number) { l.beds?.forEach((b, i) => { b.off = i % 6 >= Math.max(1, crew); l.mattresses![i].off = b.off; }); }
+export function makeBeds(l: Level, crew: number) { l.beds?.forEach((b, i) => { b.off = !bedStands(i, crew); l.mattresses![i].off = b.off; }); }
 export function harbourLevel(section = 0): Level {
   const { x: hx, z: hz } = HARBOUR.half, north = HARBOUR.north, b = HARBOUR.boat, t = HARBOUR.trampoline, s = HARBOUR.seesaw, f = HARBOUR.frame, lh = HARBOUR.lighthouse;
   const wall = (x0: number, x1: number, z0: number, z1: number, h = 2.4, y = 0): Box => ({ x0, x1, z0, z1, y0: y, y1: y + h });

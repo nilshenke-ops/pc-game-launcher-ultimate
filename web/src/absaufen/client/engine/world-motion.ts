@@ -1,4 +1,5 @@
 // Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
+import { sportIn } from "../sportin";
 import { fieldFor } from "../../shared/rally";
 import type { GameState } from "../../shared/protocol";
 import { aboard, parked, seatAt, WHEELS, type Vehicle } from "../../shared/vehicles";
@@ -149,7 +150,7 @@ export abstract class WorldMotion extends WorldGuests {
         if (p.kind === "squeaky") { const k = this.squash(p.bite), z = 0.72; p.mesh.position.copy(this.v.set(0.13, -0.33 + k * 0.05, -0.62).applyQuaternion(this.camera.quaternion).add(this.camera.position)); p.mesh.rotation.set(0, this.input.yaw + 0.25, 0); p.mesh.scale.set(z * (1 + k * 0.35), z * (1 - k * 0.5), z * (1 + k * 0.2)); } // held up, so that you see it being squeezed
         const up = p.bite === undefined || p.kind === "squeaky" ? 0 : Math.sin(Math.PI * Math.min(1, (this.time - p.bite) / 0.5)); // up to the mouth and back
         if (up > 0) { p.mesh.position.lerp(this.v.set(0, -0.3, -0.42).applyQuaternion(this.camera.quaternion).add(this.camera.position), up); if (/^(soda|glass)/.test(p.kind)) p.mesh.rotateX(up * 0.7); }
-        p.mesh.visible = !this.isMenuView();
+        p.mesh.visible = !this.isMenuView() && !sportIn.on;
         if (item && this.gadgets.busy(p.kind.slice(2) as ItemId, true)) p.mesh.visible = false;
         continue;
       }

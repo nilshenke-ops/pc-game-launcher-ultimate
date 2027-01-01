@@ -99,7 +99,7 @@ describe("town", () => {
     for (let s = 1; s < 200; s++) for (const x of dealWares(s % 4, dice(s))) { expect(x.price).toBeGreaterThan(0); expect(!!x.cloth !== !!x.item).toBe(true); }
   });
   it("has a bed for everybody; when all sleep a new day begins, once", () => {
-    const { g, r } = start(3); expect(BEDS.filter((_, i) => bedStands(i, 3))).toHaveLength(6); // three in the hotel, three in the crew's house
+    const { g, r } = start(3); expect(BEDS.filter((_, i) => bedStands(i, 3))).toHaveLength(9); // all six in the hotel, three in the crew's house
     const lie = (i: number, bed: number) => { at(r, g.ids[i], BEDS[bed].x, BEDS[bed].z + 1.7); g.send(i, { t: "interact", target: `bed:${bed}` }); };
     const old = errand(g).offers.map((o) => o.shop); g.room.state.players.forEach((p) => (p.hp = 50));
     lie(0, 0); lie(1, 0); expect(r.players.get(g.ids[1])!.emote).not.toBe("sleep"); lie(1, 1); lie(2, 3); g.run(1); expect(g.room.state.nightUntil).toBeUndefined(); // the fourth bed is not there

@@ -81,7 +81,8 @@ export const ROOMS = (() => { const h = cityHouse("hotel"), x0 = -2.5, wide = (h
 export const ROOM_WALLS: readonly (readonly [number, number, number, number])[] = ROOMS.flatMap((r, i) => [[r.x0 - 0.06, r.x0 + 0.06, r.z0, r.z1], [r.x0, r.door - r.half, r.z1 - 0.12, r.z1], [r.door + r.half, i === 2 ? r.x1 : r.x1, r.z1 - 0.12, r.z1]] as [number, number, number, number][]);
 const hotelBeds = ROOMS.flatMap((r) => [-1, 1].map((s) => ({ x: Math.round(((r.x0 + r.x1) / 2 + s * 1.16) * 100) / 100, z: cityHouse("hotel").z0 + 1.45 })));
 export const BEDS = [...hotelBeds, ...row(25.4, cityHouse("home").z0 + 1.45, 1.42)] as const;
-export const bedStands = (i: number, crew: number) => i % 6 < Math.max(1, crew);
+/** In the hotel every bed is made, in the house of the crew one for everybody. */
+export const bedStands = (i: number, crew: number) => i < hotelBeds.length || i - hotelBeds.length < Math.max(1, crew);
 
 // ───────────────────────── what one can buy ─────────────────────────
 /** Always over the counter for marks: something to eat or a ball. The florist, the tailor and the workshop have one piece a day in the window. */
