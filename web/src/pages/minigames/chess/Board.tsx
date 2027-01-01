@@ -130,7 +130,7 @@ export function Board({ s, flip = false, moveFor, onMove, arrows = [], badge, ra
               <g className="ch-tag"><rect x={lx} y={ly} width={w} height="0.4" rx="0.2" fill={col} /><text x={lx + w / 2} y={ly + 0.285} textAnchor="middle" fontSize="0.24" fontWeight="800" fill="#fff" fontFamily="system-ui,sans-serif">{lab}</text></g>
             </g>;
           })()}
-          {rating && (rating.r === "best" || rating.r === "excellent" || rating.r === "great" || rating.r === "brilliant") && (() => {
+          {rating && (rating.r === "best" || rating.r === "excellent" || rating.r === "only" || rating.r === "great" || rating.r === "brilliant") && (() => {
             const p = at(rating.sq), col = RATING_COLOR[rating.r], n = rating.r === "best" || rating.r === "excellent" ? 10 : 16;
             return <g key={`b${s.san.length}-${rating.sq}`} className="ch-burst" style={{ "--rc": col } as CSSProperties}>
               <circle className="ch-shock" cx={p.x} cy={p.y} r=".5" />
