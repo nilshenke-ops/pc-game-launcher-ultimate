@@ -2,7 +2,7 @@
 // words for a stroke, the bar for the strength and the sign in the middle one aims with. Playing itself happens in the world (engine/world-hands.ts).
 import { useEffect, useRef, useState } from "react";
 import { HOOPS, other, type HoopMatch, type Team } from "../../shared/hoops";
-import { hoopsOf, MOST, sideOf, soloOf, teamSum, wonBy, ARCHERY, BASKET, bowlScore, CANS, LEVELS, rallyOf, SEATS, stageOf, tennisWords, TRIES, zoneHalf, type Match, type RallyMatch, type SoloMatch, type SportId } from "../../shared/sport";
+import { hoopsOf, MOST, sideOf, soloOf, teamSum, wonBy, ARCHERY, BASKET, bowlScore, CANS, LEVELS, rallyOf, SEATS, SPORTS, stageOf, tennisWords, TRIES, zoneHalf, type Match, type RallyMatch, type SoloMatch, type SportId } from "../../shared/sport";
 import { TEAM } from "../engine/hoops";
 import { bowlNow, BOTS } from "../engine/sport";
 import { game } from "../game";
@@ -31,8 +31,21 @@ export function SportWindow() {
   if (m && !hoopsOf(m) && big === "play") return <Playing m={m} you={you} />;
   if (!open || !sport) return null; return <Lobby m={m} busy={!m && !!list?.some((x) => x.sport === sport)} sport={m?.sport ?? sport} you={you} />;
 }
+type Own = { best: Partial<Record<SportId, number>>; wins: Partial<Record<SportId, number>>; last: string };
+const KEY = "pgl.absaufen.sport", readOwn = (): Own => { try { const o = JSON.parse(localStorage.getItem(KEY) ?? "") as Own; if (o && typeof o.best === "object" && typeof o.wins === "object") return o; } catch { /* nothing kept yet */ } return { best: {}, wins: {}, last: "" }; };
+/** What one has done so far, kept on this device; a finished match counts once. */
+function useOwn(m: Match | undefined, sport: SportId, you: string): { text: string; record: boolean } {
+  const [own, setOwn] = useState(() => ({ ...readOwn(), record: false })), over = m?.phase === "over";
+  useEffect(() => {
+    if (!m || !over) return; const i = m.seats.findIndex((s) => s.pid === you); if (i < 0) return; const o = readOwn(), key = `${sport}:${Math.round(m.until)}:${m.seats.map((s) => s.pid).join()}`; if (o.last === key) return; o.last = key; let record = false;
+    if (wonBy(m, i)) o.wins[sport] = (o.wins[sport] ?? 0) + 1; if (soloOf(m)) { const n = m.seats[i].score; if (n > (o.best[sport] ?? 0)) { record = o.best[sport] !== undefined; o.best[sport] = n; } }
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* full or locked */ } const id = window.setTimeout(() => { setOwn({ ...o, record }); if (record) game.sound?.play("sport_perfect", null); }, 0); return () => clearTimeout(id);
+  }, [m, over, sport, you]);
+  const t = T.sport, b = own.best[sport], w = own.wins[sport]; return { text: [b !== undefined ? fmt(t.bestOwn, { n: b }) : "", w ? fmt(t.winsOwn, { n: w }) : ""].filter(Boolean).join("\u2003"), record: own.record && over };
+}
 /** Before a match and after it: the people, the strength of the computer players, how it is played, and the result. */
 function Lobby({ m, busy, sport, you }: { m?: Match; busy: boolean; sport: SportId; you: string }) {
+  const own = useOwn(m, sport, you), cups = useUi((u) => u.state?.explore?.cups);
   const t = T.sport, first = m?.seats.find((s) => s.bot === undefined)?.pid === you, over = m?.phase === "over", real = m?.seats.filter((s) => s.bot === undefined) ?? [], teams = m && (!soloOf(m) || m.size > 1) ? m : null, side: Team = m?.seats.find((s) => s.pid === you)?.team ?? 0, top2 = (m?.seats.find((_, i) => wonBy(m, i))?.team ?? 0) as Team, seats = SEATS.solo, touch = useUi((u) => u.touch && !u.pad);
   const top = !m ? undefined : hoopsOf(m) ? m.best : rallyOf(m) ? m.winner : m.best, order = m ? m.seats.map((s, i) => ({ s, i })).sort((a, b) => (over ? (rallyOf(m) ? (a.i === top ? -1 : 1) : b.s.score - a.s.score) : a.i - b.i)) : [];
   return (
@@ -45,7 +58,9 @@ function Lobby({ m, busy, sport, you }: { m?: Match; busy: boolean; sport: Sport
           {m && !over && <><h3>{t.mix}</h3><div className={`ab-seg ab-seg-${m.sport === "volley" ? 1 : MOST(m.sport) / 2}`} role="radiogroup" aria-label={t.mix}>{Array.from({ length: MOST(m.sport) / 2 }, (_, i) => i + 1).filter((n) => m.sport !== "volley" || n > 1).map((n) => <button key={n} type="button" role="radio" aria-checked={m.size === n} disabled={!first} data-testid={`hoop-size-${n}`} onClick={() => { game.sound?.play("click"); send({ do: "size", level: n - 1 }); }}>{soloOf(m) ? (n > 1 ? t.teams : t.each) : fmt(t.hoop.sizes, { n })}</button>)}</div></>}
           {teams && !over && <Btn data-testid="hoop-side" onClick={() => send({ do: "side" })}>{fmt(t.hoop.swap, { team: t.hoop.team[other(side)] })}</Btn>}
           {!over || first ? <><h3>{t.level}</h3><div className="ab-seg ab-seg-3" role="radiogroup" aria-label={t.level}>{LEVELS.map((l) => <button key={l} type="button" role="radio" aria-checked={(m?.level ?? 1) === l} disabled={!first || over} data-testid={`sport-level-${l}`} onClick={() => { game.sound?.play("click"); send({ do: "level", level: l }); }}>{t.levels[l]}</button>)}</div></> : null}</section>
-        <section className="ab-sport-how"><h3>{t.howTitle}</h3><ol>{t.how[sport].map((h, i) => <li key={i}>{h}</li>)}</ol><p className="ab-small"><Keyed text={sport === "hoops" ? t.hoop.keys : sport === "tennis" || sport === "pingpong" || sport === "volley" ? t.keysRally : t.keysSolo} touch={touch} /></p></section>
+        <section className="ab-sport-how"><h3>{t.howTitle}</h3><ol>{t.how[sport].map((h, i) => <li key={i}>{h}</li>)}</ol><p className="ab-small"><Keyed text={sport === "hoops" ? t.hoop.keys : sport === "tennis" || sport === "pingpong" || sport === "volley" ? t.keysRally : t.keysSolo} touch={touch} /></p>
+          <div className="ab-sport-goals">{cups && cups.length ? <p className="ab-sport-cups" data-testid="sport-cups"><b>{fmt(t.cups, { n: cups.length, m: SPORTS.length })}</b>{SPORTS.map((k) => <span key={k} className={cups.includes(k) ? "ab-on" : ""} title={t.names[k]}>{t.names[k]}</span>)}</p> : <p className="ab-small">{t.cupsHow}</p>}
+      {own.text ? <p className="ab-sport-own" data-testid="sport-own">{own.record && <b>{t.record}</b>}{own.text}</p> : null}</div></section>
       </div>
       {busy ? <p role="status">{t.busy}</p> : !first && m ? <p role="status">{fmt(t.wait, { name: nameOf(real[0] ?? m.seats[0]) })}</p> : null}
       <div className="ab-row">{first && m ? <Btn kind="main" autoFocus data-testid="sport-start" onClick={() => send({ do: "start" })}>{over ? t.again : t.start}</Btn> : null}<Btn data-testid="sport-leave" onClick={close}>{t.leave}</Btn></div>
@@ -108,7 +123,7 @@ const countOf = (n: number) => { let c = 0; while (n) { c += n & 1; n >>= 1; } r
 // ───────────────────────── basketball ─────────────────────────
 const PRESS = { shoot: ["hand", "use"], pass: ["push", "push"], jump: ["jump", "jump"], run: ["jump", "run"] } as const;
 /** A line with the keys in it; on a touch screen the signs of the round buttons. Running needs no button there: one pushes the stick further. */
-function Keyed({ text, touch }: { text: string; touch: boolean }) { return <>{(touch ? text.replace(/[^.。]*\{run\}.*$/, "") : text).split(/\{(\w+)\}/).map((x, i) => (i % 2 ? (touch ? <span key={i} className="ab-key-sign"><Icon n={PRESS[x as keyof typeof PRESS][0]} size={18} /></span> : <kbd key={i}>{(x === "shoot" || x === "pass") && !ui().pad ? T.sport.mouse[x === "shoot" ? 0 : 1] : cap(PRESS[x as keyof typeof PRESS][1])}</kbd>) : x))}</>; }
+export function Keyed({ text, touch }: { text: string; touch: boolean }) { return <>{(touch ? text.replace(/[^.。]*\{run\}.*$/, "") : text).split(/\{(\w+)\}/).map((x, i) => (i % 2 ? (touch ? <span key={i} className="ab-key-sign"><Icon n={PRESS[x as keyof typeof PRESS][0]} size={18} /></span> : <kbd key={i}>{(x === "shoot" || x === "pass") && !ui().pad ? T.sport.mouse[x === "shoot" ? 0 : 1] : cap(PRESS[x as keyof typeof PRESS][1])}</kbd>) : x))}</>; }
 const sumOf = (m: Match, k: Team) => (hoopsOf(m) ? m.points[k] : rallyOf(m) ? (m.sport === "tennis" ? m.seats[k]?.games : m.seats[k]?.score) ?? 0 : teamSum(m, k));
 function Teams({ m, you, over }: { m: Match; you: string; over: boolean }) {
   const t = T.sport, single = !rallyOf(m);

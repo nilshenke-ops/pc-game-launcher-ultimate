@@ -158,3 +158,5 @@ export function standOf(sport: SportId, seat: number, s?: Pick<SoloSeat, "tries"
 export function boxOf(sport: SoloId, seat: number, s: Pick<SoloSeat, "tries" | "left" | "shot">): { x: number; z: number; hx: number; hz: number } {
   const c = COURTS[sport], x = c.x + (seat - 1.5) * c.lane; if (sport === "bowling") return { x, z: c.z + 1.5, hx: LANE.half - LANE.ball, hz: 1.15 }; if (sport === "archery") return { x, z: c.z + 1, hx: 1.1, hz: 0.8 }; if (sport === "cans") return { x, z: c.z + 0.75, hx: 1.1, hz: 0.6 }; void s; return { x: c.x, z: c.z + 3.6, hx: 6.1, hz: 3.2 };
 }
+/** Marks for so many different cups on one trip: it pays to try everything. */
+export const CUPS: Readonly<Record<number, number>> = { 4: 2, 8: 5 };

@@ -1,12 +1,13 @@
 // The fair behind the north street, the park with the big rides and the cable car. The models come from Blender (absaufen-assets/blender/park.py);
 // what turns, swings and rolls is moved here by the clock of the server.
 import * as THREE from "three";
+import { departs, LUKAS } from "../../shared/rides";
 import { STREET } from "../../shared/city";
 import { BOOTHS, HALTS, PARK_GATE, PRIZES } from "../../shared/park";
 import { CABLE, CAROUSEL, KRAKEN, krakenRun, ridePose, RIDES, SHIP, shipAngle, TOWER, towerY, trainSpot, WHEEL } from "../../shared/rides";
 import { HARBOUR } from "../../shared/level";
 import type { Pose } from "../../shared/wreck";
-import { T } from "../i18n";
+import { fmt, T } from "../i18n";
 import type { Assets } from "./assets";
 import type { Kit } from "./kit";
 import { TextSprite } from "./materials";
@@ -35,7 +36,7 @@ export const STILLS: readonly { far: number; parts: readonly Still[] }[] = [
   { far: 45, parts: [s1("p_fountain", HARBOUR.fountain.x, HARBOUR.fountain.z), ...STREET.filter((q) => q[0] === "bike").map(([, x, z, turn], i) => s1(`v_bikestill${i % 3}`, x, z, turn + Math.PI / 2)), ...HALTS.map(([x, z]) => s1("v_stop", x, z))] },
   { far: 60, parts: [...PRIZES.map(([x, z]) => s1("p_prizes", x, z)), ...BOOTHS.slice(4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -9.4, -54.2), s1("p_balloons", 9.4, -54.2)] },
   { far: 100, parts: [s1("p_ground"), s1("p_pond"), s1("p_coaster_track"), s1("p_flume_track"), s1("p_gate2", PARK_GATE.x, PARK_GATE.z), s1("p_ship_stand", SHIP.x, SHIP.z), s1("p_kraken_base", KRAKEN.x, KRAKEN.z)] },
-  { far: 80, parts: [s1("p_fence"), ...BOOTHS.slice(0, 4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -6.6, -87.8), s1("p_balloons", 6.6, -87.8)] },
+  { far: 80, parts: [s1("p_lukas", LUKAS.x, LUKAS.z), s1("p_fence"), ...BOOTHS.slice(0, 4).map(([x, z, n]) => s1(`p_booth${n}`, x, z)), s1("p_balloons", -6.6, -87.8), s1("p_balloons", 6.6, -87.8)] },
 ];
 const AT: Pose = { x: 0, y: 0, z: 0, on: true };
 const CARS = ["p_coaster_head", "p_coaster_mid2", "p_coaster_mid", "p_coaster_mid2", "p_coaster_tail"];
@@ -50,8 +51,23 @@ export class Fair {
     this.arms = Array.from({ length: KRAKEN.arms }, () => { const m = make("p_kraken_arm", KRAKEN.x, 1.4, KRAKEN.z, 6); m.rotation.order = "YZX"; return m; }); this.rides.forEach((m) => { if (m) m.rotation.order = "YZX"; });
     const t = T.fair; this.signs = ([[t.title, 0, 7.9, -51.6, 0.9], [t.wheel, WHEEL.x - 7.4, 4.5, WHEEL.z + 4.4, 0.4], [t.carousel, CAROUSEL.x, 7.7, CAROUSEL.z, 0.5], [t.tower, TOWER.x, 3.4, TOWER.z + 2.9, 0.42], [t.cable, CABLE.x, 5.5, CABLE.z0 + 1.4, 0.42], [t.cable, CABLE.x, 5.5, CABLE.z1 - 1.4, 0.42],
       [t.park, PARK_GATE.x, 7.0, PARK_GATE.z + 0.6, 0.85], [t.coaster, -27.1, 5.1, -96.4, 0.62], [t.flume, 21.4, 5.0, -99.4, 0.56], [t.ship, SHIP.x, 9.4, SHIP.z + 2.4, 0.56], [t.kraken, KRAKEN.x, 6.4, KRAKEN.z + 0.6, 0.56]] as const).map(([text, x, y, z, size]) => { const s = new TextSprite({ size, back: "#FFF2DC", color: "#17303C", border: CORAL }); s.set(text); s.position.set(x, y, z); root.add(s); return s; });
+    this.addClocks(root, assets, mat);
+  }
+  /** under the names of the big rides: when it starts */ private clocks: { s: TextSprite; of: readonly number[]; x: number; z: number; was: string }[] = []; private puck: THREE.Mesh | null = null; private blow = { n: 0, at: -9 }; private best: TextSprite | null = null; private bestWas = "";
+  /** The puck shoots up as high as somebody has struck. */
+  strike(n: number, now: number) { this.blow = { n, at: now }; }
+  /** The best of this trip on the board of the strongman. */
+  record(r: { n: number; name: string } | undefined) { const t = r ? fmt(T.fair.best, { n: r.n, name: r.name }) : T.fair.lukas; if (this.best && t !== this.bestWas) { this.bestWas = t; this.best.set(t); } }
+  private addClocks(root: THREE.Object3D, assets: Assets, mat: THREE.Material) {
+    const of = (k: string) => RIDES.flatMap((r, i) => (r.kind === k ? [i] : [])), one = (k: string) => of(k).slice(0, 1); for (const [l, x, y, z] of [[one("tower"), TOWER.x, 2.75, TOWER.z + 2.9], [one("coaster"), -27.1, 4.3, -96.4], [of("flume"), 21.4, 4.25, -99.4], [one("ship"), SHIP.x, 8.7, SHIP.z + 2.4], [one("kraken"), KRAKEN.x, 5.7, KRAKEN.z + 0.6]] as const) { const s = new TextSprite({ size: 0.4, back: "#17303C", color: "#FFD04A", border: "#FFF2DC" }); s.position.set(x, y, z); root.add(s); this.clocks.push({ s, of: l, x, z, was: "" }); }
+    if (assets.has("p_lukas_puck")) { this.puck = new THREE.Mesh(assets.geometry("p_lukas_puck"), mat); root.add(this.puck); } this.best = new TextSprite({ size: 0.34, back: "#FFF2DC", color: "#17303C", border: CORAL }); this.best.position.set(LUKAS.x, 6.15, LUKAS.z); root.add(this.best); this.record(undefined);
+  }
+  private fairness(now: number, me: { x: number; z: number } | null) {
+    for (const c of this.clocks) { const far = me ? Math.hypot(me.x - c.x, me.z - c.z) : 9, near = far < 34 && far > 4; /* not in the face of whoever sits below it */ c.s.visible = near; if (!near) continue; let best = 0; for (const i of c.of) { const d = departs(i, now); if (d > 0 ? !(best > 0) || d < best : !(best > 0) && d && (!best || d > best)) best = d; } const t = best > 0 ? fmt(T.fair.go, { n: Math.ceil(best) }) : best < 0 ? fmt(T.fair.wait, { n: Math.ceil(-best) }) : ""; if (t !== c.was) { c.was = t; c.s.set(t); } }
+    const t = now - this.blow.at, top = LUKAS.low + (LUKAS.high - LUKAS.low) * Math.min(1, this.blow.n / 100), up = 0.42, y = t < 0 || t > 2.4 ? LUKAS.low : t < up ? LUKAS.low + (top - LUKAS.low) * (1 - (1 - t / up) ** 2) : Math.max(LUKAS.low, top - 4.2 * (t - up) ** 2); this.puck?.position.set(LUKAS.x, y, LUKAS.z + 0.02); if (this.puck) this.puck.visible = !me || Math.hypot(me.x - LUKAS.x, me.z - LUKAS.z) < 50; if (this.best) this.best.visible = !me || Math.hypot(me.x - LUKAS.x, me.z - LUKAS.z) < 20;
   }
   update(now: number, me: { x: number; z: number } | null) {
+    this.fairness(now, me);
     RIDES.forEach((r, i) => {
       const m = this.rides[i]; if (!m) return; ridePose(i, now, AT); m.position.set(AT.x, AT.y, AT.z);
       if (r.kind === "coaster" || r.kind === "flume") { const q = trainSpot(r, now), flat = Math.hypot(q.dx, q.dz); m.rotation.set(r.kind === "coaster" ? q.roll : Math.sin(now * 2.3 + i) * 0.02, Math.atan2(-q.dz, q.dx), Math.atan2(q.dy, flat)); }
@@ -64,5 +80,5 @@ export class Fair {
     if (me && me.z < -80) for (const [n, i] of [11, 16].entries()) { ridePose(i, now, AT); const down = AT.y > (n ? 8.6 : 13.6); if (this.wasGo[n] && !down && AT.y > 6) this.sound("whistle", AT.x, AT.y, AT.z); this.wasGo[n] = down; } // over the top, and down
     for (const [i, s] of this.signs.entries()) s.visible = !me || i === 4 || (i < 6 ? me.z < -20 : i === 6 ? me.z < -48 : me.z < -72);
   }
-  dispose() { for (const s of this.signs) s.dispose(); for (const a of this.all) a.m.removeFromParent(); }
+  dispose() { for (const s of this.signs) s.dispose(); for (const c of this.clocks) c.s.dispose(); this.best?.dispose(); this.puck?.removeFromParent(); for (const a of this.all) a.m.removeFromParent(); }
 }

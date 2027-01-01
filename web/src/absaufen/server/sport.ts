@@ -1,6 +1,6 @@
 // The matches on the sports ground: who plays, what the balls do, how the computer players play. The pages send only presses; what
 // counts is worked out here.
-import { ARCHERY, BASKET, basket, bits, bowlScore, CANS, COURTS, decided, FULL, GAMES, hoopsOf, home, isRally, knock, LANE, MOST, PAUSE, rallyOf, roll, runAt, sgn, shoot, sideOf, soloOf, stackFull, STACKS, stageOf, standOf, teamSum, TRIES, TWIN, type Grade, type Match, type RallyId, type RallyMatch, type SoloId, type SoloMatch, type SoloSeat, type SportId, type SportLevel, type Stroke, type Throw } from "../shared/sport";
+import { ARCHERY, BASKET, basket, bits, bowlScore, CANS, COURTS, CUPS, decided, FULL, GAMES, hoopsOf, home, isRally, knock, LANE, MOST, PAUSE, rallyOf, roll, runAt, sgn, shoot, sideOf, soloOf, SPORTS, stackFull, STACKS, stageOf, standOf, teamSum, TRIES, TWIN, type Grade, type Match, type RallyId, type RallyMatch, type SoloId, type SoloMatch, type SoloSeat, type SportId, type SportLevel, type Stroke, type Throw } from "../shared/sport";
 import { aimed, aimSpot, ballAt, contact, FIELD, flight, gradeAt, HELP, fieldFor, mayHit, meet, passSpot, tossed } from "../shared/rally";
 import { newBody } from "../shared/movement";
 import { aboard } from "../shared/vehicles";
@@ -167,7 +167,11 @@ export abstract class RoomSport extends RoomHoops {
   private leftover(far: number, wind: number) { const a = shoot({ a: 0, b: 0, p: 1 }, far, wind); return { x: a.x, y: a.y }; }
   private endSolo(m: SoloMatch) { m.phase = "over"; m.until = this.now + 90; if (m.size > 1) m.top = teamSum(m, 1) > teamSum(m, 0) ? 1 : 0; const in1 = m.seats.filter((s) => m.size < 2 || s.team === m.top), top = Math.max(...in1.map((s) => s.score)); m.best = m.seats.findIndex((s) => s.score === top && in1.includes(s)); this.won(m, ((m.size > 1 && in1.find((s) => s.bot === undefined)) || m.seats[m.best]).pid); this.dirty = true; }
   /** The first victory of a day in every sport brings a mark, three a day at most. */
-  protected won(m: Match, pid: string) { const p = this.players.get(pid); this.fx("sport_win", { pid, x: COURTS[m.sport].x, y: 2, z: COURTS[m.sport].z }); if (!p || p.pub.bot) return; this.note("note.sport", { name: p.pub.name, sport: m.sport }, "good"); if (this.marksToday < 3 && !this.wonToday.has(m.sport)) { this.wonToday.add(m.sport); this.marksToday++; this.addMarks(1); m.mark = true; this.keepSoon(); } }
+  protected won(m: Match, pid: string) { const p = this.players.get(pid); this.fx("sport_win", { pid, x: COURTS[m.sport].x, y: 2, z: COURTS[m.sport].z }); if (!p || p.pub.bot) return; this.note("note.sport", { name: p.pub.name, sport: m.sport }, "good"); if (this.marksToday < 3 && !this.wonToday.has(m.sport)) { this.wonToday.add(m.sport); this.marksToday++; this.addMarks(1); m.mark = true; this.keepSoon(); } this.cup(p, m.sport); }
+  /** The first win in every sport of a trip brings a cup for the whole crew. */
+  private cup(p: Player, sport: SportId) {
+    const e = this.st.explore; if (!e) return; const cups = (e.cups ??= []); if (cups.includes(sport)) return; cups.push(sport); const n = cups.length, marks = CUPS[n] ?? 0; this.note(marks ? "ex.cups" : "ex.cup", { name: p.pub.name, sport, n, m: SPORTS.length, marks }, "good"); if (marks) this.addMarks(marks); this.dirty = true; this.keepSoon();
+  }
 
   protected updateSport() {
     for (const [k, q] of [...this.plans]) if (this.now >= q.at) { this.plans.delete(k); q.go(); }

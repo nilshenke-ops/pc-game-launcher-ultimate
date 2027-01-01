@@ -1,5 +1,6 @@
 // The wood, the mountain and everything there is to find. What is found belongs to the whole crew and stays with the trip; mounds,
 // chests and the singing stones are new every day.
+import { LUKAS } from "../shared/rides";
 import { BALLOONS, BEAT, CATS, CAVE, DIGS, DIGS_A_DAY, CHESTS, CHEST_MARKS, FRIENDS, MOUNT, PLACES, RUNES, SONG, STARS, stoneAt, WOOD, type Explore } from "../shared/explore";
 import { type Player } from "./base";
 import { RoomSport } from "./sport";
@@ -9,7 +10,7 @@ export abstract class RoomExplore extends RoomSport {
   private gliders = new Map<string, number>(); private lastLook = 0; private quiet = new Map<string, number>(); private flewAt = new Map<string, number>();
   protected get finds(): Explore { return (this.st.explore ??= { stars: [], seen: [], runes: [], fly: [], digs: [], chests: [] }); }
   /** A new day in the harbour. */
-  protected freshExplore() { const e = this.finds; e.chests = []; delete e.sung; delete e.song; delete e.fire; const all = DIGS.map((_, i) => i); e.digs = []; while (e.digs.length < DIGS_A_DAY) e.digs.push(all.splice(this.rng.int(all.length), 1)[0]); this.gliders.clear(); this.quiet.clear(); this.door(); }
+  protected freshExplore() { const e = this.finds; e.chests = []; delete e.rang; delete e.sung; delete e.song; delete e.fire; const all = DIGS.map((_, i) => i); e.digs = []; while (e.digs.length < DIGS_A_DAY) e.digs.push(all.splice(this.rng.int(all.length), 1)[0]); this.gliders.clear(); this.quiet.clear(); this.door(); }
   /** Rebuilt levels start with the door shut. */
   private door() { if (this.level.cave) this.level.cave.off = !!this.st.explore?.open; }
   protected gliding(p: Player) { return this.gliders.has(p.id); }
@@ -32,6 +33,7 @@ export abstract class RoomExplore extends RoomSport {
       case "dragon": if (e.open && this.here(p, CAVE.dragon[0], 0, CAVE.dragon[1], 3.6) && this.calm("dragon", 3)) sound("ex_dragon", CAVE.dragon[0], 1, CAVE.dragon[1] + 1.2); return;
       case "duck": if (this.here(p, WOOD.pond.x, 0.3, WOOD.pond.z, WOOD.pond.r + 2.4) && this.calm("duck", 2)) sound("ex_duck", p.body.x, 0.2, p.body.z); return;
       case "fire": if (!this.here(p, WOOD.fire.x, 0, WOOD.fire.z, 2.4) || !this.calm("fire", 0.8)) return; if (e.fire) delete e.fire; else e.fire = true; sound("ex_fire", WOOD.fire.x, 0.5, WOOD.fire.z, e.fire ? 1 : 0); this.dirty = true; return;
+      case "lukas": { const at = Math.max(0, Math.min(100, Math.round(Number.isFinite(n) ? n : 0))); if (!this.here(p, LUKAS.x, 0, LUKAS.z + 1.2, 2.6) || !this.calm("lukas", 1.6)) return; sound("lukas", LUKAS.x, 1, LUKAS.z, at); if (!e.lukas || at > e.lukas.n) e.lukas = { n: at, name: p.pub.name }; if (at >= LUKAS.bell && !e.rang) { e.rang = true; this.addMarks(1); this.note("ex.bell", { name: p.pub.name }, "good"); } this.dirty = true; return; }
       case "glide": if (!this.here(p, MOUNT.glide.x, MOUNT.glide.y, MOUNT.glide.z, 3.4) || p.carriedBy.length || p.pub.off.includes("legs")) return; this.drop(p); this.letGo(p); Object.assign(p.body, { vx: -Math.sin(p.yaw) * 8, vz: -Math.cos(p.yaw) * 8, vy: 6.5, grounded: false }); this.gliders.set(p.id, this.now); sound("ex_glide", p.body.x, p.body.y, p.body.z); return;
       case "fly": { const to = BALLOONS[n]; if (!to || !e.fly.includes(n) || this.now < (this.flewAt.get(p.id) ?? 0) || !BALLOONS.some(([x, z, y], i) => i !== n && this.here(p, x, y, z, 3.2)) || p.carriedBy.length) return; this.flewAt.set(p.id, this.now + 2); this.drop(p); this.letGo(p); this.put(p, to[0], to[2], to[1] + 2); this.fx("ex_fly", { pid: p.id, x: to[0], y: to[2] + 1, z: to[1] }); return; }
     }

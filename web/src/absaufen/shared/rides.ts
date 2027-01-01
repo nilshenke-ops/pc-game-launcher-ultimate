@@ -166,3 +166,13 @@ export function rideYaw(i: number, t: number): number | null {
 export const seated = (i: number, t: number) => { const k = RIDES[i].kind; return (k === "coaster" || k === "flume" || k === "ship" || k === "kraken" || k === "cart" || k === "tower") && locked(i, t); };
 /** How steep the track under somebody is, for eyes that look along it; null = this ride stays level. */
 export function ridePitch(i: number, t: number): number | null { const r = RIDES[i]; if (r.kind !== "coaster" && r.kind !== "flume") return null; const q = trainSpot(r, t); return Math.atan2(q.dy, Math.hypot(q.dx, q.dz)); }
+/** Seconds until ride `i` starts (positive) or can be boarded again (negative); 0 = not within a minute. */
+export function departs(i: number, t: number): number {
+  const shut = locked(i, t); for (let s = 0.5; s < 60; s += 0.5) if (locked(i, t + s) !== shut) return shut ? -s : s; return 0;
+}
+/** What the swinging ship does to the eyes on row `n`: the slope towards the middle; 0 on every other ride. */
+export function shipSlope(i: number, t: number): number { const r = RIDES[i]; return r?.kind === "ship" ? shipAngle(t) + (r.n - (SHIP.rows - 1) / 2) * SHIP.step : 0; }
+/** The strongman at the fair: where he stands, how high the bell hangs, from which strength on it rings, and how fast the needle runs. */
+export const LUKAS = { x: 9.8, z: -96.2, low: 0.62, high: 4.35, bell: 97, beat: 1.15 } as const;
+/** Strength 0 to 100 of a blow after so many seconds of swinging. */
+export const blow = (s: number) => Math.round((0.5 - 0.5 * Math.cos((s / LUKAS.beat) * Math.PI * 2)) * 100);

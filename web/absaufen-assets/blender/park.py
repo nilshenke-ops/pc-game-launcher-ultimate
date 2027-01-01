@@ -112,12 +112,13 @@ def cabin(c, c2):
     o += [torus(0.42, 0.045, (0, 0, -0.27), c2, seg=20, sides=6), ball(0.1, (0, 0, -0.38), "sun", "brass")]
     for s in (-1, 1):
         o += bench(s * 0.66, 0, 1.1, 0.34, back=s, h=0.3)
-        for q in (-1, 1): o.append(pipe([(s * 0.9, q * 0.6, 0.55), (s * 0.94, q * 0.62, 1.1), (s * 0.84, q * 0.56, 1.6)], 0.038, "sun", "brass", sides=7))
+        for q in (-1, 1): o.append(pipe([(s * 0.9, q * 0.6, 0.55), (s * 0.94, q * 0.62, 1.1), (s * 0.62, q * 0.44, 1.74)], 0.03, "sun", "brass", sides=7))
         o.append(cyl(0.15, 0.04, (s * (hx + 0.03), 0, 0.32), "w", sides=16, rot=(0, P2, 0))); o.append(cyl(0.09, 0.05, (s * (hx + 0.04), 0, 0.32), "sun", "brass", sides=12, rot=(0, P2, 0)))
-    o += canopy(1.08, 0.92, 1.58, 0.3, [c, "w"], n=16, drop=0.13) + [ball(0.085, (0, 0, 1.6), "glow", "glow"), cyl(0.12, 0.3, (0, 0, 1.95), "navy", sides=12, rot=(P2, 0, 0))]
+    o += canopy(0.78, 0.62, 1.7, 0.2, [c, "w"], n=16, drop=0.05) + [ball(0.07, (0, 0, 1.74), "glow", "glow"), cyl(0.12, 0.3, (0, 0, 1.95), "navy", sides=12, rot=(P2, 0, 0))]
     return o
 for n, (c, c2) in enumerate((("coral2", "teal"), ("teal", "coral2"), ("sun", "blue"), ("pink2", "lila"))): P[f"p_cabin{n}"] = (lambda c=c, c2=c2: cabin(c, c2))
 
+# (the roof is small and high: from the bench one looks out under it)
 # ───────── drop tower ─────────
 TO = D["TOWER"]
 PAL.update({k: hex_rgb(v) for k, v in dict(steeld="#3B4658", steelm="#5D6B80", grip="#2A303B", hazard="#F2B92E", padr="#C8352E").items()})
@@ -347,8 +348,11 @@ def p_ship_boat(): # hangs from the origin; the way in is in front (-y), in the 
     vs = [];  # keel and deck
     for a in A: x, z = at(a, r + 0.42); vs += [(x, wide(a) * 0.72, z), (x, -wide(a) * 0.72, z)]
     o.append(raw(vs, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(len(A) - 1)], "bark2")); vs = []
-    for a in A: x, z = at(a, r + 0.01); vs += [(x, wide(a) * 0.97, z), (x, -wide(a) * 0.97, z)]
-    o.append(raw(vs, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(len(A) - 1)], "plank"))
+    for i in range(len(A) - 1): # the deck: planks across, as solid as a floor has to be
+        a, b = A[i] + 0.0012, A[i + 1] - 0.0012; c = []
+        for k in (r + 0.01, r + 0.06):
+            for q in (a, b): x, z = at(q, k); w_ = wide(q) * 0.97; c += [(x, w_, z), (x, -w_, z)]
+        o.append(raw(c, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], "plank" if i % 2 else "plank2", smooth_normals=True))
     for n in range(SH["rows"]): # benches across; they look to the middle
         a = (n - 2) * SH["step"]; x, z = at(a, r); side = 1 if n < 2 else -1
         for b in bench(-0.34 * side, 0.12 if n in (1, 2, 3) else 0, 1.7, 0.34, "seat", -side, 0.32):
@@ -433,6 +437,20 @@ def p_prizes():
         a, b = -1.7 + 0.34 * i, -1.7 + 0.34 * (i + 1); c = "w" if i % 2 else "coral2"; q = [(1.5, 3.05), (0.2, 3.0), (-0.75, 2.62), (-0.8, 2.36)]; vs = [(x, y, z) for y, z in q for x in (a, b)] + [(x, y, z - 0.05) for y, z in q for x in (a, b)]
         o += [raw(vs, [(j * 2, j * 2 + 1, j * 2 + 3, j * 2 + 2) for j in range(3)] + [(8 + j * 2, 9 + j * 2, 11 + j * 2, 10 + j * 2) for j in range(3)] + [(6, 7, 15, 14), (0, 1, 9, 8)], c), ball(0.06, ((a + b) / 2, -0.8, 2.3), BULB[i % 4], "glow", sub=1)]
     return o + [torus(0.13, 0.03, (-1 + i * 0.3, -0.05, 1.11 + i % 2 * 0.0), ("teal", "sun", "pink2")[i % 3], seg=14, sides=5) for i in range(3)]
+@prop
+def p_lukas(): # the strongman: a tall board with a scale, a bell on top, an anvil in front (-y)
+    o = [cyl(1.0, 0.1, (0, 0, 0.05), "stone", sides=28, bevel=0.03), box((0.72, 0.16, 4.5), (0, 0.1, 2.45), "navy", bevel=0.05), box((0.84, 0.12, 4.62), (0, 0.16, 2.45), "sun", "brass", bevel=0.05)]
+    for i in range(10): z = 0.72 + i * 0.37; c = ("teal", "teal", "leaf3", "leaf3", "sun", "sun", "hazard", "hazard", "coral2", "red")[i]; o += [box((0.5 - 0.02 * (9 - i) * 0.9, 0.03, 0.27), (0, 0.01, z + 0.13), c, bevel=0.015), box((0.06, 0.04, 0.3), (0, -0.005, z + 0.13), "steelb", "brass", bevel=0)]
+    o += [lathe([(0.36, 0), (0.33, 0.04), (0.25, 0.1), (0.22, 0.26), (0.1, 0.34), (0.0, 0.35)], (0, 0.0, 4.52), "sun", "brass", sides=24), ball(0.05, (0, 0, 4.5), "coral2", sub=2)] + [ball(0.07, (s * 0.46, 0.0, 0.7 + k * 0.45), BULB[k % 4], "glow", sub=1) for s in (-1, 1) for k in range(10)]
+    # a friendly strong octopus leans on the top
+    o += [ball(0.34, (0, 0.18, 5.1), "lila", scale=(1.05, 0.9, 1.0))] + face(0, -0.12, 5.16, 0.2) + [pipe([(s * 0.2, 0.12, 4.95), (s * 0.55, 0.05, 4.95), (s * 0.62, 0.0, 4.6), (s * 0.5, -0.02, 4.45)], 0.085, "lila", sides=8, r2=0.05) for s in (-1, 1)] + [cyl(0.2, 0.12, (0, 0.2, 5.46), "coral2", sides=16), cyl(0.3, 0.025, (0, 0.2, 5.4), "coral2", sides=18)]
+    o += [box((0.46, 0.46, 0.34), (0, -0.62, 0.25), "plank2", bevel=0.04), cyl(0.21, 0.1, (0, -0.62, 0.47), "coral2", sides=22, bevel=0.03), torus(0.21, 0.02, (0, -0.62, 0.45), "sun", "brass", seg=22, sides=5), box((0.16, 0.5, 0.08), (0, -0.28, 0.3), "steelb", "brass", bevel=0.02)]
+    return o + [raw([(x * 1.0, -0.02, 4.62), (x * 1.0 + 0.16, -0.02, 4.62), (x * 1.0 + 0.08, -0.02, 4.42)], [(0, 1, 2), (2, 1, 0)], "w", smooth_normals=False) for x in ()]
+@prop
+def p_lukas_puck(): return [cyl(0.11, 0.07, (0, -0.06, 0), "w", sides=18, rot=(P2, 0, 0), bevel=0.015), cyl(0.07, 0.08, (0, -0.065, 0), "coral2", sides=16, rot=(P2, 0, 0), bevel=0.01)]
+@prop
+def p_hammer(): # the handle lies in the glove, the head is 0.5 m above
+    return [pipe([(0, 0, -0.1), (0, 0, 0.56)], 0.02, "plank", sides=8), cyl(0.1, 0.24, (0, 0, 0.58), "plank2", sides=18, rot=(P2, 0, 0), bevel=0.02)] + [torus(0.1, 0.012, (0, s * 0.08, 0.58), "sun", "brass", seg=18, sides=5, rot=(P2, 0, 0)) for s in (-1, 1)]
 @prop
 def p_balloons():
     o = []

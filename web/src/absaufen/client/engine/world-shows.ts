@@ -1,8 +1,8 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
-import { carry } from "../../shared/rides";
+import { FLUME, KRAKEN, LUKAS, RIDES, SHIP, TOWER, carry, locked, mustSit, rideNumber, shipSlope, towerY, trainSpot } from "../../shared/rides";
 import { SCOPES } from "../../shared/explore";
 import { FLAG } from "../../shared/protocol";
-import { hoopOut, sportIn, sportOut } from "../sportin";
+import { fairOut, hoopOut, sportArm, sportIn, sportOut } from "../sportin";
 import { placeOf } from "./sport";
 import { WHEELS } from "../../shared/vehicles";
 import { beatOf, Gull } from "./birds";
@@ -114,6 +114,7 @@ export abstract class WorldShows extends WorldHands {
       case "part_off": if (this.kind === "harbour") this.stage.press = 1; if (at && m.n !== undefined) this.gadgets.part(PART_IDS[m.n], at.x, at.y - 1, at.z, this.time); if (at) this.fx.burst(at, 12, PAL.cream, 2.6); if (you) this.shake = 0.7; break;
       case "part_on": case "crate_open": case "reroll": if (at) this.fx.burst(at, 12, PAL.brass, 2.2); break;
       case "sport_tennis": case "sport_pingpong": case "sport_volley": case "sport_block": if (at) this.fx.burst(at, (m.n ?? 1) >= 2 ? 16 : 7, (m.n ?? 1) >= 2 ? "#FFD04A" : "#FFF6E0", (m.n ?? 1) >= 2 ? 2.2 : 1.3); if (you) { this.shake = Math.max(this.shake, (m.n ?? 1) >= 2 ? 0.22 : 0.1); buzz((m.n ?? 1) >= 2 ? 1 : 0.5); } break; // one feels the stroke
+      case "lukas": { const n = m.n ?? 0; this.stage.strike(n, this.serverNow()); if (at) this.fx.burst(at.clone().setZ(at.z + 0.6).setY(0.6), 8, "#FFE08A", 1.6); if (n >= LUKAS.bell) window.setTimeout(() => { if (this.disposed) return; this.sound.play("lukas_bell", at); if (at) { this.fx.coins(at.clone().setY(4), 24); this.fx.burst(at.clone().setY(4.6), 20, "#FFD04A", 2.6); } }, 420); if (you) { this.shake = Math.max(this.shake, 0.5); buzz(1); const i = this.input, up = Math.max(i.pitch, 0.42), t0 = performance.now(), follow = () => { const k = Math.min(1, (performance.now() - t0) / 380); i.pitch += (up - i.pitch) * 0.18; if (k < 1 && !this.disposed) requestAnimationFrame(follow); }; requestAnimationFrame(follow); } break; } // the eyes follow the puck
       case "hoop": if (at) { this.fx.coins(at, 30); this.fx.burst(at, 24, "#FFD23F", 1.8); } break;
       case "zap": if (at) this.fx.burst(at, 18, "#FFE27A", 3); break;
       case "fizz": if (at) for (let i = 0; i < 12; i++) this.fx.bubble(at.clone()); break;
@@ -320,12 +321,27 @@ export abstract class WorldShows extends WorldHands {
   }
   private rideEye = { x: 0, y: 0, z: 0 }; private rideK = 0;
   private onCourt = ""; private gliding = false;
+  private runs = new Map<string, number | boolean>(); private rideV = 0; private rideWas: THREE.Vector3 | null = null; private clickAt = 0; private screamAt = -9;
+  /** Everything one hears and feels of the rides, aboard and next to them: bell, chain, wind, wheels, water, people. */
+  private feelRides(dt: number) {
+    const b = this.body, now = this.serverNow(), c = this.camera.position; fairOut.riding = false; if (this.kind !== "harbour" || c.z > -44 || ui().screen !== "game") { this.sound.riding(0, 0); this.rideWas = null; this.rideV = 0; return; }
+    const on = b.grounded && (b.ride ?? -1) >= 0 && !this.mine() ? b.ride! : -1, kind = on >= 0 ? RIDES[on].kind : "", going = on >= 0 && locked(on, now), last = (k: string, v: number | boolean) => { const w = this.runs.get(k); this.runs.set(k, v); return w; }, people = (x: number, y: number, z: number, r: number) => Math.hypot(c.x - x, c.y - 1 - y, c.z - z) < r || [...this.remotes.values()].some((q) => Math.hypot(q.x - x, q.y - y, q.z - z) < r), scream = (x: number, y: number, z: number, r: number) => { if (now - this.screamAt > 2 && people(x, y, z, r)) { this.screamAt = now; this.sound.play("ride_scream", { x, y, z }, { gain: 0.8 }); } };
+    // how fast one goes: from the own eyes, evened out
+    if (going && this.rideWas && dt > 0) { const v = Math.min(22, this.rideWas.distanceTo(c) / dt); this.rideV += (v - this.rideV) * Math.min(1, dt * 7); } else this.rideV *= Math.max(0, 1 - dt * 5); this.rideWas = (this.rideWas ?? new THREE.Vector3()).copy(c);
+    for (const [k, i, x, z] of [["tower", 8, TOWER.x, TOWER.z], ["coaster", 11, -23, -100], ["ship", rideNumber("ship"), SHIP.x, SHIP.z], ["kraken", rideNumber("kraken"), KRAKEN.x, KRAKEN.z]] as const) { const go = locked(i, now), w = last(k, go); if (w === false && go) this.sound.play("ride_go", { x, y: 2, z }); if (w === true && !go) this.sound.play("ride_brake", { x, y: 1, z }, { gain: 0.6 }); }
+    { const y = towerY(now), w = last("towerY", y) as number | undefined; if (w !== undefined && w >= TOWER.top - 0.01 && y < TOWER.top - 0.01) scream(TOWER.x, y, TOWER.z, 2.6); if (w !== undefined && w - y > 0.05 && y < 9 && w >= 9) this.sound.play("ride_brake", { x: TOWER.x, y, z: TOWER.z }); }
+    { const q = trainSpot(RIDES[11], now), down = q.dy < -0.35 * Math.hypot(q.dx, q.dz), w = last("drop", down); if (!w && down && locked(11, now)) scream(q.x, q.y, q.z, 9); const far = Math.hypot(q.x - c.x, q.y - c.y, q.z - c.z); this.clickAt -= dt; if (this.clickAt <= 0 && far < 22 && locked(11, now) && q.dy > 0.2 * Math.hypot(q.dx, q.dz) && q.x > -14 && q.z > -106) { this.clickAt = 0.16; this.sound.play("ride_click", q, { gain: 0.7 }); } last("near", far); }
+    for (let n = 0; n < FLUME.boats; n++) { const i = rideNumber("flume", n), q = trainSpot(RIDES[i], now), w = last(`boat${n}`, q.y) as number | undefined, mine = on === i; if (w !== undefined && w > 1 && q.y <= 1 && q.z < -110) { const v = this.v2.set(q.x, 0.25, q.z + 1.2); for (let k = 0; k < 3; k++) this.fx.splash(v.clone().setX(q.x + (k - 1) * 1.1), mine ? 34 : 26); this.sound.play("splash", q, { gain: 1.3, rate: 0.7 }); scream(q.x, q.y, q.z, 2.5); if (mine) { this.shake = Math.max(this.shake, 0.6); setUi({ wetAt: performance.now() }); buzz(1); } } const go = locked(i, now), g = last(`go${n}`, go); if (g === false && go) this.sound.play("ride_go", { x: 21.4, y: 2, z: -102 }, { gain: 0.7 }); }
+    const near = Number(this.runs.get("near") ?? 99), passing = locked(11, now) && near < 26 ? (1 - near / 26) ** 1.5 * 0.5 : 0, v = this.rideV; this.sound.riding(going ? Math.min(1, Math.max(0, v - 2.5) / 11) : 0, going && kind === "coaster" ? Math.min(1, 0.15 + v / 12) : going && kind === "flume" ? Math.min(0.8, 0.12 + v / 12) : Math.max(passing, going && kind !== "wheel" && kind !== "cable" ? Math.min(0.35, v / 22) : 0), kind === "flume" && going);
+    if (going && mustSit(on)) { fairOut.riding = true; sportArm.kind = "ride"; const up = this.input.jump ? 1 : 0; sportArm.draw += (up - sportArm.draw) * Math.min(1, dt * 9); if (kind === "coaster" && v > 7 && !settings().lessShake) this.shake = Math.max(this.shake, Math.min(0.3, (v - 7) * 0.035)); }
+  }
   protected updateCamera(dt: number, passenger: TableView["passenger"]) {
     const c = this.camera, s = ui().state, set = settings(), b = this.body, u = ui();
     if (this.scope >= 0 && (this.input.mx || this.input.mz || this.input.jump || this.kind !== "harbour" || Math.hypot(SCOPES[this.scope][0] - b.x, SCOPES[this.scope][1] - b.z) > 3.5)) { this.scope = -1; setUi({ scope: false }); }
     const fov = this.scope >= 0 ? 13 : u.screen === "game" && !this.isMenuView() ? set.fov : 52;
     const portrait = c.aspect < 1 ? Math.min(100, fov * 1.12) : fov;
-    { const q = portrait * (this.court() ? sportOut.zoom : 1); if (Math.abs(c.fov - q) > 0.1) { c.fov += (q - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); } sportIn.slow = c.fov / portrait; if (this.hands) { const k = Math.tan((c.fov * Math.PI) / 360) / Math.tan((portrait * Math.PI) / 360); this.hands.root.scale.set(k, k, 1); } } // the own hands stay as they are while the view narrows
+    this.feelRides(dt); { const q = portrait * (this.court() ? sportOut.zoom : 1) + (fairOut.riding && !set.lessShake ? Math.min(15, Math.max(0, this.rideV - 5) * 1.5) : 0); // fast rides pull the view wide
+       if (Math.abs(c.fov - q) > 0.1) { c.fov += (q - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); } sportIn.slow = c.fov / portrait; if (this.hands) { const k = Math.tan((c.fov * Math.PI) / 360) / Math.tan((portrait * Math.PI) / 360); this.hands.root.scale.set(k, k, 1); } } // the own hands stay as they are while the view narrows
     if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
       const t = this.time * 0.05, hall = Math.floor(this.time / 14) % HALLS;
@@ -408,6 +424,10 @@ export abstract class WorldShows extends WorldHands {
     } else this.leanTo.set(0, 0, 0);
     this.lean.lerp(this.leanTo, Math.min(1, dt * 5)); c.position.add(this.lean).add(this.play.lean);
     c.rotation.set(this.input.pitch + Math.sin(this.time * 2.3) * 0.05 * fizz + Math.sin(this.time * 39) * 0.012 * sh, this.input.yaw, this.roll + Math.sin(this.bob * 0.5) * 0.006 * amp + tumble + (b.swimming && !calm ? Math.sin(this.time * 1.3) * 0.012 : 0));
+    if (aboard && !u.table) { // the eyes lean with the ship and into the bends of the track
+      const now = this.serverNow(), i = b.ride!, kind = RIDES[i].kind, e = this.rideK; if (kind === "ship") { const a = shipSlope(i, now), d = this.input.yaw + Math.PI / 2; c.rotation.x += a * Math.cos(d) * 0.85 * e; c.rotation.z += a * Math.sin(d) * 0.85 * e; }
+      else if (kind === "coaster") { const q = trainSpot(RIDES[i], now), d = this.input.yaw - Math.atan2(-q.dx, -q.dz); c.rotation.z -= q.roll * 0.8 * Math.cos(d) * e; }
+    }
     this.play.frameShot(c);
     if (this.play.shotK > 0.25 && this.hands) this.hands.root.visible = false;
     this.hands?.update(dt, { item: u.hand.startsWith("i_") || isSnack(u.hand), sing: this.singing(), speed: b.grounded || b.swimming ? speed : 0, swimming: b.swimming, carrying: u.carrying && !this.load() && !isSnack(u.hand), hoist: !!this.load(), emote: this.time < this.myEmoteUntil && speed < 0.5 ? this.myEmote : "", calm, busy: !!this.holding, table: !!u.table, duet: this.duetOf(u.you)?.t });

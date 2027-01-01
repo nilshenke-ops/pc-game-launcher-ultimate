@@ -22,7 +22,7 @@ export interface Ui {
   hand: string; carrying: boolean; choreHold: boolean; /** the handiwork you are doing right now */ job: { id: string; kind: ChoreId; step: JobStep } | null; underwater: boolean; fps: number; touch: boolean; /** server time of the last photo flash */ flash: number;
   /** Which controller is in use ("" = none) and whether the player is alone without a server. */
   pad: "" | "xbox" | "ps"; solo: boolean; /** the practice trip is running */ tour: boolean; tourSkip: boolean;
-  /** looks through a telescope */ scope: boolean; /** the balloon one stands at, while choosing where to fly; -1 = none */ flyFrom: number;
+  /** looks through a telescope */ scope: boolean; /** when water came over the boat (own clock) */ wetAt: number; /** the balloon one stands at, while choosing where to fly; -1 = none */ flyFrom: number;
   /** the sport whose window is open */ sport: SportId | "";
   /** open page of the ship's folder */ folder: "map" | "book" | "stats" | "help" | "report"; /** the settings wait for a new key */ catching: boolean;
   /** Written words for sounds */ captions: { id: number; text: string; side: number; at: number }[];
@@ -41,7 +41,7 @@ export interface Ui {
 const initial: Ui = {
   film: null, figuresRead: "", paperRead: "", savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false, tucked: true,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, tour: false, tourSkip: false, scope: false, flyFrom: -1, sport: "", folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
+  touch: false, pad: "", solo: false, tour: false, tourSkip: false, scope: false, wetAt: 0, flyFrom: -1, sport: "", folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();
