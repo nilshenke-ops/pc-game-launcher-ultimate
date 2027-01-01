@@ -3,9 +3,9 @@ import { FINALE_Y, GALLERY, hallOf, hallY, type Level } from "../shared/level";
 export type Ground = "carpet" | "wood" | "metal" | "tile" | "marble" | "glass" | "sand" | "planks";
 /** Floor and gallery of the four halls. */
 export const HALL_GROUND: [Ground, Ground][] = [["carpet", "tile"], ["metal", "metal"], ["marble", "carpet"], ["glass", "marble"]];
-export function groundAt(place: "lobby" | "harbour" | "run", x: number, y: number, boat = false): Ground {
+export function groundAt(place: "lobby" | "harbour" | "run", x: number, y: number, boat = false, z = 0): Ground {
   if (place === "lobby") return "tile";
-  if (place === "harbour") return boat ? "wood" : "planks";
+  if (place === "harbour") return boat ? "wood" : x > 50 && z > -58 && y < 0.3 ? "sand" : Math.abs(x) > 50 && y < 0.3 && !(x > -110 && x < -74 && z > -54 && z < -22) ? "carpet" /* soft grass */ : "planks";
   if (y > FINALE_Y - 1) return "marble";
   const hall = hallOf(y), h = y - hallY(hall);
   if (hall === 2 && h > 0.6 && h < 1.2) return "wood"; // the stage

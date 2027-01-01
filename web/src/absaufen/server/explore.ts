@@ -1,6 +1,6 @@
 // The wood, the mountain and everything there is to find. What is found belongs to the whole crew and stays with the trip; mounds,
 // chests and the singing stones are new every day.
-import { BALLOONS, BEAT, CATS, CAVE, DIGS, DIGS_A_DAY, MAZE_HEART, MOUNT, PLACES, RUNES, SONG, STARS, stoneAt, WOOD, type Explore } from "../shared/explore";
+import { BALLOONS, BEAT, CATS, CAVE, DIGS, DIGS_A_DAY, CHESTS, CHEST_MARKS, FRIENDS, MOUNT, PLACES, RUNES, SONG, STARS, stoneAt, WOOD, type Explore } from "../shared/explore";
 import { type Player } from "./base";
 import { RoomSport } from "./sport";
 
@@ -23,9 +23,10 @@ export abstract class RoomExplore extends RoomSport {
       case "altar": if (!this.here(p, s.x, 0, s.z, 2.8) || (e.song && this.now < e.song.at + e.song.seq.length * BEAT)) return; if (e.sung) { sound("ex_wrong", s.x, 1, s.z); return; } this.sing(0); return;
       case "stone": return this.stone(p, n);
       case "rune": { const at = RUNES[n]; if (!at || e.runes.includes(n) || !this.here(p, at[0], 0, at[1], 2.6)) return; e.runes.push(n); sound("ex_rune", at[0], 1.4, at[1], n); this.note("ex.rune", { name: p.pub.name, n: e.runes.length, m: RUNES.length }, "good"); this.dirty = true; if (e.runes.length >= RUNES.length) { e.open = true; this.door(); this.fx("ex_open", { x: WOOD.cave.x, y: 1.5, z: CAVE.door.z }); this.note("ex.open", {}, "good"); this.keepSoon(); } return; }
-      case "chest": { const at = n ? CAVE.chest : MAZE_HEART; if (n < 0 || n > 1 || e.chests.includes(n) || !this.here(p, at[0], 0, at[1], 2.5) || (n && !e.open)) return; e.chests.push(n); const marks = n ? 4 : 2; this.addMarks(marks); sound("ex_chest", at[0], 0.6, at[1], n); this.note("ex.chest", { name: p.pub.name, n: marks }, "good"); this.keepSoon(); return; }
+      case "chest": { const at = CHESTS[n]; if (!at || e.chests.includes(n) || !this.here(p, at[0], 0, at[1], 2.5) || (n === 1 && !e.open)) return; e.chests.push(n); const marks = CHEST_MARKS[n]; this.addMarks(marks); sound("ex_chest", at[0], 0.6, at[1], n); this.note("ex.chest", { name: p.pub.name, n: marks }, "good"); this.keepSoon(); return; }
       case "dig": { const at = DIGS[n]; if (!at || !e.digs.includes(n) || !this.here(p, at[0], 0, at[1], 2.4)) return; e.digs = e.digs.filter((x) => x !== n); sound("ex_dig", at[0], 0.2, at[1], n); const r = this.rng.float(); if (r < 0.4) { this.addMarks(1); this.note("ex.digMark", { name: p.pub.name }, "good"); } else if (r < 0.8) { this.serve(p, FOODS[this.rng.int(FOODS.length)]); this.note("ex.digFood", { name: p.pub.name }, "good"); } else this.note("ex.digBoot", { name: p.pub.name }, "info"); this.dirty = true; return; }
       case "cat": { const at = CATS[n]; if (at && this.here(p, at[0], 0, at[1], 2.3) && this.calm(`cat${n}`, 1.2)) sound("ex_cat", at[0], 0.6, at[1], n); return; }
+      case "poke": { const at = FRIENDS[n]; if (at && this.here(p, at[1], at[3], at[2], 2.7) && this.calm(`poke${n}`, 1)) sound(`ex_${at[0]}`, at[1], at[3] + 1, at[2], n); return; }
       case "goat": if (this.here(p, MOUNT.goat.x, MOUNT.goat.y, MOUNT.goat.z, 2.4) && this.calm("goat", 1)) sound("ex_goat", MOUNT.goat.x, MOUNT.goat.y + 1, MOUNT.goat.z); return;
       case "snow": if (this.here(p, MOUNT.snow.x, MOUNT.snow.y, MOUNT.snow.z, 2.4) && this.calm("snow", 1)) sound("ex_snow", MOUNT.snow.x, MOUNT.snow.y + 1.4, MOUNT.snow.z); return;
       case "dragon": if (e.open && this.here(p, CAVE.dragon[0], 0, CAVE.dragon[1], 3.6) && this.calm("dragon", 3)) sound("ex_dragon", CAVE.dragon[0], 1, CAVE.dragon[1] + 1.2); return;

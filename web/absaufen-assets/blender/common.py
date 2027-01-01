@@ -44,7 +44,9 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     MATS.clear()
 
+_count = [0]
 def mesh_obj(name, bm, color, mat="matte", jitter=0.0, seed=1):
+    _count[0] += 1; name = f"{name}_{_count[0]}" # Blender takes long to find a free name among thousands of equal ones
     me = bpy.data.meshes.new(name)
     if jitter:  # slightly crooked: the toy look
         r = random.Random(seed)
@@ -146,9 +148,13 @@ def flat(objs):
         if isinstance(o, (list, tuple)): yield from flat(o)
         else: yield o
 
+BIG = [0]
 def unfight(objs):
     """Two faces of different colour in the same plane flicker. The later part grows by a hair (1.2 mm a step) so that it lies on top."""
     import numpy as np
+    if BIG[0]: # whole landscapes: their layers lie at heights of their own, and comparing every face with every other would take for ever
+        v = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+        if max(max(p[k] for p in v) - min(p[k] for p in v) for k in range(2)) > BIG[0]: return
     parts = []
     for o in objs:
         me = o.data; faces = []

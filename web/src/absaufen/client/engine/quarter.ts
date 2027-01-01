@@ -1,6 +1,7 @@
 // The harbour quarter, built in code from the same numbers the server uses for the walls (shared/level.ts): the ground, the
 // four houses with a station each, the way over the roofs, the lighthouse, the fish stall, the can stall, the houseboats and
 // the town behind. All original shapes; no text, the houses are told apart by their colour and the thing on their roof.
+import { CITY } from "../../shared/city";
 import { WRECK } from "../../shared/wreck";
 import { HARBOUR, HOUSES, RESIDENTS, ROOFWAY, type House } from "../../shared/level";
 import * as THREE from "three";
@@ -214,7 +215,7 @@ export function townhouse(k: Kit, w: number, h: number, n: number) {
 
 /** Stalls, lines with lanterns and washing, mooring posts and the town behind the wall of the quarter. */
 function dressing(k: Kit) {
-  const { x: hx, z: hz } = HARBOUR.half;
+  const hx = CITY.x, hz = HARBOUR.half.z;
   for (let i = 0; i < 38; i++) { const x = -hx + 0.8 + i * 2.33; if ((x > HARBOUR.boat.x0 - 0.6 && x < HARBOUR.boat.x1 + 0.6) || (x > WRECK.gate[0] - 0.2 && x < WRECK.gate[1] + 0.2)) continue; k.cyl(0.14, 0.17, 0.8, x, 0.3, hz - 0.15, DARK).cyl(0.18, 0.18, 0.08, x, 0.72, hz - 0.15, GOLD, "brass"); }
   // strings of lanterns over the square and in the alleys
   for (const [x0, x1, z, y] of [[-10.2, -8.4, -6.8, 3], [1.6, 3, -6.8, 3], [8.8, 10.8, -6.8, 3], [-7, 7, 1, 3.3], [-17, -8, 9, 3.3], [8, 15.4, 9, 3.3]] as const) {
@@ -225,8 +226,6 @@ function dressing(k: Kit) {
   // washing in the west alley
   k.box(1.8, 0.02, 0.02, -9.3, 2.5, -10.4, INK);
   [CORAL, W, SEA, GOLD].forEach((c, i) => k.box(0.34, 0.45 + (i % 2) * 0.15, 0.03, -9.95 + i * 0.44, 2.22 - (i % 2) * 0.07, -10.4, c));
-  // a low stone parapet closes the quay at the sides
-  for (const side of [-1, 1]) k.box(0.4, 0.9, 8, side * (hx + 0.1), 0.45, 16, STONE);
 }
 
 /** The people who live here. Feet at RESIDENTS in shared/level.ts; `apron` and `cap` set them apart. */

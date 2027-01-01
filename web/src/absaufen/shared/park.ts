@@ -1,4 +1,5 @@
 // The park with the big rides behind the cinema: what stands where. The models are built from the same numbers (absaufen-assets/park-data.mjs).
+import { GAPS } from "./lands";
 import { COASTER_TRACK, FLUME_TRACK, KRAKEN, SHIP, TOWER } from "./rides";
 import type { Spot, Track } from "./track";
 export type Solid = readonly [x0: number, x1: number, z0: number, z1: number, h: number];
@@ -29,7 +30,7 @@ export const PARK_TREES: readonly (readonly [number, number, number])[] = [[-40.
 export const PARK_LAMPS: readonly (readonly [number, number])[] = [[-18, -94.4], [-38.4, -97.4], [-9.4, -88.6], [9.4, -88.6], [14.6, -98.4], [27.6, -100.6], [24, -94], [-10.6, -105.4], [12.4, -107.6], [40.4, -103.4], [-26, -92.2]];
 export const PARK_BENCHES: readonly (readonly [number, number, number])[] = [[-16, -96.2, 0], [12, -94.6, -Math.PI / 2], [-29.6, -91.4, 0], [19.6, -91.4, 0], [-5, -89, 0], [5, -89, 0]];
 /** The dark firs around the park, and somebody behind every counter. */
-export const PINES: readonly (readonly [number, number])[] = [...[-1, 1].flatMap((s) => Array.from({ length: 15 }, (_, i) => [s * 43.1, -88.5 - i * 4.3] as const)), ...Array.from({ length: 19 }, (_, i) => [-40 + i * 4.45, -151] as const).filter(([x]) => Math.abs(x - 11.8) > 5), ...[-1, 1].flatMap((s) => Array.from({ length: 15 }, (_, i) => [s * 43.3, -156.4 - i * 4.4] as const)), ...Array.from({ length: 20 }, (_, i) => [-41.6 + i * 4.4, -221.2] as const).filter(([x]) => Math.abs(x - 15.4) > 4)];
+export const PINES: readonly (readonly [number, number])[] = ([...[-1, 1].flatMap((s) => Array.from({ length: 15 }, (_, i) => [s * 43.1, -88.5 - i * 4.3] as const)), ...Array.from({ length: 19 }, (_, i) => [-40 + i * 4.45, -151] as const).filter(([x]) => Math.abs(x - 11.8) > 5), ...[-1, 1].flatMap((s) => Array.from({ length: 15 }, (_, i) => [s * 43.3, -156.4 - i * 4.4] as const)), ...Array.from({ length: 20 }, (_, i) => [-41.6 + i * 4.4, -221.2] as const).filter(([x]) => Math.abs(x - 15.4) > 4)] as [number, number][]).filter(([x, z]) => Math.abs(x) < 42 || !GAPS.some((g) => Math.abs(z - g.z) < 6));
 export const PRIZES: readonly (readonly [number, number])[] = [[-38.6, -53.6], [38.6, -53.6]];
 /** The signs where the town carts stop. */
 export const HALTS: readonly (readonly [number, number])[] = [[2.4, -20.2], [2.4, -36.6]];
@@ -43,7 +44,7 @@ export const PARK_SOLID: readonly Solid[] = [
   ...BOOTHS.map(([x, z]): Solid => [x - 1.15, x + 1.15, z - 1, z + 1.05, 2.6]), ...PARK_TREES.map(([x, z]): Solid => [x - 0.35, x + 0.35, z - 0.35, z + 0.35, 5]),
   ...[-1, 1].map((s): Solid => [PARK_GATE.x + s * PARK_GATE.half - 0.7, PARK_GATE.x + s * PARK_GATE.half + 0.7, PARK_GATE.z - 0.7, PARK_GATE.z + 0.7, 5]),
   ...[-1, 1].flatMap((s) => [-1, 1].map((q): Solid => [SHIP.x + s * 4.2 - 0.3, SHIP.x + s * 4.2 + 0.3, SHIP.z + q * 1.8 - 0.25, SHIP.z + q * 1.8 + 0.25, 3])),
-  [-44, -42.2, -222, -86.6, 6], [42.2, 44, -222, -86.6, 6], [-44, 7.6, -152, -150.2, 6], [16, 44, -152, -150.2, 6], [-44, 12.4, -222, -220.6, 6], [18.4, 44, -222, -220.6, 6], ...PRIZES.map(([x, z]): Solid => [x - 1.6, x + 1.6, z - 1.35, z + 0.5, 2.6]),
+  ...[-1, 1].flatMap((s) => { const c = [-222, ...GAPS.map((g) => g.z).sort((a, b) => a - b).flatMap((z) => [z - 2.4, z + 2.4]), -86.6]; return [0, 2, 4].map((i): Solid => [s < 0 ? -44 : 42.2, s < 0 ? -42.2 : 44, c[i], c[i + 1], 6]); }), [-44, 7.6, -152, -150.2, 6], [16, 44, -152, -150.2, 6], [-44, 12.4, -222, -220.6, 6], [18.4, 44, -222, -220.6, 6], ...PRIZES.map(([x, z]): Solid => [x - 1.6, x + 1.6, z - 1.35, z + 0.5, 2.6]),
   [KRAKEN.x - 1.5, KRAKEN.x + 1.5, KRAKEN.z - 1.5, KRAKEN.z + 1.5, 3.4],
 ];
 export const PARK_FLOORS = Object.values(STATIONS).map(([x0, x1, z0, z1, y]) => ({ x0, x1, z0, z1, y }));

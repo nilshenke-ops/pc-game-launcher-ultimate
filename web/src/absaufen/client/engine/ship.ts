@@ -2,11 +2,13 @@
 // the locker room. Only the place you are in is drawn; what never moves is merged with the lamp light baked into the vertices.
 import { SPORT_STILLS } from "./sport";
 import { WOOD_STILLS } from "./explore";
+import { LAND_STILLS, type Scene } from "./lands";
+import { EDGE, EDGE_X } from "../../shared/lands";
 import { CAROUSEL } from "../../shared/rides";
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
 import type { GameState } from "../../shared/protocol";
-import { CITY_DECOR, CITY_HOUSES, FLATS, LANDMARKS, cityHouse } from "../../shared/city";
+import { CITY, CITY_DECOR, CITY_HOUSES, FLATS, LANDMARKS, cityHouse } from "../../shared/city";
 import { hasProc, FAR, proc } from "./kit";
 import { LIFE_ZONES, LIVED, lifeZone } from "./zones";
 import { STILLS } from "./fair";
@@ -149,11 +151,10 @@ export class Ship {
   }
   private pool: THREE.InstancedMesh | null = null;
   /** furniture of the streets */ private small: { group: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
-  private north: THREE.Object3D | null = null;
   /** the houses in town, each once with every flower and once for the distance */ private fronts: { group: THREE.Object3D; far: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** the insides of the houses in town */ private rooms: { group: THREE.Object3D; x: number; z: number; wide: number; /** only drawn from so close */ close?: number }[] = [];
   private buildHarbour() {
-    const { x: hx, z: hz } = HARBOUR.half, b = HARBOUR.boat;
+    const hx = CITY.x, hz = HARBOUR.half.z, b = HARBOUR.boat;
     const parts = ["q_ground", "q_roofway", "q_fishstall", "q_canstall", "q_boats", "q_dressing", "q_residents", "q_fishing"].map((name) => ({ name, m: at(0, 0, 0) }));
     const far = CITY_DECOR.length, own = this.level.decor.length - far;
     for (const d of this.level.decor.slice(0, own)) parts.push({ name: d.model, m: at(d.x, d.y, d.z, d.rot) });
@@ -161,11 +162,11 @@ export class Ship {
     const left = b.x0 + hx, right = hx - b.x1;
     for (let i = 0; i < 11; i++) if (i !== 9) /* the way out to the wrecks */ parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
-    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark(); this.addRooms(); this.addSport(); this.addWood();
+    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark(); this.addRooms(); this.addSport(); this.addWood(); this.addLands();
     // the town around it in parts of its own, so that what is behind you is not drawn
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
-    LIVED.forEach((i) => { const [x0, x1, z0, z1] = LIFE_ZONES[i]; this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 }); }); this.north = this.kept("c_north", true); for (const g of [this.north, this.kept("c_west", true), this.kept("c_east", true)]) g.children[0].renderOrder = 2;
+    LIVED.forEach((i) => { const [x0, x1, z0, z1] = LIFE_ZONES[i]; this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 }); }); for (const [side, name] of [[-1, "c_west"], [1, "c_east"]] as const) this.fronts.push({ group: this.kept(name), far: this.kept(name, true), x0: side < 0 ? -EDGE_X.out : EDGE_X.in, x1: side < 0 ? -EDGE_X.in : EDGE_X.out, z0: EDGE[0][0], z1: EDGE[2][1] });
     for (const l of LANDMARKS) this.fronts.push({ group: this.kept(`l_${l.id}`), far: this.kept(`l_${l.id}`, true), x0: l.x - l.w / 2, x1: l.x + l.w / 2, z0: l.z - l.d / 2, z1: l.z + l.d / 2 });
     this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_grove"), far: this.kept("c_grove", true), x0: -35, x1: 35, z0: -76, z1: -55 }, ...FLATS.map(([x0, x1, z0, z1], i) => ({ group: this.kept(`c_flats${i}`), far: this.kept(`c_flats${i}`, true), x0, x1, z0, z1 })), { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
     for (const h of CITY_HOUSES) { this.fronts.push({ group: this.kept(`c_${h.id}`), far: this.kept(`c_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 }); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
@@ -174,11 +175,18 @@ export class Ship {
     LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => { for (const lamps of [true, false]) { const here = things.filter((d) => lifeZone(d.x, d.z) === i && (d.model === "harbour_lamp") === lamps); if (!here.length) continue; const g = this.chunk(here.map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) }))); if (!lamps) this.small.push({ group: g, x0, x1, z0, z1 }); } });
   }
 
+  /** Puts up what stands still; trees twice, with all their leaves and as simple shapes. */
+  private stand(list: readonly Scene[]) {
+    for (const { far, near, parts, outside } of list) { const make = (tail: string) => this.chunk(parts.map((p) => ({ name: p.name + tail, m: at(p.x, p.y ?? 0, p.z, p.rot ?? 0, p.size ?? 1) }))), g = make(""), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, outside, ...(near ? { near, simple: make("_f") } : {}), x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); }
+  }
+  private hasLands = false;
+  /** The castle, the beach, the farm and the lake. */
+  addLands() { if (this.kind !== "harbour" || this.hasLands || !this.assets.has("l_castle") || !this.assets.has("w_oak0_f")) return; this.hasLands = true; this.stand(LAND_STILLS); }
   private hasWood = false;
   /** The wood and the mountain, from a file of their own. */
   addWood() {
-    if (this.kind !== "harbour" || this.hasWood || !this.assets.has("w_gate") || !this.assets.has("p_pines")) return; this.hasWood = true;
-    WOOD_STILLS.forEach(({ far, parts, outside }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, p.y ?? 0, p.z, p.rot ?? 0, p.size ?? 1) }))), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, outside, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
+    if (this.kind !== "harbour" || this.hasWood || !this.assets.has("w_gate")) return; this.hasWood = true;
+    this.stand(WOOD_STILLS);
   }
   private hasSport = false;
   /** The sports ground, from a file of its own. */
@@ -192,7 +200,7 @@ export class Ship {
     if (this.kind !== "harbour" || this.hasRooms || !this.assets.has("i_shop")) return; this.hasRooms = true;
     for (const h of [...HOUSES, ...CITY_HOUSES]) this.rooms.push({ group: this.chunk([{ name: `i_${h.id}`, m: at(0, 0, 0) }]), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2, close: this.rich ? 9 : 6 });
   }
-  private hasPark = false; private grand: { group: THREE.Object3D; far: number; /** the country around the map: only from high up or far out */ outside?: boolean; x0: number; x1: number; z0: number; z1: number }[] = [];
+  private hasPark = false; private grand: { group: THREE.Object3D; far: number; /** the country around the map: only from high up or far out */ outside?: boolean; /** the simple shapes, and from where on they are shown */ near?: number; simple?: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** What stands still of the fair and the park, as soon as its models are there. */
   addPark() {
     if (this.kind !== "harbour" || this.hasPark || !this.assets.has("p_gate")) return; this.hasPark = true;
@@ -215,9 +223,8 @@ export class Ship {
     if (this.kind === "run") { this.show(deckOf(cam.position.y - 1.2)); this.hall?.update(time, dt, s); }
     for (const f of this.fronts) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)); f.group.visible = d < (this.rich ? 24 : 11); f.group.children[0].renderOrder = f.far.children[0].renderOrder = 0.1 + d * 0.01; /* near ones first: what they hide need not be painted */ f.far.visible = !f.group.visible && (this.rich || c.z < -13 || f.z1 > -40); }
     for (const f of this.small) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < (this.rich ? 26 : 16); }
-    for (const f of this.grand) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < f.far * (this.rich ? 0.85 : 0.42) * (1 + Math.max(0, c.y - 3) * (this.rich ? 0.13 : 0.06)) && (!f.outside || c.y > 5 || c.z < -200); } // the higher one stands, the more one sees
+    for (const f of this.grand) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)), high = Math.max(0, c.y - 3), on = d < f.far * (this.rich ? 0.85 : 0.42) * Math.min(f.far < 80 ? 1.5 : 9, 1 + high * (this.rich ? 0.13 : 0.06)) && (!f.outside || c.y > 5 || d < 30), close = !f.simple || d < f.near! * (this.rich ? 1 : 0.35); f.group.visible = on && close; if (f.simple) f.simple.visible = on && !close; } // the higher one stands, the more one sees
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
-    if (this.north) this.north.visible = cam.position.z < (this.rich ? -130 : -160); // weak devices: from the quay the last street is hidden behind the hotel anyway
     for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < (r.close ?? 15) && cam.position.z > r.z - 9.5 && cam.position.z < r.z + (r.close ?? 20); // they open to the south
     if (!this.halo) return;
     let i = 0;

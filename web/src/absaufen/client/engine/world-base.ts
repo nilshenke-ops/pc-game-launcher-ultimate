@@ -192,7 +192,7 @@ export abstract class WorldBase {
   protected mirror() { const u = ui(); return u.overlay === "wardrobe" && u.state?.phase === "harbour"; }
   previewYaw = 0.12;
 
-  protected ground(x: number, y: number, z: number) { return groundAt(this.kind, x, y, inBoat(x, z)); }
+  protected ground(x: number, y: number, z: number) { return groundAt(this.kind, x, y, inBoat(x, z), z); }
 
   protected moments: Moments; protected gadgets: Gadgets; protected myFlags = 1; protected handsOn = false;
   protected guests: Guests; protected loose = new Map<string, LooseGuest>(); protected seats: { x: number; y: number; z: number }[] = [];

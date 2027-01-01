@@ -4,6 +4,7 @@ import { WRECK_PROCS } from "./wrecks";
 import * as THREE from "three";
 import { LANDMARK_PROCS, rowHouse, sails, upperHouse } from "./houses";
 import { LIVED, lifeZone } from "./zones";
+import { EDGE, EDGE_X } from "../../shared/lands";
 import { ROADS } from "../../shared/traffic";
 import { BED, boardOf, CITY, STREET, CITY_HOUSES, CLOCK, counterOf, FLATS, GAZEBO, POND, STALLS, TREES, type CityHouse } from "../../shared/city";
 import type { Kit } from "./kit";
@@ -119,12 +120,14 @@ function clockTower(k: Kit) {
   }
   k.to(CLOCK.x, 0, CLOCK.z); k.soft(1.0, 2.0, 0.14, 0, 1.45, 1.24, DARK, 0.05).ring(0.5, 0.07, 0, 2.45, 1.28, GOLD, "brass", 0, 0, 0, Math.PI); k.to();
 }
-/** The rows of houses that close the town, and two blocks of flats. */
-const north = (k: Kit) => { k.edge = true; for (let i = 0; i < 20; i++) { k.to(-CITY.x + 2.2 + i * 4.4, 0, CITY.north + 0.35); rowHouse(k, 4.34, 7.6 + ((i * 37) % 7) * 0.6, i); } k.to(); };
+/** The rows of houses at both ends of the town: fronts to the streets inside and to the country outside, and streets between them. */
 const flank = (side: 1 | -1) => (k: Kit) => {
-  k.edge = true;
-  for (let i = 0; i < 38; i++) { const z = CITY.north + 2.6 + i * 4.4; if (z > 11 || z < -84.4) continue; k.to(side * (CITY.x - 0.05), 0, z, (-side * Math.PI) / 2); rowHouse(k, 4.34, 6.6 + ((i * 29 + side * 5 + 9) % 6) * 0.6, i * 5 + (side > 0 ? 2 : 0)); }
-  k.to();
+  k.edge = true; const wide = EDGE_X.out - EDGE_X.in, mid = side * (EDGE_X.in + wide / 2);
+  EDGE.forEach(([a, b], n) => {
+    const count = Math.round((b - a) / 4.4), w = (b - a) / count; k.box(wide - 1.4, 6.5, b - a - 1.4, mid, 3.25, (a + b) / 2, "#5A4A5E").box(wide - 0.2, 0.16, b - a - 0.2, mid, 6.5, (a + b) / 2, "#4A3B52");
+    for (let i = 0; i < count; i++) { const z = a + (i + 0.5) * w, h = (q: number) => 6.6 + ((i * 29 + n * 11 + side * 5 + q) % 6) * 0.6; k.to(side * (EDGE_X.in + 0.05), 0, z, (-side * Math.PI) / 2); rowHouse(k, w - 0.06, h(9), i * 5 + n * 3 + (side > 0 ? 2 : 0)); k.to(side * (EDGE_X.out - 0.05), 0, z, (side * Math.PI) / 2); rowHouse(k, w - 0.06, h(9), i * 3 + n * 4 + (side > 0 ? 1 : 5)); }
+    if (n) { k.to(mid, 0, a + 0.05, Math.PI); rowHouse(k, wide - 0.1, 7.2, n * 2 + 1); } if (n < 2 || b < 15) { k.to(mid, 0, b - 0.05); rowHouse(k, wide - 0.1, 7.2, n * 2 + 2 + side); } k.to();
+  });
 };
 function flats(k: Kit, one: number) {
   FLATS.forEach(([x0, x1, z0, z1, h], n) => {
@@ -345,7 +348,7 @@ function noticeboard(k: Kit, h: CityHouse) {
 }
 
 export const CITY_PROCS: Record<string, (k: Kit) => void> = {
-  ...LANDMARK_PROCS, ...WRECK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIVED.map((i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_grove: grove, c_clock: clockTower, c_north: north, c_west: flank(-1), c_east: flank(1), ...Object.fromEntries(FLATS.map((_, i) => [`c_flats${i}`, (k: Kit) => flats(k, i)])), ...FAIR_PROCS,
+  ...LANDMARK_PROCS, ...WRECK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIVED.map((i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_grove: grove, c_clock: clockTower, c_west: flank(-1), c_east: flank(1), ...Object.fromEntries(FLATS.map((_, i) => [`c_flats${i}`, (k: Kit) => flats(k, i)])), ...FAIR_PROCS,
   ...Object.fromEntries(CITY_HOUSES.map((h) => [`c_${h.id}`, (k: Kit) => {
     k.least = 0.33; house(k, h, (x, y, z) => { k.to(x, y, z + 0.12); SIGNS[h.id](k); k.to(); }, () => {}, true); k.to(); storeys(k, h); if (h.id !== "home") noticeboard(k, h);
   }])),

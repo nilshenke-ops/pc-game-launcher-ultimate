@@ -1,5 +1,5 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
-import { BALLOONS, CATS, CAVE, DIGS, MAZE_HEART, MOUNT, RUNES, SCOPES, STARS, stoneAt, WOOD } from "../../shared/explore";
+import { BALLOONS, CATS, CAVE, CHESTS, DIGS, FRIENDS, MOUNT, RUNES, SCOPES, STARS, stoneAt, WOOD } from "../../shared/explore";
 import { HOOPS } from "../../shared/hoops";
 import { hoopOut } from "../sportin";
 import { COURTS, SPORTS, type SportId } from "../../shared/sport";
@@ -176,11 +176,11 @@ export abstract class WorldHands extends WorldMotion {
     if (this.scope >= 0) { test(b.x - Math.sin(this.input.yaw) * 0.9, b.y, b.z - Math.cos(this.input.yaw) * 0.9, 3, 0, 0, 30, () => f(`scope:${this.scope}`, t.scopeOut)); return; }
     SCOPES.forEach(([x, z, y], i) => test(x, y, z, 1.7, 0.1, 0.1, 1.2, () => f(`scope:${i}`, t.scope))); BALLOONS.forEach(([x, z, y], i) => test(x, y, z, 2.2, 0.6, 0.6, 1.3, () => f(`balloon:${i}`, t.balloon, t.balloonHint)));
     CATS.forEach(([x, z], i) => test(x, 0, z, 1.6, 0.1, 0.1, 1, () => f(`cat:${i}`, t.cat))); for (const i of e.digs) { const d = DIGS[i]; test(d[0], 0, d[1], 1.8, 0.2, 0.2, 1.1, () => f(`dig:${i}`, t.dig)); } RUNES.forEach(([x, z], i) => { if (!e.runes.includes(i)) test(x, 0, z, 2, 0.4, 0.4, 1.2, () => f(`rune:${i}`, t.rune)); });
-    if (b.z > -215) return; const S = WOOD.stones, n = e.runes.length;
+    CHESTS.forEach(([x, z], i) => { if (i !== 1 && !e.chests.includes(i)) test(x, 0, z, 1.9, 0.4, 0.4, 1.3, () => f(`chest:${i}`, t.chest)); }); FRIENDS.forEach(([k, x, z, y], i) => test(x, y, z, 2, 0.4, 0.4, 1, () => f(`poke:${i}`, t.pokes[k])));
+    if (b.x > -40) return; const S = WOOD.stones, n = e.runes.length;
     if (!e.sung && !e.song) test(S.x, 0, S.z, 2, 0.6, 0.6, 1.2, () => f("altar:0", t.altar, t.altarHint)); for (let i = 0; i < 5; i++) { const [x, z] = stoneAt(i); test(x, 0, z, 1.8, 0.4, 0.3, 1.1, () => f(`stone:${i}`, t.stone)); }
     test(WOOD.owl.x, 0, WOOD.owl.z, 2, 0.3, 0.3, 1.1, () => f("owl:0", t.owl, t.owlHint)); test(WOOD.fire.x, 0, WOOD.fire.z, 1.7, 0.6, 0.6, 0.9, () => f("fire:0", e.fire ? t.fireOut : t.fire)); test(WOOD.pond.x, 0.3, WOOD.pond.z, 1.6, WOOD.pond.r * 0.9, WOOD.pond.r * 0.7, 0.7, () => f("duck:0", t.duck));
     if (!e.open) test(WOOD.cave.x, 0, CAVE.door.z, 2.4, 1, 0.3, 1.2, () => f("door:0", fmt(t.door, { n, m: RUNES.length }), t.doorHint)); else { test(CAVE.dragon[0], 0, CAVE.dragon[1], 1.9, 1.5, 1.1, 1, () => f("dragon:0", t.dragon)); if (!e.chests.includes(1)) test(CAVE.chest[0], 0, CAVE.chest[1], 1.8, 0.4, 0.3, 1.3, () => f("chest:1", t.chest)); }
-    if (!e.chests.includes(0)) test(MAZE_HEART[0], 0, MAZE_HEART[1], 1.8, 0.4, 0.3, 1.3, () => f("chest:0", t.chest));
     test(MOUNT.glide.x, MOUNT.glide.y, MOUNT.glide.z, 2.4, 0.8, 0.4, 1.2, () => f("glide:0", t.glide, t.glideHint)); test(MOUNT.snow.x, MOUNT.snow.y, MOUNT.snow.z, 1.8, 0.3, 0.3, 1, () => f("snow:0", t.snow)); test(MOUNT.goat.x, MOUNT.goat.y, MOUNT.goat.z, 1.9, 0.3, 0.5, 1, () => f("goat:0", t.goat));
   }
   private onFindKey(id: string) {

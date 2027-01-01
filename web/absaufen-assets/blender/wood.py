@@ -3,6 +3,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "park.py")).read()
 exec(_src.split("# ───────── big wheel")[0]); exec("def ribbon(" + _src.split("def ribbon(")[1].split("@prop")[0])
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "foliage.py")).read())
+PAL.update({k: hex_rgb(v) for k, v in dict(oakb3="#5E3F2E", fir1="#1F4A37", fir2="#2F6B45", fir3="#5B9A56", lf1="#2C5A34", lf2="#4F8F3F", lf3="#9CCB5A", lg1="#1F5236", lg2="#3B7F45", lg3="#7DB857", la1="#8A3B22", la2="#D9762F", la3="#F7C24E", hg1="#1E4A2E", hg2="#387A3F", hg3="#77B554").items()})
 J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood.json"))); W = J["WOOD"]
 PAL.update({k: hex_rgb(v) for k, v in dict(moss="#4F7F45", moss2="#5F9150", moss3="#3F6B3C", hedge="#3D7A45", hedge2="#4B8C50", hedge3="#336B3D", way="#C9A775", edge="#8F7650", rock="#8D8A93", rock2="#A3A0A8", rock3="#77747F", rockw="#B7A995", snow="#F3F6FA", snow2="#DCE6F0", oakb="#7A5540", oakb2="#8E664B", oakl="#6FA24E", oakl2="#82B25A", oakl3="#5C8F47", gold="#E8A33A", autumn="#D98243", water="#4FA9B8", water2="#7CC6CF", cryst="#9BE7F2", cryst2="#C79BF0", ember="#FF8A3C", drag="#4FAE8C", drag2="#F2C879", drag3="#3B8C72", catt="#D98F4A", cattw="#F7E8D2", owl="#9A7250", owl2="#E9D3AE", cap="#E0503F", stem="#F6E7CF").items()})
 R = random.Random
@@ -27,32 +29,58 @@ def grass(x0, x1, z0, z1, step, tones, h=0.0, seed=3, mat="matte"):
         c = g.choice(t)
         for li in f.loop_indices: col[li].color = (*c, 1)
     return o
+def noise2(x, y, s=0):
+    def h(i, j): q = math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return q - math.floor(q)
+    i, j = math.floor(x), math.floor(y); u, v = x - i, y - j; u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v
+def meadow(x0, x1, z0, z1, step, tones, h=0.0, seed=3, hole=None, high=None):
+    """Ground whose colours run into each other: two sizes of patches, mixed out of all tones."""
+    nx, nz = max(1, round((x1 - x0) / step)), max(1, round((z1 - z0) / step)); T_ = [PAL[c] if isinstance(c, str) else c for c in tones]; pts = [(x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz) for j in range(nz + 1) for i in range(nx + 1)]
+    o = raw([(x, -z, h if high is None else high(x, z)) for x, z in pts], [f for j in range(nz) for i in range(nx) for a in [j * (nx + 1) + i] for f in [(a, a + 1, a + nx + 2, a + nx + 1)] if not (hole and hole(x0 + (x1 - x0) * (i + 0.5) / nx, z0 + (z1 - z0) * (j + 0.5) / nz))], tones[0], smooth_normals=False)
+    if sum(p.normal.z for p in o.data.polygons) < 0: o.data.flip_normals()
+    at = o.data.color_attributes["Col"].data
+    for l in o.data.loops:
+        v = o.data.vertices[l.vertex_index].co; n = max(0, min(0.999, (noise2(v.x / 11, v.y / 11, seed) * 0.6 + noise2(v.x / 3.7, v.y / 3.7, seed + 5) * 0.4 - 0.2) * 1.66)) * (len(T_) - 1); k = int(n); at[l.index].color = (*mixc(T_[k], T_[min(len(T_) - 1, k + 1)], n - k), 1)
+    for p in o.data.polygons: p.use_smooth = high is not None
+    return o
 def tuft(x, z, seed, c="moss2", k=1): g = R(seed); return [raw([(x + a * 0.05 - 0.03, -z, 0.01), (x + a * 0.05 + 0.03, -z, 0.01), (x + a * 0.16 * k, -z + g.uniform(-0.1, 0.1), (0.2 + g.random() * 0.16) * k)], [(0, 1, 2), (2, 1, 0)], c, smooth_normals=False) for a in (-2, -1, 0, 1, 2)]
 def fern(x, z, seed): g = R(seed); o = []; return [arc_leaf(x, z, TAU * i / 7 + g.random() * 0.5, 0.5 + g.random() * 0.25) for i in range(7)]
 def arc_leaf(x, z, a, l, c="moss3"):
     p = [(0, 0.02, 0.05), (0.35 * l, 0.3 * l, 0.09), (0.75 * l, 0.36 * l, 0.07), (1.1 * l, 0.16 * l, 0.0)]; ca, sa = math.cos(a), math.sin(a); v = [q for d, h, w in p for q in ((x + ca * d - sa * w, -z + sa * d + ca * w, h), (x + ca * d + sa * w, -z + sa * d - ca * w, h))]
     return raw(v, [(0, 2, 3, 1), (2, 4, 5, 3), (4, 6, 7, 5), (1, 3, 2, 0), (3, 5, 4, 2), (5, 7, 6, 4)], c)
 def toad(x, z, r, h, c="cap", seed=1): g = R(seed); return [lathe([(r * 0.34, 0), (r * 0.26, h * 0.45), (r * 0.3, h * 0.9)], (x, -z, 0), "stem", sides=10), lathe([(r * 0.28, 0), (r * 0.96, -0.03 * r), (r, 0.1 * r), (r * 0.82, 0.42 * r), (r * 0.45, 0.66 * r), (0, 0.74 * r)], (x, -z, h * 0.86), c, sides=16)] + [ball(r * (0.09 + 0.05 * g.random()), (x + math.cos(t) * r * q, -z + math.sin(t) * r * q, h * 0.86 + r * e), "w", sub=1, scale=(1, 1, 0.45)) for t, q, e in ((0.3, 0.62, 0.57), (1.7, 0.7, 0.5), (2.9, 0.58, 0.6), (4.2, 0.72, 0.48), (5.3, 0.6, 0.58), (0.9, 0.2, 0.73))]
-def crown(c, r, cols, seed, n=6): g = R(seed); return [lump((c[0], c[1], c[2]), r, cols[0], seed, 2, 0.16, (1, 1, 0.86))] + [lump((c[0] + math.cos(TAU * i / n) * r * 0.72, c[1] + math.sin(TAU * i / n) * r * 0.72, c[2] + g.uniform(-0.45, 0.35) * r), r * g.uniform(0.5, 0.66), cols[1 + i % 2], seed + i, 2, 0.16, (1, 1, 0.85)) for i in range(n)]
+def crown(c, r, cols, seed, n=6):
+    g = R(seed); tones = ("la1", "la2", "la3") if cols[0] in ("gold", "autumn") else ("lg1", "lg2", "lg3") if cols[0] == "oakl3" else ("lf1", "lf2", "lf3")
+    return foliage([(tuple(c), r)] + [((c[0] + math.cos(TAU * i / n) * r * 0.72, c[1] + math.sin(TAU * i / n) * r * 0.72, c[2] + g.uniform(-0.4, 0.3) * r), r * g.uniform(0.5, 0.66)) for i in range(n)], tones, 0.3 + r * 0.13, seed, 6.5)
 def face2(x, y, z, r, s=0.05): return [ball(s, (x + k * r, y, z), "w", sub=2, scale=(1, 0.5, 1)) for k in (-1, 1)] + [ball(s * 0.5, (x + k * r, y - s * 0.42, z), "inky", sub=1, scale=(1, 0.5, 1)) for k in (-1, 1)]
 def lantern(x, y, z): return [pipe([(x, y, z + 0.5), (x, y, z + 0.24)], 0.012, "inky", sides=4), lathe([(0.05, 0.24), (0.13, 0.17), (0.13, 0.14)], (x, y, z), "navy", sides=10), lathe([(0.08, -0.13), (0.11, 0), (0.09, 0.14)], (x, y, z), "glow", "glow", sides=10), cyl(0.11, 0.03, (x, y, z - 0.14), "navy", sides=10, bevel=0)]
 
 # ───────── the wood ─────────
 @prop
 def w_ground():
-    g = R(5); o = [grass(-44, 44, -320, -221, 3.1, ("moss", "moss2", "moss3", "moss"))]
+    g = R(5); o = [meadow(-44, 44, -320, -221, 2.2, ("moss3", "moss", "moss2", "oakl"))]
     for i, l in enumerate(J["WOOD_WAYS"]):
         p = [(a, b) for a, b in l]; q = 2.6 if i == 0 else 2.0; o += [ribbon(p, q + 0.45, "edge", 0.012 + i * 0.001), ribbon(p, q, "way", 0.024 + i * 0.001)]
     s = W["stones"]; o += [disc(s["x"], s["z"], 6.3, "edge", 0.02), disc(s["x"], s["z"], 6.0, "way", 0.034), disc(W["fire"]["x"], W["fire"]["z"], 3.7, "way", 0.034, wob=0.1), disc(29, -277, 2.6, "way", 0.034, wob=0.1), disc(W["owl"]["x"], W["owl"]["z"], 1.5, "way", 0.03, wob=0.1)]
+    def near(x, z): return any(math.hypot(a + (c - a) * t - x, b + (d - b) * t - z) < 1.7 for l in J["WOOD_WAYS"] for (a, b), (c, d) in zip(l, l[1:]) for t in [max(0, min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / max(0.01, (c - a) ** 2 + (d - b) ** 2)))]) or math.hypot(x - s["x"], z - s["z"]) < 6.3 or -37 < x < -17 and -260 < z < -240 or 24 < x < 34 and -293 < z < -278 or math.hypot(x - W["pond"]["x"], z - W["pond"]["z"]) < 6.6 or math.hypot(x - W["fire"]["x"], z - W["fire"]["z"]) < 3.8
+    o.append(blades(2000, -42, 42, -319, -223, 7, near))
     for i in range(150):
         x, z = g.uniform(-41, 41), g.uniform(-318, -224); k = i % 5; o += tuft(x, z, i, ("moss2", "oakl", "moss3")[i % 3], 1.2) if k < 2 else fern(x, z, i) if k == 2 else [ball(0.05, (x + g.uniform(-0.3, 0.3), -z + g.uniform(-0.3, 0.3), 0.1 + g.random() * 0.1), ("w", "pink2", "lila", "sun")[i % 4], sub=1) for _ in range(5)] + tuft(x, z, i, "moss2") if k == 3 else [m for q in range(3) for m in (lathe([(0.03, 0), (0.026, 0.14 + 0.05 * q)], (x + q * 0.22, -z - (q % 2) * 0.2, 0), "stem", sides=6), lathe([(0.03, 0), (0.1 + 0.04 * q, 0), (0.07 + 0.03 * q, 0.06), (0, 0.08 + 0.02 * q)], (x + q * 0.22, -z - (q % 2) * 0.2, 0.13 + 0.05 * q), ("cap", "gold", "lila")[i % 3], sides=8))]
     return o
-def oak(kind):
-    cols = [("oakl", "oakl2", "oakl3"), ("oakl3", "moss2", "oakl"), ("gold", "autumn", "oakl2")][kind]; g = R(kind + 11); o = [pipe([(0, 0, -0.1), (0.05, 0, 1.0), (-0.05, 0.04, 2.1), (0.06, 0, 3.3)], 0.36, "oakb", sides=10, r2=0.2)]
-    o += [pipe([(0, 0, 0.35), (math.cos(t) * 0.4, math.sin(t) * 0.4, 0.1), (math.cos(t) * 0.72, math.sin(t) * 0.72, -0.05)], 0.14, "oakb2", sides=6, r2=0.05) for t in (0.3, 1.6, 2.9, 4.1, 5.3)] + [pipe([(0, 0, 2.2), (math.cos(t) * 0.7, math.sin(t) * 0.7, 2.9), (math.cos(t) * 1.15, math.sin(t) * 1.15, 3.5)], 0.13, "oakb", sides=6, r2=0.06) for t in (0.8, 2.8, 4.9)]
-    o += crown((0, 0, 4.15), 1.55, cols, kind * 7 + 3, 7) + crown((0.15, 0.1, 5.3), 0.95, (cols[1], cols[0], cols[2]), kind * 5 + 9, 4)
+def oak(kind, far=False):
+    tones = [("lf1", "lf2", "lf3"), ("lg1", "lg2", "lg3"), ("la1", "la2", "la3")][kind]; g = R(kind + 11)
+    balls = [((0, 0, 4.25), 1.45)] + [((math.cos(TAU * i / 6 + kind) * 1.25, math.sin(TAU * i / 6 + kind) * 1.25, 3.95 + g.uniform(-0.35, 0.35)), g.uniform(0.82, 1.08)) for i in range(6)] + [((math.cos(i * 2.1 + kind) * 0.62, math.sin(i * 2.1 + kind) * 0.62, 5.25 + 0.2 * i), 0.95 - i * 0.08) for i in range(3)]
+    tr = [(0, 0, -0.1), (0.06, 0, 1.0), (-0.07, 0.05, 2.1), (0.06, 0, 3.5)]
+    if far: return [pipe(tr, 0.36, "oakb", sides=6, r2=0.2)] + foliage(balls[:1] + [(c, r * 1.05) for c, r in balls[1:7:2] + balls[7:8]], tones, 0.5, kind, far=True)
+    o = barked(tr, 0.36, 0.2, seed=kind) + [pipe([(0, 0, 0.55), (math.cos(t) * 0.34, math.sin(t) * 0.34, 0.2), (math.cos(t) * 0.85, math.sin(t) * 0.85, -0.06)], 0.17, "oakb", sides=7, r2=0.05) for t in (0.3, 1.5, 2.9, 4.1, 5.3)]
+    o += [pipe([(0, 0, z), (math.cos(t) * 0.6, math.sin(t) * 0.6, z + 0.6), (math.cos(t) * 1.25, math.sin(t) * 1.25, z + 1.45)], 0.14, "oakb", sides=7, r2=0.05) for t, z in ((0.8, 2.1), (2.8, 2.35), (4.9, 1.95))]
+    o += foliage(balls, tones, 0.5, kind * 7 + 3, 6.2)
     return o + ([torus(0.2, 0.07, (0, -0.33, 1.5), "oakb2", seg=14, sides=6, rot=(P2, 0, 0)), cyl(0.16, 0.05, (0, -0.33, 1.5), "inky", sides=14, rot=(P2, 0, 0))] + face2(0, -0.37, 1.5, 0.07, 0.045) if kind == 1 else [lump((0.34, -0.1, 1.1), 0.14, "moss2", 3)] + [cyl(0.2 - 0.03 * k, 0.06, (-0.34, -0.14, 0.9 + k * 0.28), "gold", sides=12, bevel=0.02) for k in range(3)])
-for _k in range(3): P[f"w_oak{_k}"] = lambda k=_k: oak(k)
+for _k in range(3): P[f"w_oak{_k}"] = lambda k=_k: oak(k); P[f"w_oak{_k}_f"] = lambda k=_k: oak(k, True)
+def pines(far):
+    o = []
+    for i, (x, y, s) in enumerate(((-1.5, 0.15, 1.0), (0.1, -0.25, 1.4), (1.6, 0.25, 0.9))): o += shift(conifer(4.7, 1.3, i + 3, far=far), x, y, i, 0, s)
+    return o
+P["w_pines"] = lambda: pines(False); P["w_pines_f"] = lambda: pines(True)
 @prop
 def w_gate(): # two old trees that lean together over the way
     o = []
@@ -63,12 +91,23 @@ def w_gate(): # two old trees that lean together over the way
 @prop
 def w_maze():
     o = []; g = R(9); h = J["HEDGES"]
-    for i, (a, b, c, d) in enumerate(h):
-        lx, lz = b - a, d - c; n = max(1, round(max(lx, lz) / 0.95)); al = lx >= lz; o.append(box((lx - 0.08, lz - 0.08, 2.02), ((a + b) / 2, -(c + d) / 2, 1.01), "hedge3", bevel=0.06))
+    spots = []; blooms = (("w", "pink2"), ("coral2", "w"), ("sun", "lila"))
+    for i, (a, b, c, d) in enumerate(h): # clipped box hedge: a dark heart, a thick coat of leaves, a wavy top, a few roses, stems at the foot
+        lx, lz = b - a, d - c; al = lx >= lz; L = max(lx, lz); o.append(box((lx - 0.3, lz - 0.3, 1.98), ((a + b) / 2, -(c + d) / 2, 1.05), "hg1", bevel=0.05)); step = 0.27
+        for s, (x0, z0, dx, dz, nx, nz, l) in enumerate(((a, c, 0, 1, -1, 0, lz), (b, c, 0, 1, 1, 0, lz), (a, c, 1, 0, 0, -1, lx), (a, d, 1, 0, 0, 1, lx))):
+            n = max(1, round(l / step))
+            for k in range(n):
+                for q in range(7): u = (k + 0.5 * (q % 2) + g.uniform(0.1, 0.6)) / n * l; u = min(l, u); spots.append(((x0 + dx * u + nx * g.uniform(-0.17, -0.09), -(z0 + dz * u + nz * g.uniform(-0.17, -0.09)), 0.2 + q * 0.29 + g.uniform(-0.08, 0.08)), (nx, -nz, 0.25)))
+            for k in range(round(l / 1.5)):
+                u, y = g.random() * l, g.uniform(0.6, 1.95); px, pz = x0 + dx * u - nx * 0.01, z0 + dz * u - nz * 0.01; c2 = blooms[i % 3][k % 2]
+                if (i + s + k) % 2 == 0: o += [ball(0.075, (px, -pz, y), c2, sub=1), ball(0.05, (px + nx * 0.05, -pz - nz * 0.05, y + 0.02), "sun" if c2 == "w" else "w", sub=1)]
+        n = max(1, round(L / 0.3))
         for k in range(n):
-            t = (k + 0.5) / n; x, z = (a + lx * t, (c + d) / 2) if al else ((a + b) / 2, c + lz * t); o.append(lump((x, -z, 2.05), 0.42, ("hedge", "hedge2")[(i + k) % 2], i * 7 + k, 1, 0.2, (1.25 if al else 0.72, 0.72 if al else 1.25, 0.55)))
-            for s in (-1, 1): o.append(lump((x + (0 if al else s * (lx / 2 - 0.03)), -z + (s * (lz / 2 - 0.03) if al else 0), 0.7 + (k % 2) * 0.55), 0.4, ("hedge2", "hedge")[(i + k) % 2], i + k * 3, 1, 0.15, (1.25 if al else 0.18, 0.18 if al else 1.25, 1.3)))
-            if (i + k) % 3 == 0: s = 1 if k % 2 else -1; o += [ball(0.07, (x + (g.uniform(-0.3, 0.3) if al else s * (lx / 2 + 0.05)), -z + (s * (lz / 2 + 0.05) if al else g.uniform(-0.3, 0.3)), g.uniform(0.9, 1.9)), c2, sub=1) for c2 in (("w", "pink2"), ("coral2", "w"), ("sun", "lila"))[i % 3]]
+            for q in (-0.3, 0, 0.3): u = (k + g.random()) / n; x, z = (a + lx * u, (c + d) / 2 + q * lz) if al else ((a + b) / 2 + q * lx, c + lz * u); spots.append(((x, -z, 2.06 + 0.07 * math.sin(u * L * 1.7 + i) - abs(q) * 0.2), (q * (0 if al else 2), -q * (2 if al else 0), 1)))
+    coat = leafy(spots, ("hg1", "hg2", "hg3"), 0.33, 4, 0.1, 2.3, droop=0.1, lift=0.22)
+    for v in coat.data.vertices: # no leaf reaches into the way further than a hand
+        x, z = v.co.x, -v.co.y; a, b, c, d = min(h, key=lambda q: max(q[0] - x, x - q[1], 0) ** 2 + max(q[2] - z, z - q[3], 0) ** 2); v.co.x = max(a - 0.13, min(b + 0.13, x)); v.co.y = -max(c - 0.13, min(d + 0.13, z))
+    o.append(coat)
     x, z = W["maze"]["x"], W["maze"]["z"]; o += [grass(x - 9.4, x + 9.4, z - 9.4, z + 9.4, 2.1, ("way", "rockw"), 0.03)]
     for s in (-1, 1): X = x + s * 1.5; Z = z + 9.9; o += [box((0.5, 0.5, 2.3), (X, -Z, 1.15), "rock2", bevel=0.06), box((0.66, 0.66, 0.16), (X, -Z, 2.36), "rock", bevel=0.05), ball(0.26, (X, -Z, 2.66), "sun", "brass")]
     return o
@@ -188,12 +227,31 @@ def w_balloon(): # a hot-air balloon on its station, origin = middle of the floo
     return o + [pipe([(1.25, -0.6, 0), (1.25, -0.6, 1.7)], 0.04, "navy", sides=7), cyl(0.3, 0.05, (1.25, -0.6, 1.85), "sun", "brass", sides=22, rot=(P2, 0, 0)), cyl(0.26, 0.07, (1.25, -0.6, 1.85), "navy", sides=22, rot=(P2, 0, 0)), ball(0.13, (1.25, -0.645, 1.89), "coral2", sub=2, scale=(1, 0.2, 1.15)), box((0.07, 0.02, 0.05), (1.25, -0.645, 1.7), "gold", bevel=0)]
 
 # ───────── the mountain ─────────
+def alps(i, a, b, c, d, y): # what grows and lies on the steps of the mountain
+    g = R(i + 60); o = []; up_ = J["TERRACES"][i + 1] if i < 4 else None; cl = J["CLIMBS"]; L = J["LANDINGS"][i]; H = J["MOUNT"]["hut"]; spots = []
+    def free(x, z, r):
+        if x < a + r or x > b - r or z < c + r or z > d - r * 0.8: return False
+        if up_ and up_[0] - r < x < up_[1] + r and up_[2] - r < z < up_[3] + 3.2 + r: return False
+        if i < 4 and cl[i + 1]["x0"] - 3 - r < x < cl[i + 1]["x1"] + 3 + r and z > up_[3] - r and z < up_[3] + 5.2 + r: return False
+        return not (L["x0"] - 2 - r < x < L["x1"] + 2 + r and z > d - 5 - r) and not (i == 1 and H["x"] - 5 < x < H["x"] + 5 and H["z"] - 5 < z < H["z"] + 7)
+    for k in range((230, 150, 90, 40, 16)[i]):
+        x, z = g.uniform(a, b), g.uniform(c, d); q = k % 8
+        if not free(x, z, 0.5): continue
+        t = [(0, 0, 0)]
+        if i >= 3: m = [lump((x, -z, y), g.uniform(0.2, 0.55), ("snow", "snow2", "rock2")[q % 3], k, 2, 0.15, (1.5, 1.2, 0.35))]
+        elif q < 3: m = shift(tuft(0, 0, k, ("oakl", "moss2", "oakl3")[q], 1.5), x, -z, 0, y)
+        elif q < 6: # edelweiss, gentian, alpine roses in small groups
+            m = [n for f in range(5) for px, py in [(x + g.uniform(-0.45, 0.45), -z + g.uniform(-0.45, 0.45))] for n in (pipe([(px, py, y), (px, py, y + 0.2)], 0.012, "oakl3", sides=3), ball(0.065, (px, py, y + 0.22), ("w", "blue", "pink2")[q - 3], sub=1, scale=(1, 1, 0.55)))]
+        elif q == 6: m = foliage([((x, -z, y + 0.22), g.uniform(0.34, 0.55))], ("lg1", "lg2", "lg3"), 0.24, k, 8)
+        else: m = [lump((x, -z, y + 0.1), g.uniform(0.25, 0.5), ("rock", "rock2", "rock3")[k % 3], k, 2, 0.2, (1.2, 1, 0.75)), lump((x + 0.1, -z, y + 0.33), 0.22, "moss2" if i < 2 else "snow", k, 1, 0.15, (1.3, 1.2, 0.4))]
+        o += m
+    return o
 @prop
 def m_mount():
-    o = []; T = J["TERRACES"]; g = R(3); tops = [("moss", "moss2", "moss"), ("moss2", "oakl3", "moss"), ("rock2", "moss3", "rockw"), ("snow", "snow2", "snow"), ("snow", "snow", "snow2")]
-    o.append(grass(-44, 44, -396, -319.5, 4.2, ("moss3", "rock3", "moss"), 0.006, 8))
+    o = []; T = J["TERRACES"]; g = R(3); tops = [("moss", "moss2", "moss"), ("moss2", "oakl3", "moss"), ("moss3", "rockw", "rock2", "snow2"), ("snow", "snow2", "snow"), ("snow", "snow", "snow2")]
+    o.append(meadow(-44, 44, -396, -319.5, 3, ("moss3", "moss", "moss2"), 0.006, 8))
     for i, (a, b, c, d, y) in enumerate(T):
-        lo = T[i - 1][4] if i else 0; h = y - lo; o.append(grass(a, b, c, d, 2.3, tops[i], y, i + 20)); cols = ("rock", "rock2", "rock3") if i < 3 else ("rock", "rock2", "snow2")
+        lo = T[i - 1][4] if i else 0; h = y - lo; o.append(meadow(a, b, c, d, 1.5, tops[i], y, i + 20)); o += alps(i, a, b, c, d, y); cols = ("rock", "rock2", "rock3") if i < 3 else ("rock", "rock2", "snow2")
         for (x0, z0, x1, z1, nx, nz) in ((a, d, b, d, 0, 1), (a, c, a, d, -1, 0), (b, c, b, d, 1, 0)): # faceted cliffs in front and at the sides
             L = math.hypot(x1 - x0, z1 - z0); n = max(2, round(L / 1.7)); m = 3; v = []
             for j in range(m + 1):
@@ -205,6 +263,14 @@ def m_mount():
                 c3 = PAL[g.choice(cols)]
                 for li in p.loop_indices: col[li].color = (*c3, 1)
             o.append(wall)
+            if i == 0 or nz: # buttresses: great rocks that stand in front of the cliff, overgrown at the foot and at the edge
+                nb = round(L / (6.5 if i == 0 else 7.5)); cb = J["CLIMBS"][i]
+                for k in range(nb):
+                    u = (k + g.uniform(0.25, 0.75)) / nb; px, pz = x0 + (x1 - x0) * u, z0 + (z1 - z0) * u; rr = g.uniform(1.7, 2.7) * (1 if i == 0 else 0.62)
+                    if nz and cb["x0"] - 5 < px < cb["x1"] + 5: continue
+                    o += [lump((px - nx * rr * 0.1, -pz + nz * rr * 0.1, lo + h * 0.34), rr, cols[k % 3], k * 5 + i, 3, 0.2, (1, 1, h / rr * 0.62)), lump((px + 1.3 * (1 if nz else 0), -pz + 1.2 * (0 if nz else 1), lo + 0.4), rr * 0.62, cols[(k + 1) % 3], k + 9, 2, 0.22, (1, 1, 1.1))]
+                    o += foliage([((px + (1.4 if nz else nx * (-rr * 0.9)), -pz - (rr * 0.9 if nz else 1.0), lo + 0.35), 0.62), ((px + (0.7 if nz else nx * (-rr * 1.0)), -pz - (rr * 1.0 if nz else 0.2), lo + 0.25), 0.45)], ("lg1", "lg2", "lg3"), 0.3, k + i * 7, 7) if i < 3 else []
+                    if i < 3: o.append(leafy([((px + g.uniform(-2.2, 2.2) * (1 if nz else 0) + nx * 0.25, -pz - nz * 0.25 + g.uniform(-2.2, 2.2) * (0 if nz else 1), y + 0.1 - q * 0.16), (nx, -nz, 0.4)) for q in range(9) for _ in range(5)], ("lg1", "lg2", "lg3"), 0.32, k, y - 1.6, y + 0.4, droop=0.7))
             climb = J["CLIMBS"][i]; r2 = round(L / 2.6)
             for k in range(r2): # boulders that grow out of the cliff
                 u = (k + g.uniform(0.2, 0.8)) / r2; px, pz, ph = x0 + (x1 - x0) * u, z0 + (z1 - z0) * u, lo + h * g.uniform(0.15, 0.8); rr = g.uniform(0.7, 1.35)
@@ -270,8 +336,8 @@ def m_hut(): # open to the south; the floor is at the origin
     o += [cyl(0.34, 0.1, (0, -2.3, 3.5), "sun", "brass", sides=20, rot=(P2, 0, 0)), cyl(0.28, 0.13, (0, -2.3, 3.5), "glow", "glow", sides=20, rot=(P2, 0, 0)), box((0.8, 0.8, 4.9), (1.9, 2.5, 2.45), "rock", bevel=0.05), box((1.5, 0.7, 1.3), (1.0, 2.0, 0.65), "rock2", bevel=0.05), box((0.8, 0.1, 0.75), (1.0, 1.64, 0.5), "inky", bevel=0.02), lathe([(0, 0), (0.2, 0.1), (0.15, 0.3), (0, 0.6)], (1.0, 1.58, 0.2), "ember", "glow", sides=8), box((1.7, 0.5, 0.1), (1.0, 1.85, 1.36), "plank2", bevel=0.02)] + [cyl(0.07, 0.2, (0.5 + k * 0.4, 1.8, 1.5), ("sun", "teal", "coral2")[k], sides=12, bevel=0.01) for k in range(3)]
     return o + [box((1.5, 0.7, 0.08), (-1.4, 0.8, 0.75), "plank", bevel=0.02)] + [box((0.08, 0.6, 0.72), (-1.4 + s * 0.6, 0.8, 0.37), "plank2", bevel=0.01) for s in (-1, 1)] + [lathe([(0.03, 0), (0.1, 0.03), (0.12, 0.14), (0.1, 0.14), (0, 0.05)], (-1.7 + k * 0.5, 0.75, 0.79), ("w", "coral2")[k % 2], sides=12) for k in range(2)] + lantern(0, 0.3, 2.6) + [box((1.6, 1.9, 0.05), (-0.2, -0.9, 0.05), "coral2", bevel=0.01), box((1.3, 1.6, 0.06), (-0.2, -0.9, 0.05), "sun", bevel=0.01)]
 @prop
-def m_fir(): # lower than the ones in the park, snow on its branches
-    return [pipe([(0, 0, -0.1), (0, 0, 1.2)], 0.2, "oakb", sides=8)] + [q for i, (r, z) in enumerate(((1.5, 0.8), (1.25, 1.7), (1.0, 2.6), (0.72, 3.4), (0.42, 4.15))) for q in (lathe([(0.12, 0.25), (r * 0.9, -0.05), (r, 0.02), (r * 0.5, 0.65), (0.0, 1.25)], (0, 0, z), ("oakl3", "moss3")[i % 2], sides=9), lathe([(r * 0.62, 0.52), (r * 0.5, 0.68), (0.0, 1.28)], (0, 0, z), "snow", sides=9))]
+def m_fir(): return conifer(5.2, 1.5, 5, snow=True)
+P["m_fir_f"] = lambda: conifer(5.2, 1.5, 5, snow=True, far=True)
 @prop
 def m_snowman(): return [lump((0, 0, 0.42), 0.5, "snow", 1, 3, 0.03), lump((0, 0, 1.05), 0.36, "snow", 2, 3, 0.03), lump((0, 0, 1.52), 0.26, "snow", 3, 3, 0.03)] + face2(0, -0.25, 1.58, 0.09, 0.045) + [cyl(0.045, 0.3, (0, -0.38, 1.5), "autumn", sides=8, r2=0.005, rot=(P2, 0, 0), bevel=0), torus(0.25, 0.06, (0, 0, 1.3), "teal", seg=20, sides=7), box((0.13, 0.05, 0.4), (0.14, -0.3, 1.1), "teal", bevel=0.02), cyl(0.3, 0.04, (0, 0, 1.75), "inky", sides=18), cyl(0.19, 0.3, (0, 0, 1.9), "inky", sides=18, bevel=0.01), torus(0.195, 0.025, (0, 0, 1.8), "coral2", seg=18, sides=5)] + [ball(0.035, (0, -0.37, 0.95 + k * 0.14), "inky", sub=1) for k in range(3)] + [pipe([(s * 0.3, 0, 1.1), (s * 0.7, -0.05, 1.35), (s * 0.85, -0.05, 1.55)], 0.025, "oakb", sides=5) for s in (-1, 1)]
 @prop
@@ -285,6 +351,7 @@ def m_glider(): # colourful wing over somebody's head; origin = the hands
         a, b = -2.1 + 4.2 * i / n, -2.1 + 4.2 * (i + 1) / n; h = lambda x: 1.9 - 0.2 * x * x * 0.55; o.append(raw([(a, -0.55, h(a)), (b, -0.55, h(b)), (b, -0.2, h(b) + 0.14), (a, -0.2, h(a) + 0.14), (b, 0.65, h(b) - 0.05), (a, 0.65, h(a) - 0.05)], [(0, 1, 2, 3), (3, 2, 4, 5), (3, 2, 1, 0), (5, 4, 2, 3)], ("coral2", "w", "teal", "sun")[i % 4]))
     return o + [pipe([(s * x, y, 1.9 - 0.11 * x * x), (s * 0.28, -0.1, 0.0)], 0.008, "inky", sides=3) for s in (-1, 1) for x in (0.5, 1.2, 1.9) for y in (-0.4, 0.5)] + [pipe([(-0.34, -0.1, 0), (0.34, -0.1, 0)], 0.025, "navy", sides=7)]
 
+BIG[0] = 34
 only = os.environ.get("ONLY_MODEL")
 for name, fn in P.items():
     if only and name not in only.split(","): continue
@@ -293,4 +360,4 @@ print("WOOD COUNT", len(P))
 if only:
     for ob in list(bpy.context.scene.collection.objects): shade(ob)
     preview("park.png", preview_dir())
-else: done("wood", {"*": 26000, "w_ground": 40000, "w_maze": 60000, "m_mount": 60000, "m_land": 20000})
+else: done("wood", {"*": 26000, "w_ground": 70000, "w_maze": 90000, "m_mount": 120000, "m_land": 20000})

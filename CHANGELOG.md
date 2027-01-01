@@ -7,23 +7,17 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ## 3.310.0 – 2027-01-01
 
 ### Neu
-- Android-App 1.7.0: In Chess.com auf „Teilen“ tippen, „Nexus“ wählen, und die Analyse öffnet sich von selbst. Andere geteilte Texte und Links landen bei „An PC senden“.
+- ABSAUFEN!: Die Welt geht jetzt auch zur Seite. Sie ist dreimal so breit wie vorher, und alle Gebiete sind über mehrere Wege miteinander verbunden.
+- ABSAUFEN!: Westlich der Stadt liegt die Möwenburg mit Wassergraben, Zugängen von zwei Seiten, begehbarer Mauer, Thronsaal und Burgglocke.
+- ABSAUFEN!: Nordwestlich liegen der Flüsterwald (Irrgarten, Baumhaus mit Rutsche, Singende Steine, Drachenhöhle) und der Möwenberg, von dessen Gipfel man mit dem Gleitschirm segelt.
+- ABSAUFEN!: Östlich der Stadt liegt der Goldstrand mit Seebrücke, Riesen-Sandburg, altem Wrack, Hüpfburg und Ausguck mit Rutsche.
+- ABSAUFEN!: Dahinter kommen der Bauernhof mit Scheune, Heuboden, Windmühle, Maisfeld und Tieren zum Streicheln und der Seerosensee mit Insel, Steg und Zeltplatz.
+- ABSAUFEN!: 36 Sterne, drei Runensteine, fünf Truhen, Grabstellen und 30 Orte zum Entdecken, dazu Katzen, Fernrohre und ein Klavier für die Füße.
+- ABSAUFEN!: Zehn Ballon-Stationen zum schnellen Reisen.
 
 ### Verbessert
-- Nach der Analyse steht alles auf einen Blick unter dem Brett. Ein Tipp auf „Brillant“ oder „Patzer“ springt zum nächsten solchen Zug.
-- Fairere Urteile: Ist die Stellung nach einem Zug noch klar gewonnen, gilt er nicht mehr als Patzer.
-
-## 3.310.0 – 2027-01-01
-
-### Neu
-- ABSAUFEN!: Die Karte ist fast doppelt so lang. Hinter dem Sportpark kommen der Flüsterwald und der Möwenberg.
-- ABSAUFEN!: Flüsterwald mit Irrgarten, Baumhaus mit Rutsche, Singenden Steinen, Ententeich, Lagerfeuer, Hüpfpilzen und einer verschlossenen Drachenhöhle.
-- ABSAUFEN!: Möwenberg mit fünf Stufen, Wasserfall, Berghütte und Gipfel. Je höher man steigt, desto weiter sieht man. Vom Gipfel segelt man mit dem Gleitschirm zurück.
-- ABSAUFEN!: 24 Sterne, drei Runensteine, Grabstellen und 18 Orte zum Entdecken, über die ganze Karte verteilt. Dafür gibt es Marken, und der Uhu hilft beim Suchen.
-- ABSAUFEN!: Ballon-Stationen zum schnellen Reisen, Fernrohre, Katzen zum Streicheln und ein Klavier für die Füße.
-
-### Verbessert
-- ABSAUFEN!: Die Karte im Spiel zeigt Wald und Berg, gefundene Sterne und die Ballons. Unentdeckte Orte stehen dort als „???“.
+- ABSAUFEN!: Die Bäume in den neuen Gebieten haben einzelne Blätter, Rinde und Wurzeln, die Tannen richtige Zweige.
+- ABSAUFEN!: Die Karte im Spiel zeigt die ganze Welt, lässt sich in alle Richtungen schieben und hat einen Knopf für die Übersicht. Unentdeckte Orte stehen dort als „???“.
 
 ## 3.309.0 – 2027-01-01
 

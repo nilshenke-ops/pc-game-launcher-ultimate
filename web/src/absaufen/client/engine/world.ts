@@ -1,3 +1,6 @@
+import { CITY } from "../../shared/city";
+import { LAND_TREES, WORLD } from "../../shared/lands";
+import { OAKS } from "../../shared/explore";
 import { FLAG } from "../../shared/protocol";
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
@@ -45,6 +48,7 @@ export class World extends WorldShows {
   protected lateRooms() {
     void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.ship?.addSport(); this.ship?.addWood(); this.stage.addPark(); } }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "wood").then(() => { if (!this.disposed) this.addWonders(); }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "lands").then(() => { if (!this.disposed) { this.ship?.addLands(); this.wonders?.lands(); } }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "sport").then(() => { if (!this.disposed) this.ship?.addSport(); }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "inside").then(() => { if (!this.disposed) this.ship?.addRooms(); }, () => undefined);
     this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
@@ -68,7 +72,7 @@ export class World extends WorldShows {
   protected setLevel(key: string, level: Level, kind: StageKind) {
     if (key === this.levelKey) return;
     this.levelKey = key; this.level = level; this.kind = kind;
-    this.shade?.dispose(); this.shade = null; this.ship?.dispose(); this.extras?.dispose(); this.extras = null;
+    this.shade?.dispose(); this.shade = null; for (const q of this.shades?.splice(0) ?? []) q.dispose(); this.ship?.dispose(); this.extras?.dispose(); this.extras = null;
     for (const c of this.chores.values()) c.mesh.removeFromParent(); this.chores.clear();
     this.finaleLever?.removeFromParent(); this.finaleLever = null;
     this.stage.setLevel(kind, fancy(this.quality));
@@ -176,11 +180,11 @@ export class World extends WorldShows {
   }
 
   /** Soft shadows on the ground: the town in one picture, and a spot below everybody. */
-  private shade: TownShade | null = null; private feet = new Feet();
+  private shade: TownShade | null = null; private shades: TownShade[] = []; private feet = new Feet();
   private updateFeet(now: number) {
     const f = this.feet, w = this.level.wreck; if (!f.mesh.parent) this.scene.add(f.mesh);
-    if (this.kind === "harbour" && !this.shade) { this.shade = new TownShade(this.level, fancy(this.quality)); this.scene.add(this.shade.mesh); }
-    this.shade?.update(this.stage.dawn.value); f.start();
+    if (this.kind === "harbour" && !this.shade) { const rich = fancy(this.quality); this.shade = new TownShade(this.level, rich); this.shades = [[-WORLD.x, -CITY.x, WORLD.north, WORLD.south], [CITY.x, WORLD.x, WORLD.north, WORLD.south], [-CITY.x, CITY.x, WORLD.north, CITY.north]].map(([x0, x1, z0, z1]) => new TownShade(this.level, rich, { x0, x1, z0, z1, sharp: rich ? 7 : 3 }, [...LAND_TREES, ...OAKS])); for (const q of [this.shade, ...this.shades]) this.scene.add(q.mesh); }
+    this.shade?.update(this.stage.dawn.value); for (const q of this.shades) q.update(this.stage.dawn.value); f.start();
     const under = (x: number, y: number, z: number) => Math.max(groundBelow(this.level, x, z, y + 0.1), w && z > 20 ? wreckGround(now, w, w.tempo, x, z, y + 0.5) : this.level.rides ? rideGround(now, x, z, y + 0.5) : -100);
     if (!this.body.swimming && !this.isMenuView()) f.add(this.body.x, under(this.body.x, this.body.y, this.body.z), this.body.y, this.body.z);
     for (const r of this.remotes.values()) if (r.avatar.root.visible && Math.abs(r.y - this.body.y) < 12) f.add(r.x, under(r.x, r.y, r.z), r.y, r.z);
@@ -313,7 +317,7 @@ export class World extends WorldShows {
   map() { return this.level; }
   /** Things that lie around and can be picked up. */
   things() { return [...this.props.values()].filter((p) => !p.held && !p.kind.startsWith("i_")).map((p) => ({ x: p.x, y: p.y, z: p.z })); }
-  private addWonders() { if (!this.wonders && this.assets.has("w_star")) this.wonders = new Wonders(this.assets, this.mat, this.scene, (n, x, y, z, gain, rate) => this.sound.play(n, { x, y, z }, { gain, rate }), this.quality === "high"); this.ship?.addWood(); }
+  private addWonders() { if (!this.wonders && this.assets.has("w_star")) this.wonders = new Wonders(this.assets, this.mat, this.scene, (n, x, y, z, gain, rate) => this.sound.play(n, { x, y, z }, { gain, rate }), this.quality === "high"); this.ship?.addWood(); this.ship?.addLands(); }
   private feetNow() { const l = [...this.remotes.values()].map((r) => ({ x: r.x, y: r.y, z: r.z, yaw: r.yaw, glide: ((r.snaps.at(-1)?.flags ?? 0) & FLAG.glide) > 0 })), b = this.body; l.push({ x: b.x, y: b.y, z: b.z, yaw: this.input.yaw, glide: (this.myFlags & FLAG.glide) > 0 }); return l; }
   guide(at: { x: number; y: number; z: number } | null) {
     this.guideAt = at;
@@ -340,7 +344,7 @@ export class World extends WorldShows {
   look(yaw: number, pitch = 0) { this.input.yaw = yaw; this.input.pitch = pitch; }
 
   leave() {
-    this.shade?.dispose(); this.sports.dispose(); this.wonders?.dispose(); this.feet.dispose(); this.voice.dispose(); this.input.unlock();
+    this.shade?.dispose(); for (const q of this.shades?.splice(0) ?? []) q.dispose(); this.sports.dispose(); this.wonders?.dispose(); this.feet.dispose(); this.voice.dispose(); this.input.unlock();
     this.net = null; // the line belongs to `game`: it survives a rebuilt picture
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;
