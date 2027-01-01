@@ -4,6 +4,25 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.311.0 – 2027-01-01
+
+### Neu
+- ABSAUFEN!: Alle acht Sportspiele spielst du jetzt aus den eigenen Augen: selbst laufen, selbst zielen, selbst schlagen oder werfen, mit Schläger, Bogen oder Ball in der Hand.
+- ABSAUFEN!: Bei Tennis, Tischtennis und Volleyball fliegt der Ball dorthin, wo du hinschaust. Ein Zeichen auf der anderen Seite zeigt, wo er landet.
+- ABSAUFEN!: Volleyball spielt man immer zu zweit im Team: annehmen, hochspielen, schmettern und am Netz blocken.
+- ABSAUFEN!: Das Hotel hat drei richtige Zimmer mit Türen, Betten, Nachttisch, Lampen und Vorhängen.
+- ABSAUFEN!: Freier Fall, Wasserbahn und Achterbahn haben richtige Sitze. Mit „Hinsetzen“ nimmst du Platz.
+
+### Verbessert
+- ABSAUFEN!: Der Freie Fall ist neu gebaut: Gittermast, zwölf Sitze mit Bügeln nach außen, echter Fall und weiches Bremsen.
+- ABSAUFEN!: Die Baumstämme der Wasserbahn haben Boden und Bänke, und von vorne sieht man über die Köpfe an Bug und Zug hinweg.
+- ABSAUFEN!: Beim Dosenwerfen stehen die Dosen vor einer hellen Wand. Dosen, Pins und Zielscheiben sind auch da, wenn gerade niemand spielt.
+- ABSAUFEN!: Beim Korbwerfen gehst du selbst von Platz zu Platz, beim Bowling bestimmst du Platz, Richtung und Kurve.
+
+### Behoben
+- ABSAUFEN!: Achterbahn, Wasserbahn und die anderen Fahrgeschäfte ruckeln nicht mehr.
+- ABSAUFEN!: Gullys und Fahrbahnstriche flackern nicht mehr unter Zebrastreifen.
+
 ## 3.310.1 – 2027-01-01
 
 ### Behoben

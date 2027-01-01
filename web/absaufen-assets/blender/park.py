@@ -73,6 +73,9 @@ def canopy(hx, hy, z, rise, colors, n=16, drop=0.16, e=3):
 def bench(x, y, wide, deep, color="seat", back=1, h=0.36):
     """A padded seat; back = side of the rest along x."""
     return [box((deep, wide, 0.12), (x, y, h), color, bevel=0.05), box((0.1, wide, 0.46), (x + back * deep * 0.5, y, h + 0.26), color, bevel=0.045), box((deep * 0.8, wide * 0.9, h - 0.06), (x, y, (h - 0.06) / 2), "plank2", bevel=0.02)]
+def lowered(objs, k, dx, dz):
+    for ob in objs: ob.location = (ob.location[0] * k + dx, ob.location[1] * k, ob.location[2] * k + dz); ob.scale = tuple(q * k for q in ob.scale)
+    return objs
 def face(x, y, z, s, look=(0, -1), gap=0.55):
     """Two big friendly eyes."""
     d = Vector((look[0], look[1], 0)).normalized(); q = Vector((-d.y, d.x, 0)); o = []
@@ -276,10 +279,10 @@ def scales(c): return [ball(0.13, (x, 0, z), c, scale=(1.0, 0.3, 1.2), sub=1) fo
 @prop
 def p_coaster_head():
     o = carbody("teal") + scales("sun"); g = "teal"
-    o += [pipe([(0.55, 0, 0.1), (0.95, 0, 0.3), (1.12, 0, 0.62)], 0.42, g, sides=12, r2=0.32), ball(0.44, (1.22, 0, 0.78), g, scale=(1.1, 0.95, 0.82)), ball(0.3, (1.62, 0, 0.68), g, scale=(1.15, 1.05, 0.72)), ball(0.3, (1.58, 0, 0.56), "w", scale=(1.1, 0.95, 0.5))]
-    o += [ball(0.05, (1.9, sy * 0.13, 0.8), "inky", sub=1) for sy in (-1, 1)] + face(1.2, 0, 1.12, 0.42, (1, 0), 0.62) + [pipe([(0.98, sy * 0.24, 1.1), (0.78, sy * 0.36, 1.42), (0.6, sy * 0.34, 1.56)], 0.08, "sun", sides=7, r2=0.025) for sy in (-1, 1)]
-    o += [ball(0.2, (0.98, sy * 0.46, 0.7), "coral2", scale=(0.4, 0.9, 1.2), rot=(0, 0, sy * 0.5), sub=1) for sy in (-1, 1)] + [raw([(1.72 + k * 0.09, sy * 0.22 - k * sy * 0.05, 0.56), (1.78 + k * 0.09, sy * 0.2 - k * sy * 0.05, 0.56), (1.75 + k * 0.09, sy * 0.21 - k * sy * 0.05, 0.44)], [(0, 1, 2)], "w") for sy in (-1, 1) for k in range(2)]
-    return o
+    n = [pipe([(0.55, 0, 0.1), (0.95, 0, 0.3), (1.12, 0, 0.62)], 0.42, g, sides=12, r2=0.32), ball(0.44, (1.22, 0, 0.78), g, scale=(1.1, 0.95, 0.82)), ball(0.3, (1.62, 0, 0.68), g, scale=(1.15, 1.05, 0.72)), ball(0.3, (1.58, 0, 0.56), "w", scale=(1.1, 0.95, 0.5))]
+    n += [ball(0.05, (1.9, sy * 0.13, 0.8), "inky", sub=1) for sy in (-1, 1)] + face(1.2, 0, 1.12, 0.42, (1, 0), 0.62) + [pipe([(0.98, sy * 0.24, 1.1), (0.78, sy * 0.36, 1.42), (0.6, sy * 0.34, 1.56)], 0.08, "sun", sides=7, r2=0.025) for sy in (-1, 1)]
+    n += [ball(0.2, (0.98, sy * 0.46, 0.7), "coral2", scale=(0.4, 0.9, 1.2), rot=(0, 0, sy * 0.5), sub=1) for sy in (-1, 1)] + [raw([(1.72 + k * 0.09, sy * 0.22 - k * sy * 0.05, 0.56), (1.78 + k * 0.09, sy * 0.2 - k * sy * 0.05, 0.56), (1.75 + k * 0.09, sy * 0.21 - k * sy * 0.05, 0.44)], [(0, 1, 2)], "w") for sy in (-1, 1) for k in range(2)]
+    return o + lowered(n, 0.8, 0.16, -0.3) # low enough to look over from the front seats
 @prop
 def p_coaster_mid(): return carbody("teal") + scales("sun") + [pipe([(0.7, 0, 0.0), (0.95, 0, 0.0)], 0.1, "navy", sides=8)]
 @prop
@@ -311,8 +314,8 @@ def p_log(): # a hollowed trunk; it looks along +x
         o += [box((0.4, 1.06, 0.1), (x, 0, 0.27), "plank2", bevel=0.03), box((0.34, 1.0, 0.22), (x, 0, 0.13), "bark2", bevel=0.02), box((0.09, 1.06, 0.5), (x - 0.22, 0, 0.5), "plank2", bevel=0.03)]
         for sy in (-0.25, 0.25): o += [box((0.36, 0.44, 0.08), (x + 0.01, sy, 0.35), "leaf", bevel=0.035), box((0.07, 0.44, 0.36), (x - 0.15, sy, 0.55), "leaf", bevel=0.03)]
         if x < 0: o.append(pipe([(x + 0.42, -0.52, 0.4), (x + 0.38, -0.46, 0.66), (x + 0.38, 0.46, 0.66), (x + 0.42, 0.52, 0.4)], 0.035, "sun", "brass", sides=7))
-    # a beaver as figurehead
-    o += [ball(0.24, (1.28, 0, 0.86), "bark2", scale=(1, 1, 0.95)), ball(0.14, (1.48, 0, 0.8), "cork", scale=(0.9, 1.2, 0.8)), box((0.03, 0.12, 0.12), (1.59, 0, 0.69), "w", bevel=0.01), ball(0.05, (1.6, 0, 0.87), "inky", sub=1)] + face(1.38, 0, 1.0, 0.16, (1, 0), 0.75) + [ball(0.08, (1.16, sy * 0.17, 1.05), "bark2", sub=1) for sy in (-1, 1)]
+    # a beaver as figurehead, low at the bow: whoever sits in front looks over it
+    o += lowered([ball(0.24, (1.28, 0, 0.86), "bark2", scale=(1, 1, 0.95)), ball(0.14, (1.48, 0, 0.8), "cork", scale=(0.9, 1.2, 0.8)), box((0.03, 0.12, 0.12), (1.59, 0, 0.69), "w", bevel=0.01), ball(0.05, (1.6, 0, 0.87), "inky", sub=1)] + face(1.38, 0, 1.0, 0.16, (1, 0), 0.75) + [ball(0.08, (1.16, sy * 0.17, 1.05), "bark2", sub=1) for sy in (-1, 1)], 0.8, 0.4, -0.3)
     return o + [pipe([(0.72, -0.5, 0.42), (0.72, -0.4, 0.66), (0.72, 0.4, 0.66), (0.72, 0.5, 0.42)], 0.045, "sun", "brass", sides=7)]
 
 # ───────── swinging ship ─────────

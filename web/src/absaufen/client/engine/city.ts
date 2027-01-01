@@ -16,6 +16,8 @@ const BLOOM = [CORAL, "#FFD36B", "#F4A0C0", W, "#8C7BE0"];
 /** Drains lie in the gutter at the edge of a road, never under its markings. */
 export const DRAINS = [[-31, -16.75], [33, -20.85], [-10.5, -37.95], [17.5, -40.05], [-36, -37.95], [36, -40.05]] as const;
 // ───────────────────────── ground ─────────────────────────
+/** Zebra crossings: middle, and how far they reach along and across the road. */
+export const CROSSINGS = [[-21.6, -18.8], [21.4, -18.8], [-14, -39], [14, -39]] as const;
 function streets(k: Kit) {
   k.edge = true; // of a slab in the ground only the top is ever seen
   const pave = ["#A08C97", "#94818F", "#AC98A2", "#8C798A"];
@@ -35,14 +37,15 @@ function streets(k: Kit) {
     for (let i = 0; i < n; i++) for (let r = 0; r < 2; r++) {
       const w = (long ? z1 - z0 : x1 - x0) / 2, at = (long ? x0 : z0) + (i + 0.5) * len, off = (long ? z0 : x0) + (r + 0.5) * w;
       k.box(long ? len - 0.04 : w - 0.04, 0.03, long ? w - 0.04 : len - 0.04, long ? at : off, 0.012, long ? off : at, road[(i + r * 2) % 3]);
-      if (r && i % 2) k.box(long ? 1.3 : 0.12, 0.012, long ? 0.12 : 1.3, long ? at : (x0 + x1) / 2, 0.032, long ? (z0 + z1) / 2 : at, "#E9D9B4");
+      const mx = long ? at : (x0 + x1) / 2, mz = long ? (z0 + z1) / 2 : at; // no dash under a crossing or where two roads meet: one of the two would flicker through the other
+      if (r && i % 2 && !CROSSINGS.some(([a, b]) => Math.abs(a - mx) < 1.9 && Math.abs(b - mz) < 3) && !ROADS.some((q) => !(q[0] === x0 && q[1] === x1 && q[2] === z0 && q[3] === z1) && mx > q[0] - 0.8 && mx < q[1] + 0.8 && mz > q[2] - 0.8 && mz < q[3] + 0.8)) k.box(long ? 1.3 : 0.12, 0.012, long ? 0.12 : 1.3, long ? at : (x0 + x1) / 2, 0.032, long ? (z0 + z1) / 2 : at, "#E9D9B4");
     }
     for (const s of [0, 1]) k.box(long ? x1 - x0 : 0.18, 0.07, long ? 0.18 : z1 - z0, long ? (x0 + x1) / 2 : s ? x1 : x0, 0.02, long ? (s ? z1 : z0) : (z0 + z1) / 2, "#C9BBAF");
   };
   for (const [x0, x1, z0, z1] of ROADS) lane(x0, x1, z0, z1);
   k.edge = true; fairGround(k); k.edge = false;
   // crossings
-  for (const [x, z] of [[-21.6, -18.8], [21.4, -18.8], [-14, -39], [14, -39]] as const) for (let i = 0; i < 6; i++) k.box(1.7, 0.012, 0.4, x, 0.036, z - (z < -30 ? 1.4 : 2.3) + i * (z < -30 ? 0.56 : 0.92), W);
+  for (const [x, z] of CROSSINGS) for (let i = 0; i < 6; i++) k.box(1.7, 0.012, 0.4, x, 0.036, z - (z < -30 ? 1.4 : 2.3) + i * (z < -30 ? 0.56 : 0.92), W);
   // the quay goes on to both ends of the town
   for (const s of [-1, 1]) for (let i = 0; i < 30; i++) k.box(0.76, 0.04, 10.6, s * (20.4 + i * 0.8), -0.004, 14.6, i % 3 === 0 ? "#A2653C" : i % 3 === 1 ? "#935A34" : "#AD7044");
   // the park: lawn with a path around the pond
