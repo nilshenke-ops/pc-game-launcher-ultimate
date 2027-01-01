@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.308.0",
+    "date": "2027-01-01",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.308.0/PCGameLauncherCompanion.exe",
+    "size": 287688930,
+    "sha256": "684855cde247702f87e331f2bdeaf4039fc3c9bff4fea47f1e61b192f65983a1",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.308.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.308.0/PCGameLauncherCompanion-3.308.0-win-x64.zip",
+      "size": 246144808,
+      "sha256": "11747fe65a6d3780c6a824c55e655d77241b3099ba74c4366b71794a6003e102"
+    },
+    "notes": "Schach-Analyse per Link: Bei Chess.com oder Lichess auf „Teilen“ tippen, Link kopieren, unter Minispiele → Schach → Analyse einfügen. Die ganze Partie wird mit Stockfish im Browser geprüft, kostenlos und ohne Tageslimit. Für Chess.com wird einmal dein Benutzername gebraucht. · „Einziger guter Zug“: Die Analyse zeigt, wo jeder andere Zug deutlich schlechter gewesen wäre. · Ein Damen- oder Turmopfer, das Matt erzwingt, zählt jetzt als „Brillant“, auch wenn die Partie schon gewonnen war.",
+    "changes": {
+      "neu": [
+        "Schach-Analyse per Link: Bei Chess.com oder Lichess auf „Teilen“ tippen, Link kopieren, unter Minispiele → Schach → Analyse einfügen. Die ganze Partie wird mit Stockfish im Browser geprüft, kostenlos und ohne Tageslimit. Für Chess.com wird einmal dein Benutzername gebraucht.",
+        "„Einziger guter Zug“: Die Analyse zeigt, wo jeder andere Zug deutlich schlechter gewesen wäre."
+      ],
+      "verbessert": [
+        "Ein Damen- oder Turmopfer, das Matt erzwingt, zählt jetzt als „Brillant“, auch wenn die Partie schon gewonnen war."
+      ],
+      "behoben": []
+    },
+    "signature": "HQctfS0ugjNH9o9Cs3bEo6DzrWEtf2DTHcUf518EZYB96yBEDKrLaV+qZckXNKf3H963xv0c7pLO5L/kGmf05Q=="
+  },
+  {
     "version": "3.307.2",
     "date": "2026-12-31",
     "channel": "stable",
@@ -1398,29 +1425,5 @@
       ]
     },
     "signature": "xEjh0IanCxnyZgqNOHEqRJGyeXZkQfOVvIYxnx1MFnZy3xybgkpwz0lSfjiqgVHF1dx7lpjYOxI95Wr0K6kyVw=="
-  },
-  {
-    "version": "3.265.1",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.1/PCGameLauncherCompanion.exe",
-    "size": 175890146,
-    "sha256": "6de6b8d0b80611f50d7b7595d03d9efb74534715a431664cfcf73e587ed91c99",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.265.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.1/PCGameLauncherCompanion-3.265.1-win-x64.zip",
-      "size": 152555427,
-      "sha256": "d1f0ca1d956cc69227f47f9d8d5867d1f2fdedb41825a8a1021532071fee4056"
-    },
-    "notes": "ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "ABSAUFEN!: Die Promenade braucht weniger Zeichenaufrufe und läuft dadurch auf schwächeren Geräten leichter."
-      ],
-      "behoben": []
-    },
-    "signature": "Na5GmstMhI+gz39GPIIYO2Lnaypd0nW62IjH+BdhQNxFrhzeoMMWYSFlwiGpaHdW0uYo8e1WRyVOhw7PGBsjow=="
   }
 ]

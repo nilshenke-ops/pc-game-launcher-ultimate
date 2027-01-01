@@ -1,25 +1,27 @@
 {
-  "version": "3.307.2",
-  "date": "2026-12-31",
+  "version": "3.308.0",
+  "date": "2027-01-01",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.2/PCGameLauncherCompanion.exe",
-  "size": 287680738,
-  "sha256": "3506b172bf79d0ddd63909e09fd85e7df15eb4cdd6fe9f1b561e9f9bceeff5e1",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.308.0/PCGameLauncherCompanion.exe",
+  "size": 287688930,
+  "sha256": "684855cde247702f87e331f2bdeaf4039fc3c9bff4fea47f1e61b192f65983a1",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.307.2-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.307.2/PCGameLauncherCompanion-3.307.2-win-x64.zip",
-    "size": 246146307,
-    "sha256": "46ddf0ed7cf17232a47c93f6d0dff063617831683a599c9489541a57deedd4a6"
+    "fileName": "PCGameLauncherCompanion-3.308.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.308.0/PCGameLauncherCompanion-3.308.0-win-x64.zip",
+    "size": 246144808,
+    "sha256": "11747fe65a6d3780c6a824c55e655d77241b3099ba74c4366b71794a6003e102"
   },
-  "notes": "",
+  "notes": "Schach-Analyse per Link: Bei Chess.com oder Lichess auf „Teilen“ tippen, Link kopieren, unter Minispiele → Schach → Analyse einfügen. Die ganze Partie wird mit Stockfish im Browser geprüft, kostenlos und ohne Tageslimit. Für Chess.com wird einmal dein Benutzername gebraucht. · „Einziger guter Zug“: Die Analyse zeigt, wo jeder andere Zug deutlich schlechter gewesen wäre. · Ein Damen- oder Turmopfer, das Matt erzwingt, zählt jetzt als „Brillant“, auch wenn die Partie schon gewonnen war.",
   "changes": {
-    "neu": [],
-    "verbessert": [],
-    "behoben": [
-      "ABSAUFEN!: Im Sportpark warten die Begleiter an der Tafel und laufen nicht mehr über den Platz.",
-      "ABSAUFEN!: Die Liste „Diese Runde“ verdeckt beim Bowling nicht mehr die Punktetafel."
-    ]
+    "neu": [
+      "Schach-Analyse per Link: Bei Chess.com oder Lichess auf „Teilen“ tippen, Link kopieren, unter Minispiele → Schach → Analyse einfügen. Die ganze Partie wird mit Stockfish im Browser geprüft, kostenlos und ohne Tageslimit. Für Chess.com wird einmal dein Benutzername gebraucht.",
+      "„Einziger guter Zug“: Die Analyse zeigt, wo jeder andere Zug deutlich schlechter gewesen wäre."
+    ],
+    "verbessert": [
+      "Ein Damen- oder Turmopfer, das Matt erzwingt, zählt jetzt als „Brillant“, auch wenn die Partie schon gewonnen war."
+    ],
+    "behoben": []
   },
-  "signature": "vZvC/ugIwlO9Nls0I3frAI+h90NMz1cl8aDb7hAelpzH0LGSjzTQDFmwCAyu+CCWTpgzMi4P+9Dw8McrppgviA=="
+  "signature": "HQctfS0ugjNH9o9Cs3bEo6DzrWEtf2DTHcUf518EZYB96yBEDKrLaV+qZckXNKf3H963xv0c7pLO5L/kGmf05Q=="
 }
