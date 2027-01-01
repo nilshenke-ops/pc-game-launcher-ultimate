@@ -1,5 +1,35 @@
 [
   {
+    "version": "3.309.0",
+    "date": "2027-01-01",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.309.0/PCGameLauncherCompanion.exe",
+    "size": 287803106,
+    "sha256": "b8e841a31dce3d855992c5355ef1cd82b57887081d7d1c11484108eb4034c36b",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.309.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.309.0/PCGameLauncherCompanion-3.309.0-win-x64.zip",
+      "size": 246215939,
+      "sha256": "ee7f37d307f74f1a0f71bbf132b5a78220f80ea797b25f1ce83fd81b9397cbef"
+    },
+    "notes": "ABSAUFEN!: Richtiges Basketball auf ganzem Feld mit zwei Körben, 1 gegen 1 bis 3 gegen 3, mit der Crew und Computer-Spielern gemischt. · ABSAUFEN!: Selbst laufen, dribbeln, passen, klauen, springen, blocken und dunken. Körbe von hinter dem Bogen zählen drei Punkte. · ABSAUFEN!: Zusammen oder gegeneinander in allen Sportarten: Man wechselt das Team an der Tafel, freie Plätze füllen die Begleiter und der Computer auf.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Richtiges Basketball auf ganzem Feld mit zwei Körben, 1 gegen 1 bis 3 gegen 3, mit der Crew und Computer-Spielern gemischt.",
+        "ABSAUFEN!: Selbst laufen, dribbeln, passen, klauen, springen, blocken und dunken. Körbe von hinter dem Bogen zählen drei Punkte.",
+        "ABSAUFEN!: Zusammen oder gegeneinander in allen Sportarten: Man wechselt das Team an der Tafel, freie Plätze füllen die Begleiter und der Computer auf.",
+        "ABSAUFEN!: Doppel beim Tennis, Tischtennis und Volleyball, Teams mit gemeinsamen Punkten bei Bowling, Bogenschießen, Korbwerfen und Dosenwerfen.",
+        "ABSAUFEN!: Spieluhr, 20 Sekunden bis zum Wurf und Verlängerung bei Gleichstand."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Das bisherige Basketball heißt jetzt „Korbwerfen“ und hat eine eigene Tafel am selben Platz."
+      ],
+      "behoben": []
+    },
+    "signature": "gub4UVlsU2bXjxajt+G/fYmVNr3eJ9ZkHNXhd6ZaUSUwRR7Phs2ir0bjLMBqf45ztbEZyIrnADPa3y3YVCh+fQ=="
+  },
+  {
     "version": "3.308.0",
     "date": "2027-01-01",
     "channel": "stable",
@@ -1401,29 +1431,5 @@
       ]
     },
     "signature": "m6FAbHOgKpoXOv53/QW8nXgxnePGOOMpW5R/e7ZLoocByUIFUnUmRE9vVtn35BNsOZFOLrqH5gur13G0JWp8MQ=="
-  },
-  {
-    "version": "3.265.2",
-    "date": "2026-12-25",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.2/PCGameLauncherCompanion.exe",
-    "size": 175890146,
-    "sha256": "0e173d891cd14255d1272ea9d361fa5df60c529c7d776dc8ac270c00fe9fc766",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.265.2-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.2/PCGameLauncherCompanion-3.265.2-win-x64.zip",
-      "size": 152555927,
-      "sha256": "ffc4bb51b3d3ed9ffe871283e6ea921b35cc9168d7fde0ea0628b39474ead6be"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "ABSAUFEN!: Nach gekürzten Beträgen wie „5 Mio.“ steht kein doppelter Punkt mehr."
-      ]
-    },
-    "signature": "xEjh0IanCxnyZgqNOHEqRJGyeXZkQfOVvIYxnx1MFnZy3xybgkpwz0lSfjiqgVHF1dx7lpjYOxI95Wr0K6kyVw=="
   }
 ]
