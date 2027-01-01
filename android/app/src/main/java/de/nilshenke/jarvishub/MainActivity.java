@@ -476,6 +476,7 @@ public class MainActivity extends Activity {
                         if (!may && q.optBoolean("ask")) ui.post(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 65));
                         a.put("ok", true).put("may", may).put("ms", Notices.set(getApplicationContext(), q.optJSONArray("list"))); break;
                     }
+                    case "watch": Watch.set(getApplicationContext(), q.optBoolean("pc"), q.optJSONArray("deals"), q.optString("cc")); a.put("ok", true); break;
                     case "notice": Notices.show(getApplicationContext(), "test", q.optString("title", "Nexus"), q.optString("body"), "#/"); a.put("ok", true); break;
                     default: a.put("ok", false).put("error", "unknown");
                 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildNotices } from "./app-notices";
+import { buildNotices, wishesToWatch } from "./app-notices";
 const now = new Date(2027, 0, 4, 9, 30).getTime();   // Monday
 describe("Hinweise der App", () => {
+  it("Wunschliste: nur mit Steam-Nummer und Zielpreis", () => expect(wishesToWatch([{ title: "Elden Ring", steamAppId: "1245620", targetCents: 3000 }, { title: "Ohne Preis", steamAppId: "1", targetCents: null }, { title: "Ohne Nummer", targetCents: 500 }, { title: "Quatsch", steamAppId: "abc", targetCents: 500 }])).toEqual([{ app: 1245620, name: "Elden Ring", max: 3000 }]));
   it("Erinnerungen: nächste Tage, werktags ohne Wochenende, einmal nur einmal", () => {
     const d = buildNotices([{ id: "a", kind: "remind", time: "08:00", days: "weekdays", text: "Training" }], now, {}, {}); expect(new Date(d[0].at).getDate()).toBe(5); expect(d.every((x) => ![0, 6].includes(new Date(x.at).getDay()))).toBe(true); expect(d[0]).toMatchObject({ title: "Erinnerung", body: "Training" });
     expect(buildNotices([{ id: "b", kind: "remind", time: "18:00", days: "once", text: "X" }], now, {}, {})).toHaveLength(1);

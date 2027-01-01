@@ -1,6 +1,8 @@
 // Messages in the Nexus app for Android without any cloud: this page works out what is due in the next days, the phone keeps the list and shows each
 // message at its time – also with the app closed (android/…/Notices.java). Everywhere else the cloud sends them (reminders.ts).
 import { askApp, inApp } from "./nexus-app";
+import { readCache } from "./offline-cache";
+import { readJson, writeJson } from "./rpc";
 import type { Rule } from "./reminders-parse";
 
 export interface Notice { id: string; at: number; title: string; body: string; go: string; lat?: number; lon?: number }
@@ -40,3 +42,18 @@ export async function sendNotices(rules: Rule[], ask = false): Promise<boolean> 
   return !!a.ok && a.may !== false;
 }
 export const testNotice = () => askApp({ do: "notice", title: "Nexus Gaming Hub", body: "Test: So sieht dein Hinweis auf dem Sperrbildschirm aus." });
+
+// ---- what the phone looks after by itself (from app 1.9.0): a device at home comes on, a wish falls to the wanted price (android/…/Watch.java)
+const WATCH = "pgl.app.watch";
+export interface WatchSet { pc: boolean; deals: boolean }
+export const appWatches = () => { try { return inApp() && (window.JarvisApp?.versionCode() ?? 0) >= 12; } catch { return false; } };
+export const watchSet = (): WatchSet => ({ pc: false, deals: false, ...readJson<Partial<WatchSet>>(WATCH) });
+interface Wish { title: string; steamAppId?: string | null; targetCents?: number | null }
+export const wishesToWatch = (l: Wish[]) => l.filter((w) => /^\d{1,10}$/.test(w.steamAppId ?? "") && (w.targetCents ?? 0) > 0).slice(0, 30).map((w) => ({ app: Number(w.steamAppId), name: w.title, max: w.targetCents! }));
+/** Hands the phone the switches and the newest wish list. Returns whether messages are allowed. */
+export async function saveWatch(p: Partial<WatchSet> = {}, ask = false): Promise<boolean> {
+  const v = { ...watchSet(), ...p }; writeJson(WATCH, v); const d = readCache<{ country?: string; items?: Wish[] }>("deals.list")?.data;
+  await askApp({ do: "watch", pc: v.pc, deals: v.deals ? wishesToWatch(d?.items ?? []) : [], cc: (d?.country ?? "de").toLowerCase() });
+  if (!ask || !(v.pc || v.deals)) return true;
+  const { reminderRules } = await import("./reminders"); return sendNotices(reminderRules(), true);
+}

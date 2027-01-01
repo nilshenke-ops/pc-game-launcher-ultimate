@@ -76,6 +76,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_list" />
         </receiver>
         <service android:name=".CallService" android:exported="false" android:foregroundServiceType="microphone" />
+        <service android:name=".Watch" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".Notices$Due" android:exported="false" />
         <receiver android:name=".Notices$Again" android:exported="false">
             <intent-filter>

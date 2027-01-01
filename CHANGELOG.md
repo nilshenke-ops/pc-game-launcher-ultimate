@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.315.0 – 2027-01-01
+
+### Neu
+- Android-App 1.9.0: Das Handy meldet sich auf Wunsch, wenn dein PC zu Hause angeht und wenn ein Spiel deiner Wunschliste den Zielpreis erreicht. Einschalten unter Benachrichtigungen; es braucht dafür weder PC noch Cloud.
+
 ## 3.314.0 – 2027-01-01
 
 ### Neu

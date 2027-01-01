@@ -8,7 +8,7 @@ import { cloudCall } from "./cloud-sync";
 import { findTeam } from "./sports";
 import { homePlace } from "./weather";
 import { describeRule, parseReminder, type ClockRule, type Rule } from "./reminders-parse";
-import { appNotices, sendNotices, testNotice } from "./app-notices";
+import { appNotices, appWatches, saveWatch, sendNotices, testNotice, watchSet } from "./app-notices";
 import type { AssistantReply } from "./assistant";
 
 const KEY = "pgl.notify.rules";
@@ -42,7 +42,9 @@ export async function syncReminders(): Promise<void> {
 }
 export const sendTestNotification = (): Promise<unknown> => (appNotices() ? testNotice() : cloudCall("notifytest", {}));
 /** The app plans two weeks ahead: renewed at every start. */
-export function refreshAppNotices() { if (appNotices() && reminderRules().length) window.setTimeout(() => void sendNotices(reminderRules()).catch(() => undefined), 9000); }
+export function refreshAppNotices() {
+  if (appWatches()) { const w = watchSet(); if (w.pc || w.deals) window.setTimeout(() => void saveWatch().catch(() => undefined), 12_000); }
+  if (appNotices() && reminderRules().length) window.setTimeout(() => void sendNotices(reminderRules()).catch(() => undefined), 9000); }
 export async function removeRule(id: string) { saveRules(reminderRules().filter((r) => r.id !== id)); await syncReminders().catch(() => undefined); }
 
 export async function addTeamRule(x: { id: number; name: string }) {
