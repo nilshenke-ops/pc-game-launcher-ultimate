@@ -1,5 +1,6 @@
 // What a place looks like for client and server: floors, walls, tables, things. The halls of the ship are drawn in halls.ts,
 // the lobby and the floating harbour between the rounds stand here.
+import { SMALL_SOLID, CLIMBS, FIR_HIGH, MOUNT_FLOORS, MOUNT_HIGH, CAVE_DOOR, WOOD_BOUNCE, WOOD_FLOORS, WOOD_HIGH, WOOD_RAMPS, WOOD_SOLID } from "./explore";
 import { TOWN_SOLID } from "./solid-town";
 import { PARK_FLOORS, PARK_SOLID } from "./park";
 import { CAROUSEL } from "./rides";
@@ -43,6 +44,7 @@ export interface Level {
   spots?: { deck: number; x: number; y: number; z: number }[];
   /** the beds of the town, in the order of BEDS */ beds?: Box[]; mattresses?: Platform[];
   /** the wreck course in front of the quay: what has given way there, and how fast it moves */ wreck?: { fell: Record<string, number>; bridge: number; tempo: number };
+  /** the stone door of the cave in the wood */ cave?: Box;
   /** the rides of the town are running */ rides?: boolean;
   /** how many halls are open */
   halls: number;
@@ -254,7 +256,7 @@ export function harbourLevel(section = 0): Level {
   const wall = (x0: number, x1: number, z0: number, z1: number, h = 2.4, y = 0): Box => ({ x0, x1, z0, z1, y0: y, y1: y + h });
   const sx = -4.2, sz = 6.6; // the slide tower, moved to the west of the square
   const walls: Box[] = [
-    wall(-hx - 0.5, -hx, north, hz, 12), wall(hx, hx + 0.5, north, hz, 12), wall(-hx, hx, north - 0.5, north, 12),
+    wall(-hx - 0.5, -hx, north, hz, 60), wall(hx, hx + 0.5, north, hz, 60), wall(-hx, hx, north - 0.5, north, 60),
     wall(-hx, WRECK.gate[0], hz, hz + 0.3), wall(WRECK.gate[1], b.x0 + 0.2, hz, hz + 0.3), wall(b.x1 - 0.2, hx, hz, hz + 0.3), // the gap is the gangway
     wall(b.x0 - 0.3, b.x0, hz + 0.2, b.z1 + 0.3), wall(b.x1, b.x1 + 0.3, hz + 0.2, b.z1 + 0.3), wall(b.x0, b.x1, b.z1, b.z1 + 0.3),
     wall(-9.6 + sx, -8 + sx, 6.0 + sz, 6.2 + sz, 3), wall(-9.6 + sx, -8 + sx, 7.8 + sz, 8 + sz, 3), // sides of the slide tower
@@ -276,7 +278,7 @@ export function harbourLevel(section = 0): Level {
   }
   for (const [x0, x1, z0, z1, h] of SOLIDS) { walls.push(wall(x0, x1, z0, z1, h - 0.05)); platforms.push({ x0, x1, z0, z1, y: h }); }
   for (const [x0, x1, z0, z1, h] of PARK_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h });
-  platforms.push(...PARK_FLOORS);
+  platforms.push(...PARK_FLOORS, ...WOOD_FLOORS, ...MOUNT_FLOORS); for (const [x0, x1, z0, z1, h] of WOOD_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h }); for (const [x0, x1, z0, z1, y0, y1] of [...WOOD_HIGH, ...MOUNT_HIGH, ...FIR_HIGH, ...SMALL_SOLID]) walls.push({ x0, x1, z0, z1, y0, y1 }); const cave = { ...CAVE_DOOR }; walls.push(cave);
   for (const [x0, x1, z0, z1, h] of TOWN_SOLID) walls.push({ x0, x1, z0, z1, y0: 0, y1: h });
   // beds: the ones nobody needs are switched off (see makeBeds)
   const beds = BEDS.map((q) => wall(q.x - BED.half, q.x + BED.half, q.z - BED.long, q.z + BED.long, BED.y)); walls.push(...beds);
@@ -295,7 +297,7 @@ export function harbourLevel(section = 0): Level {
     ],
     rides: true, push: [{ x0: CAROUSEL.x - CAROUSEL.r, x1: CAROUSEL.x + CAROUSEL.r, z0: CAROUSEL.z - CAROUSEL.r, z1: CAROUSEL.z + CAROUSEL.r, y: CAROUSEL.y, vx: 0, vz: 0, spin: CAROUSEL.spin }],
     wreck: { fell: {}, bridge: 0, tempo: WRECK.tempo[section] ?? 1 },
-    ramps: [{ ...WRECK.slide, axis: "z", slide: true }, { x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2, slide: true }], walls,
+    cave, ramps: [...WOOD_RAMPS, ...CLIMBS, { ...WRECK.slide, axis: "z", slide: true }, { x0: -13 + sx, x1: -9.6 + sx, z0: 6.2 + sz, z1: 7.8 + sz, y0: 0, y1: 2, slide: true }], walls,
     tables: [], chores: [], zones: [], halls: 1, modules: [{ id: "harbour", floor: "floor_harbour", deck: 0, x: 0, y: 0 }],
     decor: [
       d("office", HARBOUR.office.x, HARBOUR.office.z - 0.8), d("shop_shelf", -5.6, HARBOUR.shelf[0].z - 0.4), d("shop_till", HARBOUR.till.x, HARBOUR.till.z - 0.9), d("wardrobe", HARBOUR.wardrobe.x - 0.6, HARBOUR.wardrobe.z - 0.8), d("mirror", 7.7, -11.3), d("pawn_press", HARBOUR.press.x, HARBOUR.press.z - 0.9),
@@ -304,7 +306,7 @@ export function harbourLevel(section = 0): Level {
       d("barrel", -18.6, 16), d("crate", -17.4, 16.4, 0.3), d("rope_coil", 13, 18.8), d("lifebuoy", 2.6, -11.6), d("anchor", 18.6, 12, 1.57), d("palm", -18.6, 0), d("palm", 18.4, -3), d("palm", -3, 17.6), d("x_popcorn", -5.4, 11.2, 0.3), d("bar_counter", 2.8, 11.4, -0.25), d("x_frame", HARBOUR.frame.x, HARBOUR.frame.z),
       ...CITY_DECOR.map(([model, x, z, rot]) => d(model, x, z, rot)),
     ],
-    section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }, { ...CITY_BOUNCE }], beds, mattresses, climb: [{ x0: f.x - 1.15, x1: f.x + 1.15, z0: f.z - 1.15, z1: f.z + 1.15, y0: 0, y1: 4.05 }],
+    section, lift: { x: 0, y: 0, z: 0 }, bell: { x: 0, y: 0, z: 0 }, bounce: [{ ...t }, { ...CITY_BOUNCE }, ...WOOD_BOUNCE], beds, mattresses, climb: [{ x0: f.x - 1.15, x1: f.x + 1.15, z0: f.z - 1.15, z1: f.z + 1.15, y0: 0, y1: 4.05 }],
     spawn: { x: 0, y: 0, z: 13 }, finaleSpawn: { x: 0, y: 0, z: 13 }, lever: { x: 0, y: 0, z: 0 },
   };
   solids(level);

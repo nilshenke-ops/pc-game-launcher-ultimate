@@ -1,5 +1,6 @@
 // What every part of the world shares: the engine, the state of the game as last heard, clocks and little questions (who, where, when).
 import { Sports } from "./sport";
+import type { Wonders } from "./explore";
 import type { Gull } from "./birds";
 import * as THREE from "three";
 import { TIMING, PLAYER, SONG, TICK_HZ, type DuetId } from "../../shared/balance";
@@ -76,7 +77,7 @@ export abstract class WorldBase {
   play: Play;
   protected chores = new Map<string, { mesh: THREE.Mesh; pos: THREE.Vector3; kind: string; spray: number }>();
   protected extras: Extras | null = null;
-  protected sports!: Sports;
+  protected sports!: Sports; protected wonders: Wonders | null = null; /** looks through this telescope, -1 = none */ protected scope = -1;
   protected gulls: { bird: Gull; t: number; at?: THREE.Vector3 }[] = [];
   protected finaleLever: THREE.Group | null = null;
   // prediction

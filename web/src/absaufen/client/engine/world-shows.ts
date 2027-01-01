@@ -1,4 +1,6 @@
 // Everything to look at: effects, big moments, the press photo, light, water, weather and the camera.
+import { SCOPES } from "../../shared/explore";
+import { FLAG } from "../../shared/protocol";
 import { aimZ, HOOPS } from "../../shared/hoops";
 import { hoopOut } from "../sportin";
 import { WHEELS } from "../../shared/vehicles";
@@ -47,6 +49,7 @@ export abstract class WorldShows extends WorldHands {
       const bird = new Gull(this.assets, this.mat, 0.8); this.scene.add(bird.root);
       this.gulls.push({ bird, t: 0, at: new THREE.Vector3(m.x, m.y, m.z) }); this.sound.play("gull_hat", bird.root.position.set(m.x!, m.y! + 2, m.z!), { gain: 0.8 }); return;
     }
+    if (m.fx.startsWith("ex_")) { this.onFind(m.fx, m, at, !!you); return; }
     if (m.fx === "ping") {
       this.fx.ring(at!, this.colorOf(m.pid)); this.sound.play("ping", null, { gain: 0.8 });
       return;
@@ -260,7 +263,7 @@ export abstract class WorldShows extends WorldHands {
     const left = this.timeLeft(), last = s?.phase === "round" && !!s.rules.minutes && left > 0 && left < TIMING.lastMinute;
     U.uAlarm.value += ((last ? 1 : 0) - U.uAlarm.value) * Math.min(1, dt * 2);
     // water
-    const hall = hallOf(this.body.y);
+    const hall = this.kind === "harbour" ? 0 : hallOf(this.body.y); // the mountain is high, but there are no halls on it
     let w = playingWater(s, left, hall, this.level.halls);
     if (s?.phase === "result" && s.ending === "sunk") w = Math.min(this.body.y + 2.6, this.body.y - 1.5 + (this.time - this.sinkAt) * 0.5);
     w = Stage.flood(s, now) ?? w;
@@ -273,7 +276,7 @@ export abstract class WorldShows extends WorldHands {
     if (under !== this.underwater) { this.underwater = under; this.sound.underwater(under); setUi({ underwater: under }); if (under) this.fx.splash(this.v.copy(this.camera.position).setY(w).clone(), 10); }
     const fog = this.scene.fog as THREE.Fog;
     const deck = deckOf(this.camera.position.y - 1.2), air = this.kind !== "run" ? AIR[this.kind] : deck < HALLS ? AIR_OF[deck] : AIR.captain;
-    fog.color.set(under ? "#0F4F52" : this.power < 0.5 ? "#061C21" : air.fog); fog.near = under ? 1.5 : air.near; fog.far = under ? 17 : air.far; HALL_U.uAlarm.value = U.uAlarm.value;
+    fog.color.set(under ? "#0F4F52" : this.power < 0.5 ? "#061C21" : air.fog); const high = this.kind === "harbour" && !under ? Math.max(0, this.camera.position.y - 3) : 0; /* from the mountain one sees far across the country */ fog.near = under ? 1.5 : air.near + high * 5; fog.far = under ? 17 : air.far + high * 12; const deep = Math.round(Math.max(120, fog.far + 20)); if (Math.abs(this.camera.far - deep) > 8 || (high === 0 && this.camera.far !== 120)) { this.camera.far = high ? deep : 120; this.camera.updateProjectionMatrix(); } HALL_U.uAlarm.value = U.uAlarm.value;
     this.hemi.color.set(air.sky); if (U.uAlarm.value > 0.02) this.hemi.color.lerp(RED, U.uAlarm.value * (settings().lessShake ? 0.35 : 0.4 + 0.3 * Math.sin(this.time * 3.2))); this.hemi.groundColor.set(air.ground);
     (this.scene.background as THREE.Color).copy(fog.color);
     if (under && Math.random() < dt * 5) this.fx.bubble(this.v.set(0, -0.1, -0.6).applyQuaternion(this.camera.quaternion).add(this.camera.position).clone());
@@ -305,10 +308,17 @@ export abstract class WorldShows extends WorldHands {
     this.shake = Math.max(0, this.shake - dt * 1.6);
   }
 
-  private courtShot = { from: new THREE.Vector3(), at: new THREE.Vector3() }; private courtAt = new THREE.Vector3(); private onCourt = ""; private camYaw = 0; private lookedAt = -9;
+  /** Something was found or touched in the wood, in town or on the mountain. */
+  private onFind(fx: string, m: { n?: number; x?: number; y?: number; z?: number }, at: THREE.Vector3 | null, you: boolean) {
+    this.wonders?.event(fx, m.n ?? 0, m.x ?? 0, m.z ?? 0); if (fx === "ex_stone") return; if (fx === "ex_fly" && you) { this.input.yaw = 0; this.input.pitch = 0; }
+    this.sound.play(fx, you || !at || fx === "ex_open" ? null : at, { gain: 0.9 }); if (!at) return;
+    if (fx === "ex_star" || fx === "ex_chest" || fx === "ex_song") this.fx.coins(at, fx === "ex_star" ? 14 : 30); else if (fx === "ex_dig" || fx === "ex_snow") this.fx.splash(at, 26); else if (fx === "ex_rune" || fx === "ex_fly" || fx === "ex_cat") this.fx.ring(at, fx === "ex_cat" ? "#FF9EB8" : "#8DF3E4");
+  }
+  private courtShot = { from: new THREE.Vector3(), at: new THREE.Vector3() }; private courtAt = new THREE.Vector3(); private onCourt = ""; private gliding = false; private camYaw = 0; private lookedAt = -9;
   protected updateCamera(dt: number, passenger: TableView["passenger"]) {
     const c = this.camera, s = ui().state, set = settings(), b = this.body, u = ui();
-    const fov = u.screen === "game" && !this.isMenuView() ? set.fov : 52;
+    if (this.scope >= 0 && (this.input.mx || this.input.mz || this.input.jump || this.kind !== "harbour" || Math.hypot(SCOPES[this.scope][0] - b.x, SCOPES[this.scope][1] - b.z) > 3.5)) { this.scope = -1; setUi({ scope: false }); }
+    const fov = this.scope >= 0 ? 13 : u.screen === "game" && !this.isMenuView() ? set.fov : 52;
     const portrait = c.aspect < 1 ? Math.min(100, fov * 1.12) : fov;
     if (Math.abs(c.fov - portrait) > 0.1 && !this.court()) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
     if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
@@ -326,6 +336,11 @@ export abstract class WorldShows extends WorldHands {
       if (this.time - this.lookedAt > 0.9 && hoop.m.phase === "play") { const ours = hoopOut.ours, gx = ours ? HOOPS.x : hoopOut.ball.x, gz = ours ? HOOPS.z + aimZ(team) : hoopOut.ball.z, far = Math.hypot(gx - x, gz - z); if (far > 1.3) { const d = Math.atan2(Math.sin(Math.atan2(x - gx, z - gz) - i.yaw), Math.cos(Math.atan2(x - gx, z - gz) - i.yaw)); i.yaw += Math.sign(d) * Math.min(Math.abs(d), Math.max(0, Math.abs(d) - 0.06) * 3.2 * dt, 2.8 * dt); } } this.camYaw = i.yaw; hoopOut.yaw = i.yaw; i.pitch = Math.max(-0.5, Math.min(0.35, i.pitch));
       const sn = Math.sin(i.yaw), cs = Math.cos(i.yaw), fov = c.aspect < 1.2 ? 78 : 56, back = 4.5; if (Math.abs(c.fov - fov) > 0.05) { c.fov = fov; c.updateProjectionMatrix(); } const wall = HOOPS.half + 0.2, want = z + cs * back - HOOPS.z, cz = Math.max(-wall, Math.min(wall, want)), lost = Math.abs(want - cz), up = Math.min(2.2, lost * 0.5); c.position.set(x + sn * back, 3.0 + up + y - i.pitch * 1.6, HOOPS.z + cz); c.up.set(0, 1, 0); c.lookAt(this.v.set(x - sn * 3.4, 1.35 + y + i.pitch * 3, z - cs * 3.4)); this.camY = -99; return;
     }
+    if (this.myFlags & FLAG.glide && u.overlay === "none") { // under the glider one sees oneself and the whole country below
+      const i = this.input, k = this.acc / DT, x = lerp(this.prevPos.x, b.x, k) + this.off.x, y = lerp(this.prevPos.y, b.y, k) + this.off.y, z = lerp(this.prevPos.z, b.z, k) + this.off.z, sn = Math.sin(i.yaw), cs = Math.cos(i.yaw), p = Math.max(-0.6, Math.min(0.3, i.pitch)); if (this.hands) this.hands.root.visible = false;
+      c.position.lerp(this.v.set(x + sn * 6.6, y + 3.1 - p * 2, z + cs * 6.6), this.gliding ? Math.min(1, dt * 7) : 1); this.gliding = true; c.up.set(0, 1, 0); c.lookAt(this.v.set(x - sn * 6, y + 0.7 + p * 7, z - cs * 6)); this.camY = -99; return;
+    } this.gliding = false;
+    if (this.scope >= 0) { const [x, z, y] = SCOPES[this.scope]; c.position.set(x - Math.sin(this.input.yaw) * 0.6, y + 1.62, z - Math.cos(this.input.yaw) * 0.6); c.rotation.set(this.input.pitch, this.input.yaw, 0); this.camY = -99; if (this.hands) this.hands.root.visible = false; return; }
     const court = this.court(); if (court) { // behind the own figure on the court
       const f = this.sports.shot(court.m, court.seat, this.serverNow(), this.courtShot), jump = this.onCourt !== court.m.sport, k = jump ? 1 : Math.min(1, dt * 6); if (this.hands) this.hands.root.visible = false; this.onCourt = court.m.sport; const wide = c.aspect < 1.2 ? Math.min(95, f * 1.35) : f; if (Math.abs(c.fov - wide) > 0.05) { c.fov = jump ? wide : c.fov + (wide - c.fov) * k; c.updateProjectionMatrix(); }
       if (jump) { c.position.copy(this.courtShot.from); this.courtAt.copy(this.courtShot.at); } else { c.position.lerp(this.courtShot.from, k); this.courtAt.lerp(this.courtShot.at, k); } c.up.set(0, 1, 0); c.lookAt(this.courtAt); this.camY = -99; return;

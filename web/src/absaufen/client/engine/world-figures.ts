@@ -160,7 +160,7 @@ export abstract class WorldFigures extends WorldBase {
     const me = this.self;
     if (me) {
       const mine = passenger?.pid === ui().you ? passenger : null, third = this.isMenuView() || !!ui().watch;
-      const hoop = this.hoops(), court = hoop ? null : this.court(), spot = court ? placeOf(court.m, court.seat, this.serverNow()) : null; me.root.visible = third || !!mine || !!spot || !!hoop;
+      const hoop = this.hoops(), court = hoop ? null : this.court(), spot = court ? placeOf(court.m, court.seat, this.serverNow()) : null; me.root.visible = third || !!mine || !!spot || !!hoop || (this.myFlags & FLAG.glide) > 0;
       if (spot) { me.root.position.set(spot.x, spot.y, spot.z); me.root.rotation.set(0, spot.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: spot.speed, flags: FLAG.grounded, emote: court!.m.phase === "over" ? (wonBy(court!.m, court!.seat) ? "cheer" : "cry") : "", pitch: 0, vy: 0, vx: spot.vx, vz: 0 }); }
       else if (hoop) { const k = this.acc / DT, b = this.body, won = (hoop.m.points[0] > hoop.m.points[1]) === (hoop.m.seats[hoop.seat].team === 0); me.root.position.set(lerp(this.prevPos.x, b.x, k) + this.off.x, lerp(this.prevPos.y, b.y, k) + this.off.y, lerp(this.prevPos.z, b.z, k) + this.off.z); me.root.rotation.set(0, this.input.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: Math.hypot(b.vx, b.vz), flags: b.grounded ? FLAG.grounded : 0, emote: hoop.m.phase === "over" ? (won ? "cheer" : "cry") : "", pitch: 0, vy: b.vy, vx: b.vx, vz: b.vz }); }
       else if (mine) { me.root.position.copy(mine.pos); me.root.rotation.set(0, Math.PI, mine.spin); }
@@ -168,6 +168,7 @@ export abstract class WorldFigures extends WorldBase {
       if (this.isMenuView()) this.sceneSpot(me.root, ui().you);
       me.updatePets(this.scene, dt, true);
       if (!me.root.visible && this.moments.filming) me.update(dt, { speed: Math.hypot(this.body.vx, this.body.vz), flags: this.myFlags, emote: this.time < this.myEmoteUntil ? this.myEmote : "", pitch: 0, vy: this.body.vy, vx: this.body.vx, vz: this.body.vz, level: this.level, water: this.waterNow });
+      if (this.myFlags & FLAG.glide && !hoop) { const k = this.acc / DT; me.root.position.set(lerp(this.prevPos.x, this.body.x, k) + this.off.x, lerp(this.prevPos.y, this.body.y, k) + this.off.y, lerp(this.prevPos.z, this.body.z, k) + this.off.z); me.label.visible = false; }
       if (me.root.visible && !spot && !hoop) me.update(dt, { speed: 0, flags: mine ? FLAG.float : FLAG.grounded, emote: this.time < this.myEmoteUntil ? this.myEmote : ui().state?.phase === "result" ? (ui().state?.ending === "sunk" ? "cry" : "cheer") : ui().state?.phase === "sinking" ? "beg" : "", pitch: 0, vy: 0 });
     }
   }

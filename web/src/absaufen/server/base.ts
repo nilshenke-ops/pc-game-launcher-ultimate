@@ -130,6 +130,7 @@ export abstract class RoomBase {
   /** Water surface in one hall (world height). */
   water(hall = 0): number {
     if (this.st.phase === "round") return waterLevel(this.st.timeLeft, this.st.roundSeconds, hall, this.level.halls);
+    if (this.st.phase === "harbour") return -1;
     return hallY(hall) + (this.st.phase === "payday" ? 0.6 : -1);
   }
   /** The first free place beside the others at the entrance, from the middle outwards: nobody ends up inside somebody else. */

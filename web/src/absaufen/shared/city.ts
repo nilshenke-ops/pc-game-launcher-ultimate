@@ -3,7 +3,7 @@ import { PARK_BENCHES, PARK_LAMPS } from "./park";
 import { CABLE, CAROUSEL, TOWER, WHEEL } from "./rides";
 // The town around the harbour quarter: which house stands where, what it sells, where the beds are. Pure numbers for server and client.
 /** The whole town: 88 metres wide, from the quay in the south over the fair to the park with the big rides in the north. */
-export const CITY = { x: 44, north: -222, south: 20 } as const;
+export const CITY = { x: 44, north: -396, south: 20 } as const;
 export const SHOP_IDS = ["bakery", "florist", "ice", "grill", "post", "tailor", "hotel", "noodles", "gym", "music", "toys", "workshop", "cinema", "candy", "books"] as const;
 export type ShopId = (typeof SHOP_IDS)[number];
 /** A house one can walk into; its door is in the south. `top` = height of the roof, above the shop there are flats. */

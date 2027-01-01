@@ -28,7 +28,7 @@ export const FAIR_PROCS: Record<string, (k: Kit) => void> = {
   },
 };
 /** Everything that stands still: model, x, z, turn, size. `far` = from how many metres away it is still drawn, 0 = from everywhere. */
-export interface Still { name: string; x: number; z: number; rot?: number; size?: number }
+export interface Still { name: string; x: number; z: number; rot?: number; size?: number; /** height, on the mountain */ y?: number }
 const s1 = (name: string, x = 0, z = 0, rot = 0, size = 1): Still => ({ name, x, z, rot, size });
 export const STILLS: readonly { far: number; parts: readonly Still[] }[] = [
   { far: 0, parts: [s1("p_cable_line"), s1("p_wheel_stand", WHEEL.x, WHEEL.z), s1("p_tower_mast", TOWER.x, TOWER.z), s1("p_lighthouse", HARBOUR.lighthouse.x, HARBOUR.lighthouse.z), s1("p_gate", 0, -52)] },

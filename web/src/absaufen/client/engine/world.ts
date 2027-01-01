@@ -1,5 +1,8 @@
+import { FLAG } from "../../shared/protocol";
 // The running game in 3D: receives snapshots, predicts your own movement, interpolates everybody else
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
+import { Wonders } from "./explore";
+import { placeName } from "../places";
 import type { SportId } from "../../shared/sport";
 import { rideGround } from "../../shared/rides";
 import { groundAt as groundBelow } from "../../shared/movement";
@@ -40,7 +43,8 @@ export class World extends WorldShows {
   }
   /** The rooms of the later sections come after the start. Whoever is faster than them sees the ship without its floors for a moment. */
   protected lateRooms() {
-    void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.ship?.addSport(); this.stage.addPark(); } }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "park").then(() => { if (!this.disposed) { this.ship?.addPark(); this.ship?.addSport(); this.ship?.addWood(); this.stage.addPark(); } }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "wood").then(() => { if (!this.disposed) this.addWonders(); }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "sport").then(() => { if (!this.disposed) this.ship?.addSport(); }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "inside").then(() => { if (!this.disposed) this.ship?.addRooms(); }, () => undefined);
     this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
@@ -233,6 +237,7 @@ export class World extends WorldShows {
     const q: Record<string, string | number> = { ...p };
     if (p.game) q.game = gameName(String(p.game));
     if (p.deck) q.hall = T.decks[Number(p.deck) - 1] ?? "";
+    if (p.place) q.place = placeName(String(p.place));
     if (p.sport) q.sport = T.sport.names[p.sport as SportId] ?? "";
     if (p.item) q.item = thing(String(p.item))[0];
     if (p.chore) q.chore = T.chores[p.chore as ChoreId] ?? "";
@@ -283,6 +288,7 @@ export class World extends WorldShows {
     this.updateChores(s, now, dt);
     this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);
+    if (this.level.cave) this.level.cave.off = !!s?.explore?.open; if (this.wonders) { this.wonders.root.visible = this.kind === "harbour"; if (this.kind === "harbour") this.wonders.update(s?.explore, now, this.time, dt, this.camera.position, this.feetNow()); }
     this.sports.update(this.kind === "harbour" ? s?.sports : undefined, now, dt, u.you, this.camera, (pid) => (pid === u.you ? this.self : this.remotes.get(pid)?.avatar ?? null));
     this.updateCamera(dt, passenger); this.updateWheels(s, dt);
     this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
@@ -307,6 +313,8 @@ export class World extends WorldShows {
   map() { return this.level; }
   /** Things that lie around and can be picked up. */
   things() { return [...this.props.values()].filter((p) => !p.held && !p.kind.startsWith("i_")).map((p) => ({ x: p.x, y: p.y, z: p.z })); }
+  private addWonders() { if (!this.wonders && this.assets.has("w_star")) this.wonders = new Wonders(this.assets, this.mat, this.scene, (n, x, y, z, gain, rate) => this.sound.play(n, { x, y, z }, { gain, rate }), this.quality === "high"); this.ship?.addWood(); }
+  private feetNow() { const l = [...this.remotes.values()].map((r) => ({ x: r.x, y: r.y, z: r.z, yaw: r.yaw, glide: ((r.snaps.at(-1)?.flags ?? 0) & FLAG.glide) > 0 })), b = this.body; l.push({ x: b.x, y: b.y, z: b.z, yaw: this.input.yaw, glide: (this.myFlags & FLAG.glide) > 0 }); return l; }
   guide(at: { x: number; y: number; z: number } | null) {
     this.guideAt = at;
     if (at && !this.guideMark) {
@@ -332,7 +340,7 @@ export class World extends WorldShows {
   look(yaw: number, pitch = 0) { this.input.yaw = yaw; this.input.pitch = pitch; }
 
   leave() {
-    this.shade?.dispose(); this.sports.dispose(); this.feet.dispose(); this.voice.dispose(); this.input.unlock();
+    this.shade?.dispose(); this.sports.dispose(); this.wonders?.dispose(); this.feet.dispose(); this.voice.dispose(); this.input.unlock();
     this.net = null; // the line belongs to `game`: it survives a rebuilt picture
     for (const r of this.remotes.values()) r.avatar.dispose(); this.remotes.clear();
     this.self?.dispose(); this.self = null; this.hands?.dispose(); this.hands = null;

@@ -22,6 +22,7 @@ export abstract class RoomDeck extends RoomThings {
   }
   // ───────────────────────── reaching for things ─────────────────────────
   protected abstract onSeat(p: Player): void;
+  protected abstract onExplore(p: Player, what: string, n: number): void;
   protected onInteract(p: Player, target: string) {
     if (p.ragdollUntil > this.now || (p.carriedBy.length && !target.startsWith("player:"))) return; // from up there one can still lift the next one
     if (target === "horn" && (this.st.phase === "lobby" || this.st.phase === "harbour")) { this.fx("horn", { pid: p.id }); return; }
@@ -31,6 +32,7 @@ export abstract class RoomDeck extends RoomThings {
     if (kind === "wheels") return this.onWheels(p, id);
     if (kind === "cart") return this.onCart(p, Number(id));
     if (kind === "touch") { const n = Number(id), at = TOUCH[n]; if (at && this.st.phase === "harbour" && this.near(p, at.x, 0, at.z, 2.4)) { this.fx("touch", { pid: p.id, n, x: at.x, y: 1.2, z: at.z }); this.errandTouch(n); } return; }
+    if (kind === "ex") return this.onExplore(p, id, Number(way ?? 0));
     if (kind === "fish") return this.onFish(p);
     if (kind === "press") return this.onSeat(p);
     if (kind === "sit") return this.onSit(p, Number(id));

@@ -1,4 +1,5 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { BALLOONS, CATS, CAVE, DIGS, MAZE_HEART, MOUNT, RUNES, SCOPES, STARS, stoneAt, WOOD } from "../../shared/explore";
 import { HOOPS } from "../../shared/hoops";
 import { hoopOut } from "../sportin";
 import { COURTS, SPORTS, type SportId } from "../../shared/sport";
@@ -105,6 +106,7 @@ export abstract class WorldHands extends WorldMotion {
           case "eel": this.useItem(2); return;
           case "fish": send({ t: "interact", target: "fish" }); return;
           case "talk": { const i = Number(f.id), lines = T.quarter.lines[i]; const n = (this.talked[i] = (this.talked[i] ?? -1) + 1); pushNote(`${T.quarter.names[i]}: ${lines[n % lines.length]}`, "info"); return; }
+          case "ex": this.onFindKey(f.id); return;
           case "sport": this.input.unlock(); send({ t: "sport", do: "join", sport: f.id as SportId }); setUi({ overlay: "sport", sport: f.id as SportId, table: null }); return;
           case "window": this.openWindow(f.id as Overlay); return;
           case "boat": send({ t: "boat", on: f.id === "in" }); return;
@@ -155,6 +157,7 @@ export abstract class WorldHands extends WorldMotion {
       for (const v of s.vehicles ?? []) { const d = v.crew[0] ? this.remotes.get(v.crew[0]) : undefined; if (v.crew.length >= WHEELS[v.kind].seats.length || (v.crew.length && !d)) continue; test(d?.x ?? v.x, 0, d?.z ?? v.z, 2.3, 0.4, 0.4, 1.15, () => ({ kind: "wheels", id: v.id, label: v.crew.length ? W.join : fmt(W.drive, { name: W.names[v.kind] }) })); }
     }
     if (this.body.z < -150) for (const k of SPORTS) { const b = COURTS[k].board; test(b.x, 0, b.z, 2.6, 0.5, 0.2, 1.3, () => ({ kind: "sport", id: k, label: fmt(T.sport.play, { name: T.sport.names[k] }), ...(s.sports?.some((m) => m.sport === k && m.phase !== "wait") ? { hint: T.sport.busy } : {}) })); }
+    this.findFocus(s, test);
     const now = this.serverNow(); if ((this.body.ride ?? -1) < 0) for (const i of CARTS) { const c = cartAt(i, now); if (!c.go) test(c.x, 0, c.z, 2.4, 0.7, 0.7, 1.1, () => ({ kind: "cart", id: String(i), label: W.cart })); }
     const e = s.errand, job = running(e), bells = e?.state === "run" && (job?.work === "tour" || job?.work === "recall"), crew = s.players.length;
     for (const h of CITY_HOUSES) {
@@ -167,6 +170,26 @@ export abstract class WorldHands extends WorldMotion {
     }
     if (!s.slept && this.myBed < 0) BEDS.forEach((b, i) => { if (bedStands(i, crew) && Math.abs(b.x - this.body.x) < 4) test(b.x, 0, b.z, 1.6, 0.5, 1, 1, () => ({ kind: "bed", id: String(i), label: T.city.sleep })); });
   }
+  /** Everything one can lay hands on in the wood, on the mountain and around the town. */
+  private findFocus(s: GameState, test: (x: number, y: number, z: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => void) {
+    const e = s.explore, t = T.ex, b = this.body, f = (id: string, label: string, hint?: string): Focus => ({ kind: "ex", id, label, ...(hint ? { hint } : {}) }); if (!e) return;
+    if (this.scope >= 0) { test(b.x - Math.sin(this.input.yaw) * 0.9, b.y, b.z - Math.cos(this.input.yaw) * 0.9, 3, 0, 0, 30, () => f(`scope:${this.scope}`, t.scopeOut)); return; }
+    SCOPES.forEach(([x, z, y], i) => test(x, y, z, 1.7, 0.1, 0.1, 1.2, () => f(`scope:${i}`, t.scope))); BALLOONS.forEach(([x, z, y], i) => test(x, y, z, 2.2, 0.6, 0.6, 1.3, () => f(`balloon:${i}`, t.balloon, t.balloonHint)));
+    CATS.forEach(([x, z], i) => test(x, 0, z, 1.6, 0.1, 0.1, 1, () => f(`cat:${i}`, t.cat))); for (const i of e.digs) { const d = DIGS[i]; test(d[0], 0, d[1], 1.8, 0.2, 0.2, 1.1, () => f(`dig:${i}`, t.dig)); } RUNES.forEach(([x, z], i) => { if (!e.runes.includes(i)) test(x, 0, z, 2, 0.4, 0.4, 1.2, () => f(`rune:${i}`, t.rune)); });
+    if (b.z > -215) return; const S = WOOD.stones, n = e.runes.length;
+    if (!e.sung && !e.song) test(S.x, 0, S.z, 2, 0.6, 0.6, 1.2, () => f("altar:0", t.altar, t.altarHint)); for (let i = 0; i < 5; i++) { const [x, z] = stoneAt(i); test(x, 0, z, 1.8, 0.4, 0.3, 1.1, () => f(`stone:${i}`, t.stone)); }
+    test(WOOD.owl.x, 0, WOOD.owl.z, 2, 0.3, 0.3, 1.1, () => f("owl:0", t.owl, t.owlHint)); test(WOOD.fire.x, 0, WOOD.fire.z, 1.7, 0.6, 0.6, 0.9, () => f("fire:0", e.fire ? t.fireOut : t.fire)); test(WOOD.pond.x, 0.3, WOOD.pond.z, 1.6, WOOD.pond.r * 0.9, WOOD.pond.r * 0.7, 0.7, () => f("duck:0", t.duck));
+    if (!e.open) test(WOOD.cave.x, 0, CAVE.door.z, 2.4, 1, 0.3, 1.2, () => f("door:0", fmt(t.door, { n, m: RUNES.length }), t.doorHint)); else { test(CAVE.dragon[0], 0, CAVE.dragon[1], 1.9, 1.5, 1.1, 1, () => f("dragon:0", t.dragon)); if (!e.chests.includes(1)) test(CAVE.chest[0], 0, CAVE.chest[1], 1.8, 0.4, 0.3, 1.3, () => f("chest:1", t.chest)); }
+    if (!e.chests.includes(0)) test(MAZE_HEART[0], 0, MAZE_HEART[1], 1.8, 0.4, 0.3, 1.3, () => f("chest:0", t.chest));
+    test(MOUNT.glide.x, MOUNT.glide.y, MOUNT.glide.z, 2.4, 0.8, 0.4, 1.2, () => f("glide:0", t.glide, t.glideHint)); test(MOUNT.snow.x, MOUNT.snow.y, MOUNT.snow.z, 1.8, 0.3, 0.3, 1, () => f("snow:0", t.snow)); test(MOUNT.goat.x, MOUNT.goat.y, MOUNT.goat.z, 1.9, 0.3, 0.5, 1, () => f("goat:0", t.goat));
+  }
+  private onFindKey(id: string) {
+    const [what, n] = id.split(":"); if (what === "scope") { this.scope = this.scope >= 0 ? -1 : Number(n); setUi({ scope: this.scope >= 0 }); this.sound.play("click", null); return; }
+    if (what === "balloon") { this.input.unlock(); setUi({ overlay: "book", folder: "map", flyFrom: Number(n) }); return; } if (what === "door") { this.sound.play("ex_wrong", null, { gain: 0.5 }); return; }
+    if (what === "owl") { const e = ui().state?.explore, b = this.body; let best = -1, near = 1e9; STARS.forEach(([x, z], i) => { const d = Math.hypot(x - b.x, z - b.z); if (!e?.stars.includes(i) && d < near) { near = d; best = i; } }); this.sound.play("ex_owl", null); if (best < 0) { pushNote(T.ex.owlDone, "good"); return; } const [x, z, y] = STARS[best]; this.guide({ x, y, z }); pushNote(fmt(T.ex.owlSays, { n: Math.round(near) }), "info"); window.clearTimeout(this.owlTimer); this.owlTimer = window.setTimeout(() => this.guide(null), 90_000); return; }
+    this.net?.send({ t: "interact", target: `ex:${what}:${n}` });
+  }
+  private owlTimer = 0; abstract guide(at: { x: number; y: number; z: number } | null): void;
   /** The bed you lie in, or -1. */
   protected get myBed() { return ui().state?.phase === "harbour" && this.body.y > 0.4 && this.body.y < 0.8 ? BEDS.findIndex((b) => Math.abs(b.x - this.body.x) < 0.3 && Math.abs(b.z + BED.feet - this.body.z) < 0.25) : -1; }
 

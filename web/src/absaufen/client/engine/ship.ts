@@ -1,6 +1,7 @@
 // Builds the visible ship from the shared level description: the four halls (see hall.ts), the captain's hall, the harbour and
 // the locker room. Only the place you are in is drawn; what never moves is merged with the lamp light baked into the vertices.
 import { SPORT_STILLS } from "./sport";
+import { WOOD_STILLS } from "./explore";
 import { CAROUSEL } from "../../shared/rides";
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
@@ -87,7 +88,7 @@ export class Ship {
   private static town = new Map<string, THREE.BufferGeometry>();
   /** Builds the shapes of the town one by one while somebody is still in the lobby or in a round, so that the first visit does not have to wait. */
   static warm(idle: () => boolean) {
-    const names = ["c_streets", "c_garlands", ...LIVED.map((i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_grove", "c_clock", "c_north", "c_west", "c_east", ...FLATS.map((_, i) => `c_flats${i}`), ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
+    const names = ["c_streets", "c_garlands", ...LIVED.map((i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_grove", "c_clock", "c_west", "c_east", ...FLATS.map((_, i) => `c_flats${i}`), ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
     const next = () => { if (i >= names.length || !idle()) return; proc(names[i++], 0); window.setTimeout(next, 250); };
     window.setTimeout(next, 3000);
   }
@@ -160,7 +161,7 @@ export class Ship {
     const left = b.x0 + hx, right = hx - b.x1;
     for (let i = 0; i < 11; i++) if (i !== 9) /* the way out to the wrecks */ parts.push({ name: "pontoon", m: at(-hx + (i + 0.5) * (left / 11), 0, hz + 0.1, 0, left / 11 / 4) });
     for (let i = 0; i < 7; i++) parts.push({ name: "pontoon", m: at(b.x1 + (i + 0.5) * (right / 7), 0, hz + 0.1, 0, right / 7 / 4) });
-    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark(); this.addRooms(); this.addSport();
+    parts.push({ name: "fair_staff", m: at(0, 0, 0) }); this.chunk(parts); this.addPark(); this.addRooms(); this.addSport(); this.addWood();
     // the town around it in parts of its own, so that what is behind you is not drawn
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
@@ -173,6 +174,12 @@ export class Ship {
     LIFE_ZONES.forEach(([x0, x1, z0, z1], i) => { for (const lamps of [true, false]) { const here = things.filter((d) => lifeZone(d.x, d.z) === i && (d.model === "harbour_lamp") === lamps); if (!here.length) continue; const g = this.chunk(here.map((d) => ({ name: d.model, m: at(d.x, d.y, d.z, d.rot) }))); if (!lamps) this.small.push({ group: g, x0, x1, z0, z1 }); } });
   }
 
+  private hasWood = false;
+  /** The wood and the mountain, from a file of their own. */
+  addWood() {
+    if (this.kind !== "harbour" || this.hasWood || !this.assets.has("w_gate") || !this.assets.has("p_pines")) return; this.hasWood = true;
+    WOOD_STILLS.forEach(({ far, parts, outside }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, p.y ?? 0, p.z, p.rot ?? 0, p.size ?? 1) }))), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, outside, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
+  }
   private hasSport = false;
   /** The sports ground, from a file of its own. */
   addSport() {
@@ -185,7 +192,7 @@ export class Ship {
     if (this.kind !== "harbour" || this.hasRooms || !this.assets.has("i_shop")) return; this.hasRooms = true;
     for (const h of [...HOUSES, ...CITY_HOUSES]) this.rooms.push({ group: this.chunk([{ name: `i_${h.id}`, m: at(0, 0, 0) }]), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2, close: this.rich ? 9 : 6 });
   }
-  private hasPark = false; private grand: { group: THREE.Object3D; far: number; x0: number; x1: number; z0: number; z1: number }[] = [];
+  private hasPark = false; private grand: { group: THREE.Object3D; far: number; /** the country around the map: only from high up or far out */ outside?: boolean; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** What stands still of the fair and the park, as soon as its models are there. */
   addPark() {
     if (this.kind !== "harbour" || this.hasPark || !this.assets.has("p_gate")) return; this.hasPark = true;
@@ -208,7 +215,7 @@ export class Ship {
     if (this.kind === "run") { this.show(deckOf(cam.position.y - 1.2)); this.hall?.update(time, dt, s); }
     for (const f of this.fronts) { const c = cam.position, d = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)); f.group.visible = d < (this.rich ? 24 : 11); f.group.children[0].renderOrder = f.far.children[0].renderOrder = 0.1 + d * 0.01; /* near ones first: what they hide need not be painted */ f.far.visible = !f.group.visible && (this.rich || c.z < -13 || f.z1 > -40); }
     for (const f of this.small) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < (this.rich ? 26 : 16); }
-    for (const f of this.grand) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < f.far * (this.rich ? 0.85 : 0.42); }
+    for (const f of this.grand) { const c = cam.position; f.group.visible = Math.hypot(Math.max(0, f.x0 - c.x, c.x - f.x1), Math.max(0, f.z0 - c.z, c.z - f.z1)) < f.far * (this.rich ? 0.85 : 0.42) * (1 + Math.max(0, c.y - 3) * (this.rich ? 0.13 : 0.06)) && (!f.outside || c.y > 5 || c.z < -200); } // the higher one stands, the more one sees
     if (this.pool) (this.pool.material as THREE.MeshBasicMaterial).opacity = s?.slept ? 0.08 : 0.5; // hardly to be seen in the morning
     if (this.north) this.north.visible = cam.position.z < (this.rich ? -130 : -160); // weak devices: from the quay the last street is hidden behind the hotel anyway
     for (const r of this.rooms) r.group.visible = Math.max(0, Math.abs(cam.position.x - r.x) - r.wide) < (r.close ?? 15) && cam.position.z > r.z - 9.5 && cam.position.z < r.z + (r.close ?? 20); // they open to the south

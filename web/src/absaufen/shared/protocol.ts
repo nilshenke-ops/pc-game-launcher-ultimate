@@ -2,6 +2,7 @@
 // message is validated on the server with these schemas.
 import { SPORTS, type Match } from "./sport";
 import type { Vehicle } from "./vehicles";
+import type { Explore } from "./explore";
 import type { WreckState } from "./wreck";
 import type { ErrandState } from "./errands";
 import type { ShopId } from "./city";
@@ -132,7 +133,7 @@ export interface GameState {
   players: PlayerState[]; tables: TableState[]; chores: ChoreState[]; tasks: TaskState[];
   offers: Offer[]; rerolls: number; line: number;
   quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number; /** the work the shops have today */ errand?: ErrandState; /** harbour: the wreck course */ wreck?: WreckState; /** harbour: everybody lies in bed, the new day begins then */ nightUntil?: number; /** harbour: the night is over */ slept?: true; /** harbour: what lies in the windows of the florist, the tailor and the workshop today */ wares?: Ware[];
-  /** harbour: what is being played on the sports ground */ sports?: Match[]; /** what the crew has bought to drive in the town */ vehicles?: Vehicle[];
+  /** harbour: what is being played on the sports ground */ sports?: Match[]; /** what has been found in town, park, wood and on the mountain */ explore?: Explore; /** what the crew has bought to drive in the town */ vehicles?: Vehicle[];
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
   levers: string[]; /** payday: the bill is settled and the grotto celebrates */ paidAt?: number; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };
@@ -149,7 +150,7 @@ export interface GameState {
 
 /** Compact position record: [id, x, y, z, yaw, pitch, flags, emote, lastInputSeq, vx, vy, vz] */
 export type PosRow = [string, number, number, number, number, number, number, string, number, number, number, number];
-export const FLAG = { grounded: 1, swimming: 2, crouching: 4, ragdoll: 8, carrying: 16, asleep: 32, talking: 64, float: 128, boots: 256, legless: 512, fizz: 1024, carried: 2048, singing: 4096, slow: 8192, shield: 16384, fast: 32768 };
+export const FLAG = { grounded: 1, swimming: 2, crouching: 4, ragdoll: 8, carrying: 16, asleep: 32, talking: 64, float: 128, boots: 256, legless: 512, fizz: 1024, carried: 2048, singing: 4096, slow: 8192, shield: 16384, fast: 32768, glide: 65536 };
 /** [id, kind, x, y, z, heldBy]; items are called "i_<item>" */
 export type PropRow = [string, string, number, number, number, string];
 

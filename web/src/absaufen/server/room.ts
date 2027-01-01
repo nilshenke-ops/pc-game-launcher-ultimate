@@ -292,6 +292,7 @@ export class GameRoomCore extends RoomMates {
     p.jumped = m.jump;
     const falling = p.body.vy < -1, vy = p.body.vy;
     const mods = this.mods(p); if (m.at !== undefined) mods.t = Math.max(this.now - 0.8, Math.min(this.now + 0.5, m.at)); // rafts stand where that browser saw them
+    if (this.gliding(p)) mods.glide = true;
     if (this.atHoops(p)) mods.keep = this.hoopKeep;
     stepBody(this.level, p.body, p.input, mods, DT);
     if (falling && p.body.grounded && this.st.phase === "harbour") this.updateSeesaw([p]);
@@ -404,7 +405,7 @@ export class GameRoomCore extends RoomMates {
     this.level = harbourLevel(section);
     this.setProps(this.harbourProps());
     st.offers = this.newOffers();
-    this.parkWheels(); this.freshSport(); delete st.quest; this.newQuest(); this.newErrands(); this.freshWreck();
+    this.parkWheels(); this.freshSport(); this.freshExplore(); delete st.quest; this.newQuest(); this.newErrands(); this.freshWreck();
     this.phaseUntil = st.rules.harbour ? this.now + st.rules.harbour : 0;
     for (const p of this.players.values()) { p.fizzUntil = p.floatUntil = p.ragdollUntil = 0; p.lastLoss = p.lastWin = 0; this.drop(p); this.place(p, this.level.spawn); }
     this.fx("harbour");
@@ -602,7 +603,7 @@ export class GameRoomCore extends RoomMates {
           if (this.everybody(st.levers) && !this.payAt) this.payAt = this.now + 1.5;
           if ((this.payAt && this.now >= this.payAt) || this.now >= this.phaseUntil) this.payBill();
         }
-      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.moveWheels(); this.updateSport(); this.updateToys(); this.updateTraffic(); this.updateWreck(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
+      } else if (st.phase === "harbour") { makeBeds(this.level, this.players.size); this.moveWheels(); this.updateSport(); this.updateExplore(); this.updateToys(); this.updateTraffic(); this.updateWreck(); this.updateErrand(); this.updateNight(); if (this.updateBoat()) this.briefing(); }
       else if (st.phase === "finale") this.tickFinale();
       else if (st.phase === "coin") this.tickCoin();
       else if (st.phase === "sinking" && this.now >= this.phaseUntil) this.end("sunk");
@@ -695,7 +696,7 @@ export class GameRoomCore extends RoomMates {
       const b = p.body, on = (x: boolean, f: number) => (x ? f : 0);
       const flags = on(b.grounded, FLAG.grounded) | on(b.swimming, FLAG.swimming) | on(b.crouching, FLAG.crouching) | on(p.ragdollUntil > this.now, FLAG.ragdoll) | on(!!p.carrying, FLAG.carrying) | on(p.pub.asleep, FLAG.asleep) |
         on(p.floatUntil > this.now, FLAG.float) | on(p.bootsUntil > this.now, FLAG.boots) | on(p.megaUntil > this.now, FLAG.talking) | on(p.pub.off.includes("legs"), FLAG.legless) | on(p.fizzUntil > this.now, FLAG.fizz) |
-        on(p.carriedBy.length > 0, FLAG.carried) | on(this.slowed(p), FLAG.slow) | on(this.st.auras.some((a) => a.pid === p.id && a.kind === "mic"), FLAG.singing) | on(this.st.auras.some((a) => a.pid === p.id && a.kind === "figure"), FLAG.shield) | on(st.event?.id === "band", FLAG.fast);
+        on(p.carriedBy.length > 0, FLAG.carried) | on(this.slowed(p), FLAG.slow) | on(this.st.auras.some((a) => a.pid === p.id && a.kind === "mic"), FLAG.singing) | on(this.st.auras.some((a) => a.pid === p.id && a.kind === "figure"), FLAG.shield) | on(st.event?.id === "band", FLAG.fast) | on(this.gliding(p), FLAG.glide);
       rows.push([p.id, r(b.x), r(b.y), r(b.z), r(p.yaw), r(p.pitch), flags, p.emote, p.input.seq, r(b.vx), r(b.vy), r(b.vz)]);
     }
     const hoop = this.hoopRows(), props = this.propRows(), stow = this.stowRow(); if (stow) props.o.push(stow);

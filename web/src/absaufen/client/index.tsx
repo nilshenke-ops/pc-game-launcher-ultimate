@@ -125,7 +125,7 @@ function usePicture(quality: string, smooth: string) {
 
 export default function Absaufen() {
   const nav = useNavigate(), loc = useLocation(), root = useRef<HTMLDivElement>(null);
-  const { screen, state, overlay, error, touch, pad, net, explore, tour, film } = useUi();
+  const { screen, state, overlay, error, touch, pad, net, explore, tour, film, scope } = useUi();
   usePad(root); useFocus(root); useAppIdentity(); useAutoUpdate(); useTextSize(root);
   useEffect(() => { void readKeyboard(); }, []);
   // texts follow the game's own setting, or else the language of the website
@@ -182,7 +182,7 @@ export default function Absaufen() {
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}
           {(phase === "coin" || phase === "sinking") && <Scene />}
-          {phase === "harbour" && <><HarbourBar /><HarbourWindow /><SportWindow /></>}
+          {phase === "harbour" && <><HarbourBar /><HarbourWindow /><SportWindow />{scope && <div className="ab-scope" aria-hidden="true" />}</>}
           {phase === "finale" && <Finale />}
           {phase === "result" && <Result />}
           <TablePanel />

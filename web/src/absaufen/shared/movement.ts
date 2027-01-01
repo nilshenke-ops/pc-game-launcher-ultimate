@@ -17,6 +17,7 @@ export interface Input {
   yaw: number; run: boolean; jump: boolean; crouch: boolean;
 }
 export interface MoveMods {
+  /** hangs under a glider */ glide?: boolean;
   /** may not leave this field */ keep?: { x: number; z: number; hx: number; hz: number };
   /** time of the server at this step, for everything that moves by the clock */ t?: number;
   water: number; boots: boolean; frozen: boolean; float: boolean;
@@ -134,7 +135,9 @@ function walk(level: Level, b: Body, inp: Input, mods: MoveMods, dt: number): vo
   b.coyote = b.grounded ? PLAYER.coyote : Math.max(0, b.coyote - dt);
   b.jumpBuffer = inp.jump && !mods.frozen && !w ? PLAYER.jumpBuffer : Math.max(0, b.jumpBuffer - dt);
 
-  if (mods.float) {
+  if (mods.glide && !b.grounded) { // the nose first, and slowly down; pulling back brakes
+    const v = 9 + inp.mz * 3, k2 = Math.min(1, 2.2 * dt); b.vx += (-s * v + c * inp.mx * 2.5 - b.vx) * k2; b.vz += (-c * v - s * inp.mx * 2.5 - b.vz) * k2; b.vy += (-(0.85 + Math.max(0, inp.mz) * 0.35) - b.vy) * Math.min(1, (b.vy > 0 ? 1.6 : 3) * dt);
+  } else if (mods.float) {
     b.vy = (1.4 - b.vy) * 0.2 + b.vy; b.grounded = false;
   } else if (b.swimming && !mods.boots) {
     // float with the head above water; jump kicks up, crouch dives

@@ -13,6 +13,18 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Nach der Analyse steht alles auf einen Blick unter dem Brett. Ein Tipp auf „Brillant“ oder „Patzer“ springt zum nächsten solchen Zug.
 - Fairere Urteile: Ist die Stellung nach einem Zug noch klar gewonnen, gilt er nicht mehr als Patzer.
 
+## 3.310.0 – 2027-01-01
+
+### Neu
+- ABSAUFEN!: Die Karte ist fast doppelt so lang. Hinter dem Sportpark kommen der Flüsterwald und der Möwenberg.
+- ABSAUFEN!: Flüsterwald mit Irrgarten, Baumhaus mit Rutsche, Singenden Steinen, Ententeich, Lagerfeuer, Hüpfpilzen und einer verschlossenen Drachenhöhle.
+- ABSAUFEN!: Möwenberg mit fünf Stufen, Wasserfall, Berghütte und Gipfel. Je höher man steigt, desto weiter sieht man. Vom Gipfel segelt man mit dem Gleitschirm zurück.
+- ABSAUFEN!: 24 Sterne, drei Runensteine, Grabstellen und 18 Orte zum Entdecken, über die ganze Karte verteilt. Dafür gibt es Marken, und der Uhu hilft beim Suchen.
+- ABSAUFEN!: Ballon-Stationen zum schnellen Reisen, Fernrohre, Katzen zum Streicheln und ein Klavier für die Füße.
+
+### Verbessert
+- ABSAUFEN!: Die Karte im Spiel zeigt Wald und Berg, gefundene Sterne und die Ballons. Unentdeckte Orte stehen dort als „???“.
+
 ## 3.309.0 – 2027-01-01
 
 ### Neu
