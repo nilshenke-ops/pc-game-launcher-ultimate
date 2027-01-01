@@ -1,5 +1,40 @@
 [
   {
+    "version": "3.313.0",
+    "date": "2027-01-01",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.313.0/PCGameLauncherCompanion.exe",
+    "size": 300170466,
+    "sha256": "5afde8a7a988cfeda79e37218e80376fcb6a6968cb64d829d20b2d9badbb9f63",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.313.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.313.0/PCGameLauncherCompanion-3.313.0-win-x64.zip",
+      "size": 257628806,
+      "sha256": "e0de0337e553b51fb4250f59b1d2eb3c53f8d437611bc4d4530185b0475dd376"
+    },
+    "notes": "ABSAUFEN!: Die Fahrgeschäfte klingen: Startglocke, Kette, Fahrtwind, Räder, Bremsen, Wasser und Jubelschreie. · ABSAUFEN!: Neue Attraktion „Hau den Lukas“: im richtigen Moment zuschlagen und die Glocke treffen. Der Bestwert der Fahrt steht oben dran. · ABSAUFEN!: An jeder großen Bahn steht, in wie vielen Sekunden sie losfährt oder man wieder einsteigen kann.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Die Fahrgeschäfte klingen: Startglocke, Kette, Fahrtwind, Räder, Bremsen, Wasser und Jubelschreie.",
+        "ABSAUFEN!: Neue Attraktion „Hau den Lukas“: im richtigen Moment zuschlagen und die Glocke treffen. Der Bestwert der Fahrt steht oben dran.",
+        "ABSAUFEN!: An jeder großen Bahn steht, in wie vielen Sekunden sie losfährt oder man wieder einsteigen kann.",
+        "ABSAUFEN!: Während der Fahrt hältst du dich am Bügel fest und kannst die Arme hochreißen.",
+        "ABSAUFEN!: Für den ersten Sieg in jeder Sportart gibt es einen Pokal für die Crew. Vier Pokale bringen 2 Marken, alle acht noch einmal 5.",
+        "ABSAUFEN!: An der Sporttafel stehen deine Bestleistung und deine Siege."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Schnelle Bahnen fühlen sich schnell an: weiter Blick, Fahrtwind, Neigung in Kurven und in der Schiffschaukel.",
+        "ABSAUFEN!: Am Ende der Wasserbahn spritzt es richtig, und Tropfen laufen übers Bild.",
+        "ABSAUFEN!: Im Riesenrad verdeckt das Dach nicht mehr die Aussicht."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Die Schiffschaukel hat zwischen den Bänken wieder einen Boden."
+      ]
+    },
+    "signature": "p7OKefm0gy+xv0TM8YGQYxowzxGsIF8X4f3E6fHOJ8XpbT9a8fzH1aHSKDaAsm0JCmmz7hlCyN/32ez94BsQdA=="
+  },
+  {
     "version": "3.312.0",
     "date": "2027-01-01",
     "channel": "stable",
@@ -1414,32 +1449,5 @@
       ]
     },
     "signature": "c4VAANeKQxM2UIUgGJq8O0fv2H+a5zK+jlU8BctJVu6zLO9A1U/zA9qC7ecP8mIwZ3wgeK2xWia6sOOhWe8uFQ=="
-  },
-  {
-    "version": "3.269.1",
-    "date": "2026-12-26",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.1/PCGameLauncherCompanion.exe",
-    "size": 182035170,
-    "sha256": "c7d1e21667a50b8710646a88011690ce5bf78f75923a9cc99059ee093f7f1c0b",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.269.1-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.269.1/PCGameLauncherCompanion-3.269.1-win-x64.zip",
-      "size": 158248739,
-      "sha256": "2776c988a137e87f8e33a3d11205a2d87cd6d9b626c1c3ba4a52d8eb061d7cbe"
-    },
-    "notes": "ABSAUFEN!: Die Einsätze sehen jetzt wie echte Spielchips aus. Der gewählte Chip hebt sich mit Goldring ab, „Alles“ ist ein eigener breiter Balken.",
-    "changes": {
-      "neu": [],
-      "verbessert": [
-        "ABSAUFEN!: Die Einsätze sehen jetzt wie echte Spielchips aus. Der gewählte Chip hebt sich mit Goldring ab, „Alles“ ist ein eigener breiter Balken."
-      ],
-      "behoben": [
-        "ABSAUFEN!: An den Tischen ragt in Sprachen mit langen Wörtern nichts mehr hinaus. „Alles setzen“ bekommt bei langen Wörtern eine eigene Zeile, das Krabbenrennen am Handy zwei Reihen, und fünfstellige Jetons sind lesbar.",
-        "ABSAUFEN!: Am Handy passt das Einsatzfenster beim Krabbenrennen samt „Alles setzen“, eigenem Betrag und Tischlimit auf den Bildschirm."
-      ]
-    },
-    "signature": "db1KBAr/uQgPzr3q7uAcuuWWynIbLq4G11z/75Kq24Sni5L/pSG4H5EYeVona1/6xn71xDqKSMFqXc1I+9Pl1w=="
   }
 ]

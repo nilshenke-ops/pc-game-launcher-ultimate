@@ -1,35 +1,35 @@
 {
-  "version": "3.312.0",
+  "version": "3.313.0",
   "date": "2027-01-01",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.312.0/PCGameLauncherCompanion.exe",
-  "size": 300101346,
-  "sha256": "0c41055c218ce2e644b1c6a9bb80f71f389cca505bf1aea7d8f86d0ccf57569c",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.313.0/PCGameLauncherCompanion.exe",
+  "size": 300170466,
+  "sha256": "5afde8a7a988cfeda79e37218e80376fcb6a6968cb64d829d20b2d9badbb9f63",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.312.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.312.0/PCGameLauncherCompanion-3.312.0-win-x64.zip",
-    "size": 257568095,
-    "sha256": "08a6e2b0b2f512d07fcd3b1f31883898a1487982dd946df572dc1b9c75f3c055"
+    "fileName": "PCGameLauncherCompanion-3.313.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.313.0/PCGameLauncherCompanion-3.313.0-win-x64.zip",
+    "size": 257628806,
+    "sha256": "e0de0337e553b51fb4250f59b1d2eb3c53f8d437611bc4d4530185b0475dd376"
   },
-  "notes": "ABSAUFEN!: Auf den Tribünen am Sportplatz sitzen Zuschauer. Bei Punkten springen sie auf und jubeln. · ABSAUFEN!: Das Haus der Crew ist eingerichtet: Sofa, Kartentisch, Küche, Schatzkommode und ein Kamin mit Feuer. · ABSAUFEN!: Ist der Ball beim Sport nicht im Bild, zeigt ein Pfeil, wo er ist.",
+  "notes": "ABSAUFEN!: Die Fahrgeschäfte klingen: Startglocke, Kette, Fahrtwind, Räder, Bremsen, Wasser und Jubelschreie. · ABSAUFEN!: Neue Attraktion „Hau den Lukas“: im richtigen Moment zuschlagen und die Glocke treffen. Der Bestwert der Fahrt steht oben dran. · ABSAUFEN!: An jeder großen Bahn steht, in wie vielen Sekunden sie losfährt oder man wieder einsteigen kann.",
   "changes": {
     "neu": [
-      "ABSAUFEN!: Auf den Tribünen am Sportplatz sitzen Zuschauer. Bei Punkten springen sie auf und jubeln.",
-      "ABSAUFEN!: Das Haus der Crew ist eingerichtet: Sofa, Kartentisch, Küche, Schatzkommode und ein Kamin mit Feuer.",
-      "ABSAUFEN!: Ist der Ball beim Sport nicht im Bild, zeigt ein Pfeil, wo er ist."
+      "ABSAUFEN!: Die Fahrgeschäfte klingen: Startglocke, Kette, Fahrtwind, Räder, Bremsen, Wasser und Jubelschreie.",
+      "ABSAUFEN!: Neue Attraktion „Hau den Lukas“: im richtigen Moment zuschlagen und die Glocke treffen. Der Bestwert der Fahrt steht oben dran.",
+      "ABSAUFEN!: An jeder großen Bahn steht, in wie vielen Sekunden sie losfährt oder man wieder einsteigen kann.",
+      "ABSAUFEN!: Während der Fahrt hältst du dich am Bügel fest und kannst die Arme hochreißen.",
+      "ABSAUFEN!: Für den ersten Sieg in jeder Sportart gibt es einen Pokal für die Crew. Vier Pokale bringen 2 Marken, alle acht noch einmal 5.",
+      "ABSAUFEN!: An der Sporttafel stehen deine Bestleistung und deine Siege."
     ],
     "verbessert": [
-      "ABSAUFEN!: In Stadt, Park und Sportpark stehen jetzt die gleichen schönen Bäume und Tannen wie im Umland.",
-      "ABSAUFEN!: Auf dem Rasen im Park wachsen Gras und Blumen.",
-      "ABSAUFEN!: Treffer spürt man: Funken, ein kleiner Ruck im Bild, Vibration am Handy und am Controller.",
-      "ABSAUFEN!: Gegen leichte Computer-Spieler triffst du den Ball leichter. Wildes Dauerklicken hilft dagegen nicht mehr.",
-      "ABSAUFEN!: Der Hafen ist beim ersten Betreten viel schneller da und nach jeder Runde fast sofort.",
-      "ABSAUFEN!: Arme und Hände sehen beim Bogenschießen und beim Bowling richtig aus."
+      "ABSAUFEN!: Schnelle Bahnen fühlen sich schnell an: weiter Blick, Fahrtwind, Neigung in Kurven und in der Schiffschaukel.",
+      "ABSAUFEN!: Am Ende der Wasserbahn spritzt es richtig, und Tropfen laufen übers Bild.",
+      "ABSAUFEN!: Im Riesenrad verdeckt das Dach nicht mehr die Aussicht."
     ],
     "behoben": [
-      "ABSAUFEN!: In den Hotelzimmern kommt man an jedes Bett."
+      "ABSAUFEN!: Die Schiffschaukel hat zwischen den Bänken wieder einen Boden."
     ]
   },
-  "signature": "Q2QP5BYt38VF+KEU6RMQYqVYewWgF8f9zHGrDaT7EetmCJKvIm8Dt3zwjSAc88QcloEsLBo2/G1zGg0dbwSe2w=="
+  "signature": "p7OKefm0gy+xv0TM8YGQYxowzxGsIF8X4f3E6fHOJ8XpbT9a8fzH1aHSKDaAsm0JCmmz7hlCyN/32ez94BsQdA=="
 }
