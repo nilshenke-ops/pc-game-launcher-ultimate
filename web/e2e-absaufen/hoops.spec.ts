@@ -11,7 +11,7 @@ test("Basketball zu zweit: zwei Teams, laufen, werfen, treffen, und wer geht, wi
   test.setTimeout(170_000);
   const a = await person(browser, "Mia", "", { viewport: { width: 800, height: 450 } }), code = await codeOf(a), b = await person(browser, "Tom", code, { viewport: { width: 800, height: 450 } });
   await b.getByTestId("ready").click().catch(() => undefined); await a.getByTestId("start").click(); await Promise.all([phase(a, "harbour"), phase(b, "harbour")]);
-  await board(a, code, "Mia"); await board(b, code, "Tom"); await expect.poll(async () => (await match(a))?.seats.map((s) => s.team).join()).toBe("0,1"); await a.getByTestId("sport-start").click();
+  await board(a, code, "Mia"); await board(b, code, "Tom"); await expect.poll(async () => (await match(a))?.seats.map((s) => s.team).join()).toBe("0,1"); await a.getByTestId("hoop-size-1").click(); await a.getByTestId("sport-start").click();
   await Promise.all([a, b].map((p) => expect(p.getByTestId("hoop-play")).toBeVisible())); expect((await match(a))!.seats.every((s) => s.bot === undefined)).toBe(true); await expect(a.getByTestId("sport-start")).toHaveCount(0);
   // the own legs carry one, but not off the court
   const from = await where(b); await b.keyboard.down("KeyS"); await b.waitForTimeout(3500); await b.keyboard.up("KeyS"); const to = await where(b); expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeGreaterThan(1.5); expect(Math.abs(to.z - HOOPS.z)).toBeLessThan(HOOPS.bz + 0.1);
