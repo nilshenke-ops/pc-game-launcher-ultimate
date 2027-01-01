@@ -1,5 +1,41 @@
 [
   {
+    "version": "3.311.0",
+    "date": "2027-01-01",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.311.0/PCGameLauncherCompanion.exe",
+    "size": 298890466,
+    "sha256": "f4785d63b9ba553e756cb808a03e01fc82fd7de2bafd050afeaed03535371e65",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.311.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.311.0/PCGameLauncherCompanion-3.311.0-win-x64.zip",
+      "size": 256441472,
+      "sha256": "9aad435119bd083e0c36c11aff0d9e95d7492c74a296692a875b5e01ccb00195"
+    },
+    "notes": "ABSAUFEN!: Alle acht Sportspiele spielst du jetzt aus den eigenen Augen: selbst laufen, selbst zielen, selbst schlagen oder werfen, mit Schläger, Bogen oder Ball in der Hand. · ABSAUFEN!: Bei Tennis, Tischtennis und Volleyball fliegt der Ball dorthin, wo du hinschaust. Ein Zeichen auf der anderen Seite zeigt, wo er landet. · ABSAUFEN!: Volleyball spielt man immer zu zweit im Team: annehmen, hochspielen, schmettern und am Netz blocken.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Alle acht Sportspiele spielst du jetzt aus den eigenen Augen: selbst laufen, selbst zielen, selbst schlagen oder werfen, mit Schläger, Bogen oder Ball in der Hand.",
+        "ABSAUFEN!: Bei Tennis, Tischtennis und Volleyball fliegt der Ball dorthin, wo du hinschaust. Ein Zeichen auf der anderen Seite zeigt, wo er landet.",
+        "ABSAUFEN!: Volleyball spielt man immer zu zweit im Team: annehmen, hochspielen, schmettern und am Netz blocken.",
+        "ABSAUFEN!: Das Hotel hat drei richtige Zimmer mit Türen, Betten, Nachttisch, Lampen und Vorhängen.",
+        "ABSAUFEN!: Freier Fall, Wasserbahn und Achterbahn haben richtige Sitze. Mit „Hinsetzen“ nimmst du Platz."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: Der Freie Fall ist neu gebaut: Gittermast, zwölf Sitze mit Bügeln nach außen, echter Fall und weiches Bremsen.",
+        "ABSAUFEN!: Die Baumstämme der Wasserbahn haben Boden und Bänke, und von vorne sieht man über die Köpfe an Bug und Zug hinweg.",
+        "ABSAUFEN!: Beim Dosenwerfen stehen die Dosen vor einer hellen Wand. Dosen, Pins und Zielscheiben sind auch da, wenn gerade niemand spielt.",
+        "ABSAUFEN!: Beim Korbwerfen gehst du selbst von Platz zu Platz, beim Bowling bestimmst du Platz, Richtung und Kurve."
+      ],
+      "behoben": [
+        "ABSAUFEN!: Achterbahn, Wasserbahn und die anderen Fahrgeschäfte ruckeln nicht mehr.",
+        "ABSAUFEN!: Gullys und Fahrbahnstriche flackern nicht mehr unter Zebrastreifen."
+      ]
+    },
+    "signature": "tg1tMXM5BVVyE3vhtbP4Sp4xE8A5ps9ZZ9KFaFH0iUHl0kejipl18pRmKvYNU/VDCIp9bEZA/WT2rdCQkRUEsg=="
+  },
+  {
     "version": "3.310.1",
     "date": "2027-01-01",
     "channel": "stable",
@@ -1398,33 +1434,5 @@
       "behoben": []
     },
     "signature": "XAVqA30/JaB6uzHw0UU6K7ilcdjBjsB0a9T9rKRk754AuYNAaLSj4wTe0FYM4zSR/vxfIDcenPDq3TgUK9u+/g=="
-  },
-  {
-    "version": "3.267.0",
-    "date": "2026-12-26",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.267.0/PCGameLauncherCompanion.exe",
-    "size": 175934178,
-    "sha256": "f3c79786d2a07de5099b75a47d1da7c4963956cac02dd3d0b9be997e6bd509e5",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.267.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.267.0/PCGameLauncherCompanion-3.267.0-win-x64.zip",
-      "size": 152572357,
-      "sha256": "c6a614b472f637eaed229a8062265789154a2adc4a1c3a2cc627299bee9f4c45"
-    },
-    "notes": "Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk. · Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen. · Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket.",
-    "changes": {
-      "neu": [
-        "Gezeitenwerk: Drei neue Zweige mit 18 Waren und 24 Rezepten: Segelwerk, Klangwerk und Lichtwerk.",
-        "Gezeitenwerk: Im Algengarten wählst du, ob Leuchtalgen, Seegras oder Kelpholz wachsen.",
-        "Gezeitenwerk: Ab Stufe 2 kommt nach jedem Drittel eines Auftrags ein Dankpaket."
-      ],
-      "verbessert": [
-        "Gezeitenwerk: Aufträge verlangen jetzt Mengen, für die sich eine größere Fabrik lohnt. Der Abschnitt, in dem dein Spielstand gerade steht, behält seine alten Mengen."
-      ],
-      "behoben": []
-    },
-    "signature": "ZtzJPkQAeWhmE2c4PTggvlA8WoZrRcENzLDthW/AosLBU6lCbpXdm0DiLG+9uDI+7B/32S+QG7YJvsxe92eCOA=="
   }
 ]

@@ -1,24 +1,36 @@
 {
-  "version": "3.310.1",
+  "version": "3.311.0",
   "date": "2027-01-01",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.310.1/PCGameLauncherCompanion.exe",
-  "size": 298463970,
-  "sha256": "19c367efa9ea6cc8b55e08b1bd4a5457d3ee1c0cbe9579f109aa59b1a7b86059",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.311.0/PCGameLauncherCompanion.exe",
+  "size": 298890466,
+  "sha256": "f4785d63b9ba553e756cb808a03e01fc82fd7de2bafd050afeaed03535371e65",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.310.1-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.310.1/PCGameLauncherCompanion-3.310.1-win-x64.zip",
-    "size": 256063530,
-    "sha256": "e280660cb88c3185c4ab56138583b0c1de2dfb8c471cbf7050ca89643c1506f2"
+    "fileName": "PCGameLauncherCompanion-3.311.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.311.0/PCGameLauncherCompanion-3.311.0-win-x64.zip",
+    "size": 256441472,
+    "sha256": "9aad435119bd083e0c36c11aff0d9e95d7492c74a296692a875b5e01ccb00195"
   },
-  "notes": "",
+  "notes": "ABSAUFEN!: Alle acht Sportspiele spielst du jetzt aus den eigenen Augen: selbst laufen, selbst zielen, selbst schlagen oder werfen, mit Schläger, Bogen oder Ball in der Hand. · ABSAUFEN!: Bei Tennis, Tischtennis und Volleyball fliegt der Ball dorthin, wo du hinschaust. Ein Zeichen auf der anderen Seite zeigt, wo er landet. · ABSAUFEN!: Volleyball spielt man immer zu zweit im Team: annehmen, hochspielen, schmettern und am Netz blocken.",
   "changes": {
-    "neu": [],
-    "verbessert": [],
+    "neu": [
+      "ABSAUFEN!: Alle acht Sportspiele spielst du jetzt aus den eigenen Augen: selbst laufen, selbst zielen, selbst schlagen oder werfen, mit Schläger, Bogen oder Ball in der Hand.",
+      "ABSAUFEN!: Bei Tennis, Tischtennis und Volleyball fliegt der Ball dorthin, wo du hinschaust. Ein Zeichen auf der anderen Seite zeigt, wo er landet.",
+      "ABSAUFEN!: Volleyball spielt man immer zu zweit im Team: annehmen, hochspielen, schmettern und am Netz blocken.",
+      "ABSAUFEN!: Das Hotel hat drei richtige Zimmer mit Türen, Betten, Nachttisch, Lampen und Vorhängen.",
+      "ABSAUFEN!: Freier Fall, Wasserbahn und Achterbahn haben richtige Sitze. Mit „Hinsetzen“ nimmst du Platz."
+    ],
+    "verbessert": [
+      "ABSAUFEN!: Der Freie Fall ist neu gebaut: Gittermast, zwölf Sitze mit Bügeln nach außen, echter Fall und weiches Bremsen.",
+      "ABSAUFEN!: Die Baumstämme der Wasserbahn haben Boden und Bänke, und von vorne sieht man über die Köpfe an Bug und Zug hinweg.",
+      "ABSAUFEN!: Beim Dosenwerfen stehen die Dosen vor einer hellen Wand. Dosen, Pins und Zielscheiben sind auch da, wenn gerade niemand spielt.",
+      "ABSAUFEN!: Beim Korbwerfen gehst du selbst von Platz zu Platz, beim Bowling bestimmst du Platz, Richtung und Kurve."
+    ],
     "behoben": [
-      "ABSAUFEN!: Die große Welt lädt im Hafen wieder ohne kurzen Hänger."
+      "ABSAUFEN!: Achterbahn, Wasserbahn und die anderen Fahrgeschäfte ruckeln nicht mehr.",
+      "ABSAUFEN!: Gullys und Fahrbahnstriche flackern nicht mehr unter Zebrastreifen."
     ]
   },
-  "signature": "gt4mO0MnmI2CvnaSZS/CIT+VNYDxETm20ssg3JtUjdWZk3rsIiCefeAtsq6wa8xqQCitTKwUi6sQ96Zo5K5SEg=="
+  "signature": "tg1tMXM5BVVyE3vhtbP4Sp4xE8A5ps9ZZ9KFaFH0iUHl0kejipl18pRmKvYNU/VDCIp9bEZA/WT2rdCQkRUEsg=="
 }
