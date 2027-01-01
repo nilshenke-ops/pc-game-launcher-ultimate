@@ -102,7 +102,7 @@ describe("town", () => {
     const { g, r } = start(3); expect(BEDS.filter((_, i) => bedStands(i, 3))).toHaveLength(9); // all six in the hotel, three in the crew's house
     const lie = (i: number, bed: number) => { at(r, g.ids[i], BEDS[bed].x, BEDS[bed].z + 1.7); g.send(i, { t: "interact", target: `bed:${bed}` }); };
     const old = errand(g).offers.map((o) => o.shop); g.room.state.players.forEach((p) => (p.hp = 50));
-    lie(0, 0); lie(1, 0); expect(r.players.get(g.ids[1])!.emote).not.toBe("sleep"); lie(1, 1); lie(2, 3); g.run(1); expect(g.room.state.nightUntil).toBeUndefined(); // the fourth bed is not there
+    lie(0, 0); lie(1, 0); expect(r.players.get(g.ids[1])!.emote).not.toBe("sleep"); lie(1, 1); lie(2, 9); g.run(1); expect(g.room.state.nightUntil).toBeUndefined(); // the fourth bed in the house of the crew is not there
     { const b = r.players.get(g.ids[0])!.body; expect([b.x, b.y, b.z].map((v) => Math.round(v * 100) / 100)).toEqual([BEDS[0].x, BED.y, BEDS[0].z + BED.feet].map((v) => Math.round(v * 100) / 100)); } // stays on the mattress
     lie(2, 8); g.run(0.2); expect(g.room.state.nightUntil).toBeDefined(); expect(g.room.state.phase).toBe("harbour");
     g.run(HEALTH.night + 0.3); expect(g.room.state.slept).toBe(true); expect(g.room.state.nightUntil).toBeUndefined(); expect(g.room.state.players.every((p) => p.hp === undefined)).toBe(true);
