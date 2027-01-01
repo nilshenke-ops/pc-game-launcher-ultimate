@@ -19,7 +19,7 @@ export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAcc
 export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string; /** user name of the account, when added through the search */ user?: string; /** the name only you see */ nick?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
 export interface FriendStatus { online: boolean; name?: string; act?: Activity | null; /** connected without the cloud */ direct?: boolean }
-export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number }
+export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number; /** voice channel: code and owner */ voice?: string; owner?: string }
 export type Msg =
   | { a: "st"; n: string; act: Activity | null; c?: string; li?: string }
   | { a: "inv"; n: string; c: string; room: string; g: string }
@@ -28,6 +28,7 @@ export type Msg =
   /** typing right now */
   | { a: "ty"; c: string }
   /** sets up a direct link through the cloud: question, offer, answer */
+  | { a: "vc"; n: string; c: string; /** room and secret */ v: string; /** whose channel */ o: string }
   | { a: "dl"; k: "q" | "o" | "a"; c: string; id: string; sdp?: string }
   | CallMsg;
 
@@ -79,6 +80,7 @@ export function validMsg(d: unknown): d is Msg {
     return a.game === "chess" && typeof a.room === "string" && ROOM_RX.test(a.room) && typeof a.players === "number";
   }
   if (m.a === "inv") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.room === "string" && ROOM_RX.test(m.room) && isInviteGame(m.g);
+  if (m.a === "vc") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.v === "string" && /^[A-HJ-NP-Z2-9]{16}$/.test(m.v) && typeof m.o === "string";
   if (m.a === "call") return validCallMsg(m);
   if (m.a === "ty") return typeof m.c === "string" && ROOM_RX.test(m.c);
   if (m.a === "dl") return typeof m.c === "string" && ROOM_RX.test(m.c) && validMsgId(m.id) && (m.k === "q" || ((m.k === "o" || m.k === "a") && typeof m.sdp === "string" && m.sdp.startsWith("v=0") && m.sdp.length <= SDP_MAX));
@@ -179,7 +181,8 @@ function fromFriend(d: Msg, reply: (m: Msg) => boolean) {
     // one invite per friend at a time; the newest wins
     set({ invites: [...snap.invites.filter((x) => x.code !== inv.code), inv].slice(-5) });
     inviteReply.set(inv.room, reply);
-  } else if (d.a === "chat") { setTyping(d.c, false); receiveChat(d); }
+  } else if (d.a === "vc") { if (isFriend(d.c) && !blocked().includes(d.c)) { const inv: Invite = { id: inviteId++, from: friendName(d.c), code: d.c, room: d.v.slice(0, 6), game: "voice", voice: d.v, owner: cleanName(d.o), at: Date.now() }; set({ invites: [...snap.invites.filter((x) => x.code !== inv.code), inv].slice(-5) }); } }
+  else if (d.a === "chat") { setTyping(d.c, false); receiveChat(d); }
   else if (d.a === "ty") { if (isFriend(d.c) && !blocked().includes(d.c)) setTyping(d.c, true); }
   else if (d.a === "dl") void onDirectSetup(d);
   else if (d.a === "call") {
@@ -331,6 +334,8 @@ export function inviteToGame(code: string, game: string): string | null {
   if (!sendDirect(code, m)) return null;
   openDirectRoom(code, room, true); return room;
 }
+/** Brings a friend into the voice channel we are in. */
+export const inviteToVoice = (code: string, c: { room: string; key: string; name: string }): boolean => !!sendTo(code, { a: "vc", n: myName(), c: myCode(), v: c.room + c.key, o: c.name });
 export const inviteToChess = (code: string) => inviteToGame(code, "chess");
 export function dismissInvite(id: number, decline = false) {
   const inv = snap.invites.find((x) => x.id === id);

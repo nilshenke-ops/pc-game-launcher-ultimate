@@ -941,6 +941,11 @@ Stichworte: helfer, werkzeuge, prozentrechner, bmi, trinkgeld, mehrwertsteuer, s
 Seite: /friends
 Freunde & Gruppe → Freunde online → Hörer-Symbol. Sobald ihr sprecht, gibt es unter dem Anruf: „Bildschirm“ (nur am PC im Browser oder Programm), „Kamera“, „Sounds“ (deine Soundboard-Sounds und sechs eingebaute) und „Reaktion“. Die Lautstärke des Freundes stellst du unter „Sounds“ ein. Ein Handy kann zusehen und die Kamera senden, aber seinen Bildschirm nicht teilen.
 
+## Sprachkanal für mehrere Freunde
+
+Seite: /friends
+Freunde & Gruppe → Sprachkanäle: „Dein Kanal“ → Beitreten, dann „Link teilen“ oder unter „Dazuholen“ einen Freund antippen. Bis zu 8 Leute sprechen direkt miteinander, mit Bildschirm, Kamera, Soundboard und Reaktionen. „Neuer Link“ macht den alten Link ungültig.
+
 ## Warum verbindet sich das Handy nicht mit dem PC?
 
 Seite: /settings?s=connection

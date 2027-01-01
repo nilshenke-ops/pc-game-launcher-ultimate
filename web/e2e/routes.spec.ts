@@ -18,7 +18,8 @@ async function sweep(page: Page, base: string) {
     await expect(page.locator("#root")).not.toBeEmpty({ timeout: 20_000 });
     await page.waitForTimeout(250);
     const broken = await page.getByText(/Dieser Bereich konnte nicht geladen werden|Etwas ist schiefgelaufen/).count();
-    const text = (await page.locator("#root").innerText()).trim();
+    // Right after a reload the short loading screen may still be there: the page gets a moment, an empty one still fails.
+    let text = ""; for (let i = 0; i < 20; i++) { text = (await page.locator("#root").innerText()).trim(); if (text.length >= 20) break; await page.waitForTimeout(250); }
     if (broken || text.length < 20) bad.push(`${route} (${how})`);
   };
   for (const route of ROUTES) {

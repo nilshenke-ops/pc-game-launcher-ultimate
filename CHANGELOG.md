@@ -8,6 +8,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Neu
 - Anrufe mit Freunden wie bei Discord: Bildschirm teilen (am PC, auch mit Ton), Kamera (am Handy vorn und hinten), Soundboard mit deinen eigenen Sounds, Reaktionen und Lautstärke des Freundes. Alles läuft direkt zwischen euren Geräten, die Cloud sieht nichts davon.
+- Sprachkanäle: Bis zu 8 Freunde sprechen gleichzeitig, mit Bildschirm, Kamera, Soundboard und Reaktionen. Jeder hat einen eigenen Kanal (Freunde → Sprachkanäle) und lädt per Link oder mit einem Tipp ein.
 - „Warum verbindet es nicht?“ unter Verbindung: zeigt live den einen Grund, etwa „Dein PC hat sich zuletzt vor 2 Stunden gemeldet“, mit passendem Knopf.
 - Fußball: Verein wählen, dann stehen nächstes Spiel, Live-Stand und letztes Ergebnis auf der Startseite, auf Wunsch mit Nachricht vor dem Anpfiff.
 - Schach-Trainer (Schach → Lernen → Trainer): prüft deine letzten 10 Partien, zeigt deine häufigsten Fehler und macht Übungen daraus.
