@@ -1,3 +1,4 @@
+import { keepShared } from "./lib/shared-link";
 import { watchFilePicks } from "./lib/nexus-app";
 import { toast } from "./lib/hooks";
 import { t } from "./lib/i18n";
@@ -30,8 +31,7 @@ try {
   const sq = new URLSearchParams(location.search);
   if (sq.get("share") === "1") {
     const shared = [sq.get("title"), sq.get("text"), sq.get("url")].filter((x, i, a) => x && a.indexOf(x) === i).join(" ").trim();
-    if (shared) sessionStorage.setItem("pgl.share", shared.slice(0, 4000));
-    history.replaceState(null, "", location.pathname + "#/inbox");
+    history.replaceState(null, "", location.pathname + (shared ? keepShared(shared) : "#/inbox"));
   }
 } catch { /* no storage: the page just opens empty */ }
 

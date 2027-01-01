@@ -100,8 +100,10 @@ export type Judgment = "inaccuracy" | "mistake" | "blunder";
 /** Lichess marks a move by how much it lowers the mover's winning chances: 10 / 20 / 30 points on its −100…100
  * scale, i.e. 5 / 10 / 15 percentage points here. */
 export function judge(before: number, after: number): Judgment | null {
-  const drop = before - after;
-  return drop >= 15 ? "blunder" : drop >= 10 ? "mistake" : drop >= 5 ? "inaccuracy" : null;
+  const drop = before - after, hard = drop >= 15 ? 3 : drop >= 10 ? 2 : drop >= 5 ? 1 : 0;
+  // Still clearly winning afterwards: one step milder, still completely winning: two. A won game stays won.
+  const level = hard - (after >= 80 ? 2 : after >= 70 ? 1 : 0);
+  return level >= 3 ? "blunder" : level === 2 ? "mistake" : level === 1 ? "inaccuracy" : null;
 }
 
 export interface MoveReport { ply: number; side: Side; san: string; cp: number; judgment: Judgment | null; accuracy: number; best?: string }

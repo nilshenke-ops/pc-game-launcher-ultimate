@@ -8363,6 +8363,8 @@ export const en: Record<string, string> = {
   "Einziger guter Zug": "Only good move",
   "Nur dieser Zug ist gut – jeder andere wäre deutlich schlechter.": "Only this move is good – any other would be clearly worse.",
   "Das ist eine Schach-Variante – hier geht nur normales Schach.": "This is a chess variant – only normal chess works here.",
+  "Auf einen Blick": "At a glance",
+  "{n}× {r} – zum nächsten springen": "{n}× {r} – jump to the next one",
   "Gezeitenwerk": "Gezeitenwerk",
   "3D-Fabrikspiel auf einem Mond mit gewaltigen Gezeiten: abbauen, Bänder ziehen, Maschinen verkabeln, fünf Leuchttürme reparieren und eine verlorene Flotte heimholen – allein oder online zu viert in einer Welt.": "3D factory game on a moon with enormous tides: mine, lay belts, wire up machines, repair five lighthouses and bring a lost fleet home – alone or online with up to four people in one world.",
   "3D · Fabrik · Online": "3D · Factory · Online",

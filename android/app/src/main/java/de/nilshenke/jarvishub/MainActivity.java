@@ -155,8 +155,16 @@ public class MainActivity extends Activity {
     }
 
     /** From a widget: straight to the list of devices. */
-    private static String start(Intent i) { return i != null && i.getBooleanExtra("wake", false) ? BuildConfig.SITE_URL + "#/wake" : BuildConfig.SITE_URL; }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
+    /** Shared from another app ("Teilen" → Nexus): the page decides where it goes – a chess game to the analysis, the rest to "An PC senden". */
+    private static String shared(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return null;
+        CharSequence x = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        String text = x == null ? "" : x.toString().trim();
+        if (text.isEmpty()) return null;
+        return BuildConfig.SITE_URL + "?share=1&text=" + Uri.encode(text.substring(0, Math.min(3500, text.length())));
+    }
+    private static String start(Intent i) { String s = shared(i); return s != null ? s : i != null && i.getBooleanExtra("wake", false) ? BuildConfig.SITE_URL + "#/wake" : BuildConfig.SITE_URL; }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String s = shared(i); if (s != null && web != null) web.loadUrl(s); else if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
 
     private View buildUi() {
         LinearLayout root = new LinearLayout(this);

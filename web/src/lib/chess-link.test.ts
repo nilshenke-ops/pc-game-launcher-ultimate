@@ -32,4 +32,13 @@ describe("Partie-Link", () => {
     const ev = g.states.map(() => ({ cp: 900 }) as { cp: number | null; mate?: number; bestUci?: string }); ev[30] = { cp: null, mate: 2, bestUci: "b3b8" }; ev[31] = { cp: null, mate: 1 };
     expect(g.san[30]).toBe("Qb8+"); expect(rateMoves(g.states, g.moves, g.san, ev)[30]).toBe("brilliant");
   });
+  it("is fair: who still wins clearly has not blundered", async () => {
+    const { judge } = await import("./chess-pgn");
+    expect(judge(97, 88)).toBeNull(); expect(judge(97, 82)).toBe("inaccuracy"); expect(judge(97, 72)).toBe("mistake"); expect(judge(97, 55)).toBe("blunder"); expect(judge(60, 40)).toBe("blunder");
+  });
+  it("a link shared from the phone goes to the analysis, everything else to the inbox", async () => {
+    const { sharedTo } = await import("./shared-link");
+    expect(sharedTo("Check out this #chess game: A_1 vs B_2 - https://www.chess.com/game/live/140000000123")).toBe("#/schach");
+    expect(sharedTo("https://www.youtube.com/watch?v=x")).toBe("#/inbox");
+  });
 });

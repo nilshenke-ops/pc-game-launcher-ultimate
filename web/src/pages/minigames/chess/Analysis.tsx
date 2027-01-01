@@ -11,6 +11,7 @@ import { chCaptured, chFen, chPlay, chSan, type ChMove, type Chess, type ChScore
 import { chParsePgn, chPgn, chReport, chUci, chUciMove, evalCp, judge, winPct, type PgnGame } from "../../../lib/chess-pgn";
 import { chessComGameById, chessComGames, chessComProfile, gameLink, lichessGame, lichessGames, type GameLink, OnlineError, validUser, type CcProfile, type OnlineGame } from "../../../lib/chess-online";
 import { addMistakes, keyMoments, loadEvals, saveEvals, saveGame, type Mistake, type SavedGame } from "../../../lib/chess-library";
+import { takeChessLink } from "../../../lib/shared-link";
 import { lichessAuth } from "../../../lib/lichess-play";
 import { explainStep, type Why } from "../../../lib/chess-explain";
 import { Stockfish, type SfScore } from "../../../lib/stockfish";
@@ -298,7 +299,8 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   // a finished analysis stays on the device
   useEffect(() => { if (g && report?.done && by === "stockfish") saveEvals(g.game.san, evals as Ev[]); }, [g, report?.done, by, evals]); // eslint-disable-line react-hooks/exhaustive-deps
   // coming from a game you just played: open it straight away
-  useEffect(() => { if (own?.san.length) { setSrc("own"); openOwn(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // … or from "Teilen" in the Chess.com app
+  useEffect(() => { const x = takeChessLink(); if (x) { setPaste(x); openPasted(x); } else if (own?.san.length) { setSrc("own"); openOwn(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the moments that swung the game most (winning chances of the mover before/after) – every one jumps to its position
   const moments = useMemo(() => {
@@ -565,6 +567,19 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
         <MoveNav cur={cur} max={max} onGo={(p) => setCur(Math.max(0, Math.min(max, p)))} onFlip={() => setFlip(!flip)}>
           <button type="button" onClick={() => setAuto(!auto)} aria-label={auto ? t("Pause") : t("Automatisch abspielen")} title={auto ? t("Pause") : t("Automatisch abspielen")}>{auto ? <Pause size={17} /> : <Play size={17} />}</button>
         </MoveNav>
+        {report?.done && (() => {
+          // At a glance: how often what happened, one tap jumps to the next such move (your own side first, when it is known).
+          const c = countRatings(ratings, game.start.turn === "w"), me = g.me === "w" || g.me === "b" ? g.me : null, first = game.start.turn;
+          const sideOf = (i: number) => ((i % 2 === 0) === (first === "w") ? "w" : "b");
+          const jump = (r: Rating) => { const at = ratings.flatMap((x, i) => (x === r && (!me || sideOf(i) === me) ? [i + 1] : [])); if (at.length) { setAlt(null); setCur(at.find((p) => p > cur) ?? at[0]); } };
+          const shown = (["brilliant", "great", "only", "best", "inaccuracy", "mistake", "blunder"] as const).map((r) => ({ r, n: me ? c[me][r] : c.w[r] + c.b[r] })).filter((x) => x.n > 0);
+          return (
+            <div className="chx-glance" role="group" aria-label={t("Auf einen Blick")}>
+              <span className="chx-glance-acc"><small>{t("Genauigkeit")}</small><b>{me ? `${Math.round((me === "w" ? accW : accB) ?? 0)} %` : `${Math.round(accW ?? 0)} : ${Math.round(accB ?? 0)}`}</b></span>
+              {shown.map((x) => <button key={x.r} type="button" onClick={() => jump(x.r)} aria-label={t("{n}× {r} – zum nächsten springen", { n: x.n, r: t(RATING_LABEL[x.r]) })} title={t(RATING_LABEL[x.r])}><RatingIcon r={x.r} size={22} /><b>{x.n}</b></button>)}
+            </div>
+          );
+        })()}
         <div className="chx-bgraph"><EvalGraph cps={evals.map((e) => (e ? (e.mate ? Math.sign(e.mate) * 1000 : e.cp ?? 0) : null))} cur={cur} onPick={setCur} marks={marks} /></div>
       </div>
       <div className="chx-panel">

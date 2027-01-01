@@ -34,3 +34,19 @@ test("Schach: Chess.com-Link einfügen, Namen nennen, Partie wird analysiert; fa
   await expect(page.getByRole("button", { name: "Andere Partie" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test("Schach: aus Chess.com geteilter Link öffnet die Analyse von selbst, Auf-einen-Blick springt zum Zug", async ({ page }) => {
+  await page.addInitScript((a) => { localStorage.setItem("pgl.access", a); localStorage.setItem("pgl.mg.ch.ccAccount", JSON.stringify("Morphy_P")); }, ACCESS_HASH);
+  const headers = { "access-control-allow-origin": "*" }, month = "https://api.chess.com/pub/player/morphy_p/games/2026/12";
+  await page.route(/api\.chess\.com/, (r) => r.fulfill({ headers, json: r.request().url() === month
+    ? { games: [{ url: "https://www.chess.com/game/live/140000000123", pgn: PGN, end_time: 1798000000, time_class: "blitz", rules: "chess", white: { username: "Morphy_P", rating: 2100 }, black: { username: "Duke_Karl", rating: 1500 } }] } : { archives: [month] } }));
+  await page.goto(`${HOSTED_SITE}/?share=1&text=${encodeURIComponent("Check out this #chess game: Morphy_P vs Duke_Karl - https://www.chess.com/game/live/140000000123")}`);
+  const glance = page.getByRole("group", { name: "Auf einen Blick" });
+  await expect(glance).toBeVisible({ timeout: 45_000 });
+  await expect(page).toHaveURL(/#\/schach$/);
+  await glance.getByRole("button").first().click();
+  await expect(page.locator(".chx-bubble-head")).not.toContainText("Startstellung");
+  // Shared once: after a reload the normal page is back.
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Partie-Link einfügen" })).toBeVisible();
+});
