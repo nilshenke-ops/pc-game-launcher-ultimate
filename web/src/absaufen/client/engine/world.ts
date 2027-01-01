@@ -1,3 +1,5 @@
+import { fairOut, sportArm } from "../sportin";
+import { LUKAS } from "../../shared/rides";
 import { CITY } from "../../shared/city";
 import { LAND_TREES, WORLD } from "../../shared/lands";
 import { OAKS } from "../../shared/explore";
@@ -294,6 +296,7 @@ export class World extends WorldShows {
     this.updateMood(s, now, dt); this.updateParty(dt);
     if (this.level.cave) this.level.cave.off = !!s?.explore?.open; if (this.wonders) { this.wonders.root.visible = this.kind === "harbour"; if (this.kind === "harbour") this.wonders.update(s?.explore, now, this.time, dt, this.camera.position, this.feetNow()); }
     this.sports.update(this.kind === "harbour" ? s?.sports ?? [] : undefined, now, dt, u.you, this.camera, (pid) => (pid === u.you ? this.self : this.remotes.get(pid)?.avatar ?? null));
+    if (fairOut.lukas && (this.kind !== "harbour" || Math.hypot(this.body.x - LUKAS.x, this.body.z - LUKAS.z - 0.9) > 2.6)) fairOut.lukas = 0; if (fairOut.lukas || (performance.now() - sportArm.swing < 500 && Math.hypot(this.body.x - LUKAS.x, this.body.z - LUKAS.z) < 3)) { sportArm.kind = "hammer"; sportArm.ball = false; sportArm.draw = fairOut.lukas ? 1 : 0; }
     this.updateCamera(dt, passenger); this.updateWheels(s, dt);
     this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
     this.updateGulls(dt); this.updateSirens(dt); this.updateHarbour(s, dt);

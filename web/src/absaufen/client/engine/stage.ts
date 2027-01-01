@@ -58,6 +58,7 @@ export class Stage {
   }
   private rich = true; private flock: Flock | null = null; garage: Garage | null = null;
   /** The rides and the gulls have a file of their own that may arrive later than everything else. */
+  strike(n: number, now: number) { this.fair?.strike(n, now); }
   addPark() { if (this.kind !== "harbour" || this.fair || !this.assets.has("p_gate")) return; this.fair = new Fair(this.assets, this.mat, this.root, this.rich); this.fair.sound = (n, x, y, z) => this.onSound(n, x, y, z); this.flock = new Flock(this.assets, this.mat, this.root, this.rich); this.garage = new Garage(this.assets, this.mat, this.root); this.town?.dress(this.assets); }
   /** Evening over the sea: warm at the horizon, night above, thin clouds and the last of the sun. */
   /** 0 = evening, 1 = the morning after a night in the hotel */ dawn = { value: 0 }; town: Town | null = null; private wrecks: Wrecks | null = null; private fair: Fair | null = null; onSound: (name: string, x: number, y: number, z: number) => void = () => undefined;
@@ -130,7 +131,7 @@ export class Stage {
   update(s: GameState | null, now: number, dt: number, time: number, people: Spot[], pos: (pid: string) => Spot | null, tempo = 1) {
     this.rock = Math.sin(time * 1.1) * 0.02;
     if (this.kind === "harbour" && s) {
-      this.town?.update(s, time, dt, now, people[0] ?? null); this.wrecks?.update(s, now, tempo); this.fair?.update(now, people[0] ?? null); this.flock?.update(time, dt, people); this.dawn.value += ((s.slept ? 1 : 0) - this.dawn.value) * Math.min(1, dt * 1.5);
+      this.town?.update(s, time, dt, now, people[0] ?? null); this.wrecks?.update(s, now, tempo); this.fair?.update(now, people[0] ?? null); this.fair?.record(s.explore?.lukas); this.flock?.update(time, dt, people); this.dawn.value += ((s.slept ? 1 : 0) - this.dawn.value) * Math.min(1, dt * 1.5);
       this.success(s);
       this.shelf(s, time);
       const start = s.departAt ? s.departAt - TIMING.ride : Infinity, t = Math.max(0, now - start);

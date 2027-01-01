@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { harbourLevel } from "../shared/level";
 import { newBody, stepBody, type Body } from "../shared/movement";
-import { mustSit, seatCount, seatNear, seatSpot, towerY, CABLE, CART_LAP, CAROUSEL, COASTER, COASTER_TRACK, FLUME, FLUME_TRACK, KRAKEN, locked, rideAt, rideNumber, SHIP, ridePose, RIDES, TOWER, WHEEL } from "../shared/rides";
+import { mustSit, seatCount, seatNear, seatSpot, towerY, CABLE, CART_LAP, CAROUSEL, COASTER, COASTER_TRACK, FLUME, FLUME_TRACK, KRAKEN, locked, rideAt, rideNumber, SHIP, ridePose, RIDES, TOWER, WHEEL, blow, departs, LUKAS } from "../shared/rides";
 import { TRACK_SOLID } from "../shared/park";
 import type { Pose } from "../shared/wreck";
 import { setup } from "./helpers";
@@ -54,6 +54,14 @@ describe("Rummelplatz und Seilbahn", () => {
     const a = pose(), b = pose(); let near = 9, fast = 0; for (let t = 0; t < FLUME_TRACK.lap; t += 0.1) for (let i = 0; i < FLUME.boats; i++) { ridePose(rideNumber("flume", i), t, a); ridePose(rideNumber("flume", (i + 1) % FLUME.boats), t, b); near = Math.min(near, Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)); }
     expect(near).toBeGreaterThan(2.6); for (let i = 1; i < COASTER.cars; i++) for (let t = 0; t < COASTER_TRACK.lap; t += 0.1) { ridePose(rideNumber("coaster", i), t, a); ridePose(rideNumber("coaster", i - 1), t, b); expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan(1.4); ridePose(rideNumber("coaster", i), t + 0.1, b); fast = Math.max(fast, Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) / 0.1); }
     expect(fast).toBeGreaterThan(8); expect(fast).toBeLessThan(17);
+  });
+  it("die Schilder zählen richtig: genau dann geht es los, und genau dann kann man wieder einsteigen", () => {
+    for (const k of ["tower", "coaster", "flume", "ship", "kraken"] as const) { const i = rideNumber(k); for (let t = 500; t < 500 + full(i); t += 1.7) { const d = departs(i, t); expect(d, k).not.toBe(0); expect(locked(i, t), k).toBe(d < 0); expect(locked(i, t + Math.abs(d) + 0.01), `${k} ${t}`).toBe(d > 0); expect(locked(i, t + Math.max(0, Math.abs(d) - 0.52)), k).toBe(d < 0); } }
+  });
+  it("Hau den Lukas: die Kraft schwingt auf und ab, der Server prüft den Platz, die Glocke gibt einmal am Tag eine Marke", () => {
+    expect(blow(0)).toBe(0); expect(blow(LUKAS.beat / 2)).toBe(100); expect(blow(LUKAS.beat / 2 + 0.05)).toBeGreaterThanOrEqual(LUKAS.bell); expect(blow(LUKAS.beat / 2 + 0.12)).toBeLessThan(LUKAS.bell);
+    const g = setup(2, { noRange: false }); g.toHarbour(); const r = g.room as unknown as { players: Map<string, { body: Body }> }, was = g.room.state.marks, hit = (n: number | string, i = 0) => { g.send(i, { t: "interact", target: `ex:lukas:${n}` }); g.run(2); }, put = (z: number, i = 0) => Object.assign(r.players.get(g.ids[i])!.body, newBody(LUKAS.x, 0, z));
+    put(LUKAS.z + 8); hit(100); expect(g.room.state.explore?.lukas).toBeUndefined(); put(LUKAS.z + 1.3); hit(60); expect(g.room.state.explore!.lukas!.n).toBe(60); hit(40); expect(g.room.state.explore!.lukas!.n).toBe(60); hit("x"); hit(5000); expect(g.room.state.explore!.lukas!.n).toBe(100); expect(g.room.state.marks).toBe(was + 1); hit(100); expect(g.room.state.marks).toBe(was + 1);
   });
   it("keine Fahrt ruckelt: Tempo und Blickrichtung ändern sich von Bild zu Bild nur sanft", () => {
     const at = (i: number, t: number) => ({ ...seatSpot(i, 0, t) }), D = 1 / 120, bad: string[] = [], turn = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));

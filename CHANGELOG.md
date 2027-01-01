@@ -4,6 +4,24 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.313.0 – 2027-01-01
+
+### Neu
+- ABSAUFEN!: Die Fahrgeschäfte klingen: Startglocke, Kette, Fahrtwind, Räder, Bremsen, Wasser und Jubelschreie.
+- ABSAUFEN!: Neue Attraktion „Hau den Lukas“: im richtigen Moment zuschlagen und die Glocke treffen. Der Bestwert der Fahrt steht oben dran.
+- ABSAUFEN!: An jeder großen Bahn steht, in wie vielen Sekunden sie losfährt oder man wieder einsteigen kann.
+- ABSAUFEN!: Während der Fahrt hältst du dich am Bügel fest und kannst die Arme hochreißen.
+- ABSAUFEN!: Für den ersten Sieg in jeder Sportart gibt es einen Pokal für die Crew. Vier Pokale bringen 2 Marken, alle acht noch einmal 5.
+- ABSAUFEN!: An der Sporttafel stehen deine Bestleistung und deine Siege.
+
+### Verbessert
+- ABSAUFEN!: Schnelle Bahnen fühlen sich schnell an: weiter Blick, Fahrtwind, Neigung in Kurven und in der Schiffschaukel.
+- ABSAUFEN!: Am Ende der Wasserbahn spritzt es richtig, und Tropfen laufen übers Bild.
+- ABSAUFEN!: Im Riesenrad verdeckt das Dach nicht mehr die Aussicht.
+
+### Behoben
+- ABSAUFEN!: Die Schiffschaukel hat zwischen den Bänken wieder einen Boden.
+
 ## 3.312.0 – 2027-01-01
 
 ### Neu

@@ -1,8 +1,8 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
-import { locked, ridePose, RIDES, seatNear, seatSpot } from "../../shared/rides";
+import { locked, ridePose, RIDES, seatNear, seatSpot, blow, LUKAS } from "../../shared/rides";
 import { BALLOONS, CATS, CAVE, CHESTS, DIGS, FRIENDS, MOUNT, RUNES, SCOPES, STARS, stoneAt, WOOD } from "../../shared/explore";
 import { HOOPS } from "../../shared/hoops";
-import { hoopOut, sportArm, sportIn, sportOut } from "../sportin";
+import { fairOut, hoopOut, sportArm, sportIn, sportOut } from "../sportin";
 import { rallyOf, COURTS, SPORTS, type SportId } from "../../shared/sport";
 import { aboard, DEALER, WHEEL_KINDS, WHEELS } from "../../shared/vehicles";
 import { cartAt, CARTS } from "../../shared/traffic";
@@ -42,6 +42,9 @@ export abstract class WorldHands extends WorldMotion {
       else if (a === "useEnd") { if (hoopOut.since) { sportArm.swing = performance.now(); act("shoot", { yaw: this.input.yaw, p: Math.max(0, Math.min(1, (this.serverNow() - hoopOut.since) / HOOPS.fill)) }); hoopOut.since = 0; } }
       else if (a === "push" || a === "throw" || a === "emotes" || a === "useHand") { if (hoopOut.has) { hoopOut.since = 0; sportArm.swing = performance.now(); act("pass", { at: this.input.yaw }); } }
       return;
+    }
+    if (fairOut.lukas) { // the hammer is up: the next press lets it fall
+      if (a === "use") { const n = blow((performance.now() - fairOut.lukas) / 1000); fairOut.lukas = 0; sportArm.swing = performance.now(); window.setTimeout(() => this.net?.send({ t: "interact", target: `ex:lukas:${n}` }), 130); return; } if (a !== "menu" && a !== "chat" && a !== "talk" && a !== "talkEnd") return; fairOut.lukas = 0;
     }
     const court = this.court(); if (court && !hoop && court.m.phase !== "over" && u.overlay === "none" && a !== "menu" && a !== "chat" && a !== "talk" && a !== "talkEnd") { // rackets, balls and arrows: one looks where it should go and strikes or throws
       const rally = rallyOf(court.m), look = { yaw: this.input.yaw, pitch: Math.max(-2, Math.min(2, this.input.pitch)) };
@@ -115,7 +118,7 @@ export abstract class WorldHands extends WorldMotion {
           case "eel": this.useItem(2); return;
           case "fish": send({ t: "interact", target: "fish" }); return;
           case "talk": { const i = Number(f.id), lines = T.quarter.lines[i]; const n = (this.talked[i] = (this.talked[i] ?? -1) + 1); pushNote(`${T.quarter.names[i]}: ${lines[n % lines.length]}`, "info"); return; }
-          case "ex": this.onFindKey(f.id); return;
+          case "ex": if (f.id === "lukas:0") { fairOut.lukas = performance.now(); return; } this.onFindKey(f.id); return;
           case "sport": this.input.unlock(); send({ t: "sport", do: "join", sport: f.id as SportId }); setUi({ overlay: "sport", sport: f.id as SportId, table: null }); return;
           case "window": this.openWindow(f.id as Overlay); return;
           case "boat": send({ t: "boat", on: f.id === "in" }); return;
@@ -187,6 +190,7 @@ export abstract class WorldHands extends WorldMotion {
   /** Everything one can lay hands on in the wood, on the mountain and around the town. */
   private findFocus(s: GameState, test: (x: number, y: number, z: number, range: number, hx: number, hz: number, weight: number, make: () => Focus) => void) {
     const e = s.explore, t = T.ex, b = this.body, f = (id: string, label: string, hint?: string): Focus => ({ kind: "ex", id, label, ...(hint ? { hint } : {}) }); if (!e) return;
+    if (b.z < -90 && b.z > -100) test(LUKAS.x, 0, LUKAS.z + 0.7, 2.2, 0.4, 0.2, 1.1, () => f("lukas:0", T.fair.lukas, T.fair.lukasHint));
     if (this.scope >= 0) { test(b.x - Math.sin(this.input.yaw) * 0.9, b.y, b.z - Math.cos(this.input.yaw) * 0.9, 3, 0, 0, 30, () => f(`scope:${this.scope}`, t.scopeOut)); return; }
     SCOPES.forEach(([x, z, y], i) => test(x, y, z, 1.7, 0.1, 0.1, 1.2, () => f(`scope:${i}`, t.scope))); BALLOONS.forEach(([x, z, y], i) => test(x, y, z, 2.2, 0.6, 0.6, 1.3, () => f(`balloon:${i}`, t.balloon, t.balloonHint)));
     CATS.forEach(([x, z], i) => test(x, 0, z, 1.6, 0.1, 0.1, 1, () => f(`cat:${i}`, t.cat))); for (const i of e.digs) { const d = DIGS[i]; test(d[0], 0, d[1], 1.8, 0.2, 0.2, 1.1, () => f(`dig:${i}`, t.dig)); } RUNES.forEach(([x, z], i) => { if (!e.runes.includes(i)) test(x, 0, z, 2, 0.4, 0.4, 1.2, () => f(`rune:${i}`, t.rune)); });

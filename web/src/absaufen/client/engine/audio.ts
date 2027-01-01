@@ -36,6 +36,9 @@ const SOUNDS: Record<string, Synth> = {
   ratchet: (s, r) => { s.noise("bandpass", 2400 * r, 1500, 5, 0, 0.03, 0.5); s.tone("square", 210 * r, 150, 0, 0.03, 0.08); s.noise("bandpass", 1500 * r, 900, 4, 0.07, 0.03, 0.3); },
   // the wood, the mountain and things to find
   ex_tone: (s, r) => { s.bell(392 * r, 0, 1.5, 0.34); s.tone("sine", 196 * r, 196 * r, 0, 1.1, 0.2, 0.02); }, ex_key: (s, r) => { s.tone("triangle", 262 * r, 262 * r, 0, 0.7, 0.3, 0.004); s.tone("sine", 524 * r, 524 * r, 0, 0.4, 0.14, 0.004); },
+  ride_go: (s) => { s.bell(880, 0, 0.5, 0.2); s.bell(880, 0.22, 0.5, 0.2); s.bell(1175, 0.44, 0.9, 0.24); s.noise("lowpass", 900, 200, 1, 0.5, 0.25, 0.35, 0.002); }, ride_click: (s, r) => { s.noise("bandpass", 1900 * r, 1500, 5, 0, 0.035, 0.3, 0.001); s.tone("square", 210 * r, 150, 0, 0.03, 0.07); },
+  ride_brake: (s) => { s.noise("highpass", 3200, 1600, 0.8, 0, 0.9, 0.24, 0.03); s.tone("sine", 90, 50, 0, 0.35, 0.4); }, ride_scream: (s, r) => { for (const [f, at] of [[520, 0], [660, 0.07], [430, 0.12]]) { s.tone("triangle", f * r, f * r * 1.5, at, 0.5, 0.11, 0.05); s.tone("triangle", f * r * 1.5, f * r * 0.9, at + 0.5, 0.75, 0.1, 0.02); s.tone("sine", f * r * 2.02, f * r * 2.8, at, 0.9, 0.03, 0.08); } },
+  lukas: (s) => { s.noise("lowpass", 700, 90, 1, 0, 0.18, 0.9, 0.001); s.tone("sine", 120, 45, 0, 0.3, 0.8); s.tone("triangle", 260, 900, 0.03, 0.4, 0.08); }, lukas_bell: (s) => { for (let i = 0; i < 4; i++) { s.bell(1320, i * 0.16, 1.3, 0.3); s.bell(1980, i * 0.16, 0.9, 0.14); } },
   ex_star: (s) => { [1047, 1319, 1568, 2093].forEach((f, i) => s.bell(f, i * 0.07, 0.6, 0.2)); }, ex_place: (s) => { [523, 659, 784].forEach((f, i) => s.bell(f, i * 0.12, 0.8, 0.18)); }, ex_rune: (s) => { s.tone("sine", 110, 220, 0, 1.1, 0.4, 0.1); s.bell(880, 0.3, 1.2, 0.2); s.bell(1320, 0.5, 1.2, 0.15); },
   ex_open: (s) => { s.noise("lowpass", 260, 90, 1, 0, 2.6, 0.9, 0.2); s.tone("sine", 60, 42, 0, 2.4, 0.6, 0.2); [330, 415, 494, 659].forEach((f, i) => s.bell(f, 1.6 + i * 0.14, 1.2, 0.2)); }, ex_song: (s) => { [392, 494, 587, 784, 988].forEach((f, i) => s.bell(f, i * 0.1, 1.6, 0.26)); }, ex_wrong: (s) => { s.tone("sine", 190, 120, 0, 0.4, 0.4); s.tone("sine", 140, 90, 0.16, 0.5, 0.36); },
   ex_chest: (s) => { s.noise("bandpass", 420, 900, 3, 0, 0.35, 0.3, 0.1); [659, 784, 988, 1319].forEach((f, i) => s.bell(f, 0.3 + i * 0.08, 0.7, 0.24)); }, ex_dig: (s, r) => { for (let i = 0; i < 3; i++) s.noise("lowpass", 900 * r, 240, 1, i * 0.16, 0.13, 0.55, 0.01); },
@@ -387,6 +390,12 @@ export class Sound {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     if (l.positionX) { l.positionX.value = x; l.positionY.value = y; l.positionZ.value = z; l.forwardX.value = fx; l.forwardY.value = 0; l.forwardZ.value = fz; l.upY.value = 1; l.upX.value = 0; l.upZ.value = 0; }
     else { (l as unknown as { setPosition(x: number, y: number, z: number): void }).setPosition(x, y, z); (l as unknown as { setOrientation(...a: number[]): void }).setOrientation(fx, 0, fz, 0, 1, 0); }
+  }
+  private air: { wind: GainNode; tone: BiquadFilterNode; rail: GainNode; low: BiquadFilterNode } | null = null;
+  /** Wind in the ears and the rumble of the wheels, as long as a ride goes on. 0 to 1 each. */
+  riding(wind: number, rail: number, wet = false) {
+    const c = this.ctx; if (!c || c.state !== "running") return; if (!this.air) { if (wind < 0.01 && rail < 0.01) return; const make = (type: BiquadFilterType, f: number, q: number, rate: number) => { const b = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain(); b.buffer = this.noise; b.loop = true; b.playbackRate.value = rate; k.type = type; k.frequency.value = f; k.Q.value = q; g.gain.value = 0; b.connect(k).connect(g).connect(this.fxGain); b.start(); return [k, g] as const; }; const [tone, windy] = make("bandpass", 500, 0.7, 1), [low, railed] = make("lowpass", 160, 1.1, 0.5); this.air = { tone, wind: windy, low, rail: railed }; }
+    const t = c.currentTime, a = this.air; a.wind.gain.setTargetAtTime(wind * 0.42, t, 0.12); a.tone.frequency.setTargetAtTime(380 + wind * 1100, t, 0.15); a.rail.gain.setTargetAtTime(rail * (wet ? 0.5 : 0.85), t, 0.1); a.low.frequency.setTargetAtTime(wet ? 620 : 110 + rail * 130, t, 0.15);
   }
   has(name: string) { return name in SOUNDS; }
   play(name: string, at?: { x: number; y: number; z: number } | null, o: { gain?: number; rate?: number } = {}) {
