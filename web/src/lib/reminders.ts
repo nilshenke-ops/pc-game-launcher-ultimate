@@ -8,6 +8,7 @@ import { cloudCall } from "./cloud-sync";
 import { findTeam } from "./sports";
 import { homePlace } from "./weather";
 import { describeRule, parseReminder, type ClockRule, type Rule } from "./reminders-parse";
+import { appNotices, sendNotices, testNotice } from "./app-notices";
 import type { AssistantReply } from "./assistant";
 
 const KEY = "pgl.notify.rules";
@@ -18,6 +19,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 const today = () => new Date().toLocaleDateString("sv-SE");
 
 export const supportProblem = (): string | null => {
+  if (appNotices()) return null;                        // the phone itself shows them
   const s = pushSupport();
   return s === "ok" ? null : s === "ios-home-screen" ? "Auf dem iPhone geht das nur, wenn du die Website zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm) und von dort öffnest."
     : s === "denied" ? "Benachrichtigungen sind für diese Seite im Browser gesperrt – erlaube sie in den Website-Einstellungen."
@@ -26,6 +28,7 @@ export const supportProblem = (): string | null => {
 
 /** Permission + subscription with the cloud's key + the rules to the cloud. Throws a readable message. */
 export async function syncReminders(): Promise<void> {
+  if (appNotices()) { await sendNotices(reminderRules(), true); return; }
   const problem = supportProblem();
   if (problem) throw new Error(problem);
   if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") throw new Error("Ohne deine Erlaubnis kann ich keine Benachrichtigungen schicken.");
@@ -37,8 +40,16 @@ export async function syncReminders(): Promise<void> {
   sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64(publicKey) });
   await cloudCall("notifyset", { sub: { endpoint: sub.endpoint, p256dh: b64(sub.getKey("p256dh")), auth: b64(sub.getKey("auth")) }, rules: reminderRules(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin" });
 }
-export const sendTestNotification = () => cloudCall("notifytest", {});
+export const sendTestNotification = (): Promise<unknown> => (appNotices() ? testNotice() : cloudCall("notifytest", {}));
+/** The app plans two weeks ahead: renewed at every start. */
+export function refreshAppNotices() { if (appNotices() && reminderRules().length) window.setTimeout(() => void sendNotices(reminderRules()).catch(() => undefined), 9000); }
 export async function removeRule(id: string) { saveRules(reminderRules().filter((r) => r.id !== id)); await syncReminders().catch(() => undefined); }
+
+export async function addTeamRule(x: { id: number; name: string }) {
+  if (!appNotices() && !signedInToCloud()) throw new Error(NEED_LOGIN);
+  if (!reminderRules().some((r) => r.kind === "team" && r.teamId === x.id)) saveRules([...reminderRules(), { id: newId(), kind: "team", teamId: x.id, team: x.name }]);
+  await syncReminders();
+}
 
 const rep = (text: string): AssistantReply => ({ text, actions: [], sources: ["Benachrichtigungen"], suggestions: [], mode: "device" });
 const NEED_LOGIN = "Dafür musst du auf der Website angemeldet sein (Profil → Anmelden). Die Erinnerungen laufen über dein Konto – so kommen sie auch an, wenn der PC aus und die App zu ist.";
@@ -47,7 +58,7 @@ const NEED_LOGIN = "Dafür musst du auf der Website angemeldet sein (Profil → 
 export async function reminderAnswer(question: string): Promise<AssistantReply | null> {
   const it = parseReminder(question);
   if (!it) return null;
-  if (!signedInToCloud()) return rep(NEED_LOGIN);
+  if (!appNotices() && !signedInToCloud()) return rep(NEED_LOGIN);
   const rules = reminderRules();
 
   if (it.type === "list") {

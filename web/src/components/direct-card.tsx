@@ -10,6 +10,7 @@ import { session } from "../lib/design-account";
 import { useLanState } from "../lib/lan-link";
 import { APK } from "./android-app-card";
 import LinkHero from "./link-hero";
+import WhyNotCard from "./why-not-card";
 import { Banner, Card, confirmDialog, Switch } from "./ui";
 
 export interface Reach { lanAccess?: boolean; cloudLink?: boolean; lanLink?: boolean }
@@ -41,6 +42,7 @@ export function ConnectionTop() {
       {!local && !online && lan === "browser" && android && <a className="btn primary" style={{ alignSelf: "flex-start" }} href={APK}><Download size={15} />{t("Nexus-App laden")}</a>}
       {!local && lan === "old" && <button type="button" className="btn primary" style={{ alignSelf: "flex-start" }} onClick={() => window.JarvisApp?.checkForUpdates()}>{t("Update suchen")}</button>}
       {!acct && <Link className="btn primary" style={{ alignSelf: "flex-start" }} to="/profile">{t("Anmelden")}</Link>}
+      {!local && !online && <WhyNotCard />}
       <Card title={t("So finden deine Geräte den PC")} icon={<Wifi size={18} />}>
         <div className="reach">
           <Switch checked={v?.lanLink !== false} disabled={off} onChange={(x) => void set({ lanLink: x })} label={t("Im WLAN ohne Cloud verbinden")} hint={t("Gleiches Konto auf PC und Handy genügt. Kein Code, keine Portfreigabe. Braucht die Nexus-App.")} />

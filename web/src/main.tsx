@@ -29,6 +29,8 @@ import { trackVisibleHeight } from "./lib/visible-height";
 // "Teilen → Nexus" from the system share sheet (Android/Chrome installed app): the shared title/text/link goes to "An PC senden".
 try {
   const sq = new URLSearchParams(location.search);
+  // A picture shared to the Nexus app: JARVIS gets it (the app hands it over when the chat asks for it).
+  if (sq.get("share") === "image") { sessionStorage.setItem("pgl.sharePic", "1"); history.replaceState(null, "", location.pathname + "#/assistant"); }
   if (sq.get("share") === "1") {
     const shared = [sq.get("title"), sq.get("text"), sq.get("url")].filter((x, i, a) => x && a.indexOf(x) === i).join(" ").trim();
     history.replaceState(null, "", location.pathname + (shared ? keepShared(shared) : "#/inbox"));
@@ -61,6 +63,7 @@ void import("./lib/free-ai").then((m) => m.warmUpFreeAi());
 const w = window as unknown as { __PGL_ISLAND__?: boolean; __PGL_OVERLAY__?: boolean; __PGL_DESKTOP_WIDGET__?: boolean };
 if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startDeviceReports(); startCloudSync(); startAccountToPc(); }
 startTapTracking();
+void import("./lib/reminders").then((m) => m.refreshAppNotices());
 startTapFx();
 startLocalAiIfKeys();
 // Back from signing in on lichess.org (?code=…&state=…): finish that first, then the app opens on the chess page.

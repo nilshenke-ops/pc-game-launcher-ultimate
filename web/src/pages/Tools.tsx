@@ -2,7 +2,7 @@
 // Windows shortcuts, team draw / dice / password, own radio streams. Everything works without the PC and stays on this device.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calculator, CheckSquare, Delete, Dices, History, Keyboard, Music2, NotebookPen, Radio as RadioIcon, type LucideIcon, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Trash2 } from "lucide-react";
+import { Trophy, Calculator, CheckSquare, Delete, Dices, History, Keyboard, Music2, NotebookPen, Radio as RadioIcon, type LucideIcon, Pause, Play, Plus, RotateCcw, Timer as TimerIcon, Trash2 } from "lucide-react";
 import { readJson, writeJson } from "../lib/rpc";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
@@ -61,6 +61,7 @@ export default function Tools({ only }: { only?: Tab }) {
         {APP_ORDER.map((id) => { const a = APPS[id]; return (
           <Link key={id} to={a.path} className="apps-tile" style={{ "--app-c": a.color } as React.CSSProperties}><span className="apps-ico"><a.icon size={22} /></span><b>{t(a.label)}</b><p>{t(a.text)}</p></Link>
         ); })}
+          <Link to="/fussball" className="apps-tile" style={{ "--app-c": "#22c55e" } as React.CSSProperties}><span className="apps-ico"><Trophy size={22} /></span><b>{t("Fußball")}</b><p>{t("Dein Verein: nächstes Spiel, Live-Stand und Nachricht vor dem Anpfiff.")}</p></Link>
       </div>
       <h2 className="tools-sec">{t("Minispiele")}</h2>
       <GameTiles />

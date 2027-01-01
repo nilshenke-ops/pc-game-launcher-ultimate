@@ -7,7 +7,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Check, ChevronDown, Menu, Monitor, MonitorSmartphone, PanelBottom, Pencil, RotateCcw, Search, Shield, Smartphone, Wifi } from "lucide-react";
 import { SheetNav } from "./sidebar-nav";
 import { MockNav } from "./mock-nav";
-import { JarvisIsland } from "./jarvis-island";
+import { later } from "./later";
 import { useInAppIsland } from "../lib/island-inapp";
 import { accountLinkTarget, client, exitDemo, HOSTED, lanPc } from "../lib/rpc";
 import { connView, isHomeNetworkHost } from "../lib/conn-state";
@@ -31,6 +31,7 @@ import { MemoryHint } from "./memory-hint";
 import { startPendingSync } from "../lib/pending-sounds";
 import { usePhones } from "../lib/phones";
 import { runOrders } from "../lib/queued-orders";
+const JarvisIsland = later<{ floating?: boolean }>(() => import("./jarvis-island").then((m) => ({ default: m.JarvisIsland })));
 
 // The search (Ctrl+K) with the journal and the settings index is loaded the first time it is opened.
 const CommandPalette = lazyRetry(() => import("./CommandPalette").then((m) => ({ default: m.CommandPalette })));

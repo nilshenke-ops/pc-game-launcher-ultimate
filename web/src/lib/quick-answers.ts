@@ -220,6 +220,7 @@ export async function quickAnswer(question: string, f: typeof fetch = fetch, now
 export async function exactAnswer(question: string, f: typeof fetch = fetch, now = new Date()): Promise<AssistantReply | null> {
   { const { asksFootball, sportDirect } = await import("./sports-direct"); if (asksFootball(question)) { const r = await sportDirect(question, f, now); if (r) return reply(r, [t("OpenLigaDB (frei, ohne Konto)")]); } }
   { const { everydayMath } = await import("./everyday-math"), r = everydayMath(question); if (r) return reply(r, [t("Rechner in der App")]); }
+  { const { asksFact, factAnswer } = await import("./wikidata-facts"); if (asksFact(question)) { const r = await factAnswer(question, f, now); if (r) return reply(r.text, ["Wikidata"], [link(t("Quelle ansehen"), r.url)]); } }
   { const { asksRecipe, recipeFor } = await import("./minecraft-recipe"); if (asksRecipe(question)) { const r = await recipeFor(question, f); if (r) return reply(r.text, [t("Minecraft Wiki")], [link(t("Im Minecraft Wiki ansehen"), r.url)]); } }
   return null;
 }

@@ -128,6 +128,54 @@ test("3b – Netzwechsel: die Verbindung wird mit neuen Adressen repariert", asy
   expect(await gain(ben)).toBeGreaterThan(0.0001);
 });
 
+/** Pictures that really arrived and were drawn in the call's big picture. */
+const frames = (p: Page, sel: string) => p.locator(sel).first().evaluate((v: HTMLVideoElement) => (v.videoWidth > 0 ? v.getVideoPlaybackQuality().totalVideoFrames : 0)).catch(() => 0);
+
+test("3d – Bildschirm übertragen: das Bild kommt an, auch nach einem Netzwechsel, und verschwindet beim Beenden", async () => {
+  // The picker of the system cannot be used in a test: a moving drawing stands in for the screen.
+  await anna.evaluate(() => {
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const g = c.getContext("2d")!; let n = 0;
+      window.setInterval(() => { g.fillStyle = `hsl(${(n += 7) % 360} 80% 50%)`; g.fillRect(0, 0, 1280, 720); }, 60);
+      return c.captureStream(15);
+    };
+  });
+  await anna.getByRole("button", { name: "Bildschirm teilen" }).click();
+  await expect(anna.getByRole("button", { name: "Übertragung beenden" })).toBeVisible();
+  await expect(ben.getByText("Bildschirm von Anna")).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => frames(ben, ".fl-stage video.main"), { timeout: 15_000 }).toBeGreaterThan(10);
+  await expect(ben.locator(".fl-stage video.main")).toHaveJSProperty("videoWidth", 1280);
+  expect(await gain(ben)).toBeGreaterThan(0.0001);                 // and both can still hear each other
+  // The repair through the cloud still fits (its messages are small).
+  const size = await anna.evaluate(async () => { const pc = (window as unknown as { __pcs: RTCPeerConnection[] }).__pcs.at(-1)!; return (await pc.createOffer({ iceRestart: true })).sdp!.length; });
+  expect(size).toBeLessThan(6000);
+  await anna.getByRole("button", { name: "Übertragung beenden" }).click();
+  await expect(ben.locator(".fl-stage")).toHaveCount(0);
+});
+
+test("3e – Kamera: beide gleichzeitig an, jeder sieht den anderen", async () => {
+  await Promise.all([anna.getByRole("button", { name: "Kamera an" }).click(), ben.getByRole("button", { name: "Kamera an" }).click()]);
+  for (const p of [anna, ben]) await expect.poll(() => frames(p, ".fl-stage video.main"), { timeout: 20_000 }).toBeGreaterThan(5);
+  for (const p of [anna, ben]) await p.getByRole("button", { name: "Kamera aus" }).click();
+  for (const p of [anna, ben]) await expect(p.locator(".fl-stage")).toHaveCount(0);
+});
+
+test("3f – Soundboard und Reaktion: der Freund hört den Sound, auch wenn mein Mikrofon stumm ist", async () => {
+  await anna.getByRole("button", { name: "Stummschalten" }).click();
+  await anna.waitForTimeout(700);
+  const still = await gain(ben, 1500);
+  await anna.getByRole("button", { name: "Soundboard im Anruf" }).click();
+  await anna.locator(".fl-sounds").getByRole("button", { name: "Tusch" }).click();
+  expect(await gain(ben, 2000)).toBeGreaterThan(Math.max(still * 20, 0.0001));
+  await expect(ben.locator(".fl-react")).toHaveCount(0);
+  await anna.getByRole("button", { name: "Reaktion schicken" }).click();
+  await anna.getByRole("button", { name: "👏" }).click();
+  await expect(ben.locator(".fl-react")).toContainText("👏");
+  await anna.getByRole("button", { name: "Stummschalten" }).click();
+  await anna.waitForTimeout(500);
+  expect(await gain(ben)).toBeGreaterThan(0.0001);                 // the microphone is back after the sound
+});
+
 test("3c – Auflegen beendet bei beiden", async () => {
   await ben.locator(".fl-call").getByRole("button", { name: "Auflegen" }).click();
   await expect(ben.locator(".fl-call")).toHaveCount(0);

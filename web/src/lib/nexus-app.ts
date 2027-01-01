@@ -18,6 +18,9 @@ export function askApp(q: Record<string, unknown>): Promise<AppAnswer> {
 }
 export const tellApp = (q: Record<string, unknown>) => port().postMessage(JSON.stringify(q));
 
+/** While a call runs the app shows a notice and may keep using the microphone with the screen off (from 1.8.0). */
+export const appCall = (on: boolean, name = "") => { if (inApp()) { try { tellApp({ do: "call", on, name }); } catch { /* older app */ } } };
+
 /** The app before 1.5.0 has no file chooser: a tap on "attach a picture" does nothing there. */
 export const cannotPick = (app: { versionCode(): number } | undefined) => { try { return !!app && app.versionCode() < 8; } catch { return false; } };
 /** In such an old app every file field says what to do and starts the update check, instead of staying silent. */

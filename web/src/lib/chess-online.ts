@@ -5,7 +5,8 @@
 import { chParsePgn, chUci } from "./chess-pgn";
 import { chFen } from "./minigames3";
 
-export type Source = "chesscom" | "lichess";
+import type { GameLink, Source } from "./game-link";
+export { gameLink, type GameLink, type Source } from "./game-link";
 export interface OnlinePlayer { name: string; rating?: number; accuracy?: number; analysis?: { inaccuracy: number; mistake: number; blunder: number } }
 /** Lichess server analysis: one entry per position after each move. */
 export interface LiEval { eval?: number; mate?: number; best?: string; variation?: string; judgment?: { name: "Inaccuracy" | "Mistake" | "Blunder"; comment?: string } }
@@ -42,19 +43,6 @@ const fromCc = (g: CcGame): OnlineGame => ({
   white: { name: g.white.username, rating: g.white.rating, accuracy: g.accuracies?.white }, black: { name: g.black.username, rating: g.black.rating, accuracy: g.accuracies?.black },
   opening: /\[ECOUrl "[^"]*\/openings\/([^"]+)"\]/.exec(g.pgn!)?.[1]?.replace(/-/g, " ").replace(/\.\.\./g, "…"),
 });
-
-// ---------- a pasted link ("Teilen" on Chess.com or Lichess)
-export interface GameLink { source: Source; id: string; daily?: boolean; /** Players named in the shared text or in the link. */ names?: string[] }
-/** The game a pasted text leads to, or null. Chess.com's share text also names both players ("A vs B - https://…"). */
-export function gameLink(text: string): GameLink | null {
-  const cc = /(?:^|[\s/])(?:www\.)?chess\.com\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:analysis\/)?(?:game\/(live\/|daily\/)?|(live|daily)\/game\/)(\d{4,18})(?![\d])([^\s]*)/i.exec(text);
-  if (cc) {
-    const user = /[?&]username=([A-Za-z0-9_-]{3,25})/.exec(cc[4])?.[1], vs = /([A-Za-z0-9_-]{3,25})\s+(?:vs\.?|gegen)\s+([A-Za-z0-9_-]{3,25})/i.exec(text), names = [...(user ? [user] : []), ...(vs ? [vs[1], vs[2]] : [])];
-    return { source: "chesscom", id: cc[3], ...(/daily/i.test(cc[1] ?? cc[2] ?? "") ? { daily: true } : {}), ...(names.length ? { names } : {}) };
-  }
-  const li = /(?:^|[\s/])lichess\.org\/([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?=$|[\s/?#])/.exec(text);
-  return li && !/^(?:training|analysis|practice|streamer|patronage|variants?)$/i.test(li[1]) ? { source: "lichess", id: li[1] } : null;
-}
 
 /**
  * One game of a player by its number. Chess.com has no address for a single game, only one list per month – the numbers grow with time, so

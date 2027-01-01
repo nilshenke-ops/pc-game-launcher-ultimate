@@ -14,7 +14,7 @@ export const IS = {
   pc: /\b(windows|bluescreen|treiber|driver|grafikkarte|gpu|cpu|ram|ssd|bios|uefi|discord|obs|monitor|router|wlan|bluetooth|drucker|bildschirm|installier\w*|absturz|abst[üu]rz\w*|st[üu]rzt|fehlercode|fps|dlss|fsr)\b/i,
   trouble: /\b(fehler\w*|problem\w*|abst[üu]rz\w*|absturz|st[üu]rzt|bluescreen|geht nicht|funktionier\w*|startet nicht|kein\w*|langsam|ruckel\w*|h[äa]ngt|friert|einstell\w*|installier\w*|aktivier\w*|deaktivier\w*|erkennt|wie (?:kann|mache|stelle|bekomme))\b/i,
   code: /\b(javascript|typescript|python|c#|java|html|css|sql|regex|git|programmier\w*|code|funktion schreiben|script|skript)\b/i,
-  news: /\b(nachrichten|news|aktuell\w*|heute|gestern|passiert|wahl\w*|politik|regierung|krieg|streik|unwetter|b[öo]rse|kanzler\w*|pr[äa]sident\w*)\b/i,
+  news: /\b(nachrichten|news|aktuell\w*|heute|gestern|passiert|wahl\w*|politik|regierung|krieg|streik|unwetter|b[öo]rse|\w*kanzler\w*|\w*minister\w*|\w*pr[äa]sident\w*|papst|kommt raus|erscheint|release\w*)\b/i,
   tech: /\b(k[iü]nstliche intelligenz|ki|ai|openai|nvidia|amd|intel|apple|google|microsoft|valve|steam deck|startup|chip\w*|software|open source|sicherheitsl[üu]cke)\b/i,
   show: /\b(serie\w*|staffel\w*|folge|folgen|episode\w*|anime|netflix|sitcom)\b/i,
   money: /\b(\d+(?:[.,]\d+)?)\s*(euro|eur|€|dollar|usd|\$|us-dollar|pfund|gbp|franken|chf|yen|jpy|zloty|pln|kronen|sek|lira|try)\b.*\b(euro|eur|dollar|usd|us-dollar|pfund|gbp|franken|chf|yen|jpy|zloty|pln|kronen|sek|lira|try)\b/i,

@@ -87,7 +87,7 @@ async function getJson<T>(url: string, f: Fetcher, signal?: AbortSignal): Promis
   finally { clearTimeout(timer); }
 }
 
-async function allTeams(f: Fetcher, now: Date, signal?: AbortSignal): Promise<Team[]> {
+export async function allTeams(f: Fetcher, now: Date, signal?: AbortSignal): Promise<Team[]> {
   if (teamCache && now.getTime() - teamCache.at < 6 * 3_600_000) return teamCache.teams;
   const season = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
   const seen = new Map<number, Team>();

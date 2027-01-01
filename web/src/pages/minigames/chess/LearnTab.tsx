@@ -12,8 +12,9 @@ import { Board } from "./Board";
 import Puzzle from "./Puzzle";
 import MyMistakes from "./MyMistakes";
 import Endgames from "./Endgames";
+import Coach from "./Coach";
 
-type View = "openings" | "tactics" | "midgame" | "endgame" | "daily" | "mine";
+type View = "openings" | "tactics" | "midgame" | "endgame" | "daily" | "mine" | "coach";
 
 function Openings() {
   const [id, setId] = useStored("pgl.mg.ch.opening", OPENINGS[0].id);
@@ -76,12 +77,13 @@ export default function LearnTab({ goAnalyse }: { goAnalyse: () => void }) {
   const [v, setV] = useStored<View>("pgl.mg.ch.learn", "openings");
   return (
     <>
-      <Seg label={t("Lernen")} value={v} onChange={setV} small options={[{ id: "openings", label: t("Eröffnungen") }, { id: "tactics", label: t("Taktik") }, { id: "midgame", label: t("Mittelspiel") }, { id: "endgame", label: t("Endspiel") }, { id: "daily", label: t("Tagesaufgabe") }, { id: "mine", label: t("Eigene Fehler") }]} />
+      <Seg label={t("Lernen")} value={v} onChange={setV} small options={[{ id: "coach", label: t("Trainer") }, { id: "openings", label: t("Eröffnungen") }, { id: "tactics", label: t("Taktik") }, { id: "midgame", label: t("Mittelspiel") }, { id: "endgame", label: t("Endspiel") }, { id: "daily", label: t("Tagesaufgabe") }, { id: "mine", label: t("Eigene Fehler") }]} />
       {v === "openings" && <Openings />}
       {v === "tactics" && <Tactics />}
       {v === "midgame" && <Tactics key="mid" list={MIDGAME} store="pgl.mg.ch.midgame" />}
       {v === "endgame" && <Endgames />}
       {v === "daily" && <Puzzle />}
+      {v === "coach" && <Coach goAnalyse={goAnalyse} goMine={() => setV("mine")} />}
       {v === "mine" && <MyMistakes goAnalyse={goAnalyse} />}
     </>
   );

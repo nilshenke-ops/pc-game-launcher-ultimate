@@ -6,7 +6,7 @@ import { FileAudio, Mic, MonitorSpeaker, Square } from "lucide-react";
 import { t } from "../lib/i18n";
 import { readJson, writeJson } from "../lib/rpc";
 import { Button, Segmented } from "./ui";
-import { reducedMotion } from "./launch-cinema";
+import { reducedMotion } from "../lib/motion";
 import { bands } from "../lib/audio-bands";
 
 type Style = "bars" | "wave" | "ring";

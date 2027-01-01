@@ -18,7 +18,7 @@ export const HUBS: Record<string, string[]> = {
   "/mehr": ["/profile", "/notifications", "/updates", "/plugins", "/diagnostics", "/help"],
 };
 /** Tools that open from the "Werkzeuge" page, and the small games that lie in "Meine Spiele". */
-export const NAV_SUB = new Set(["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/weltuhr", "/skizze", "/mail", "/memory", "/minispiele", "/kahoot", "/aim", ...Object.values(HUBS).flat()]);
+export const NAV_SUB = new Set(["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/fussball", "/weltuhr", "/skizze", "/mail", "/memory", "/minispiele", "/kahoot", "/aim", ...Object.values(HUBS).flat()]);
 
 /** Inside a group page, but used so often that they are in the menu as well. */
 export const NAV_DIRECT = new Set(MENU_DIRECT);
@@ -61,6 +61,7 @@ export function navItems(): NavItem[] {
     { path: "/wuerfel", label: t("Würfel & Teams"), icon: Dices, group: g.dash, keywords: "würfel münze teams auslosen passwort generator zufall" },
     { path: "/radio", label: t("Radio"), icon: Radio, group: g.dash, keywords: "radio stream internetradio musik sender" },
     { path: "/mail", label: t("E-Mail"), icon: MailNavIcon, group: g.dash, keywords: "mail email e-mail posteingang postfach gmx web.de gmail outlook imap nachrichten" },
+    { path: "/fussball", label: t("Fußball"), icon: Trophy, group: g.dash, keywords: "fussball bundesliga verein tabelle spielstand ergebnis bayern bvb champions league" },
     { path: "/wetter", label: t("Wetter"), icon: CloudSun, group: g.dash, keywords: "wetter vorhersage temperatur regen wind sonne schnee ort stadt" },
     { path: "/aim", label: t("Aim-Trainer"), icon: Crosshair, group: g.play, keywords: "aim trainer zielen reaktion reaktionstest training fps shooter ziele klicken" },
     { path: "/weltuhr", label: t("Weltuhr"), icon: Globe2, group: g.dash, keywords: "weltuhr uhrzeit zeitzone zeitverschiebung städte planer session freunde ausland" },

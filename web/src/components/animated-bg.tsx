@@ -2,7 +2,7 @@
 // page is hidden, draws a single still frame with reduced motion / light rendering, and nothing at all when "Aus".
 import { useEffect, useRef, useState } from "react";
 import { usePrefs, type BgAnim } from "../lib/prefs";
-import { reducedMotion } from "./launch-cinema";
+import { reducedMotion } from "../lib/motion";
 import { onPerfChange, perfLite } from "../lib/perf";
 
 interface Dot { x: number; y: number; z: number; v: number; r: number; c: number }

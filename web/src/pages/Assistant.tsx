@@ -225,6 +225,16 @@ export default function Assistant() {
     finally { setMediaBusy(false); if (fileIn.current) fileIn.current.value = ""; }
   };
 
+  // "Teilen → Nexus" with a picture: it is attached at once, only the question is missing.
+  useEffect(() => {
+    try { if (sessionStorage.getItem("pgl.sharePic") !== "1") return; sessionStorage.removeItem("pgl.sharePic"); } catch { return; }
+    setMediaBusy(true);
+    void import("../lib/nexus-app").then(async (m) => {
+      const a = m.inApp() ? await m.askApp({ do: "picture" }) as { ok: boolean; data?: string } : null; if (!a?.ok || !a.data) throw new Error(t("Das geteilte Bild ließ sich nicht öffnen."));
+      await pickMedia([new File([Uint8Array.from(atob(a.data), (c) => c.charCodeAt(0))], t("Geteiltes Bild") + ".jpg", { type: "image/jpeg" })]);
+    }).catch((e) => { setMediaBusy(false); toast((e as Error).message, "error"); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   /** A question about the attached picture/video: goes straight to the vision AI (needs the yes for the free service). */
   const askMedia = async (question: string) => {
     const m = media; if (!m || busy) return;

@@ -12,7 +12,7 @@ describe("menu", () => {
   });
   it("keeps the group pages for the rest, and everything stays reachable", () => {
     for (const [hub, inside] of Object.entries(HUBS)) for (const p of [hub, ...inside]) expect(all.some((i) => i.path === p), p).toBe(true);
-    for (const i of all.filter((x) => x.sub && !(x.path in HUBS))) expect(Object.values(HUBS).flat().includes(i.path) || ["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/weltuhr", "/skizze", "/mail", "/memory", "/kahoot", "/aim"].includes(i.path), i.path).toBe(true);
+    for (const i of all.filter((x) => x.sub && !(x.path in HUBS))) expect(Object.values(HUBS).flat().includes(i.path) || ["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/fussball", "/weltuhr", "/skizze", "/mail", "/memory", "/kahoot", "/aim"].includes(i.path), i.path).toBe(true);
   });
   it("shows them also to people whose saved settings still have the old suggestion – but keeps what somebody hid", () => {
     expect([...NAV_DIRECT].filter((p) => TIDY_HIDDEN.includes(p))).toEqual([]);

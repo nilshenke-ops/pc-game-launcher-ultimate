@@ -4,6 +4,7 @@ import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { Banner, Button, Card } from "./ui";
 import { describeRule } from "../lib/reminders-parse";
+import { appNotices } from "../lib/app-notices";
 import { reminderRules, removeRule, sendTestNotification, signedInToCloud, supportProblem, syncReminders } from "../lib/reminders";
 
 /** Lock-screen notifications without the PC (weather, reminders, pinned live scores) – created by telling JARVIS, managed here. */
@@ -11,7 +12,7 @@ export function RemindersCard() {
   const [rules, setRules] = useState(reminderRules);
   const [busy, setBusy] = useState(false);
   useEffect(() => { const f = () => setRules(reminderRules()); window.addEventListener("pgl-reminders", f); return () => window.removeEventListener("pgl-reminders", f); }, []);
-  const signed = signedInToCloud(), problem = supportProblem();
+  const signed = appNotices() || signedInToCloud(), problem = supportProblem();
   const run = (fn: () => Promise<unknown>, ok: string) => { setBusy(true); fn().then(() => toast(ok, "success"), (e: Error) => toast(e.message, "error")).finally(() => setBusy(false)); };
   return (
     <Card title={t("Erinnerungen auf dem Sperrbildschirm")} icon={<BellRing size={16} />}>

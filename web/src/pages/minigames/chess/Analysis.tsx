@@ -317,7 +317,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   const [kept, setKept] = useState(0);
   useEffect(() => {
     setKept(0);
-    if (!g || !report?.done || by === "device" || !(g.source === "own" || g.source === "pgn" || g.source === "saved")) return;
+    if (!g || !report?.done || by === "device" || !(g.source === "own" || g.source === "pgn" || g.source === "saved" || g.me === "w" || g.me === "b")) return;
     const gid = hash(g.game.san.join(" "));
     const mine = (sd: "w" | "b") => (g.me ?? "both") === "both" || g.me === sd;
     const out: Mistake[] = [];

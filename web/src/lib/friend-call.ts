@@ -7,6 +7,9 @@ import { useSyncExternalStore } from "react";
 import { ROOM_RX } from "./play-online";
 import { newMsgId, validMsgId } from "./friend-chat";
 import { gathered } from "./friend-direct";
+import { CallMedia, NO_MEDIA, pickCamera, pickScreen, type MediaState, type Share } from "./call-media";
+import { SoundMix, type CallSound } from "./call-sounds";
+import { appCall } from "./nexus-app";
 
 export type CallPhase = "idle" | "calling" | "ringing" | "connecting" | "live";
 export type CallKind = "offer" | "answer" | "end" | "decline" | "busy";
@@ -14,7 +17,8 @@ export interface CallMsg { a: "call"; k: CallKind; n: string; c: string; id: str
 export interface CallSnap { phase: CallPhase; code: string; name: string; id: string; since: number;
   /** my microphone is off · my speaker is off · the friend's microphone is off */ muted: boolean; deaf: boolean; peerMuted: boolean;
   /** who is talking right now */ meTalks: boolean; peerTalks: boolean;
-  /** the connection dropped and is being repaired · the browser wants a tap before it plays sound · line quality */ repairing: boolean; needTap: boolean; quality: "" | "good" | "weak" }
+  /** the connection dropped and is being repaired · the browser wants a tap before it plays sound · line quality */ repairing: boolean; needTap: boolean; quality: "" | "good" | "weak";
+  /** pictures of both sides · the friend's volume here (0–100) · the last reaction */ media: MediaState; vol: number; react: { id: number; e: string; mine: boolean } | null }
 type Route = (m: CallMsg) => boolean;
 
 export const ICE_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.cloudflare.com:3478" }];
@@ -31,7 +35,7 @@ export function validCallMsg(d: Record<string, unknown>): boolean {
 export const callSupported = () => typeof RTCPeerConnection !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 export const fmtDuration = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
-const IDLE: CallSnap = { phase: "idle", code: "", name: "", id: "", since: 0, muted: false, deaf: false, peerMuted: false, meTalks: false, peerTalks: false, repairing: false, needTap: false, quality: "" };
+const IDLE: CallSnap = { phase: "idle", code: "", name: "", id: "", since: 0, muted: false, deaf: false, peerMuted: false, meTalks: false, peerTalks: false, repairing: false, needTap: false, quality: "", media: NO_MEDIA, vol: 100, react: null };
 export const CONNECT_MS = 25_000;
 /** Above this level (0–1) someone counts as talking. */
 export const TALK_LEVEL = 0.015;
@@ -51,6 +55,8 @@ export const setCallIdentity = (fn: () => { n: string; c: string }) => { me = fn
 let notice: ((text: string, name: string) => void) | null = null;
 export const onCallNotice = (fn: (text: string, name: string) => void) => { notice = fn; };
 
+let media: CallMedia | null = null, mix: SoundMix | null = null, micStream: MediaStream | null = null, facing: "user" | "environment" = "user";
+export const REACTIONS = ["👍", "😂", "👏", "🔥", "😮", "❤️", "🎉", "💀"] as const;
 let pc: RTCPeerConnection | null = null, ctl: RTCDataChannel | null = null, sender: RTCRtpSender | null = null;
 let stream: MediaStream | null = null, audio: HTMLAudioElement | null = null, lock: { release: () => Promise<void> } | null = null;
 let route: Route | null = null, pending: CallMsg | null = null, caller = false;
@@ -69,7 +75,7 @@ function ring(on: boolean) {
 }
 const send = (k: CallKind, sdp?: string) => { const who = me(); return route?.({ a: "call", k, n: who.n, c: who.c, id: snap.id, ...(sdp ? { sdp } : {}) }) ?? false; };
 /** Between the two devices themselves: mute state and hang-up arrive even when the cloud is gone. */
-const tell = (o: { m?: boolean; e?: 1 }) => { try { if (ctl?.readyState === "open") ctl.send(JSON.stringify(o)); } catch { /* closing */ } };
+const tell = (o: object) => { try { if (ctl?.readyState === "open") ctl.send(JSON.stringify(o)); } catch { /* closing */ } };
 
 function cleanup() {
   for (const t of [ringTimer, giveUp, repairTimer]) window.clearTimeout(t);
@@ -78,6 +84,7 @@ function cleanup() {
   if (pc) { const p = pc; p.onconnectionstatechange = null; p.ontrack = null; window.setTimeout(() => p.close(), 200); } // the last "hang up" still gets out
   if (audio) { audio.srcObject = null; audio.remove(); }
   void lock?.release().catch(() => { /* gone */ });
+  media?.close(); mix?.close(); media = null; mix = null; micStream = null; facing = "user"; appCall(false);
   pc = null; ctl = null; sender = null; stream = null; audio = null; lock = null; route = null; pending = null;
 }
 /** Ends the call here. `inform` also tells the other side. `text` is shown to the user. */
@@ -92,9 +99,9 @@ const micWish: MediaStreamConstraints = { audio: { echoCancellation: true, noise
 /** Puts a microphone into the call. Muting switches the track itself off: from then on only silence leaves this device. */
 function putMic(s: MediaStream) {
   stream?.getTracks().forEach((t) => { t.onended = null; t.stop(); });
-  stream = s; const track = s.getAudioTracks()[0]; track.enabled = !snap.muted;
+  stream = s; const track = s.getAudioTracks()[0]; track.enabled = !snap.muted; mix?.setMic(s);
   // headset unplugged: carry on with the microphone that is left
-  track.onended = () => { const id = snap.id; navigator.mediaDevices.getUserMedia(micWish).then((n) => { if (snap.id !== id || !sender) { n.getTracks().forEach((t) => t.stop()); return; } putMic(n); void sender.replaceTrack(n.getAudioTracks()[0]); }, () => notice?.("Kein Mikrofon gefunden.", snap.name)); };
+  track.onended = () => { const id = snap.id; navigator.mediaDevices.getUserMedia(micWish).then((n) => { if (snap.id !== id || !sender) { n.getTracks().forEach((t) => t.stop()); return; } putMic(n); if (!mix) void sender.replaceTrack(n.getAudioTracks()[0]); }, () => notice?.("Kein Mikrofon gefunden.", snap.name)); };
 }
 
 const NO_WAY = "Die direkte Verbindung klappt in diesem Netz nicht – ihr müsst im selben WLAN sein oder ein anderes Netz nutzen.";
@@ -106,20 +113,23 @@ async function prepare(id: string): Promise<RTCPeerConnection | null> {
   const p = new RTCPeerConnection({ iceServers: ICE_SERVERS });
   pc = p; sender = p.addTrack(mic.getAudioTracks()[0], mic);
   const ch = p.createDataChannel("ctl", { negotiated: true, id: 1 }); ctl = ch;
-  ch.onopen = () => tell({ m: snap.muted });
+  const md = new CallMedia(p, !caller, tell, (m) => { if (pc === p) set({ media: m }); }); media = md;
+  ch.onopen = () => { tell({ m: snap.muted }); md.hello(); };
   ch.onmessage = (e) => {
     if (pc !== p) return;
-    let o: { m?: unknown; e?: unknown }; try { o = JSON.parse(String(e.data)); } catch { return; }
+    let o: { m?: unknown; e?: unknown; r?: unknown }; try { o = JSON.parse(String(e.data)); } catch { return; }
+    if (!o || typeof o !== "object" || md.handle(o as Record<string, unknown>)) return;
+    if (typeof o.r === "string" && (REACTIONS as readonly string[]).includes(o.r)) { showReaction(o.r, false); return; }
     if (typeof o?.m === "boolean") set({ peerMuted: o.m, ...(o.m ? { peerTalks: false } : {}) }); else if (o?.e === 1) finish("{n} hat aufgelegt.", false);
   };
   const el = document.createElement("audio"); audio = el;
   el.autoplay = true; el.setAttribute("playsinline", ""); el.style.display = "none"; el.muted = snap.deaf; document.body.appendChild(el);
-  p.ontrack = (e) => { el.srcObject = e.streams[0] ?? new MediaStream([e.track]); el.play().catch(() => { if (audio === el) set({ needTap: true }); }); };
+  p.ontrack = (e) => { if (md.track(e, micStream)) return; micStream = e.streams[0] ?? null; el.srcObject = e.streams[0] ?? new MediaStream([e.track]); el.play().catch(() => { if (audio === el) set({ needTap: true }); }); };
   p.onconnectionstatechange = () => {
     if (pc !== p) return;
     if (p.connectionState === "connected") {
       window.clearTimeout(giveUp); window.clearTimeout(repairTimer); giveUp = undefined;
-      if (snap.phase !== "live") { set({ phase: "live", since: Date.now() }); watch(p); }
+      if (snap.phase !== "live") { set({ phase: "live", since: Date.now() }); watch(p); appCall(true, snap.name); }
       set({ repairing: false });
     } else if (p.connectionState === "failed" && snap.phase !== "live") finish(NO_WAY);
     else if ((p.connectionState === "failed" || p.connectionState === "disconnected") && !snap.repairing) {
@@ -136,6 +146,8 @@ async function repair(p: RTCPeerConnection) {
   repairTimer = window.setTimeout(() => void repair(p), 7000);
   try {
     await p.setLocalDescription(await p.createOffer({ iceRestart: true })); await gathered(p, 2500);
+    // Too big for the cloud with pictures in it: the voice is what counts, the pictures end.
+    if (pc === p && (p.localDescription?.sdp.length ?? 0) > SDP_MAX) { media?.stop("screen", false); media?.stop("cam", false); for (const x of p.getTransceivers()) if (x.receiver.track.kind === "video") x.stop(); await p.setLocalDescription(await p.createOffer({ iceRestart: true })); await gathered(p, 2500); }
     if (pc === p && p.localDescription?.type === "offer") send("offer", p.localDescription.sdp);
   } catch { /* the next round tries again */ }
 }
@@ -150,8 +162,8 @@ function watch(p: RTCPeerConnection) {
       if (pc !== p || snap.repairing) return;
       let mine = 0, theirs = 0, rtt = 0, rec = 0, lost = 0;
       st.forEach((r) => {
-        if (r.type === "media-source" && r.kind === "audio") mine = r.audioLevel ?? 0;
-        else if (r.type === "inbound-rtp" && r.kind === "audio") { theirs = r.audioLevel ?? 0; rec = r.packetsReceived ?? 0; lost = r.packetsLost ?? 0; }
+        if (r.type === "media-source" && r.kind === "audio" && r.trackIdentifier === sender?.track?.id) mine = r.audioLevel ?? 0;
+        else if (r.type === "inbound-rtp" && r.kind === "audio" && (!r.trackIdentifier || r.trackIdentifier === micStream?.getAudioTracks()[0]?.id)) { theirs = r.audioLevel ?? 0; rec = r.packetsReceived ?? 0; lost = r.packetsLost ?? 0; }
         else if (r.type === "candidate-pair" && r.nominated) rtt = r.currentRoundTripTime ?? rtt;
       });
       set({ meTalks: !snap.muted && mine > TALK_LEVEL, peerTalks: !snap.peerMuted && theirs > TALK_LEVEL });
@@ -226,6 +238,35 @@ export function toggleMute() {
 }
 /** The friend's voice on / off, only here. */
 export function toggleDeaf() { const d = !snap.deaf; if (audio) audio.muted = d; set({ deaf: d }); }
+/** How loud the friend is, only here. */
+export function setFriendVolume(v: number) { const vol = Math.round(Math.max(0, Math.min(100, v))); if (audio) audio.volume = vol / 100; set({ vol }); }
+
+/** Screen or camera on / off. Returns an error text, or null. */
+export async function toggleShare(kind: Share): Promise<string | null> {
+  const m = media, id = snap.id; if (!m || snap.phase !== "live") return null;
+  if (m.state.mine[kind]) { m.stop(kind); return null; }
+  if (!m.state.can) return "Dein Freund hat noch eine ältere Version offen – er muss die Seite einmal neu laden.";
+  try { const s = await (kind === "screen" ? pickScreen() : pickCamera(facing)); if (snap.id !== id || media !== m) { s.getTracks().forEach((t) => t.stop()); return null; } m.share(kind, s); return null; }
+  catch (e) { const n = (e as DOMException)?.name; return n === "NotAllowedError" || n === "AbortError" ? (kind === "screen" ? null : "Die Kamera ist nicht erlaubt – erlaube sie in den Einstellungen.") : n === "NotFoundError" ? "Keine Kamera gefunden." : "Das hat nicht geklappt – bitte nochmal versuchen."; }
+}
+/** Front / back camera. */
+export async function flipCamera(): Promise<void> {
+  const m = media; if (!m?.state.mine.cam) return; facing = facing === "user" ? "environment" : "user";
+  // Phones open only one camera at a time: the old one is let go first.
+  m.state.mine.cam.getVideoTracks().forEach((t) => { t.onended = null; t.stop(); });
+  try { await m.swap("cam", await pickCamera(facing)); } catch { m.stop("cam"); }
+}
+/** A sound from the soundboard into the call; the microphone goes on beside it. */
+export async function playInCall(s: CallSound): Promise<boolean> {
+  if (snap.phase !== "live" || !sender || !stream) return false;
+  if (!mix) { mix = new SoundMix(); mix.setMic(stream); await sender.replaceTrack(mix.track); }
+  return mix.play(s, !snap.deaf);
+}
+export const stopCallSounds = () => mix?.stopAll();
+let reactNo = 0;
+function showReaction(e: string, mine: boolean) { const id = ++reactNo; set({ react: { id, e, mine } }); window.setTimeout(() => { if (snap.react?.id === id) set({ react: null }); }, 2600); }
+export function sendReaction(e: (typeof REACTIONS)[number]) { if (snap.phase !== "live") return; tell({ r: e }); showReaction(e, true); }
+
 /** After a tap the browser may play sound. */
 export function playSound() { void audio?.play().then(() => set({ needTap: false }), () => { /* still blocked */ }); }
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("pagehide", () => hangUp());

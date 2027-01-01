@@ -2,6 +2,7 @@
 // caller before the animation shows, a tap/Esc skips it at once, and an error in here can never stop a start.
 // It says "läuft" only when the PC reports the game in its running list – before that only what is really known
 // (command sent, PC answered).
+import { reducedMotion } from "../lib/motion";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { client } from "../lib/rpc";
@@ -19,7 +20,7 @@ const PREVIEW_EVENT = "pgl-launch-preview";
 /** Shows the start animation with a sample name (settings → Design) – nothing is started. */
 export function previewLaunch(fx: Fx["launch"], name = "Beispielspiel") { window.dispatchEvent(new CustomEvent(PREVIEW_EVENT, { detail: { fx, name } })); }
 
-export const reducedMotion = () => document.documentElement.dataset.motion === "reduce";
+export { reducedMotion } from "../lib/motion";
 
 /** How long the screen stays at most (ms): fast mode is short, reduced motion shows a still screen briefly. */
 export function cinemaMs(fx: Fx["launch"], still: boolean) { return still ? Math.min(1500, fx.seconds * 1000) : fx.fast ? 1200 : fx.seconds * 1000; }

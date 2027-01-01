@@ -13,6 +13,7 @@ import {
   removeFriend, renameFriend, requestChessJoin, requestGameJoin, sendChat, setChatOpen, setVisible, startFriendsLive, strangers, unreadOf, useFriendsLive, visible,
 } from "../lib/friends-live";
 import { INVITE_GAMES, gameLabel } from "../lib/friend-games";
+import { CallStage, CallTools } from "./call-stage";
 import { acceptCall, callSupported, declineCall, fmtDuration, hangUp, onCallNotice, playSound, toggleDeaf, toggleMute, useCall } from "../lib/friend-call";
 import { acceptAnswer, answerInvite, decodeToken, directSupported, makeInvite } from "../lib/friend-direct";
 import { GAMES, type GameId } from "../lib/games-meta";
@@ -294,7 +295,9 @@ function CallCard() {
   const live = call.phase === "live";
   const status = call.phase === "ringing" ? t("ruft dich an …") : call.phase === "calling" ? t("Es klingelt …") : !live ? t("Verbinde …") : call.repairing ? t("Verbindung wird repariert …") : fmtDuration(now - call.since);
   return (
-    <div className={`fl-invite fl-call ${call.phase}`} role={call.phase === "ringing" ? "alertdialog" : "group"} aria-label={t("Sprachanruf")}>
+    <div className={`fl-invite fl-call ${call.phase} ${live && (Object.keys(call.media.mine).length || Object.keys(call.media.theirs).length) ? "pics" : ""}`} role={call.phase === "ringing" ? "alertdialog" : "group"} aria-label={t("Sprachanruf")}>
+      {live && <CallStage call={call} />}
+      {call.react && <span key={call.react.id} className={`fl-react ${call.react.mine ? "mine" : ""}`} role="status">{call.react.e}</span>}
       <span className={`fl-avatar ${call.peerTalks ? "talks" : ""}`} aria-hidden>{call.name.slice(0, 1).toUpperCase()}</span>
       <div className="grow" aria-live="off"><b>{call.name}</b><small className="muted">{status}{live && call.quality === "weak" && !call.repairing ? ` · ${t("schwache Verbindung")}` : ""}</small>
         {live && call.peerMuted && <small className="fl-peer-muted"><MicOff size={12} aria-hidden /> {t("{n} ist stumm").replace("{n}", call.name)}</small>}</div>
@@ -311,6 +314,7 @@ function CallCard() {
           <button type="button" className="fl-cb end" aria-label={t("Auflegen")} onClick={hangUp}><PhoneOff size={19} /><small>{t("Auflegen")}</small></button>
         </div>
       )}
+      {live && <CallTools call={call} />}
       {call.needTap && <Button size="sm" variant="primary" icon={<Volume2 size={15} />} onClick={playSound}>{t("Tippen, um {n} zu hören").replace("{n}", call.name)}</Button>}
     </div>
   );

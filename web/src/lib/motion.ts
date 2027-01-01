@@ -12,3 +12,6 @@ export function setFollowOsMotion(v: boolean) {
 export const osReducesMotion = (): boolean => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 /** Is movement switched off right now (app setting, light mode, or – if asked for – the system)? */
 export const motionOff = (): boolean => typeof document === "undefined" || document.documentElement.dataset.motion === "reduce";
+
+/** Less motion is on right now, as the page shows it. Here, so that small parts do not pull in the whole start animation. */
+export const reducedMotion = () => document.documentElement.dataset.motion === "reduce";

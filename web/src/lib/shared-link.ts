@@ -1,5 +1,5 @@
 // What came in over the phone's "Teilen" button: a chess game goes straight to the analysis, everything else to the inbox ("An PC senden").
-import { gameLink } from "./chess-online";
+import { gameLink } from "./game-link";
 
 const KEY = "pgl.chessLink";
 export const sharedTo = (text: string) => (gameLink(text) ? "#/schach" : "#/inbox");

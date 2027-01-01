@@ -935,3 +935,23 @@ Menü Spielbegleiter → Minispiele → Reaktionstest. Sobald der Bildschirm gr�
 Seite: /helfer
 Stichworte: helfer, werkzeuge, prozentrechner, bmi, trinkgeld, mehrwertsteuer, spritkosten, zinsen, notendurchschnitt, fps, ppi, maus empfindlichkeit, cps, klicktest, tastatur tester, morse, base64, römische zahlen, turnier, gamertag, passwort stärke, json, schlafrechner
 Über 35 kleine Rechner und Werkzeuge mit Suche und Favoriten: Prozent, Datum, Countdown, Alter, BMI, Rechnung teilen, MwSt, Sprit, Zinseszins, Sparziel, Noten, Tempo, Temperatur, FPS, Bildschirm, Maus-Empfindlichkeit zwischen Spielen umrechnen, Klick-Test, Tastatur-Tester, Rundenzeiten, Box-Atmung, Schlafrechner, Zufall, Entscheidungshelfer, Würfel-Notation, Turnierbaum, Punktezähler, Gamertags, Textstatistik, Groß-/Kleinschreibung, Morse, Base64/URL, Zahlensysteme, römische Zahlen, Zahl in Worten, Farbkontrast, SHA-256, JSON und Passwort-Stärke.
+
+## Bildschirm teilen, Kamera und Soundboard im Anruf
+
+Seite: /friends
+Freunde & Gruppe → Freunde online → Hörer-Symbol. Sobald ihr sprecht, gibt es unter dem Anruf: „Bildschirm“ (nur am PC im Browser oder Programm), „Kamera“, „Sounds“ (deine Soundboard-Sounds und sechs eingebaute) und „Reaktion“. Die Lautstärke des Freundes stellst du unter „Sounds“ ein. Ein Handy kann zusehen und die Kamera senden, aber seinen Bildschirm nicht teilen.
+
+## Warum verbindet sich das Handy nicht mit dem PC?
+
+Seite: /settings?s=connection
+Einstellungen → Verbindung → „Warum verbindet es nicht?“ zeigt live den Grund: kein Netz, Cloud blockiert, nicht angemeldet, PC aus oder Zugang entfernt, jeweils mit einem Knopf zur Lösung.
+
+## Fußball: mein Verein
+
+Seite: /fussball
+Werkzeuge → Fußball: Verein wählen. Danach stehen nächstes Spiel, Live-Stand und letztes Ergebnis auch auf der Startseite. „Nachricht bei Spielen“ erinnert vor dem Anpfiff.
+
+## Schach-Trainer
+
+Seite: /schach
+Minispiele → Schach → Lernen → Trainer: prüft die letzten 10 Partien deines Chess.com- oder Lichess-Namens und macht aus Fehlern Übungen unter „Eigene Fehler“.

@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.313.0 – 2027-01-01
+
+### Neu
+- Anrufe mit Freunden wie bei Discord: Bildschirm teilen (am PC, auch mit Ton), Kamera (am Handy vorn und hinten), Soundboard mit deinen eigenen Sounds, Reaktionen und Lautstärke des Freundes. Alles läuft direkt zwischen euren Geräten, die Cloud sieht nichts davon.
+- „Warum verbindet es nicht?“ unter Verbindung: zeigt live den einen Grund, etwa „Dein PC hat sich zuletzt vor 2 Stunden gemeldet“, mit passendem Knopf.
+- Fußball: Verein wählen, dann stehen nächstes Spiel, Live-Stand und letztes Ergebnis auf der Startseite, auf Wunsch mit Nachricht vor dem Anpfiff.
+- Schach-Trainer (Schach → Lernen → Trainer): prüft deine letzten 10 Partien, zeigt deine häufigsten Fehler und macht Übungen daraus.
+- Android-App 1.8.0: Mikrofon und Kamera für Anrufe und JARVIS, Anrufe laufen bei ausgeschaltetem Bildschirm weiter, Bilder an Nexus teilen und von JARVIS erklären lassen, Erinnerungen, Wetter und Anpfiff als Nachricht, auch bei geschlossener App.
+
+### Verbessert
+- JARVIS schlägt Ämter („Wer ist Bundeskanzler?“) und Erscheinungstermine („Wann kommt GTA 6 raus?“) in Wikidata nach, statt aus dem Gedächtnis zu antworten, und findet mehr Nachrichten.
+- Die Startseite lädt ein Viertel weniger Daten.
+
 ## 3.312.0 – 2027-01-01
 
 ### Neu

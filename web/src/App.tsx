@@ -6,12 +6,11 @@ import { defaultPrefs } from "./lib/prefs-core";
 import { getPrefs, replacePrefs } from "./lib/prefs";
 import { autoMoveToCloud, startDesignAutoSave } from "./lib/design-account";
 import { startAccountAutoApply } from "./lib/account-auto";
-import { FriendInvites } from "./components/friends-live";
 import { HashRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { DEMO_BUILD } from "./lib/demo-flag";
 import { AppShell } from "./components/AppShell";
 import { AnimatedBackground } from "./components/animated-bg";
-import { LaunchCinema } from "./components/launch-cinema";
+import { later } from "./components/later";
 import { AccessGate } from "./components/AccessGate";
 import { ConfirmHost, Toasts } from "./components/ui";
 import { useConn } from "./lib/hooks";
@@ -19,6 +18,8 @@ import { loadRemotePrefs, usePrefs } from "./lib/prefs";
 import { client } from "./lib/rpc";
 import { t, useLanguageVersion } from "./lib/i18n";
 
+const FriendInvites = later(() => import("./components/friends-live").then((m) => ({ default: m.FriendInvites })));
+const LaunchCinema = later(() => import("./components/launch-cinema").then((m) => ({ default: m.LaunchCinema })));
 const Dashboard = lazyRetry(() => import("./pages/Dashboard"));
 const Library = lazyRetry(() => import("./pages/Library"));
 const QuickActions = lazyRetry(() => import("./pages/QuickActions"));
@@ -84,6 +85,7 @@ const Wishlist = lazyRetry(() => import("./pages/Wishlist"));
 const Tools = lazyRetry(() => import("./pages/Tools"));
 const Mail = lazyRetry(() => import("./pages/Mail"));
 const Apps = lazyRetry(() => import("./pages/Apps"));
+const Football = lazyRetry(() => import("./pages/Football"));
 const Minigames = lazyRetry(() => import("./pages/minigames/Minigames"));
 const Absaufen = lazyRetry(() => import("./absaufen/client"));
 const Gezeitenwerk = lazyRetry(() => import("./games/gezeitenwerk/Gezeitenwerk"));
@@ -215,6 +217,7 @@ function Gate() {
           <Route path="/radio" element={<Tools only="radio" />} />
           <Route path="/streaming" element={<Tools only="media" />} />
           <Route path="/mail" element={<Mail />} />
+          <Route path="/fussball" element={<Football />} />
           <Route path="/wetter" element={<Apps app="weather" />} />
           <Route path="/aim" element={<Apps app="aim" />} />
           <Route path="/weltuhr" element={<Apps app="clock" />} />

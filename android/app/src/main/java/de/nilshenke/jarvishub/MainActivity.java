@@ -91,9 +91,30 @@ public class MainActivity extends Activity {
                 whereAsk = () -> cb.invoke(origin, checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED, false);
                 requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, 61);
             }
+            // Microphone and camera (friend calls, JARVIS by voice): only for our own page, and Android asks the person first.
+            @Override public void onPermissionRequest(android.webkit.PermissionRequest r) {
+                ui.post(() -> {
+                    if (!"https://nilshenke-ops.github.io".equals(String.valueOf(r.getOrigin()).replaceAll("/+$", ""))) { r.deny(); return; }
+                    java.util.List<String> need = new java.util.ArrayList<>();
+                    for (String x : r.getResources()) { String p = permissionOf(x); if (p != null && !has(p)) need.add(p); }
+                    if (need.isEmpty()) { allow(r); return; }
+                    if (media != null) media.deny();
+                    media = r;
+                    requestPermissions(need.toArray(new String[0]), 63);
+                });
+            }
+            @Override public void onPermissionRequestCanceled(android.webkit.PermissionRequest r) { if (media == r) media = null; }
             // Without this a file field in a WebView does nothing at all when tapped.
             @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
-                return pick(cb, Pick.types(p.getAcceptTypes()), p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                String[] types = Pick.types(p.getAcceptTypes());
+                boolean many = p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
+                // The app has the camera permission in its list, so Android wants it granted even for the camera app.
+                if (Pick.camera(types) && !has(android.Manifest.permission.CAMERA) && pickAsk == null) {
+                    pickAsk = () -> { if (!pick(cb, types, many)) cb.onReceiveValue(null); };
+                    requestPermissions(new String[]{android.Manifest.permission.CAMERA}, 64);
+                    return true;
+                }
+                return pick(cb, types, many);
             }
         });
         web.loadUrl(start(getIntent()));
@@ -114,7 +135,7 @@ public class MainActivity extends Activity {
                 .setType(types.length == 1 ? types[0] : "*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many);
         if (types.length > 1) open.putExtra(Intent.EXTRA_MIME_TYPES, types);
         Intent choose = Intent.createChooser(open, "Auswählen");
-        if (Pick.camera(types)) try {
+        if (Pick.camera(types) && has(android.Manifest.permission.CAMERA)) try {
             File dir = new File(getCacheDir(), "photos");
             dir.mkdirs();
             File[] old = dir.listFiles();
@@ -148,9 +169,24 @@ public class MainActivity extends Activity {
         cb.onReceiveValue(got);
     }
 
-    private Runnable whereAsk;
+    private android.webkit.PermissionRequest media;
+    private boolean has(String p) { return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED; }
+    private static String permissionOf(String resource) {
+        return android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource) ? android.Manifest.permission.RECORD_AUDIO
+                : android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource) ? android.Manifest.permission.CAMERA : null;
+    }
+    /** Passes on exactly what the person allowed. */
+    private void allow(android.webkit.PermissionRequest r) {
+        java.util.List<String> ok = new java.util.ArrayList<>();
+        for (String x : r.getResources()) { String p = permissionOf(x); if (p != null && has(p)) ok.add(x); }
+        if (ok.isEmpty()) r.deny(); else r.grant(ok.toArray(new String[0]));
+    }
+
+    private Runnable whereAsk, pickAsk;
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
+        if (code == 63 && media != null) { android.webkit.PermissionRequest m = media; media = null; allow(m); }
+        if (code == 64 && pickAsk != null) { Runnable a = pickAsk; pickAsk = null; a.run(); }
         if (code == 61 && whereAsk != null) { Runnable a = whereAsk; whereAsk = null; a.run(); }
     }
 
@@ -158,13 +194,40 @@ public class MainActivity extends Activity {
     /** Shared from another app ("Teilen" → Nexus): the page decides where it goes – a chess game to the analysis, the rest to "An PC senden". */
     private static String shared(Intent i) {
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return null;
+        if (i.getType() != null && i.getType().startsWith("image/")) return BuildConfig.SITE_URL + "?share=image&n=" + System.currentTimeMillis();
         CharSequence x = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
         String text = x == null ? "" : x.toString().trim();
         if (text.isEmpty()) return null;
         return BuildConfig.SITE_URL + "?share=1&text=" + Uri.encode(text.substring(0, Math.min(3500, text.length())));
     }
-    private static String start(Intent i) { String s = shared(i); return s != null ? s : i != null && i.getBooleanExtra("wake", false) ? BuildConfig.SITE_URL + "#/wake" : BuildConfig.SITE_URL; }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String s = shared(i); if (s != null && web != null) web.loadUrl(s); else if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
+    /** From a message of the app: to the page it is about. */
+    private static String go(Intent i) { String g = i == null ? null : i.getStringExtra("go"); return g != null && g.matches("#/[\\w/?=&%.-]{0,120}") ? g : null; }
+    /** The shared picture, made small enough for the page (longest side 1800 pixels, JPEG). */
+    private String sharedPicture() throws Exception {
+        Intent i = getIntent();
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return null;
+        Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        // Only what another app hands over, never a file of our own.
+        if (u == null || !"content".equals(u.getScheme()) || (getPackageName() + ".files").equals(u.getAuthority())) return null;
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(u)) { android.graphics.BitmapFactory.decodeStream(in, null, o); }
+        int big = Math.max(o.outWidth, o.outHeight);
+        if (big <= 0) return null;
+        o.inJustDecodeBounds = false;
+        for (o.inSampleSize = 1; big / (o.inSampleSize * 2) >= 1800; ) o.inSampleSize *= 2;
+        Bitmap b;
+        try (InputStream in = getContentResolver().openInputStream(u)) { b = android.graphics.BitmapFactory.decodeStream(in, null, o); }
+        if (b == null) return null;
+        float f = Math.min(1f, 1800f / Math.max(b.getWidth(), b.getHeight()));
+        if (f < 1f) b = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * f), Math.round(b.getHeight() * f), true);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.JPEG, 88, out);
+        setIntent(new Intent(Intent.ACTION_MAIN));                     // once
+        return android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+    }
+    private static String start(Intent i) { String s = shared(i); return s != null ? s : go(i) != null ? BuildConfig.SITE_URL + go(i) : i != null && i.getBooleanExtra("wake", false) ? BuildConfig.SITE_URL + "#/wake" : BuildConfig.SITE_URL; }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String s = shared(i); if (s != null) setIntent(i); if (go(i) != null && web != null) { web.evaluateJavascript("location.hash=" + JSONObject.quote(go(i)), null); return; } if (s != null && web != null) web.loadUrl(s); else if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
 
     private View buildUi() {
         LinearLayout root = new LinearLayout(this);
@@ -289,7 +352,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         File apk = ready;
-        if (apk == null || picking != null || isChangingConfigurations()) return;
+        if (apk == null || picking != null || CallService.on || isChangingConfigurations()) return;
         android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
         if (am != null && (am.isMusicActive() || am.getMode() != android.media.AudioManager.MODE_NORMAL)) return;
         ready = null;
@@ -406,6 +469,14 @@ public class MainActivity extends Activity {
                     case "devices": Widgets.store(this, q); a.put("ok", true); break;
                     case "widget": a.put("ok", Widgets.pin(this, q.optString("device"))); break;
                     case "pin": a.put("ok", pin(q, port, count)); break;
+                    case "call": { boolean run = q.optBoolean("on"); String name = q.optString("name"); ui.post(() -> CallService.set(getApplicationContext(), run, name.substring(0, Math.min(40, name.length())))); a.put("ok", true); break; }
+                    case "picture": { String p = sharedPicture(); a.put("ok", p != null).put("data", p); break; }
+                    case "notices": {
+                        boolean may = Build.VERSION.SDK_INT < 33 || has("android.permission.POST_NOTIFICATIONS");
+                        if (!may && q.optBoolean("ask")) ui.post(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 65));
+                        a.put("ok", true).put("may", may).put("ms", Notices.set(getApplicationContext(), q.optJSONArray("list"))); break;
+                    }
+                    case "notice": Notices.show(getApplicationContext(), "test", q.optString("title", "Nexus"), q.optString("body"), "#/"); a.put("ok", true); break;
                     default: a.put("ok", false).put("error", "unknown");
                 }
             } catch (Exception e) { try { a.put("ok", false).put("error", "send"); } catch (Exception ignored) { } }
