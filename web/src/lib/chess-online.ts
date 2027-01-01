@@ -37,6 +37,53 @@ const resultOf = (pgn: string): OnlineGame["result"] => {
 
 // ---------- Chess.com (https://www.chess.com/news/view/published-data-api)
 interface CcGame { url: string; pgn?: string; end_time: number; time_class: string; rules: string; white: { username: string; rating: number }; black: { username: string; rating: number }; accuracies?: { white: number; black: number }; eco?: string }
+const fromCc = (g: CcGame): OnlineGame => ({
+  source: "chesscom", id: g.url, url: g.url, pgn: g.pgn!, result: resultOf(g.pgn!), date: g.end_time * 1000, speed: g.time_class,
+  white: { name: g.white.username, rating: g.white.rating, accuracy: g.accuracies?.white }, black: { name: g.black.username, rating: g.black.rating, accuracy: g.accuracies?.black },
+  opening: /\[ECOUrl "[^"]*\/openings\/([^"]+)"\]/.exec(g.pgn!)?.[1]?.replace(/-/g, " ").replace(/\.\.\./g, "…"),
+});
+
+// ---------- a pasted link ("Teilen" on Chess.com or Lichess)
+export interface GameLink { source: Source; id: string; daily?: boolean; /** Players named in the shared text or in the link. */ names?: string[] }
+/** The game a pasted text leads to, or null. Chess.com's share text also names both players ("A vs B - https://…"). */
+export function gameLink(text: string): GameLink | null {
+  const cc = /(?:^|[\s/])(?:www\.)?chess\.com\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:analysis\/)?(?:game\/(live\/|daily\/)?|(live|daily)\/game\/)(\d{4,18})(?![\d])([^\s]*)/i.exec(text);
+  if (cc) {
+    const user = /[?&]username=([A-Za-z0-9_-]{3,25})/.exec(cc[4])?.[1], vs = /([A-Za-z0-9_-]{3,25})\s+(?:vs\.?|gegen)\s+([A-Za-z0-9_-]{3,25})/i.exec(text), names = [...(user ? [user] : []), ...(vs ? [vs[1], vs[2]] : [])];
+    return { source: "chesscom", id: cc[3], ...(/daily/i.test(cc[1] ?? cc[2] ?? "") ? { daily: true } : {}), ...(names.length ? { names } : {}) };
+  }
+  const li = /(?:^|[\s/])lichess\.org\/([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?=$|[\s/?#])/.exec(text);
+  return li && !/^(?:training|analysis|practice|streamer|patronage|variants?)$/i.test(li[1]) ? { source: "lichess", id: li[1] } : null;
+}
+
+/**
+ * One game of a player by its number. Chess.com has no address for a single game, only one list per month – the numbers grow with time, so
+ * the right month is found in a few steps instead of reading all of them.
+ */
+export async function chessComGameById(user: string, link: GameLink, signal?: AbortSignal): Promise<OnlineGame> {
+  const name = user.trim().toLowerCase();
+  if (!CC_USER.test(name)) throw new OnlineError("bad", "Ungültiger Chess.com-Name");
+  const arch = (await (await get(`https://api.chess.com/pub/player/${encodeURIComponent(name)}/games/archives`, { signal })).json()) as { archives?: string[] };
+  let months = (arch.archives ?? []).filter((u) => u.startsWith("https://api.chess.com/pub/player/"));
+  const want = Number(link.id), kind = link.daily ? "/daily/" : "/live/";
+  const no = (g: CcGame) => (g.url.includes(kind) ? Number(/(\d+)\/?$/.exec(g.url)?.[1] ?? NaN) : NaN);
+  const look = async (m: string) => {
+    const games = ((await (await get(m, { signal })).json()) as { games?: CcGame[] }).games ?? [], hit = games.find((g) => no(g) === want), ids = games.map(no).filter((x) => !Number.isNaN(x));
+    if (hit && (hit.rules !== "chess" || !hit.pgn)) throw new OnlineError("bad", "Das ist eine Schach-Variante – hier geht nur normales Schach.");
+    return { hit, min: ids.length ? Math.min(...ids) : null, max: ids.length ? Math.max(...ids) : null };
+  };
+  for (let step = 0; months.length && step < 30; step++) {
+    // Newest month first (that is nearly always the one), then always the middle. Daily games end long after they got their number: one by one.
+    const i = step === 0 || link.daily ? months.length - 1 : months.length >> 1, r = await look(months[i]);
+    if (r.hit) return fromCc(r.hit);
+    if (link.daily || r.min == null) months = months.filter((_, k) => k !== i);
+    else if (want < r.min) months = months.slice(0, i);
+    else if (want > r.max!) months = months.slice(i + 1);
+    else break;                                                                        // it would have to be in this month
+  }
+  throw new OnlineError("notfound", "Partie nicht gefunden");
+}
+
 /** The latest games of a Chess.com player (normal chess only), newest first. Reads the last one or two months. */
 export async function chessComGames(user: string, signal?: AbortSignal, max = 30): Promise<OnlineGame[]> {
   const name = user.trim().toLowerCase();
@@ -48,11 +95,7 @@ export async function chessComGames(user: string, signal?: AbortSignal, max = 30
     const data = (await (await get(m, { signal })).json()) as { games?: CcGame[] };
     for (const g of data.games ?? []) {
       if (g.rules !== "chess" || !g.pgn) continue;
-      out.push({
-        source: "chesscom", id: g.url, url: g.url, pgn: g.pgn, result: resultOf(g.pgn), date: g.end_time * 1000, speed: g.time_class,
-        white: { name: g.white.username, rating: g.white.rating, accuracy: g.accuracies?.white }, black: { name: g.black.username, rating: g.black.rating, accuracy: g.accuracies?.black },
-        opening: /\[ECOUrl "[^"]*\/openings\/([^"]+)"\]/.exec(g.pgn)?.[1]?.replace(/-/g, " ").replace(/\.\.\./g, "…"),
-      });
+      out.push(fromCc(g));
     }
     if (out.length >= max) break;
   }

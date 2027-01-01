@@ -5,14 +5,20 @@ import { bestCapture } from "./chess-explain";
 import { chUci, evalCp, judge, winPct, type Judgment } from "./chess-pgn";
 import { chPlay, type ChMove, type Chess } from "./minigames3";
 
-export type Rating = "brilliant" | "great" | "best" | "excellent" | "good" | "book" | Judgment;
-export const RATINGS: Rating[] = ["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "blunder"];
-export const RATING_LABEL: Record<Rating, string> = { brilliant: "Brillant", great: "Großartig", best: "Bester Zug", excellent: "Exzellent", good: "Gut", book: "Buchzug", inaccuracy: "Ungenauigkeit", mistake: "Fehler", blunder: "Patzer" };
-export const RATING_COLOR: Record<Rating, string> = { brilliant: "#1baca6", great: "#5c8bb0", best: "#81b64c", excellent: "#81b64c", good: "#95b776", book: "#a88865", inaccuracy: "#f7c631", mistake: "#ffa459", blunder: "#fa412d" };
+export type Rating = "brilliant" | "great" | "only" | "best" | "excellent" | "good" | "book" | Judgment;
+export const RATINGS: Rating[] = ["brilliant", "great", "only", "best", "excellent", "good", "book", "inaccuracy", "mistake", "blunder"];
+export const RATING_LABEL: Record<Rating, string> = { brilliant: "Brillant", great: "Großartig", only: "Einziger guter Zug", best: "Bester Zug", excellent: "Exzellent", good: "Gut", book: "Buchzug", inaccuracy: "Ungenauigkeit", mistake: "Fehler", blunder: "Patzer" };
+export const RATING_COLOR: Record<Rating, string> = { brilliant: "#1baca6", great: "#5c8bb0", only: "#7a6ff0", best: "#81b64c", excellent: "#81b64c", good: "#95b776", book: "#a88865", inaccuracy: "#f7c631", mistake: "#ffa459", blunder: "#fa412d" };
 export const RATING_SIGN: Partial<Record<Rating, string>> = { brilliant: "!!", great: "!", inaccuracy: "?!", mistake: "?", blunder: "??" };
 
-interface Ev { cp?: number | null; mate?: number | null; bestUci?: string }
+interface Ev { cp?: number | null; mate?: number | null; bestUci?: string; /** The second best move, where it was looked at. */ second?: { cp?: number | null; mate?: number | null } | null }
 const BOOK = OPENINGS.map((o) => o.moves);
+
+/** Every other move would have been clearly worse – and it is not just taking back a piece. */
+function onlyMove(s: Chess, moves: ChMove[], k: number, wb: number, second: Ev["second"], white: boolean): boolean {
+  if (!second || wb < 20 || (k > 0 && moves[k].to === moves[k - 1].to && s.b[moves[k].to])) return false;
+  const w = winPct(evalCp(second)); return wb - (white ? w : 100 - w) >= 15;
+}
 
 /** One rating per played move. `states[k]` is the position before move k, `evals[k]` the evaluation of it (White's view). */
 export function rateMoves(states: Chess[], moves: ChMove[], san: string[], evals: (Ev | null | undefined)[]): (Rating | null)[] {
@@ -32,8 +38,8 @@ export function rateMoves(states: Chess[], moves: ChMove[], san: string[], evals
       if (best) {
         const after = chPlay(states[k], moves[k]);
         const hang = bestCapture(after);
-        const sac = !!hang && hang.gain >= 2 && wa >= 45 && wb < 88;
-        r = sac ? "brilliant" : prevBad && wa >= 40 ? "great" : "best";
+        const sac = !!hang && hang.gain >= 2 && wa >= 45 && (wb < 88 || (hang.gain >= 4 && !!e1.mate && (e1.mate > 0) === white));   // a queen or rook given for a forced mate always counts
+        r = sac ? "brilliant" : prevBad && wa >= 40 ? "great" : onlyMove(states[k], moves, k, wb, e0.second, white) ? "only" : "best";
       } else r = loss <= 2.5 ? "excellent" : "good";
     }
     out.push(r);

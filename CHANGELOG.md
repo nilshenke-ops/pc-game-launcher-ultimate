@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.308.0 – 2027-01-01
+## 3.309.0 – 2027-01-01
 
 ### Neu
 - ABSAUFEN!: Richtiges Basketball auf ganzem Feld mit zwei Körben, 1 gegen 1 bis 3 gegen 3, mit der Crew und Computer-Spielern gemischt.
@@ -15,6 +15,15 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
 ### Verbessert
 - ABSAUFEN!: Das bisherige Basketball heißt jetzt „Korbwerfen“ und hat eine eigene Tafel am selben Platz.
+
+## 3.308.0 – 2027-01-01
+
+### Neu
+- Schach-Analyse per Link: Bei Chess.com oder Lichess auf „Teilen“ tippen, Link kopieren, unter Minispiele → Schach → Analyse einfügen. Die ganze Partie wird mit Stockfish im Browser geprüft, kostenlos und ohne Tageslimit. Für Chess.com wird einmal dein Benutzername gebraucht.
+- „Einziger guter Zug“: Die Analyse zeigt, wo jeder andere Zug deutlich schlechter gewesen wäre.
+
+### Verbessert
+- Ein Damen- oder Turmopfer, das Matt erzwingt, zählt jetzt als „Brillant“, auch wenn die Partie schon gewonnen war.
 
 ## 3.307.2 – 2026-12-31
 

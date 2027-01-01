@@ -9,7 +9,7 @@ import { toast } from "../../../lib/hooks";
 import { Button } from "../../../components/ui";
 import { chCaptured, chFen, chPlay, chSan, type ChMove, type Chess, type ChScore } from "../../../lib/minigames3";
 import { chParsePgn, chPgn, chReport, chUci, chUciMove, evalCp, judge, winPct, type PgnGame } from "../../../lib/chess-pgn";
-import { chessComGames, chessComProfile, lichessGames, OnlineError, validUser, type CcProfile, type OnlineGame } from "../../../lib/chess-online";
+import { chessComGameById, chessComGames, chessComProfile, gameLink, lichessGame, lichessGames, type GameLink, OnlineError, validUser, type CcProfile, type OnlineGame } from "../../../lib/chess-online";
 import { addMistakes, keyMoments, loadEvals, saveEvals, saveGame, type Mistake, type SavedGame } from "../../../lib/chess-library";
 import { lichessAuth } from "../../../lib/lichess-play";
 import { explainStep, type Why } from "../../../lib/chess-explain";
@@ -26,7 +26,7 @@ import { EvalBar, EvalGraph, JUDGE_LABEL, MARK, material, MoveNav, MoveTable, Pl
 
 export interface OwnGame { san: string[]; white: string; black: string; result?: string; me?: "w" | "b" | "both" }
 type Src = "own" | "chesscom" | "lichess" | "pgn" | "saved";
-interface Ev { cp?: number | null; mate?: number | null; best?: string; bestUci?: string }
+interface Ev { cp?: number | null; mate?: number | null; best?: string; bestUci?: string; second?: { cp: number | null; mate: number | null } | null }
 interface Loaded { game: PgnGame; white: string; black: string; wr?: number; br?: number; result: string; source: Src; me?: "w" | "b" | "both"; officialAcc?: { w?: number; b?: number }; accFrom?: string }
 
 const SPEED: Record<string, string> = { bullet: "Bullet", blitz: "Blitz", rapid: "Schnell", classical: "Klassisch", daily: "Fernschach", correspondence: "Fernschach", ultraBullet: "UltraBullet" };
@@ -212,6 +212,37 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     if (game.start.full === 1 && game.start.turn === "w" && !game.tags.FEN) saveGame({ white: o.white.name, black: o.black.name, result: o.result, san: game.san, mode: o.source === "chesscom" ? "chesscom" : "lichess", me: mine });
     open({ game, white: o.white.name, black: o.black.name, wr: o.white.rating, br: o.black.rating, result: o.result, source: o.source, me: mine });
   };
+  // a pasted link, a shared text or a PGN – one field for everything
+  const [paste, setPaste] = useState("");
+  const [ask, setAsk] = useState<GameLink | null>(null);
+  const [who, setWho] = useState("");
+  const [finding, setFinding] = useState(false);
+  const findAc = useRef<AbortController | null>(null);
+  useEffect(() => () => findAc.current?.abort(), []);
+  const openLink = async (l: GameLink, name?: string) => {
+    findAc.current?.abort(); const a = (findAc.current = new AbortController());
+    setFinding(true); setErr(null);
+    try {
+      if (l.source === "lichess") { openOnline(await lichessGame(l.id, a.signal), liAcc); setPaste(""); return; }
+      const names = [...new Set([name, ccAcc, ...(l.names ?? [])].filter((x): x is string => !!x && validUser("chesscom", x)))];
+      for (const n of names) {
+        try {
+          const o = await chessComGameById(n, l, a.signal); if (a.signal.aborted) return;
+          if (name && !ccAcc) setCcAcc(name);
+          openOnline(o, ccAcc || n); setAsk(null); setPaste(""); setWho(""); return;
+        } catch (e) { if (!(e instanceof OnlineError) || e.kind !== "notfound") throw e; }
+      }
+      setAsk(l);
+      if (name) setErr(t("Unter diesem Namen ist die Partie nicht dabei. Stimmt der Name? Ganz neue Partien gibt Chess.com erst nach ein paar Minuten heraus."));
+    } catch (e) { if ((e as Error).name !== "AbortError") setErr(e instanceof OnlineError && e.kind === "notfound" ? t("Diese Partie wurde nicht gefunden.") : errText(e)); }
+    finally { if (findAc.current === a) setFinding(false); }
+  };
+  const openPasted = (text: string) => {
+    const l = gameLink(text); setAsk(null);
+    if (l) { void openLink(l); return; }
+    if (/chess\.com|lichess\.org/i.test(text) && !/\d\.\s*\S/.test(text)) { setErr(t("Das ist kein Link zu einer Partie. Öffne die Partie, tippe auf „Teilen“ und kopiere den Link.")); return; }
+    openPgn(text);
+  };
   const openOwn = () => {
     if (!own?.san.length) return;
     setFlip(false);
@@ -221,8 +252,8 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
     setFlip(sg.me === "b");
     open({ game: chParsePgn(chPgn(sg.san)), white: sg.white, black: sg.black, result: sg.result, source: "saved", me: sg.me ?? "both" });
   };
-  const openPgn = () => {
-    const game = chParsePgn(pgnText);
+  const openPgn = (text = pgnText) => {
+    const game = chParsePgn(text);
     if (!game.san.length) { setErr(game.error ? t("Unbekannter Zug: {m}").replace("{m}", game.error) : t("Keine Züge gefunden – ist das eine PGN?")); return; }
     setFlip(false);
     const white = game.tags.White ?? t("Weiß"), black = game.tags.Black ?? t("Schwarz"), result = game.tags.Result ?? "*";
@@ -241,8 +272,31 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   // chess.com-style rating of every move (brilliant … blunder)
   const ratings = useMemo(() => (g ? rateMoves(g.game.states, g.game.moves, g.game.san, evals) : []), [g, evals]);
 
+  // afterwards, quietly: was the best move the only good one? (the second best move of those positions, each looked at once)
+  const secondSf = useRef<Stockfish | null>(null);
+  useEffect(() => () => { secondSf.current?.quit(); secondSf.current = null; }, []);
+  const allDone = !!report?.done;
+  useEffect(() => {
+    if (!g || !allDone || by !== "stockfish") return;
+    let on = true;
+    (async () => {
+      const found = new Map<number, Ev["second"]>();
+      try {
+        for (let k = 0; k < g.game.moves.length; k++) {
+          const e = evals[k];
+          if (ratings[k] !== "best" || !e || e.second !== undefined) continue;
+          const l = await (secondSf.current ??= new Stockfish()).top(chFen(g.game.states[k]), 2, "go depth 11 movetime 200");
+          if (!on) return;
+          found.set(k, l[1] ? { cp: l[1].cp, mate: l[1].mate } : null);
+        }
+      } catch { /* engine gone: the rating stays "best" */ }
+      if (on && found.size) setEvals((old) => old.map((e, k) => (e && found.has(k) ? { ...e, second: found.get(k) } : e)));
+    })();
+    return () => { on = false; secondSf.current?.cancel(); };
+  }, [g, allDone, by]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // a finished analysis stays on the device
-  useEffect(() => { if (g && report?.done && by === "stockfish") saveEvals(g.game.san, evals as Ev[]); }, [g, report?.done, by]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (g && report?.done && by === "stockfish") saveEvals(g.game.san, evals as Ev[]); }, [g, report?.done, by, evals]); // eslint-disable-line react-hooks/exhaustive-deps
   // coming from a game you just played: open it straight away
   useEffect(() => { if (own?.san.length) { setSrc("own"); openOwn(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -377,6 +431,23 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
 
   if (!g) return (
     <div className="chx-pick">
+      <section className="chx-paste" aria-label={t("Partie-Link einfügen")}>
+        <b>{t("Partie-Link einfügen")}</b>
+        <span className="muted">{t("Auf Chess.com oder Lichess bei der Partie „Teilen“ → Link kopieren und hier einfügen. Jeder Zug wird kostenlos geprüft, so oft du willst.")}</span>
+        <form className="chx-user" onSubmit={(e) => { e.preventDefault(); if (paste.trim()) openPasted(paste); }}>
+          <input className="input" value={paste} onChange={(e) => { setPaste(e.target.value); setAsk(null); setErr(null); }} placeholder="https://www.chess.com/game/live/…" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label={t("Link oder PGN der Partie")} />
+          {paste.trim() ? <Button type="submit" variant="primary" icon={finding ? <Loader2 size={16} className="spin" /> : <Search size={16} />} disabled={finding}>{t("Analysieren")}</Button>
+            : <Button icon={<ClipboardPaste size={16} />} onClick={async () => { try { const x = (await navigator.clipboard.readText()).trim(); if (x) { setPaste(x.slice(0, 20000)); openPasted(x.slice(0, 20000)); } } catch { toast(t("Einfügen ging nicht – bitte manuell einfügen"), "info"); } }}>{t("Einfügen")}</Button>}
+        </form>
+        {ask && (
+          <form className="chx-user" onSubmit={(e) => { e.preventDefault(); const n = who.trim(); if (!validUser("chesscom", n)) setErr(t("Bitte einen gültigen Benutzernamen eingeben")); else void openLink(ask, n); }}>
+            <label className="chx-paste-q" htmlFor="chx-who">{t("Wessen Partie ist das? Der Chess.com-Name von einem der beiden Spieler genügt.")}</label>
+            <input id="chx-who" className="input" autoFocus value={who} onChange={(e) => setWho(e.target.value)} placeholder={t("Dein Chess.com-Name")} autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={25} />
+            <Button type="submit" variant="primary" icon={finding ? <Loader2 size={16} className="spin" /> : <Search size={16} />} disabled={finding || !who.trim()}>{t("Partie finden")}</Button>
+          </form>
+        )}
+        {err && <p className="chx-err" role="alert">{err}</p>}
+      </section>
       <Seg label={t("Partie aus")} value={src} onChange={(v) => { setSrc(v); setErr(null); }} options={[
         { id: "chesscom", label: "Chess.com" }, { id: "lichess", label: "Lichess" },
         ...(own?.san.length ? [{ id: "own" as Src, label: t("Diese Partie") }] : []), { id: "saved", label: t("Gespeichert") }, { id: "pgn", label: "PGN" }]} />
@@ -391,11 +462,10 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
           <textarea className="input" rows={6} value={pgnText} onChange={(e) => setPgnText(e.target.value)} placeholder={'[White "…"]\n1. e4 e5 2. Nf3 …'} aria-label="PGN" spellCheck={false} />
           <div className="chx-row-btns">
             <Button icon={<ClipboardPaste size={16} />} onClick={async () => { try { setPgnText(await navigator.clipboard.readText()); } catch { toast(t("Einfügen ging nicht – bitte manuell einfügen"), "info"); } }}>{t("Einfügen")}</Button>
-            <Button variant="primary" icon={<Search size={16} />} disabled={!pgnText.trim()} onClick={openPgn}>{t("Analysieren")}</Button>
+            <Button variant="primary" icon={<Search size={16} />} disabled={!pgnText.trim()} onClick={() => openPgn()}>{t("Analysieren")}</Button>
           </div>
         </div>
       )}
-      {err && <p className="chx-err">{err}</p>}
     </div>
   );
 
@@ -433,7 +503,7 @@ export default function Analysis({ own }: { own: OwnGame | null }) {
   };
   const rt = !alt && cur > 0 ? ratings[cur - 1] ?? null : null;
   const COACH: Record<Rating, string> = {
-    brilliant: "Ein starkes Opfer – und es lohnt sich: Die Stellung bleibt gut.", great: "Du nutzt den Fehler des Gegners genau richtig aus.", best: "Das ist der beste Zug – genau den findet auch Stockfish.",
+    brilliant: "Ein starkes Opfer – und es lohnt sich: Die Stellung bleibt gut.", great: "Du nutzt den Fehler des Gegners genau richtig aus.", only: "Nur dieser Zug ist gut – jeder andere wäre deutlich schlechter.", best: "Das ist der beste Zug – genau den findet auch Stockfish.",
     excellent: "Fast so gut wie der beste Zug.", good: "Ein ordentlicher Zug, es gab aber etwas Besseres.", book: "Ein bekannter Eröffnungszug.",
     inaccuracy: "Es ging etwas besser.", mistake: "Hier gibt es einen deutlich besseren Zug.", blunder: "Dieser Zug verschenkt fast die ganze Stellung.",
   };

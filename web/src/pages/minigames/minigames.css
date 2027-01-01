@@ -1876,3 +1876,8 @@ details.chx-ratings { display: block; } details.chx-ratings summary { cursor: po
 :root[data-motion="reduce"] :is(.c4-pc.mv, .c4-sq.chk, .ch4-card.think::after, .ch4-banner) { animation: none !important; }
 .chx-actions.ch4-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
 .chx-actions.ch4-actions > .btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+
+/* Analysis: one field for a link, a shared text or a PGN */
+.chx-paste { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 18px; background: rgba(var(--surface-rgb), .6); border: 1px solid var(--border); }
+.chx-paste > b { font-size: 1.05rem; } .chx-paste .muted { font-size: .88rem; line-height: 1.45; } .chx-paste .chx-err { margin: 0; }
+.chx-paste-q { flex: 1 0 100%; font-size: .9rem; } .chx-coach-head.r-only, .chx-bubble.r-only .chx-bubble-head b { color: #9a91ff; }

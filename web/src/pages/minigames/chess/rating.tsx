@@ -13,6 +13,7 @@ export function ratingGlyph(r: Rating): ReactNode {
     <>
       <circle cx="12" cy="12" r="12" fill={RATING_COLOR[r]} />
       {sign && <text x="12" y="12.6" textAnchor="middle" dominantBaseline="central" fontSize={sign.length > 1 ? 13 : 16} fontWeight="900" fill="#fff" fontFamily="system-ui, sans-serif" letterSpacing="-1">{sign}</text>}
+      {r === "only" && <><rect x="5.5" y="10" width="13" height="4.4" rx="1.4" fill="#fff" /><path d="M12 4.4l3.6 4H8.4zM12 19.8l3.6-4H8.4z" fill="#fff" opacity=".55" /></>}
       {r === "best" && <path d={STAR} fill="#fff" />}
       {r === "excellent" && <path d={THUMB} fill="#fff" transform="translate(4.6 4.4) scale(.62)" />}
       {r === "good" && <path d="M6.5 12.6l3.7 3.8 7.3-8.2" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}

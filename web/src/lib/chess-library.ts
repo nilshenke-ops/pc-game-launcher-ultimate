@@ -59,7 +59,7 @@ export function keyMoments(swings: { ply: number; loss: number }[], n = 5): { pl
 
 // The engine's evaluation of a game is kept too, so a game opens at once even days later (and the tab may have been closed meanwhile).
 const EVALS = "pgl.mg.ch.evals", MAX_EVALS = 40;
-export interface StoredEval { cp?: number | null; mate?: number | null; best?: string; bestUci?: string }
+export interface StoredEval { cp?: number | null; mate?: number | null; best?: string; bestUci?: string; second?: { cp: number | null; mate: number | null } | null }
 export const movesKey = (san: string[]) => { let h = 5381; const s = san.join(" "); for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return `${san.length}:${h.toString(36)}`; };
 export function loadEvals(san: string[]): StoredEval[] | null {
   try { const all = JSON.parse(localStorage.getItem(EVALS) ?? "{}") as Record<string, { at: number; e: StoredEval[] }>; const v = all[movesKey(san)]; return v && v.e.length === san.length + 1 ? v.e : null; } catch { return null; }
@@ -67,7 +67,7 @@ export function loadEvals(san: string[]): StoredEval[] | null {
 export function saveEvals(san: string[], e: StoredEval[]) {
   try {
     const all = JSON.parse(localStorage.getItem(EVALS) ?? "{}") as Record<string, { at: number; e: StoredEval[] }>;
-    all[movesKey(san)] = { at: Date.now(), e: e.map((x) => ({ cp: x.cp ?? null, mate: x.mate ?? null, best: x.best, bestUci: x.bestUci })) };
+    all[movesKey(san)] = { at: Date.now(), e: e.map((x) => ({ cp: x.cp ?? null, mate: x.mate ?? null, best: x.best, bestUci: x.bestUci, ...(x.second !== undefined ? { second: x.second } : {}) })) };
     const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, MAX_EVALS);
     localStorage.setItem(EVALS, JSON.stringify(Object.fromEntries(keep)));
   } catch { /* storage full or blocked */ }
