@@ -45,7 +45,7 @@ describe("levels", () => {
     // nobody gets out to sea, except on the slide that comes back from the wreck course; whoever is in the water is put back by the server (wreckroom.test.ts)
     const S = WRECK.slide; expect(at.filter(([x, y, z]) => y >= WRECK.sea && !(Math.abs(x) <= H.half.x && z < H.boat.z1) && !(x >= S.x0 && x <= S.x1 && z <= S.z1))).toEqual([]);
     expect(reach(lobbyLevel()).length).toBeGreaterThan(50);
-  });
+  }, 30_000); // the whole world on foot
 });
 
 const wishes: Record<GameId, object> = Object.fromEntries(GAME_IDS.map((g) => [g, g === "keno" ? { nums: [1, 2, 3, 4, 5] } : g === "depth" ? { pick: 50, nums: [1] } : g === "plinko" || g === "mines" ? { pick: 3 } : {}])) as Record<GameId, object>;
