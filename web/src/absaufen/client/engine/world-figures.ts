@@ -1,6 +1,6 @@
 // The people: how the others walk, look, wave, fall and hold each other, and what they wear.
 import type { HoopMatch } from "../../shared/hoops";
-import { hoopsOf, rallyOf, type Match } from "../../shared/sport";
+import { hoopsOf, wonBy, type Match } from "../../shared/sport";
 import { placeOf, playing } from "./sport";
 import { aboard, WHEELS } from "../../shared/vehicles";
 import * as THREE from "three";
@@ -161,7 +161,7 @@ export abstract class WorldFigures extends WorldBase {
     if (me) {
       const mine = passenger?.pid === ui().you ? passenger : null, third = this.isMenuView() || !!ui().watch;
       const hoop = this.hoops(), court = hoop ? null : this.court(), spot = court ? placeOf(court.m, court.seat, this.serverNow()) : null; me.root.visible = third || !!mine || !!spot || !!hoop;
-      if (spot) { me.root.position.set(spot.x, spot.y, spot.z); me.root.rotation.set(0, spot.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: spot.speed, flags: FLAG.grounded, emote: court!.m.phase === "over" ? ((rallyOf(court!.m) ? court!.m.winner : court!.m.best) === court!.seat ? "cheer" : "cry") : "", pitch: 0, vy: 0, vx: spot.vx, vz: 0 }); }
+      if (spot) { me.root.position.set(spot.x, spot.y, spot.z); me.root.rotation.set(0, spot.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: spot.speed, flags: FLAG.grounded, emote: court!.m.phase === "over" ? (wonBy(court!.m, court!.seat) ? "cheer" : "cry") : "", pitch: 0, vy: 0, vx: spot.vx, vz: 0 }); }
       else if (hoop) { const k = this.acc / DT, b = this.body, won = (hoop.m.points[0] > hoop.m.points[1]) === (hoop.m.seats[hoop.seat].team === 0); me.root.position.set(lerp(this.prevPos.x, b.x, k) + this.off.x, lerp(this.prevPos.y, b.y, k) + this.off.y, lerp(this.prevPos.z, b.z, k) + this.off.z); me.root.rotation.set(0, this.input.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: Math.hypot(b.vx, b.vz), flags: b.grounded ? FLAG.grounded : 0, emote: hoop.m.phase === "over" ? (won ? "cheer" : "cry") : "", pitch: 0, vy: b.vy, vx: b.vx, vz: b.vz }); }
       else if (mine) { me.root.position.copy(mine.pos); me.root.rotation.set(0, Math.PI, mine.spin); }
       else { me.root.position.set(this.body.x, this.body.y, this.body.z); me.root.rotation.set(0, this.mirror() ? this.input.yaw + Math.sin(this.time * 0.7) * 0.5 : (this.isMenuView() ? this.previewYaw : this.input.yaw) + Math.PI, 0); }

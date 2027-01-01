@@ -29,8 +29,8 @@ export class BigCourt {
     const t = now - INTERP_MS / 1000, seats: { x: number; y: number; z: number; yaw: number; speed: number; team: Team; a: Avatar | null }[] = [], me = m.seats.findIndex((s) => s.pid === you), b = m.ball;
     for (const [id, a] of this.bots) if (!m.seats.some((s) => s.pid === id)) { a.root.removeFromParent(); a.dispose(); this.bots.delete(id); this.snaps.delete(id); }
     for (const s of m.seats) {
-      let a = s.bot === undefined ? figure(s.pid) : this.bots.get(s.pid) ?? null, speed = 0;
-      if (s.bot !== undefined) {
+      let a = figure(s.pid), speed = 0;
+      if (!a && s.bot !== undefined) { a = this.bots.get(s.pid) ?? null;
         if (!a) { const d = BOTS[s.bot % BOTS.length]; a = new Avatar(this.assets, this.quality, { ...lookOf(d.look), off: [], hat: true } as never, d.name); this.bots.set(s.pid, a); this.root.parent?.add(a.root); }
         const l = this.snaps.get(s.pid) ?? []; while (l.length > 2 && l[1].t <= t) l.shift(); const p = l[0], q = l[1] ?? p; a.root.visible = !!p; if (p) { const k = q.t > p.t ? Math.max(0, Math.min(1.25, (t - p.t) / (q.t - p.t))) : 0, yaw = p.yaw + turnTo(p.yaw, q.yaw) * Math.min(1, k), y = p.y + (q.y - p.y) * k; speed = Math.hypot(q.vx, q.vz); a.root.position.set(p.x + (q.x - p.x) * k, y, p.z + (q.z - p.z) * k); a.root.rotation.set(0, yaw + Math.PI, 0);
           a.update(dt, { speed: speed < 0.15 ? 0 : speed, flags: y < 0.05 ? FLAG.grounded : 0, emote: this.mood(m, s.team), pitch: 0, vy: q.t > p.t ? (q.y - p.y) / (q.t - p.t) : 0, vx: q.vx, vz: q.vz } as never); a.label.visible = a.root.position.distanceTo(cam.position) > 5.6; }

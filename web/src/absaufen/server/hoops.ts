@@ -18,23 +18,20 @@ export abstract class RoomHoops extends RoomHarbour {
   protected get hoopKeep() { return KEEP; }
   protected freshHoops() { this.heads.clear(); this.noGrab.clear(); this.reached.clear(); this.tried.clear(); this.nextBall = null; }
   protected newHoops(): HoopMatch { return { sport: "hoops", phase: "wait", level: 1, size: 2, seats: [], points: [0, 0], until: 0, end: 0 }; }
-  protected hoopJoin(m: HoopMatch, pid: string) { const n = m.seats.filter((s) => !s.team).length; m.seats.push({ pid, team: n * 2 > m.seats.length ? 1 : 0, score: 0 }); this.hoopSize(m, m.size); }
-  /** At least as many a side as there are people on the fuller one. */
-  protected hoopSize(m: HoopMatch, n: number) { const real = m.seats.filter((s) => s.bot === undefined), a = real.filter((s) => !s.team).length; m.size = Math.max(1, Math.min(3, Math.floor(n)), a, real.length - a) as 1 | 2 | 3; }
-  protected hoopSide(m: HoopMatch, seat: number) { const s = m.seats[seat], to = other(s.team); if (m.seats.filter((x) => x.bot === undefined && x.team === to).length < 3) { s.team = to; this.hoopSize(m, m.size); } }
+  protected abstract filler(m: Match, taken: readonly string[], n: number): { pid: string; bot: number };
   protected hoopStart(m: HoopMatch) {
-    this.freshHoops(); const real = m.seats.filter((s) => s.bot === undefined), first = this.rng.int(6); m.seats = real.map((s) => ({ pid: s.pid, team: s.team, score: 0 })); this.hoopSize(m, m.size);
-    for (const t of [0, 1] as const) while (m.seats.filter((s) => s.team === t).length < m.size) m.seats.push({ pid: `bot-hoops-${m.seats.length}`, bot: (first + m.seats.length) % 6, team: t, score: 0 });
+    this.freshHoops(); const real = m.seats.filter((s) => s.bot === undefined), ids = real.map((s) => s.pid); m.seats = real.map((s) => ({ pid: s.pid, team: s.team, score: 0 }));
+    for (const t of [0, 1] as const) while (m.seats.filter((s) => s.team === t).length < m.size) { const f = this.filler(m, ids, m.seats.length); ids.push(f.pid); m.seats.push({ ...f, team: t, score: 0 }); }
     m.phase = "play"; m.points = [0, 0]; m.end = this.now + HOOPS.time + 1.2; m.until = 0; delete m.note; delete m.best; delete m.own; delete m.clockAt; const count = [0, 0];
-    for (const s of m.seats) { const at = startAt(s.team, count[s.team]++), p = this.players.get(s.pid), body = newBody(HOOPS.x + at.x, 0, HOOPS.z + at.z); if (p) { Object.assign(p.body, body); p.yaw = at.yaw; p.emote = ""; } else this.heads.set(s.pid, this.mind(body, at.yaw)); }
+    for (const s of m.seats) { const at = startAt(s.team, count[s.team]++), p = this.players.get(s.pid), body = newBody(HOOPS.x + at.x, 0, HOOPS.z + at.z); if (p) { Object.assign(p.body, body); p.yaw = at.yaw; p.emote = ""; } if (!p || s.bot !== undefined) this.heads.set(s.pid, this.mind(p?.body ?? body, at.yaw)); }
     this.fly(m, { k: "fly", p: [0, 1.2, 0], v: [0, 7.2, 0], t0: this.now + 1.2 }); // the referee throws it up
   }
   private mind(body: Body, yaw: number): Mind { return { body, yaw, next: 0, tx: body.x - HOOPS.x, tz: body.z - HOOPS.z, run: false, jumpAt: 0, letGo: 0, p: 0, seq: 0, side: this.rng.float() < 0.5 ? -1 : 1, reachAt: 0 }; }
   /** Whoever goes is replaced by the computer on the spot: the others play on. */
   protected hoopLeave(m: HoopMatch, seat: number, b: Body, yaw: number) { const s = m.seats[seat], pid = `bot-hoops-${seat}-${Math.floor(this.now)}`; m.seats[seat] = { pid, bot: seat % 6, team: s.team, score: s.score }; this.heads.set(pid, this.mind({ ...b }, yaw)); this.dirty = true; }
   /** Where everybody is, counted from the middle of the court. */
-  private at(s: HoopSeat) { const p = this.players.get(s.pid), q = this.heads.get(s.pid), b = p?.body ?? q!.body; return { x: b.x - HOOPS.x, y: b.y, z: b.z - HOOPS.z, vx: b.vx, vz: b.vz, yaw: p?.yaw ?? q!.yaw, team: s.team, air: !b.grounded }; }
-  protected hoopRows(): number[][] | undefined { const m = this.st.sports?.find((x): x is HoopMatch => x.sport === "hoops" && x.phase !== "wait"); if (!m) return undefined; const r = (v: number) => Math.round(v * 100) / 100, out: number[][] = []; m.seats.forEach((s, i) => { const q = this.heads.get(s.pid); if (q && s.bot !== undefined) out.push([i, r(q.body.x), r(q.body.y), r(q.body.z), r(q.yaw), r(q.body.vx), r(q.body.vz)]); }); return out; }
+  private at(s: HoopSeat) { const p = s.bot === undefined ? this.players.get(s.pid) : undefined, q = this.heads.get(s.pid), b = p?.body ?? q!.body; return { x: b.x - HOOPS.x, y: b.y, z: b.z - HOOPS.z, vx: b.vx, vz: b.vz, yaw: p?.yaw ?? q!.yaw, team: s.team, air: !b.grounded }; }
+  protected hoopRows(): number[][] | undefined { const m = this.st.sports?.find((x): x is HoopMatch => x.sport === "hoops" && x.phase !== "wait"); if (!m) return undefined; const r = (v: number) => Math.round(v * 100) / 100, out: number[][] = []; m.seats.forEach((s, i) => { const q = this.heads.get(s.pid); if (q && s.bot !== undefined && !this.players.has(s.pid)) out.push([i, r(q.body.x), r(q.body.y), r(q.body.z), r(q.yaw), r(q.body.vx), r(q.body.vz)]); }); return out; }
   private note4(m: HoopMatch, k: HoopNote["k"], team: Team, seat?: number, grade?: number) { m.note = { k, team, at: this.now, ...(seat !== undefined ? { seat } : {}), ...(grade !== undefined ? { grade } : {}) }; this.dirty = true; }
   private sound(name: string, p: readonly number[], pid?: string, n?: number) { this.fx(name, { x: HOOPS.x + p[0], y: p[1], z: HOOPS.z + p[2], ...(pid ? { pid } : {}), ...(n !== undefined ? { n } : {}) }); }
   private fly(m: HoopMatch, b: Fly) { m.ball = b; this.tried.clear(); this.dirty = true; }
@@ -124,6 +121,7 @@ export abstract class RoomHoops extends RoomHarbour {
     const dx = q.tx - a.x, dz = q.tz - a.z, r = Math.hypot(dx, dz), turn = Math.atan2(-(face[0] - a.x), -(face[1] - a.z)) - q.yaw; q.yaw += Math.max(-0.24, Math.min(0.24, Math.atan2(Math.sin(turn), Math.cos(turn))));
     const pace = r < 0.25 ? 0 : Math.min(1, r / 0.9) * k.pace * (has ? 0.9 : 1) * (s.charge ? 0.25 : 1), ux = r ? dx / r : 0, uz = r ? dz / r : 0, sn = Math.sin(q.yaw), cs = Math.cos(q.yaw), input: Input = { seq: ++q.seq, mx: (ux * cs - uz * sn) * pace, mz: (-ux * sn - uz * cs) * pace, yaw: q.yaw, run: q.run || r > 2.2, jump, crouch: false };
     stepBody(this.level as Level, q.body, input, { water: -1, boots: false, frozen: false, float: false, keep: KEEP }, DT);
+    const own = this.players.get(s.pid); if (own) own.yaw = q.yaw;
     m.seats.forEach((_, n) => { if (n === i) return; const c = all[n], ex = q.body.x - HOOPS.x - c.x, ez = q.body.z - HOOPS.z - c.z, e = Math.hypot(ex, ez); if (e < 0.72 && Math.abs(c.y - q.body.y) < 1.2) { const w = Math.min(0.07, 0.72 - e); q.body.x += e > 0.01 ? (ex / e) * w : w * (i % 2 ? 1 : -1); q.body.z += e > 0.01 ? (ez / e) * w : 0; } });
   }
   /** Without the ball: one makes room in front, or stays between the own man and the own hoop. */

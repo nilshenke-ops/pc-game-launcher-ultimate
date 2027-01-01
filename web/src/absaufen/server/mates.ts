@@ -69,6 +69,7 @@ export abstract class RoomMates extends RoomSport {
     for (const [id, m] of this.minds) {
       const p = this.players.get(id)!, b = p.body, n = i++;
       p.lastMsgAt = this.now; p.lastInputAt = this.now;
+      if (this.atSport(p)) { m.near = this.now; m.stuck = 0; m.want = { k: "follow" }; continue; } // plays along: the match moves them
       if (p.pub.out || (this.st.nightUntil && p.emote === "sleep")) continue;
       if (this.st.phase === "lobby") { p.yaw = 0; continue; } // they stand in line and look into the picture
       if (p.carriedBy.length) { if (this.now - p.carriedSince > 3.2) { this.release(p); b.vy = 3; } continue; }

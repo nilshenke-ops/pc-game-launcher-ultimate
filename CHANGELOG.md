@@ -9,6 +9,8 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 ### Neu
 - ABSAUFEN!: Richtiges Basketball auf ganzem Feld mit zwei Körben, 1 gegen 1 bis 3 gegen 3, mit der Crew und Computer-Spielern gemischt.
 - ABSAUFEN!: Selbst laufen, dribbeln, passen, klauen, springen, blocken und dunken. Körbe von hinter dem Bogen zählen drei Punkte.
+- ABSAUFEN!: Zusammen oder gegeneinander in allen Sportarten: Man wechselt das Team an der Tafel, freie Plätze füllen die Begleiter und der Computer auf.
+- ABSAUFEN!: Doppel beim Tennis, Tischtennis und Volleyball, Teams mit gemeinsamen Punkten bei Bowling, Bogenschießen, Korbwerfen und Dosenwerfen.
 - ABSAUFEN!: Spieluhr, 20 Sekunden bis zum Wurf und Verlängerung bei Gleichstand.
 
 ### Verbessert

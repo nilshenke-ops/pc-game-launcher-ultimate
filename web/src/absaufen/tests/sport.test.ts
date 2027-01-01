@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { harbourLevel } from "../shared/level";
 import { newBody, type Body } from "../shared/movement";
-import { ARCHERY, ballAt, BASKET, basket, bits, bowlScore, CANS, COURTS, decided, drift, FULL, gradeOf, GROUND, isRally, knock, PINS, RALLY, ringOf, roll, runAt, SEATS, shoot, SPORTS, STACKS, stackFull, standOf, swayOf, tennisWords, type RallyMatch, type SoloMatch, type SportId } from "../shared/sport";
+import { ARCHERY, ballAt, BASKET, basket, bits, bowlScore, CANS, COURTS, decided, drift, FULL, gradeOf, GROUND, isRally, knock, PINS, RALLY, ringOf, roll, runAt, SEATS, shoot, SPORTS, STACKS, stackFull, teamSum, standOf, swayOf, tennisWords, type RallyMatch, type SoloMatch, type SportId } from "../shared/sport";
 import { setup } from "./helpers";
 
 type Inside = { players: Map<string, { body: Body; yaw: number }>; now: number };
@@ -64,4 +64,24 @@ describe("Sportpark: ganze Spiele", () => {
     const g = ground(1, 5); g.join(0, "tennis"); g.send(0, { do: "start" }); const low: number[] = []; let seen = 0, done = -1; for (let n = 0; n < 60 * 30; n++) { const m = g.m("tennis") as RallyMatch, f = m.ball; if (m.phase === "over") break; if (f && m.phase === "play" && f.t0 !== done) { done = f.t0; seen++; const p = ballAt(f, f.t1, 0); expect(Math.hypot(p[0] - f.to[0], p[1] - f.to[1], p[2] - f.to[2])).toBeLessThan(1e-6); for (let k = 0; k <= 200; k++) { const q = ballAt(f, f.t0 + ((f.t1 - f.t0) * k) / 200, 0); if (Math.abs(q[2]) < 0.08) low.push(q[1]); } } if (m.phase === "serve" && m.serve === 0 && n % 20 === 0) g.send(0, { do: "hit", at: g.r.now }); if (f && f.next === 0 && g.r.now >= f.t1 - 0.02 && g.r.now < f.t1 + 0.03) g.send(0, { do: "hit", aim: 0, at: f.t1 }); const r = m.seats[0].run, a = runAt(r, g.r.now); expect(Math.abs(a.x)).toBeLessThan(5); g.g.run(1 / 30); }
     expect(seen).toBeGreaterThan(6); expect(Math.min(...low)).toBeGreaterThan(RALLY.tennis.net);
   }, 30_000);
+});
+describe("Sportpark: zusammen und gegeneinander", () => {
+  const sides = (m: { seats: { team: number; bot?: number }[] }) => m.seats.map((s) => `${s.team}${s.bot === undefined ? "p" : "c"}`).join();
+  it("zwei Leute stehen erst gegeneinander und können ins selbe Team wechseln; dann füllt der Computer auf", () => {
+    for (const s of ["tennis", "pingpong", "volley"] as const) { const g = ground(2, 5); g.join(0, s); g.join(1, s); expect(sides(g.m(s) as never)).toBe("0p,1p"); g.send(1, { do: "side" }); expect(g.m(s)!.size).toBe(2); g.send(0, { do: "size", level: 0 }); expect(g.m(s)!.size).toBe(2); g.send(0, { do: "start" }); expect(sides(g.m(s) as never)).toBe("0p,1c,0p,1c"); }
+  });
+  it("zu dritt und zu viert, bunt gemischt: das Doppel läuft bis zum Ergebnis und alle vier schlagen den Ball", () => {
+    for (const s of ["tennis", "pingpong", "volley"] as const) for (const people of [1, 3, 4]) {
+      const g = ground(people, 7); for (let i = 0; i < people; i++) g.join(i, s); g.send(0, { do: "size", level: 1 }); g.send(0, { do: "start" }); expect(g.m(s)!.seats).toHaveLength(4); const hit = new Set<number>(), done: Record<number, number> = {}; let n = 0;
+      for (; n < 30 * 900; n++) { const m = g.m(s) as RallyMatch; if (m.phase === "over") break; const f = m.ball, now = g.r.now; if (f?.by !== undefined) { hit.add(f.by); if (m.phase === "play") expect(f.by).not.toBe(f.next); } const who = (k: number) => g.g.ids.indexOf(m.seats[k].pid); if (m.phase === "serve" && who(m.serve) >= 0 && n % 20 === 0) g.send(who(m.serve), { do: "hit", aim: 0, at: now }); if (f && (m.phase === "play" || m.phase === "toss") && who(f.next) >= 0 && done[f.next] !== f.t0 && now >= f.t1 + Math.sin(n) * (s === "volley" ? 0.22 : 0.3)) { done[f.next] = f.t0; g.send(who(f.next), { do: "hit", aim: Math.sin(n * 1.7), at: now }); } g.g.run(1 / 30); }
+      const m = g.m(s) as RallyMatch; expect(m.phase, `${s} ${people}`).toBe("over"); expect([...hit].sort(), `${s} ${people}`).toEqual([0, 1, 2, 3]);
+    }
+  }, 90_000);
+  it("geht jemand aus dem Doppel, spielt der Computer weiter", () => { const g = ground(3, 4); for (let i = 0; i < 3; i++) g.join(i, "tennis"); g.send(0, { do: "start" }); g.g.run(3); g.send(1, { do: "leave" }); expect(g.m("tennis")!.seats).toHaveLength(4); expect((g.m("tennis") as RallyMatch).phase).not.toBe("over"); g.g.run(20); g.send(0, { do: "leave" }); g.send(2, { do: "leave" }); expect(g.m("tennis")).toBeUndefined(); });
+  it("Bowling, Bogen, Körbe und Dosen auch als Teams: die Punkte zählen zusammen", () => {
+    for (const s of ["bowling", "archery", "basket", "cans"] as const) { const g = ground(2, 9); g.join(0, s); g.join(1, s); g.send(1, { do: "side" }); expect(g.m(s)!.size).toBe(1); g.send(0, { do: "size", level: 1 }); g.send(0, { do: "start" }); expect(sides(g.m(s) as never)).toBe("0p,1c,0p,1c"); for (let n = 0; n < 240 && g.m(s)!.phase === "play"; n++) { for (const i of [0, 1]) g.send(i, { do: "throw", a: 0.05, b: 0, p: 0.7 }); g.g.run(0.5); } const m = g.m(s) as SoloMatch; expect(m.phase, s).toBe("over"); expect(teamSum(m, m.top!)).toBeGreaterThanOrEqual(teamSum(m, (1 - m.top!) as 0 | 1)); expect(m.seats[m.best!].team).toBe(m.top); }
+  }, 60_000);
+  it("die eigenen Begleiter spielen mit und stehen danach wieder an der Tafel", () => {
+    for (const s of ["tennis", "hoops", "bowling"] as const) { const g = ground(1, 6); g.g.send(0, { t: "mates", on: true, n: 3 }); g.join(0, s); g.send(0, { do: "size", level: 1 }); g.send(0, { do: "start" }); const ids = [...g.r.players.keys()].filter((id) => id !== g.g.ids[0]); expect(g.m(s)!.seats.filter((q) => ids.includes(q.pid)), s).toHaveLength(3); g.g.run(8); const c = COURTS[s]; if (s !== "bowling") for (const id of ids) expect(Math.hypot(g.r.players.get(id)!.body.x - c.x, g.r.players.get(id)!.body.z - c.z), s).toBeLessThan(12.5); g.send(0, { do: "leave" }); g.g.run(3); for (const id of ids) expect(Math.hypot(g.r.players.get(id)!.body.x - c.board.x, g.r.players.get(id)!.body.z - c.board.z), s).toBeLessThan(7); }
+  }, 60_000);
 });
