@@ -1,0 +1,1 @@
+const t=/wallpaper ?engine|lively wallpaper|rainmeter|wallpaper ?alive|nexus wallpaper/i,l=e=>!!e&&t.test(e);function i(e){const a=e??[];return a.find(n=>!l(n.name))??a[0]??null}const p=e=>(e??[]).filter(a=>!l(a.name));export{i as m,p};

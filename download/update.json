@@ -1,35 +1,32 @@
 {
-  "version": "3.313.0",
+  "version": "3.314.0",
   "date": "2027-01-01",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.313.0/PCGameLauncherCompanion.exe",
-  "size": 300170466,
-  "sha256": "5afde8a7a988cfeda79e37218e80376fcb6a6968cb64d829d20b2d9badbb9f63",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.314.0/PCGameLauncherCompanion.exe",
+  "size": 300230882,
+  "sha256": "40b32c4e190d81e59a6759683048c02e116bb6612a370576a9481c17877ee80e",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.313.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.313.0/PCGameLauncherCompanion-3.313.0-win-x64.zip",
-    "size": 257628806,
-    "sha256": "e0de0337e553b51fb4250f59b1d2eb3c53f8d437611bc4d4530185b0475dd376"
+    "fileName": "PCGameLauncherCompanion-3.314.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.314.0/PCGameLauncherCompanion-3.314.0-win-x64.zip",
+    "size": 257651226,
+    "sha256": "08e6f25fd4fafa78d27bf277bf5c4b70d3be2f310e10903c9dfc0f2520908eb5"
   },
-  "notes": "ABSAUFEN!: Die Fahrgeschäfte klingen: Startglocke, Kette, Fahrtwind, Räder, Bremsen, Wasser und Jubelschreie. · ABSAUFEN!: Neue Attraktion „Hau den Lukas“: im richtigen Moment zuschlagen und die Glocke treffen. Der Bestwert der Fahrt steht oben dran. · ABSAUFEN!: An jeder großen Bahn steht, in wie vielen Sekunden sie losfährt oder man wieder einsteigen kann.",
+  "notes": "Anrufe mit Freunden wie bei Discord: Bildschirm teilen (am PC, auch mit Ton), Kamera (am Handy vorn und hinten), Soundboard mit deinen eigenen Sounds, Reaktionen und Lautstärke des Freundes. Alles läuft direkt zwischen euren Geräten, die Cloud sieht nichts davon. · Sprachkanäle: Bis zu 8 Freunde sprechen gleichzeitig, mit Bildschirm, Kamera, Soundboard und Reaktionen. Jeder hat einen eigenen Kanal (Freunde → Sprachkanäle) und lädt per Link oder mit einem Tipp ein. · „Warum verbindet es nicht?“ unter Verbindung: zeigt live den einen Grund, etwa „Dein PC hat sich zuletzt vor 2 Stunden gemeldet“, mit passendem Knopf.",
   "changes": {
     "neu": [
-      "ABSAUFEN!: Die Fahrgeschäfte klingen: Startglocke, Kette, Fahrtwind, Räder, Bremsen, Wasser und Jubelschreie.",
-      "ABSAUFEN!: Neue Attraktion „Hau den Lukas“: im richtigen Moment zuschlagen und die Glocke treffen. Der Bestwert der Fahrt steht oben dran.",
-      "ABSAUFEN!: An jeder großen Bahn steht, in wie vielen Sekunden sie losfährt oder man wieder einsteigen kann.",
-      "ABSAUFEN!: Während der Fahrt hältst du dich am Bügel fest und kannst die Arme hochreißen.",
-      "ABSAUFEN!: Für den ersten Sieg in jeder Sportart gibt es einen Pokal für die Crew. Vier Pokale bringen 2 Marken, alle acht noch einmal 5.",
-      "ABSAUFEN!: An der Sporttafel stehen deine Bestleistung und deine Siege."
+      "Anrufe mit Freunden wie bei Discord: Bildschirm teilen (am PC, auch mit Ton), Kamera (am Handy vorn und hinten), Soundboard mit deinen eigenen Sounds, Reaktionen und Lautstärke des Freundes. Alles läuft direkt zwischen euren Geräten, die Cloud sieht nichts davon.",
+      "Sprachkanäle: Bis zu 8 Freunde sprechen gleichzeitig, mit Bildschirm, Kamera, Soundboard und Reaktionen. Jeder hat einen eigenen Kanal (Freunde → Sprachkanäle) und lädt per Link oder mit einem Tipp ein.",
+      "„Warum verbindet es nicht?“ unter Verbindung: zeigt live den einen Grund, etwa „Dein PC hat sich zuletzt vor 2 Stunden gemeldet“, mit passendem Knopf.",
+      "Fußball: Verein wählen, dann stehen nächstes Spiel, Live-Stand und letztes Ergebnis auf der Startseite, auf Wunsch mit Nachricht vor dem Anpfiff.",
+      "Schach-Trainer (Schach → Lernen → Trainer): prüft deine letzten 10 Partien, zeigt deine häufigsten Fehler und macht Übungen daraus.",
+      "Android-App 1.8.0: Mikrofon und Kamera für Anrufe und JARVIS, Anrufe laufen bei ausgeschaltetem Bildschirm weiter, Bilder an Nexus teilen und von JARVIS erklären lassen, Erinnerungen, Wetter und Anpfiff als Nachricht, auch bei geschlossener App."
     ],
     "verbessert": [
-      "ABSAUFEN!: Schnelle Bahnen fühlen sich schnell an: weiter Blick, Fahrtwind, Neigung in Kurven und in der Schiffschaukel.",
-      "ABSAUFEN!: Am Ende der Wasserbahn spritzt es richtig, und Tropfen laufen übers Bild.",
-      "ABSAUFEN!: Im Riesenrad verdeckt das Dach nicht mehr die Aussicht."
+      "JARVIS schlägt Ämter („Wer ist Bundeskanzler?“) und Erscheinungstermine („Wann kommt GTA 6 raus?“) in Wikidata nach, statt aus dem Gedächtnis zu antworten, und findet mehr Nachrichten.",
+      "Die Startseite lädt ein Viertel weniger Daten."
     ],
-    "behoben": [
-      "ABSAUFEN!: Die Schiffschaukel hat zwischen den Bänken wieder einen Boden."
-    ]
+    "behoben": []
   },
-  "signature": "p7OKefm0gy+xv0TM8YGQYxowzxGsIF8X4f3E6fHOJ8XpbT9a8fzH1aHSKDaAsm0JCmmz7hlCyN/32ez94BsQdA=="
+  "signature": "5Rh9Z4sO+8myjrxW29QcXJD+azNS/uskMy3Kmojh9ZQnNy9OX3Qu+4jlqCG3DCbpR0bhXyMIZ8n9a24VrRvsMg=="
 }
