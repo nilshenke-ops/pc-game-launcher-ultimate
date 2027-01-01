@@ -1,36 +1,35 @@
 {
-  "version": "3.311.0",
+  "version": "3.312.0",
   "date": "2027-01-01",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.311.0/PCGameLauncherCompanion.exe",
-  "size": 298890466,
-  "sha256": "f4785d63b9ba553e756cb808a03e01fc82fd7de2bafd050afeaed03535371e65",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.312.0/PCGameLauncherCompanion.exe",
+  "size": 300101346,
+  "sha256": "0c41055c218ce2e644b1c6a9bb80f71f389cca505bf1aea7d8f86d0ccf57569c",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.311.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.311.0/PCGameLauncherCompanion-3.311.0-win-x64.zip",
-    "size": 256441472,
-    "sha256": "9aad435119bd083e0c36c11aff0d9e95d7492c74a296692a875b5e01ccb00195"
+    "fileName": "PCGameLauncherCompanion-3.312.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.312.0/PCGameLauncherCompanion-3.312.0-win-x64.zip",
+    "size": 257568095,
+    "sha256": "08a6e2b0b2f512d07fcd3b1f31883898a1487982dd946df572dc1b9c75f3c055"
   },
-  "notes": "ABSAUFEN!: Alle acht Sportspiele spielst du jetzt aus den eigenen Augen: selbst laufen, selbst zielen, selbst schlagen oder werfen, mit Schläger, Bogen oder Ball in der Hand. · ABSAUFEN!: Bei Tennis, Tischtennis und Volleyball fliegt der Ball dorthin, wo du hinschaust. Ein Zeichen auf der anderen Seite zeigt, wo er landet. · ABSAUFEN!: Volleyball spielt man immer zu zweit im Team: annehmen, hochspielen, schmettern und am Netz blocken.",
+  "notes": "ABSAUFEN!: Auf den Tribünen am Sportplatz sitzen Zuschauer. Bei Punkten springen sie auf und jubeln. · ABSAUFEN!: Das Haus der Crew ist eingerichtet: Sofa, Kartentisch, Küche, Schatzkommode und ein Kamin mit Feuer. · ABSAUFEN!: Ist der Ball beim Sport nicht im Bild, zeigt ein Pfeil, wo er ist.",
   "changes": {
     "neu": [
-      "ABSAUFEN!: Alle acht Sportspiele spielst du jetzt aus den eigenen Augen: selbst laufen, selbst zielen, selbst schlagen oder werfen, mit Schläger, Bogen oder Ball in der Hand.",
-      "ABSAUFEN!: Bei Tennis, Tischtennis und Volleyball fliegt der Ball dorthin, wo du hinschaust. Ein Zeichen auf der anderen Seite zeigt, wo er landet.",
-      "ABSAUFEN!: Volleyball spielt man immer zu zweit im Team: annehmen, hochspielen, schmettern und am Netz blocken.",
-      "ABSAUFEN!: Das Hotel hat drei richtige Zimmer mit Türen, Betten, Nachttisch, Lampen und Vorhängen.",
-      "ABSAUFEN!: Freier Fall, Wasserbahn und Achterbahn haben richtige Sitze. Mit „Hinsetzen“ nimmst du Platz."
+      "ABSAUFEN!: Auf den Tribünen am Sportplatz sitzen Zuschauer. Bei Punkten springen sie auf und jubeln.",
+      "ABSAUFEN!: Das Haus der Crew ist eingerichtet: Sofa, Kartentisch, Küche, Schatzkommode und ein Kamin mit Feuer.",
+      "ABSAUFEN!: Ist der Ball beim Sport nicht im Bild, zeigt ein Pfeil, wo er ist."
     ],
     "verbessert": [
-      "ABSAUFEN!: Der Freie Fall ist neu gebaut: Gittermast, zwölf Sitze mit Bügeln nach außen, echter Fall und weiches Bremsen.",
-      "ABSAUFEN!: Die Baumstämme der Wasserbahn haben Boden und Bänke, und von vorne sieht man über die Köpfe an Bug und Zug hinweg.",
-      "ABSAUFEN!: Beim Dosenwerfen stehen die Dosen vor einer hellen Wand. Dosen, Pins und Zielscheiben sind auch da, wenn gerade niemand spielt.",
-      "ABSAUFEN!: Beim Korbwerfen gehst du selbst von Platz zu Platz, beim Bowling bestimmst du Platz, Richtung und Kurve."
+      "ABSAUFEN!: In Stadt, Park und Sportpark stehen jetzt die gleichen schönen Bäume und Tannen wie im Umland.",
+      "ABSAUFEN!: Auf dem Rasen im Park wachsen Gras und Blumen.",
+      "ABSAUFEN!: Treffer spürt man: Funken, ein kleiner Ruck im Bild, Vibration am Handy und am Controller.",
+      "ABSAUFEN!: Gegen leichte Computer-Spieler triffst du den Ball leichter. Wildes Dauerklicken hilft dagegen nicht mehr.",
+      "ABSAUFEN!: Der Hafen ist beim ersten Betreten viel schneller da und nach jeder Runde fast sofort.",
+      "ABSAUFEN!: Arme und Hände sehen beim Bogenschießen und beim Bowling richtig aus."
     ],
     "behoben": [
-      "ABSAUFEN!: Achterbahn, Wasserbahn und die anderen Fahrgeschäfte ruckeln nicht mehr.",
-      "ABSAUFEN!: Gullys und Fahrbahnstriche flackern nicht mehr unter Zebrastreifen."
+      "ABSAUFEN!: In den Hotelzimmern kommt man an jedes Bett."
     ]
   },
-  "signature": "tg1tMXM5BVVyE3vhtbP4Sp4xE8A5ps9ZZ9KFaFH0iUHl0kejipl18pRmKvYNU/VDCIp9bEZA/WT2rdCQkRUEsg=="
+  "signature": "Q2QP5BYt38VF+KEU6RMQYqVYewWgF8f9zHGrDaT7EetmCJKvIm8Dt3zwjSAc88QcloEsLBo2/G1zGg0dbwSe2w=="
 }

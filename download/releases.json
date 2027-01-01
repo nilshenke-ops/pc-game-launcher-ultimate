@@ -1,5 +1,40 @@
 [
   {
+    "version": "3.312.0",
+    "date": "2027-01-01",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.312.0/PCGameLauncherCompanion.exe",
+    "size": 300101346,
+    "sha256": "0c41055c218ce2e644b1c6a9bb80f71f389cca505bf1aea7d8f86d0ccf57569c",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.312.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.312.0/PCGameLauncherCompanion-3.312.0-win-x64.zip",
+      "size": 257568095,
+      "sha256": "08a6e2b0b2f512d07fcd3b1f31883898a1487982dd946df572dc1b9c75f3c055"
+    },
+    "notes": "ABSAUFEN!: Auf den Tribünen am Sportplatz sitzen Zuschauer. Bei Punkten springen sie auf und jubeln. · ABSAUFEN!: Das Haus der Crew ist eingerichtet: Sofa, Kartentisch, Küche, Schatzkommode und ein Kamin mit Feuer. · ABSAUFEN!: Ist der Ball beim Sport nicht im Bild, zeigt ein Pfeil, wo er ist.",
+    "changes": {
+      "neu": [
+        "ABSAUFEN!: Auf den Tribünen am Sportplatz sitzen Zuschauer. Bei Punkten springen sie auf und jubeln.",
+        "ABSAUFEN!: Das Haus der Crew ist eingerichtet: Sofa, Kartentisch, Küche, Schatzkommode und ein Kamin mit Feuer.",
+        "ABSAUFEN!: Ist der Ball beim Sport nicht im Bild, zeigt ein Pfeil, wo er ist."
+      ],
+      "verbessert": [
+        "ABSAUFEN!: In Stadt, Park und Sportpark stehen jetzt die gleichen schönen Bäume und Tannen wie im Umland.",
+        "ABSAUFEN!: Auf dem Rasen im Park wachsen Gras und Blumen.",
+        "ABSAUFEN!: Treffer spürt man: Funken, ein kleiner Ruck im Bild, Vibration am Handy und am Controller.",
+        "ABSAUFEN!: Gegen leichte Computer-Spieler triffst du den Ball leichter. Wildes Dauerklicken hilft dagegen nicht mehr.",
+        "ABSAUFEN!: Der Hafen ist beim ersten Betreten viel schneller da und nach jeder Runde fast sofort.",
+        "ABSAUFEN!: Arme und Hände sehen beim Bogenschießen und beim Bowling richtig aus."
+      ],
+      "behoben": [
+        "ABSAUFEN!: In den Hotelzimmern kommt man an jedes Bett."
+      ]
+    },
+    "signature": "Q2QP5BYt38VF+KEU6RMQYqVYewWgF8f9zHGrDaT7EetmCJKvIm8Dt3zwjSAc88QcloEsLBo2/G1zGg0dbwSe2w=="
+  },
+  {
     "version": "3.311.0",
     "date": "2027-01-01",
     "channel": "stable",
@@ -1406,33 +1441,5 @@
       ]
     },
     "signature": "db1KBAr/uQgPzr3q7uAcuuWWynIbLq4G11z/75Kq24Sni5L/pSG4H5EYeVona1/6xn71xDqKSMFqXc1I+9Pl1w=="
-  },
-  {
-    "version": "3.268.0",
-    "date": "2026-12-26",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.268.0/PCGameLauncherCompanion.exe",
-    "size": 175987426,
-    "sha256": "bfabf7c02d53391a74991e58feb13aca4bb27867f3b0293548cf53dcf2b5d1d2",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.268.0-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.268.0/PCGameLauncherCompanion-3.268.0-win-x64.zip",
-      "size": 152595544,
-      "sha256": "ee1c33ca7375420f8f88ccd47438e7178f0289c8c8fb0367f744024884df2468"
-    },
-    "notes": "Gezeitenwerk: Zwölf kleine Schauplätze mit eigener Geschichte und Rätsel. Vier davon liegen nur bei Springebbe frei; Hinweise stehen im Logbuch unter „Funde“. · Gezeitenwerk: Wird ein Leuchtturm repariert, fliegen die Bauteile hinauf und der Turm baut sich vor deinen Augen um. · Gezeitenwerk: Reparierte Leuchttürme leuchten nachts dauerhaft über das Land. Schiffe, Bewohner und ein Handelsstand kommen, und die Musik bekommt eine zweite Stimme.",
-    "changes": {
-      "neu": [
-        "Gezeitenwerk: Zwölf kleine Schauplätze mit eigener Geschichte und Rätsel. Vier davon liegen nur bei Springebbe frei; Hinweise stehen im Logbuch unter „Funde“.",
-        "Gezeitenwerk: Wird ein Leuchtturm repariert, fliegen die Bauteile hinauf und der Turm baut sich vor deinen Augen um.",
-        "Gezeitenwerk: Reparierte Leuchttürme leuchten nachts dauerhaft über das Land. Schiffe, Bewohner und ein Handelsstand kommen, und die Musik bekommt eine zweite Stimme.",
-        "Gezeitenwerk: Händler tauschen jeden Tag drei Angebote.",
-        "Gezeitenwerk: Bei einer neuen Welt wählst du Vorkommen „fest“ oder „gemischt“. Der Start bleibt immer zu schaffen."
-      ],
-      "verbessert": [],
-      "behoben": []
-    },
-    "signature": "XAVqA30/JaB6uzHw0UU6K7ilcdjBjsB0a9T9rKRk754AuYNAaLSj4wTe0FYM4zSR/vxfIDcenPDq3TgUK9u+/g=="
   }
 ]
