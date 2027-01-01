@@ -27,7 +27,7 @@ test("Schach: Chess.com-Link einfügen, Namen nennen, Partie wird analysiert; fa
   await expect(box.getByRole("alert")).toContainText("Unter diesem Namen ist die Partie nicht dabei");
   await who.fill("morphy_p"); await box.getByRole("button", { name: "Partie finden" }).click();
   await expect(page.getByRole("button", { name: "Andere Partie" })).toBeVisible();
-  await expect(page.getByText("Morphy_P").first()).toBeVisible();
+  await expect(page.locator(".chx-acc")).toContainText("Morphy_P");
   // The name is kept: the next link opens at once.
   await page.getByRole("button", { name: "Andere Partie" }).click();
   await field.fill("Check out this #chess game: Morphy_P vs Duke_Karl - https://www.chess.com/game/live/140000000123"); await go.click();
