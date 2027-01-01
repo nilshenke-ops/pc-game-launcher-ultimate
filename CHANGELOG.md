@@ -4,6 +4,11 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.310.1 – 2027-01-01
+
+### Behoben
+- ABSAUFEN!: Die große Welt lädt im Hafen wieder ohne kurzen Hänger.
+
 ## 3.310.0 – 2027-01-01
 
 ### Neu

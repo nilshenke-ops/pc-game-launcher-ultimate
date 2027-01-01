@@ -29,23 +29,28 @@ export const newBody = (x: number, y: number, z: number): Body =>
 
 interface Near { walls: Box[]; platforms: Platform[]; ramps: Ramp[] }
 const CELL = 4, MARGIN = PLAYER.radius + 0.7, NOTHING: Near = { walls: [], platforms: [], ramps: [] };
-const maps = new WeakMap<Level, { n: number; cells: Map<number, Near> }>();
+const maps = new WeakMap<Level, { n: number; cells: Map<number, Near>; rough: Map<number, Near> }>();
 const cellKey = (x: number, y: number, z: number) => (Math.floor(y / 7) + 8) * 65536 + (Math.floor(x / CELL) + 100) * 256 + Math.floor(z / CELL) + 100;
 /** What stands around a point. A hall has hundreds of boxes; a step only ever touches a handful. */
+/** Side of the coarse squares that say what lies roughly where; the fine cells are made out of them when somebody gets there for the first time. */
+const COARSE = CELL * 4;
 export function around(level: Level, x: number, y: number, z: number): Near {
   let m = maps.get(level); const n = level.walls.length * 1e6 + level.platforms.length * 1e3 + level.ramps.length;
   if (!m || m.n !== n) {
-    maps.set(level, m = { n, cells: new Map() });
-    const put = (k: keyof Near, b: { x0: number; x1: number; z0: number; z1: number }, y0: number, y1: number) => {
-      for (let i = Math.floor((b.x0 - MARGIN) / CELL); i <= Math.floor((b.x1 + MARGIN) / CELL); i++) for (let j = Math.floor((b.z0 - MARGIN) / CELL); j <= Math.floor((b.z1 + MARGIN) / CELL); j++) for (let h = Math.floor(Math.max(-40, y0) / 7); h <= Math.floor(Math.min(140, y1) / 7); h++) {
-        const key = cellKey(i * CELL, h * 7, j * CELL); let c = m!.cells.get(key); if (!c) m!.cells.set(key, c = { walls: [], platforms: [], ramps: [] }); (c[k] as unknown[]).push(b);
-      }
+    const rough = new Map<number, Near>(); maps.set(level, m = { n, cells: new Map(), rough });
+    const put = (k: keyof Near, b: { x0: number; x1: number; z0: number; z1: number }) => {
+      for (let i = Math.floor((b.x0 - MARGIN) / COARSE); i <= Math.floor((b.x1 + MARGIN) / COARSE); i++) for (let j = Math.floor((b.z0 - MARGIN) / COARSE); j <= Math.floor((b.z1 + MARGIN) / COARSE); j++) { const key = (i + 2000) * 4000 + j + 2000; let c = rough.get(key); if (!c) rough.set(key, c = { walls: [], platforms: [], ramps: [] }); (c[k] as unknown[]).push(b); }
     };
-    for (const w of level.walls) put("walls", w, w.y0 - PLAYER.height - 0.5, w.y1 + 0.5);
-    for (const p of level.platforms) put("platforms", p, p.y - 1, 140); // the floor far below is still the floor
-    for (const r of level.ramps) put("ramps", r, Math.min(r.y0, r.y1) - 1, 140);
+    for (const w of level.walls) put("walls", w); for (const p of level.platforms) put("platforms", p); for (const r of level.ramps) put("ramps", r);
   }
-  return m.cells.get(cellKey(x, y, z)) ?? NOTHING;
+  const key = cellKey(x, y, z), have = m.cells.get(key); if (have) return have;
+  // a new cell: everything from the rough square that reaches into it
+  const i = Math.floor(x / CELL), j = Math.floor(z / CELL), h = Math.floor(y / 7), q = m.rough.get((Math.floor((i * CELL) / COARSE) + 2000) * 4000 + Math.floor((j * CELL) / COARSE) + 2000); let out = NOTHING;
+  if (q) {
+    const flat = (b: { x0: number; x1: number; z0: number; z1: number }) => Math.floor((b.x0 - MARGIN) / CELL) <= i && Math.floor((b.x1 + MARGIN) / CELL) >= i && Math.floor((b.z0 - MARGIN) / CELL) <= j && Math.floor((b.z1 + MARGIN) / CELL) >= j, high = (y0: number, y1: number) => Math.floor(Math.max(-40, y0) / 7) <= h && Math.floor(Math.min(140, y1) / 7) >= h;
+    out = { walls: q.walls.filter((w) => flat(w) && high(w.y0 - PLAYER.height - 0.5, w.y1 + 0.5)), platforms: q.platforms.filter((p) => flat(p) && high(p.y - 1, 140)) /* the floor far below is still the floor */, ramps: q.ramps.filter((r) => flat(r) && high(Math.min(r.y0, r.y1) - 1, 140)) };
+  }
+  m.cells.set(key, out); return out;
 }
 const rampHeight = (r: Ramp, x: number, z: number) => r.y0 + (r.axis === "z" ? (z - r.z0) / (r.z1 - r.z0) : (x - r.x0) / (r.x1 - r.x0)) * (r.y1 - r.y0);
 /** The slide somebody stands on. */
