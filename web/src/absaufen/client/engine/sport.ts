@@ -1,12 +1,13 @@
 // The sports ground in the picture: balls, pins, targets and cans, the computer players, the ring that closes when one has to strike, and
 // the camera behind the own figure. Every movement follows from the state of the match and the clock of the server.
 import * as THREE from "three";
-import { SPORT_SPOTS, ARCHERY, ballAt, BASKET, CANS, COURTS, FULL, knock, LANE, PINS, RALLY, rallyOf, roll, runAt, sgn, shoot, STACKS, stackFull, stageOf, standOf, swayAt, type Match, type RallyMatch, type Rolled, type SoloMatch, type SoloSeat, type SportId } from "../../shared/sport";
+import { wonBy, sideOf, hoopsOf, soloOf, SPORT_SPOTS, ARCHERY, ballAt, BASKET, CANS, COURTS, FULL, knock, LANE, PINS, RALLY, rallyOf, roll, runAt, sgn, shoot, STACKS, stackFull, stageOf, standOf, swayAt, type Match, type RallyMatch, type Rolled, type SoloMatch, type SoloSeat, type SportId } from "../../shared/sport";
 import { FLAG, lookOf } from "../../shared/protocol";
 import type { Level as Quality } from "../graphics";
 import { sportIn, sportOut } from "../sportin";
 import type { Assets } from "./assets";
 import { Avatar } from "./avatar";
+import { BigCourt } from "./hoops";
 import type { Still } from "./fair";
 
 const s1 = (name: string, x: number, z: number, rot = 0, size = 1): Still => ({ name, x, z, rot, size });
@@ -14,6 +15,7 @@ const s1 = (name: string, x: number, z: number, rot = 0, size = 1): Still => ({ 
 export const SPORT_STILLS: readonly { far: number; parts: readonly Still[] }[] = [
   { far: 90, parts: [s1("s_ground", 0, 0), s1("s_gate", 11.8, -152.6)] },
   ...(["tennis", "volley", "pingpong", "basket", "bowling", "archery", "cans"] as const).map((k) => ({ far: 75, parts: [s1(`s_${k}`, COURTS[k].x, COURTS[k].z), s1(`s_board_${k}`, COURTS[k].board.x, COURTS[k].board.z)] })),
+  { far: 60, parts: [s1("s_board_hoops", COURTS.hoops.board.x, COURTS.hoops.board.z)] },
   { far: 70, parts: [...SPORT_SPOTS.stands.map(([x, z, r]) => s1("s_stands", x, z, r)), s1("s_podium", SPORT_SPOTS.cup[0], SPORT_SPOTS.cup[1]), s1("s_windsock", COURTS.archery.x - 6.2, COURTS.archery.z - 3), ...SPORT_SPOTS.trees.map(([x, z, k], i) => s1("p_tree", x, z, i * 1.7, k)), s1("p_balloons", 8, -154.4), s1("p_balloons", 15.6, -154.4)] },
 ];
 /** The people of the computer: names like the boats in the harbour, never translated. */
@@ -37,24 +39,24 @@ class Court {
   update(m: Match, now: number, dt: number, you: string, cam: THREE.Camera, figure: (pid: string) => Avatar | null) {
     const c = COURTS[this.sport];
     m.seats.forEach((s, i) => { // the computer players have figures of their own
-      let a = figure(s.pid); if (s.bot !== undefined) { a = this.bots.get(s.pid) ?? null; if (!a) { const b = BOTS[s.bot % BOTS.length]; a = new Avatar(this.assets, this.quality, { ...lookOf(b.look), off: [], hat: true } as never, b.name); this.bots.set(s.pid, a); this.root.parent?.add(a.root); } }
-      if (!a) return; if (m.phase !== "wait") this.arm(a); if (s.bot === undefined) return; const p = placeOf(m, i, now); a.root.position.set(p.x, p.y, p.z); a.root.rotation.set(0, p.yaw + Math.PI, 0); const r = rallyOf(m) ? m.ball : undefined;
+      let a = figure(s.pid); const here = !!a; if (!a && s.bot !== undefined) { a = this.bots.get(s.pid) ?? null; if (!a) { const b = BOTS[s.bot % BOTS.length]; a = new Avatar(this.assets, this.quality, { ...lookOf(b.look), off: [], hat: true } as never, b.name); this.bots.set(s.pid, a); this.root.parent?.add(a.root); } }
+      if (!a) return; if (m.phase !== "wait") this.arm(a); if (here) return; const p = placeOf(m, i, now); a.root.position.set(p.x, p.y, p.z); a.root.rotation.set(0, p.yaw + Math.PI, 0); const r = rallyOf(m) ? m.ball : undefined;
       a.update(dt, { speed: p.speed, flags: FLAG.grounded, emote: this.mood(m, i), pitch: 0, vy: 0, vx: p.vx, vz: 0, gaze: r ? { x: c.x + this.ball.position.x, y: this.ball.position.y, z: c.z + this.ball.position.z } : null } as never); a.label.visible = true;
     });
     for (const [id, a] of this.bots) if (!m.seats.some((s) => s.pid === id)) { a.root.removeFromParent(); a.dispose(); this.bots.delete(id); this.tools.delete(a); }
-    if (rallyOf(m)) this.rally(m, now, you, cam, figure); else this.solo(m, now, you, cam, figure);
+    if (rallyOf(m)) this.rally(m, now, you, cam, figure); else if (soloOf(m)) this.solo(m, now, you, cam, figure);
   }
-  private mood(m: Match, i: number) { return m.phase === "over" ? ((rallyOf(m) ? m.winner : m.best) === i ? "cheer" : "cry") : ""; }
+  private mood(m: Match, i: number) { return m.phase === "over" ? (wonBy(m, i) ? "cheer" : "cry") : ""; }
   private swing(a: Avatar | null | undefined, big: boolean) { a?.trigger(big ? "throw" : "push"); }
   private rally(m: RallyMatch, now: number, you: string, cam: THREE.Camera, figure: (pid: string) => Avatar | null) {
-    const f = m.ball, r = RALLY[m.sport], me = m.seats.findIndex((s) => s.pid === you) as 0 | 1 | -1, size = m.sport === "volley" ? 0.16 : m.sport === "tennis" ? 0.09 : 0.05; this.ball.visible = !!f; this.dark.visible = !!f; this.ring.visible = this.aim.visible = false; for (const t of this.trail) t.visible = false; if (!f) return;
+    const f = m.ball, r = RALLY[m.sport], me = m.seats.findIndex((s) => s.pid === you), size = m.sport === "volley" ? 0.16 : m.sport === "tennis" ? 0.09 : 0.05; this.ball.visible = !!f; this.dark.visible = !!f; this.ring.visible = this.aim.visible = false; for (const t of this.trail) t.visible = false; if (!f) return;
     const p = ballAt(f, now, r.floor), spin = now * 9; this.ball.position.set(p[0], p[1], p[2]); this.ball.rotation.set(spin, spin * 0.6, 0); const on = m.sport === "pingpong" && Math.abs(p[0]) < 1.05 && Math.abs(p[2]) < 1.9 ? 0.812 : 0.05; this.dark.position.set(p[0], on, p[2]); this.dark.scale.setScalar(size * (1.5 + (p[1] - on) * 0.35)); (this.dark.material as THREE.MeshBasicMaterial).opacity = Math.max(0.12, 0.5 - (p[1] - on) * 0.09);
-    if (f.t0 !== this.lastHit) { this.lastHit = f.t0; this.lastBounce = -1; if (m.phase !== "toss") { const by = f.stroke === "bump" || f.stroke === "set" ? f.next : ((1 - f.next) as 0 | 1), s = m.seats[f.stroke === "block" ? 1 - by : by]; if (s) this.swing(this.bots.get(s.pid) ?? figure(s.pid), f.stroke !== "bump"); } }
+    if (f.t0 !== this.lastHit) { this.lastHit = f.t0; this.lastBounce = -1; if (m.phase !== "toss") { const s = f.by === undefined ? undefined : m.seats[f.by]; if (s) this.swing(this.bots.get(s.pid) ?? figure(s.pid), f.stroke !== "bump"); } }
     if (f.bounce > 0 && this.lastBounce !== f.t0 && now > f.t0 + (f.t1 - f.t0) * f.bounce) { this.lastBounce = f.t0; this.say(m.sport === "pingpong" ? "sport_tick" : "sport_bounce", this.root.position.x + p[0], p[1], this.root.position.z + p[2]); }
     const fast = f.grade === 2 && m.phase === "play" && (f.stroke === "drive" || f.stroke === "spike" || f.stroke === "serve"); if (fast) this.trail.forEach((t, i) => { const q = ballAt(f, Math.max(f.t0, now - 0.022 * (i + 1)), r.floor); t.visible = now - 0.022 * (i + 1) > f.t0; t.position.set(q[0], q[1], q[2]); t.scale.setScalar(size * (1 - i * 0.11)); });
     if (me >= 0 && (m.phase === "toss" || m.phase === "play") && f.next === me) { // the ring closes: strike when it is as big as the ball
       const left = f.t1 - now, near = Math.abs(left); this.ring.visible = left > -0.25; this.ring.position.set(f.to[0], f.to[1], f.to[2]); this.ring.quaternion.copy(cam.quaternion); const k = size * 1.5 + Math.max(0, Math.min(0.9, left)) * (m.sport === "pingpong" ? 0.55 : 1.15); this.ring.scale.setScalar(k); (this.ring.material as THREE.MeshBasicMaterial).color.copy(near < 0.07 ? GREEN : left < 0 ? RED : GOLD);
-      if (m.sport !== "volley" || m.touch >= 2) { const side = me as 0 | 1; this.aim.visible = true; this.aim.position.set(aimOf() * sgn(side) * r.half * 0.92, m.sport === "pingpong" ? 0.815 : 0.06, -sgn(side) * (m.sport === "pingpong" ? 1.35 : r.base * 0.82)); this.aim.scale.setScalar(m.sport === "pingpong" ? 0.16 : 0.6); }
+      if (m.sport !== "volley" || m.touch >= 2) { const side = sideOf(me); this.aim.visible = true; this.aim.position.set(aimOf() * sgn(side) * r.half * 0.92, m.sport === "pingpong" ? 0.815 : 0.06, -sgn(side) * (m.sport === "pingpong" ? 1.35 : r.base * 0.82)); this.aim.scale.setScalar(m.sport === "pingpong" ? 0.16 : 0.6); }
     }
   }
   private solo(m: SoloMatch, now: number, you: string, cam: THREE.Camera, figure: (pid: string) => Avatar | null) {
@@ -66,8 +68,8 @@ class Court {
 export const aimOf = () => Math.max(-1, Math.min(1, sportIn.keys ? sportIn.x : sportIn.x * 1.5));
 /** Where a player stands in the world right now. */
 export function placeOf(m: Match, seat: number, now: number): { x: number; y: number; z: number; yaw: number; speed: number; vx: number } {
-  const c = COURTS[m.sport]; if (!rallyOf(m)) { const s = m.seats[seat], held = s.shot && now < s.shot.at + 0.9 && m.sport !== "bowling" ? { ...s, tries: s.tries.slice(0, -1) } : s, p = standOf(m.sport, seat, m.sport === "basket" ? held : s); return { ...p, y: 0, speed: 0, vx: 0 }; }
-  const s = m.seats[seat], a = runAt(s.run, now), b = runAt(s.run, now + 0.05), f = m.ball, jump = f && f.stroke === "set" && f.next === seat && m.sport === "volley" && m.touch === 3 ? Math.max(0, Math.sin(Math.max(0, Math.min(1, (now - f.t1 + 0.35) / 0.7)) * Math.PI)) * 0.75 : 0; return { x: c.x + a.x, y: jump, z: c.z + a.z, yaw: seat ? Math.PI : 0, speed: a.moving ? Math.min(6, Math.hypot(b.x - a.x, b.z - a.z) / 0.05) : 0, vx: (b.x - a.x) / 0.05 };
+  const c = COURTS[m.sport]; if (hoopsOf(m)) return { ...standOf("hoops", seat), y: 0, speed: 0, vx: 0 }; if (!rallyOf(m)) { const s = m.seats[seat], held = s.shot && now < s.shot.at + 0.9 && m.sport !== "bowling" ? { ...s, tries: s.tries.slice(0, -1) } : s, p = standOf(m.sport, seat, m.sport === "basket" ? held : s); return { ...p, y: 0, speed: 0, vx: 0 }; }
+  const s = m.seats[seat], a = runAt(s.run, now), b = runAt(s.run, now + 0.05), f = m.ball, jump = f && f.stroke === "set" && f.next === seat && m.sport === "volley" && m.touch === 3 ? Math.max(0, Math.sin(Math.max(0, Math.min(1, (now - f.t1 + 0.35) / 0.7)) * Math.PI)) * 0.75 : 0; return { x: c.x + a.x, y: jump, z: c.z + a.z, yaw: sideOf(seat) ? Math.PI : 0, speed: a.moving ? Math.min(6, Math.hypot(b.x - a.x, b.z - a.z) / 0.05) : 0, vx: (b.x - a.x) / 0.05 };
 }
 
 /** Everything that belongs to one player who plays alone. */
@@ -115,9 +117,10 @@ class Range extends Lane {
   }
 }
 class Hoops extends Lane {
+  private racks = this.seat === 0 ? this.make("s_racks") : null;
   private ball = this.make("s_ball_basket"); private gold = this.make("s_ball_gold"); private shot = 0;
   update(m: SoloMatch, s: SoloSeat, now: number, mine: boolean, _cam: THREE.Camera, swing: () => void) {
-    if (!s.shot) this.shot = 0; if (s.shot && s.shot.n !== this.shot) { this.shot = s.shot.n; this.seen = 0; swing(); } this.ball.visible = this.gold.visible = false; const c = COURTS.basket, t = s.shot ? (now - s.shot.at) / 1.0 : 9, n = s.tries.length - (t < 1.2 ? 1 : 0), ball = n % BASKET.balls === BASKET.balls - 1 ? this.gold : this.ball;
+    this.racks?.position.set(0, 0, 0); if (!s.shot) this.shot = 0; if (s.shot && s.shot.n !== this.shot) { this.shot = s.shot.n; this.seen = 0; swing(); } this.ball.visible = this.gold.visible = false; const c = COURTS.basket, t = s.shot ? (now - s.shot.at) / 1.0 : 9, n = s.tries.length - (t < 1.2 ? 1 : 0), ball = n % BASKET.balls === BASKET.balls - 1 ? this.gold : this.ball;
     if (s.shot && t < 1.25) { const from = standOf("basket", this.seat, { ...s, tries: s.tries.slice(0, -1) }), fx = from.x - c.x, fz = from.z - c.z, got = s.tries[s.tries.length - 1] > 0, off = s.shot.t.p - BASKET.zone[s.shot.stage]; ball.visible = true; const e = Math.max(0, Math.min(1, t / 0.8)), over = got ? 0 : off > 0 ? -0.34 : 0.32, d = Math.hypot(fx, fz) || 1, hx = (fx / d) * over, hz = (fz / d) * over;
       if (t < 0.8) ball.position.set(fx * 0.94 + (hx - fx * 0.94) * e, 1.75 + (BASKET.hoop + 0.12 - 1.75) * e + 4 * 1.25 * e * (1 - e), fz * 0.94 + (hz - fz * 0.94) * e); else { const g = (t - 0.8) / 0.45; if (got) ball.position.set(0, BASKET.hoop + 0.1 - g * g * 2.4 - g * 0.3, 0); else ball.position.set(hx * (1 + g * 4), BASKET.hoop + 0.1 + g * 0.8 - g * g * 3.2, hz * (1 + g * 4)); if (!this.seen) { this.seen = 1; this.at(got ? "sport_swish" : "sport_rim", 0, BASKET.hoop, 0); } } ball.rotation.set(-now * 7, 0, 0); }
     else if (!s.done && m.phase === "play") { const p = standOf("basket", this.seat, s), held = mine && sportIn.since ? 0.25 : 0; ball.visible = true; ball.position.set(p.x - c.x - Math.sin(p.yaw) * 0.42, 1.12 + held, p.z - c.z - Math.cos(p.yaw) * 0.42); ball.rotation.set(0, p.yaw, 0); }
@@ -139,20 +142,23 @@ class Shelf extends Lane {
 
 /** All courts together, with the camera of the own match. */
 export class Sports {
-  private courts = new Map<SportId, Court>();
+  private courts = new Map<SportId, Court>(); private big: BigCourt | null = null;
+  /** The computer players on the big court. */
+  rows(m: Match | undefined, now: number, rows: readonly number[][]) { if (hoopsOf(m)) this.big?.rows(m, now, rows); }
   constructor(private assets: Assets, private mat: THREE.Material, private quality: Quality, private root: THREE.Object3D, private say: Say) {}
   update(list: readonly Match[] | undefined, now: number, dt: number, you: string, cam: THREE.Camera, figure: (pid: string) => Avatar | null) {
     if (!this.assets.has("s_gate")) return; for (const [k, c] of this.courts) if (!list?.some((m) => m.sport === k && m.phase !== "wait")) { c.dispose(); this.courts.delete(k); }
-    for (const m of list ?? []) { if (m.phase === "wait") continue; let c = this.courts.get(m.sport); if (!c) { c = new Court(this.assets, this.mat, this.quality, m.sport, this.say); this.root.add(c.root); this.courts.set(m.sport, c); } c.update(m, now, dt, you, cam, figure); }
+    const h = list?.find((m) => hoopsOf(m) && m.phase !== "wait"); if (!hoopsOf(h)) { this.big?.dispose(); this.big = null; } else { if (!this.big) { this.big = new BigCourt(this.assets, this.mat, this.quality, this.say); this.root.add(this.big.root); } this.big.update(h, now, dt, you, cam, figure); }
+    for (const m of list ?? []) { if (m.phase === "wait" || hoopsOf(m)) continue; let c = this.courts.get(m.sport); if (!c) { c = new Court(this.assets, this.mat, this.quality, m.sport, this.say); this.root.add(c.root); this.courts.set(m.sport, c); } c.update(m, now, dt, you, cam, figure); }
   }
   /** Behind the own figure over the net; at the line for everybody else. Returns the angle of view. */
   shot(m: Match, seat: number, now: number, out: { from: THREE.Vector3; at: THREE.Vector3 }): number {
-    const c = COURTS[m.sport], p = placeOf(m, seat, now); if (rallyOf(m)) { const k = sgn(seat as 0 | 1), q = { tennis: [3.5, 5, 48], pingpong: [3.15, 1.75, 50], volley: [2.9, 5.6, 50] }[m.sport]; out.from.set(c.x + (p.x - c.x) * 0.55, q[0], c.z + k * (RALLY[m.sport].base + q[1])); out.at.set(c.x + (p.x - c.x) * 0.25, m.sport === "pingpong" ? 0.75 : m.sport === "volley" ? 1.5 : 0.7, c.z - k * RALLY[m.sport].base * 0.35); return q[2]; }
+    const c = COURTS[m.sport], p = placeOf(m, seat, now); if (rallyOf(m)) { const k = sgn(sideOf(seat)), q = { tennis: [3.5, 5, 48], pingpong: [3.15, 1.75, 50], volley: [2.9, 5.6, 50] }[m.sport]; out.from.set(c.x + (p.x - c.x) * 0.55, q[0], c.z + k * (RALLY[m.sport].base + q[1])); out.at.set(c.x + (p.x - c.x) * 0.25, m.sport === "pingpong" ? 0.75 : m.sport === "volley" ? 1.5 : 0.7, c.z - k * RALLY[m.sport].base * 0.35); return q[2]; } if (!soloOf(m)) return 55;
     const s = m.seats[seat]; if (m.sport === "bowling") { const l = s.shot ? now - s.shot.at : 9, k = l < 3.2 ? Math.max(0, Math.min(1, (l - 0.3) / 1.5)) : 0, e = k * k * (3 - 2 * k); const x = c.x + (seat - 1.5) * c.lane; out.from.set(x, 2.35 - e * 0.95, c.z + 2.5 - e * 9.6); out.at.set(x, 0.15, c.z - LANE.long * (0.62 + e * 0.38)); return 44; }
     if (m.sport === "archery") { const st = s.shot && now < s.shot.at + 1.1 ? s.shot.stage : stageOf("archery", s), far = ARCHERY.far[st]; out.from.set(p.x + 0.42, 1.62, p.z + 0.75); out.at.set(p.x, ARCHERY.height + 0.1, c.z - far); return Math.max(9, (Math.atan(1.35 / (far + 1)) * 360) / Math.PI); }
     if (m.sport === "basket") { const d = Math.hypot(p.x - c.x, p.z - c.z); out.from.set(c.x + ((p.x - c.x) * (d + 2.5)) / d + Math.cos(p.yaw) * 0.7, 2.1, c.z + ((p.z - c.z) * (d + 2.5)) / d - Math.sin(p.yaw) * 0.7); out.at.set(c.x, 2.25, c.z); return 50; }
     out.from.set(p.x + 0.3, 2.3, p.z + 1.25); out.at.set(p.x, 1.15, c.z - CANS.far); return 36;
   }
-  dispose() { for (const c of this.courts.values()) c.dispose(); this.courts.clear(); }
+  dispose() { this.big?.dispose(); this.big = null; for (const c of this.courts.values()) c.dispose(); this.courts.clear(); }
 }
 export const playing = (m: Match | undefined): m is Match => !!m && m.phase !== "wait";

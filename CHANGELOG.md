@@ -4,7 +4,7 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
-## 3.309.0 – 2027-01-01
+## 3.310.0 – 2027-01-01
 
 ### Neu
 - Android-App 1.7.0: In Chess.com auf „Teilen“ tippen, „Nexus“ wählen, und die Analyse öffnet sich von selbst. Andere geteilte Texte und Links landen bei „An PC senden“.
@@ -13,12 +13,23 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - Nach der Analyse steht alles auf einen Blick unter dem Brett. Ein Tipp auf „Brillant“ oder „Patzer“ springt zum nächsten solchen Zug.
 - Fairere Urteile: Ist die Stellung nach einem Zug noch klar gewonnen, gilt er nicht mehr als Patzer.
 
+## 3.309.0 – 2027-01-01
+
+### Neu
+- ABSAUFEN!: Richtiges Basketball auf ganzem Feld mit zwei Körben, 1 gegen 1 bis 3 gegen 3, mit der Crew und Computer-Spielern gemischt.
+- ABSAUFEN!: Selbst laufen, dribbeln, passen, klauen, springen, blocken und dunken. Körbe von hinter dem Bogen zählen drei Punkte.
+- ABSAUFEN!: Zusammen oder gegeneinander in allen Sportarten: Man wechselt das Team an der Tafel, freie Plätze füllen die Begleiter und der Computer auf.
+- ABSAUFEN!: Doppel beim Tennis, Tischtennis und Volleyball, Teams mit gemeinsamen Punkten bei Bowling, Bogenschießen, Korbwerfen und Dosenwerfen.
+- ABSAUFEN!: Spieluhr, 20 Sekunden bis zum Wurf und Verlängerung bei Gleichstand.
+
+### Verbessert
+- ABSAUFEN!: Das bisherige Basketball heißt jetzt „Korbwerfen“ und hat eine eigene Tafel am selben Platz.
+
 ## 3.308.0 – 2027-01-01
 
 ### Neu
 - Schach-Analyse per Link: Bei Chess.com oder Lichess auf „Teilen“ tippen, Link kopieren, unter Minispiele → Schach → Analyse einfügen. Die ganze Partie wird mit Stockfish im Browser geprüft, kostenlos und ohne Tageslimit. Für Chess.com wird einmal dein Benutzername gebraucht.
 - „Einziger guter Zug“: Die Analyse zeigt, wo jeder andere Zug deutlich schlechter gewesen wäre.
-
 
 ### Verbessert
 - Ein Damen- oder Turmopfer, das Matt erzwingt, zählt jetzt als „Brillant“, auch wenn die Partie schon gewonnen war.

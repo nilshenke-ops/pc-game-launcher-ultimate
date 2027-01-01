@@ -1,5 +1,6 @@
 // The people: how the others walk, look, wave, fall and hold each other, and what they wear.
-import { rallyOf, type Match } from "../../shared/sport";
+import type { HoopMatch } from "../../shared/hoops";
+import { hoopsOf, wonBy, type Match } from "../../shared/sport";
 import { placeOf, playing } from "./sport";
 import { aboard, WHEELS } from "../../shared/vehicles";
 import * as THREE from "three";
@@ -14,7 +15,7 @@ import { Avatar, Hands } from "./avatar";
 import { PAL } from "./materials";
 import { Stage } from "./stage";
 import { type TableView } from "./tables";
-import { lerp, lerpAngle } from "./world-base";
+import { DT, lerp, lerpAngle } from "./world-base";
 import { rideAt, ridePose } from "../../shared/rides";
 import type { Pose } from "../../shared/wreck";
 import { WorldBase } from "./world-base";
@@ -34,6 +35,8 @@ export abstract class WorldFigures extends WorldBase {
 
   /** The match one is playing right now, and the seat in it. */
   protected court(): { m: Match; seat: number } | null { const s = ui().state, m = this.kind === "harbour" && s?.phase === "harbour" ? s.sports?.find((x) => playing(x) && x.seats.some((q) => q.pid === ui().you)) : undefined; return m ? { m, seat: m.seats.findIndex((q) => q.pid === ui().you) } : null; }
+  /** On the big court one walks with the own legs. */
+  protected hoops(): { m: HoopMatch; seat: number } | null { const c = this.court(); return c && hoopsOf(c.m) ? { m: c.m, seat: c.seat } : null; }
   protected syncPlayers(list: PlayerState[]) {
     const you = ui().you;
     for (const p of list) {
@@ -135,7 +138,7 @@ export abstract class WorldFigures extends WorldBase {
       const p0 = q[0], p1 = q[1] ?? q[0], k = p1.t > p0.t ? Math.max(0, Math.min(1.25, (t - p0.t) / (p1.t - p0.t))) : 0;
       r.x = lerp(p0.x, p1.x, k); r.y = lerp(p0.y, p1.y, k); r.z = lerp(p0.z, p1.z, k); r.yaw = lerpAngle(p0.yaw, p1.yaw, Math.min(1, k));
       if (this.kind === "harbour") { const i = rideAt(t, r.x, r.y, r.z, 0.5); if (i >= 0) { const now = t + INTERP_MS / 1000; ridePose(i, t, WAS); ridePose(i, now, IS); r.x += IS.x - WAS.x; r.y += IS.y - WAS.y; r.z += IS.z - WAS.z; } } // the ride is drawn where it is now: so are its passengers
-      const court = this.kind === "harbour" ? ui().state?.sports?.find((m) => playing(m) && m.seats.some((q) => q.pid === id)) : undefined, spot = court ? placeOf(court, court.seats.findIndex((q) => q.pid === id), t + INTERP_MS / 1000) : null; if (spot) { r.x = spot.x; r.y = spot.y; r.z = spot.z; r.yaw = spot.yaw; }
+      const court = this.kind === "harbour" ? ui().state?.sports?.find((m) => playing(m) && !hoopsOf(m) && m.seats.some((q) => q.pid === id)) : undefined, spot = court ? placeOf(court, court.seats.findIndex((q) => q.pid === id), t + INTERP_MS / 1000) : null; if (spot) { r.x = spot.x; r.y = spot.y; r.z = spot.z; r.yaw = spot.yaw; }
       const cab = aboard(ui().state?.phase === "harbour" ? ui().state?.vehicles : undefined, id); if (cab) r.y += WHEELS[cab.kind].lift[cab.crew.indexOf(id)] ?? 0;
       const speed = spot ? spot.speed : cab ? 0 : Math.hypot(p1.vx, p1.vz), ps = passenger?.pid === id ? passenger : null;
       if (ps) { a.root.position.copy(ps.pos); a.root.rotation.set(0, Math.PI, ps.spin); }
@@ -157,14 +160,15 @@ export abstract class WorldFigures extends WorldBase {
     const me = this.self;
     if (me) {
       const mine = passenger?.pid === ui().you ? passenger : null, third = this.isMenuView() || !!ui().watch;
-      const court = this.court(), spot = court ? placeOf(court.m, court.seat, this.serverNow()) : null; me.root.visible = third || !!mine || !!spot;
-      if (spot) { me.root.position.set(spot.x, spot.y, spot.z); me.root.rotation.set(0, spot.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: spot.speed, flags: FLAG.grounded, emote: court!.m.phase === "over" ? ((rallyOf(court!.m) ? court!.m.winner : court!.m.best) === court!.seat ? "cheer" : "cry") : "", pitch: 0, vy: 0, vx: spot.vx, vz: 0 }); }
+      const hoop = this.hoops(), court = hoop ? null : this.court(), spot = court ? placeOf(court.m, court.seat, this.serverNow()) : null; me.root.visible = third || !!mine || !!spot || !!hoop;
+      if (spot) { me.root.position.set(spot.x, spot.y, spot.z); me.root.rotation.set(0, spot.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: spot.speed, flags: FLAG.grounded, emote: court!.m.phase === "over" ? (wonBy(court!.m, court!.seat) ? "cheer" : "cry") : "", pitch: 0, vy: 0, vx: spot.vx, vz: 0 }); }
+      else if (hoop) { const k = this.acc / DT, b = this.body, won = (hoop.m.points[0] > hoop.m.points[1]) === (hoop.m.seats[hoop.seat].team === 0); me.root.position.set(lerp(this.prevPos.x, b.x, k) + this.off.x, lerp(this.prevPos.y, b.y, k) + this.off.y, lerp(this.prevPos.z, b.z, k) + this.off.z); me.root.rotation.set(0, this.input.yaw + Math.PI, 0); me.label.visible = false; me.update(dt, { speed: Math.hypot(b.vx, b.vz), flags: b.grounded ? FLAG.grounded : 0, emote: hoop.m.phase === "over" ? (won ? "cheer" : "cry") : "", pitch: 0, vy: b.vy, vx: b.vx, vz: b.vz }); }
       else if (mine) { me.root.position.copy(mine.pos); me.root.rotation.set(0, Math.PI, mine.spin); }
       else { me.root.position.set(this.body.x, this.body.y, this.body.z); me.root.rotation.set(0, this.mirror() ? this.input.yaw + Math.sin(this.time * 0.7) * 0.5 : (this.isMenuView() ? this.previewYaw : this.input.yaw) + Math.PI, 0); }
       if (this.isMenuView()) this.sceneSpot(me.root, ui().you);
       me.updatePets(this.scene, dt, true);
       if (!me.root.visible && this.moments.filming) me.update(dt, { speed: Math.hypot(this.body.vx, this.body.vz), flags: this.myFlags, emote: this.time < this.myEmoteUntil ? this.myEmote : "", pitch: 0, vy: this.body.vy, vx: this.body.vx, vz: this.body.vz, level: this.level, water: this.waterNow });
-      if (me.root.visible && !spot) me.update(dt, { speed: 0, flags: mine ? FLAG.float : FLAG.grounded, emote: this.time < this.myEmoteUntil ? this.myEmote : ui().state?.phase === "result" ? (ui().state?.ending === "sunk" ? "cry" : "cheer") : ui().state?.phase === "sinking" ? "beg" : "", pitch: 0, vy: 0 });
+      if (me.root.visible && !spot && !hoop) me.update(dt, { speed: 0, flags: mine ? FLAG.float : FLAG.grounded, emote: this.time < this.myEmoteUntil ? this.myEmote : ui().state?.phase === "result" ? (ui().state?.ending === "sunk" ? "cry" : "cheer") : ui().state?.phase === "sinking" ? "beg" : "", pitch: 0, vy: 0 });
     }
   }
   /** In the special scenes the crew stands where the picture needs it, wherever the figures really are. */

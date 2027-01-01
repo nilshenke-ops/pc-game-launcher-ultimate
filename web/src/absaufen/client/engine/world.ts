@@ -143,7 +143,7 @@ export class World extends WorldShows {
         if (this.voice.on) this.net?.send({ t: "voice", on: true });
         break;
       case "state": this.onState(m.s); break;
-      case "pos": this.onPos(m.now, m.water, m.p, m.o, !!m.all); break;
+      case "pos": this.onPos(m.now, m.water, m.p, m.o, !!m.all); if (m.h) this.sports.rows(ui().state?.sports?.find((x) => x.sport === "hoops"), m.now, m.h); break;
       case "note": this.onNote(m.n.key, m.n.p ?? {}, m.kind ?? "info"); break;
       case "chat": {
         pushNote(`${m.from}: ${m.text}`, "chat");
