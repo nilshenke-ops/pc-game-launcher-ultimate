@@ -3,7 +3,7 @@
 import { SPORT_STILLS } from "./sport";
 import { WOOD_STILLS } from "./explore";
 import { LAND_STILLS, type Scene } from "./lands";
-import { EDGE, EDGE_X } from "../../shared/lands";
+import { EDGE_PARTS } from "./city";
 import { CAROUSEL } from "../../shared/rides";
 import * as THREE from "three";
 import type { ChoreId } from "../../shared/balance";
@@ -90,7 +90,7 @@ export class Ship {
   private static town = new Map<string, THREE.BufferGeometry>();
   /** Builds the shapes of the town one by one while somebody is still in the lobby or in a round, so that the first visit does not have to wait. */
   static warm(idle: () => boolean) {
-    const names = ["c_streets", "c_garlands", ...LIVED.map((i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_grove", "c_clock", "c_west", "c_east", ...FLATS.map((_, i) => `c_flats${i}`), ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
+    const names = ["c_streets", "c_garlands", ...LIVED.map((i) => `c_life${i}`), ...LANDMARKS.map((l) => `l_${l.id}`), "c_park", "c_grove", "c_clock", ...EDGE_PARTS.map((_, i) => `c_edge${i}`), ...FLATS.map((_, i) => `c_flats${i}`), ...CITY_HOUSES.flatMap((h) => [`c_${h.id}`, `ci_${h.id}`])]; let i = 0;
     const next = () => { if (i >= names.length || !idle()) return; proc(names[i++], 0); window.setTimeout(next, 250); };
     window.setTimeout(next, 3000);
   }
@@ -166,7 +166,7 @@ export class Ship {
     // the town around it in parts of its own, so that what is behind you is not drawn
     for (const h of HOUSES) this.fronts.push({ group: this.kept(`q_${h.id}`), far: this.kept(`q_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 });
     this.kept("c_streets").children[0].renderOrder = 1.5; this.kept("c_garlands"); this.pools();
-    LIVED.forEach((i) => { const [x0, x1, z0, z1] = LIFE_ZONES[i]; this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 }); }); for (const [side, name] of [[-1, "c_west"], [1, "c_east"]] as const) this.fronts.push({ group: this.kept(name), far: this.kept(name, true), x0: side < 0 ? -EDGE_X.out : EDGE_X.in, x1: side < 0 ? -EDGE_X.in : EDGE_X.out, z0: EDGE[0][0], z1: EDGE[2][1] });
+    LIVED.forEach((i) => { const [x0, x1, z0, z1] = LIFE_ZONES[i]; this.fronts.push({ group: this.kept(`c_life${i}`), far: this.kept(`c_life${i}`, true), x0, x1, z0, z1 }); }); EDGE_PARTS.forEach(({ x0, x1, z0, z1 }, i) => this.fronts.push({ group: this.kept(`c_edge${i}`), far: this.kept(`c_edge${i}`, true), x0, x1, z0, z1 }));
     for (const l of LANDMARKS) this.fronts.push({ group: this.kept(`l_${l.id}`), far: this.kept(`l_${l.id}`, true), x0: l.x - l.w / 2, x1: l.x + l.w / 2, z0: l.z - l.d / 2, z1: l.z + l.d / 2 });
     this.fronts.push({ group: this.kept("c_park"), far: this.kept("c_park", true), x0: -44, x1: 42, z0: -2, z1: 13 }, { group: this.kept("c_grove"), far: this.kept("c_grove", true), x0: -35, x1: 35, z0: -76, z1: -55 }, ...FLATS.map(([x0, x1, z0, z1], i) => ({ group: this.kept(`c_flats${i}`), far: this.kept(`c_flats${i}`, true), x0, x1, z0, z1 })), { group: this.kept("c_clock"), far: this.kept("c_clock", true), x0: -1.3, x1: 1.3, z0: -47, z1: -44 });
     for (const h of CITY_HOUSES) { this.fronts.push({ group: this.kept(`c_${h.id}`), far: this.kept(`c_${h.id}`, true), x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1 }); this.rooms.push({ group: this.kept(`ci_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2 }); }
