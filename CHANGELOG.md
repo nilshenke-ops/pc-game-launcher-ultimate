@@ -16,6 +16,7 @@ für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 - ABSAUFEN!: Auf dem Rasen im Park wachsen Gras und Blumen.
 - ABSAUFEN!: Treffer spürt man: Funken, ein kleiner Ruck im Bild, Vibration am Handy und am Controller.
 - ABSAUFEN!: Gegen leichte Computer-Spieler triffst du den Ball leichter. Wildes Dauerklicken hilft dagegen nicht mehr.
+- ABSAUFEN!: Der Hafen ist beim ersten Betreten viel schneller da und nach jeder Runde fast sofort.
 - ABSAUFEN!: Arme und Hände sehen beim Bogenschießen und beim Bowling richtig aus.
 
 ### Behoben

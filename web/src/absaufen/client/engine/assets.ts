@@ -185,16 +185,14 @@ export function primitive(geo: THREE.BufferGeometry, color: string, kind: keyof 
 /** Bakes the light of the room lamps into the vertices (warm islands of light for free). */
 export function bakeLamps(geo: THREE.BufferGeometry, lamps: { x: number; y: number; z: number; color: THREE.Color; power: number; range: number }[]) {
   const p = geo.getAttribute("position").array, n = geo.getAttribute("normal").array, count = geo.getAttribute("position").count;
-  const out = new Uint8Array(count * 4);
+  const out = new Uint8Array(count * 4); geo.computeBoundingBox(); const box = geo.boundingBox!, q = new THREE.Vector3(), near = lamps.filter((l) => box.distanceToPoint(q.set(l.x, l.y, l.z)) < l.range); // only lamps that reach it at all
+  const L = new Float32Array(near.length * 8); near.forEach((l, i) => L.set([l.x, l.y, l.z, l.range, l.range * l.range, l.color.r * l.power, l.color.g * l.power, l.color.b * l.power], i * 8));
   for (let i = 0; i < count; i++) {
     let r = 0, g = 0, b = 0;
     const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], nx = n[i * 3], ny = n[i * 3 + 1], nz = n[i * 3 + 2];
-    for (const l of lamps) {
-      const dx = l.x - x, dy = l.y - y, dz = l.z - z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-3;
-      if (d > l.range) continue;
-      const lambert = 0.25 + 0.75 * Math.max(0, (dx * nx + dy * ny + dz * nz) / d);
-      const f = l.power * lambert * (1 - d / l.range) ** 2;
-      r += l.color.r * f; g += l.color.g * f; b += l.color.b * f;
+    for (let k = 0; k < L.length; k += 8) {
+      const dx = L[k] - x, dy = L[k + 1] - y, dz = L[k + 2] - z, dd = dx * dx + dy * dy + dz * dz; if (dd > L[k + 4]) continue;
+      const d = Math.sqrt(dd) || 1e-3, f = (0.25 + 0.75 * Math.max(0, (dx * nx + dy * ny + dz * nz) / d)) * (1 - d / L[k + 3]) ** 2; r += L[k + 5] * f; g += L[k + 6] * f; b += L[k + 7] * f;
     }
     out[i * 4] = Math.min(255, r * 128); out[i * 4 + 1] = Math.min(255, g * 128); out[i * 4 + 2] = Math.min(255, b * 128); out[i * 4 + 3] = 255;
   }

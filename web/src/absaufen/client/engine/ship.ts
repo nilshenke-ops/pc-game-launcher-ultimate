@@ -26,6 +26,8 @@ const LAMPS: Record<string, [number, string, number, number, number]> = { // lam
 export const deckOf = (y: number) => (y > FINALE_Y - 2 ? HALLS : hallOf(y));
 export const floorOf = (deck: number) => (deck >= HALLS ? FINALE_Y : hallY(deck));
 
+/** Name of a block that always stands in the same place. */
+const keyOf = (parts: readonly { name: string; x: number; z: number }[]) => `${parts.length}:${parts[0]?.name}:${parts[0]?.x}:${parts[0]?.z}`;
 export class Ship {
   root = new THREE.Group();
   lamps: Lamp[] = [];
@@ -99,10 +101,13 @@ export class Ship {
     if (!geo) { geo = merge([{ geo: proc(name, far ? FAR : 0), matrix: at(0, 0, 0) }]); bakeLamps(geo, this.lamps); geo.computeBoundingSphere(); Ship.town.set(key, geo); }
     const group = new THREE.Group(), mesh = new THREE.Mesh(geo, this.mat); mesh.receiveShadow = true; group.add(mesh); this.groups.push({ group }); this.root.add(group); return group;
   }
-  private chunk(parts: { name: string; m: THREE.Matrix4 }[]) {
+  /** With `keep` the finished block stays in memory: the crew comes back to the harbour after every round. */
+  private chunk(parts: { name: string; m: THREE.Matrix4 }[], keep = "") {
+    if (keep && Ship.town.has(`${keep} solid`)) { const group = new THREE.Group(), a = Ship.town.get(`${keep} solid`)!, b = Ship.town.get(`${keep} clear`); const mesh = new THREE.Mesh(a, this.mat); mesh.receiveShadow = true; group.add(mesh); if (b) { const q = new THREE.Mesh(b, this.glass); q.renderOrder = 3; group.add(q); } this.groups.push({ group }); this.root.add(group); return group; }
+    let whole = true;
     const solids: Part[] = [], clear: Part[] = [];
     for (const { name, m } of parts) {
-      if (!hasProc(name) && !this.assets.has(name)) { this.incomplete = true; continue; } // comes with the rooms of the later sections
+      if (!hasProc(name) && !this.assets.has(name)) { this.incomplete = true; whole = false; continue; } // comes with the rooms of the later sections
       const g = hasProc(name) ? proc(name, 0) : this.assets.geometry(name, "without");
       if (g.index) solids.push({ geo: g, matrix: m });
       if (hasProc(name)) continue; const c = this.assets.geometry(name, "only");
@@ -114,13 +119,13 @@ export class Ship {
       bakeLamps(geo, this.lamps);
       const mesh = new THREE.Mesh(geo, this.mat);
       mesh.receiveShadow = true;
-      this.geos.push(geo); group.add(mesh);
+      if (keep && whole) Ship.town.set(`${keep} solid`, geo); else this.geos.push(geo); group.add(mesh);
     }
     if (clear.length) {
       const geo = merge(clear);
       const mesh = new THREE.Mesh(geo, this.glass);
       mesh.renderOrder = 3;
-      this.geos.push(geo); group.add(mesh);
+      if (keep && whole && solids.length) Ship.town.set(`${keep} clear`, geo); else this.geos.push(geo); group.add(mesh);
     }
     this.groups.push({ group });
     this.root.add(group); return group;
@@ -176,8 +181,19 @@ export class Ship {
   }
 
   /** Puts up what stands still; trees twice, with all their leaves and as simple shapes. */
+  /** Many of the same kind, trees above all: one model in memory, drawn in many places. Copied into one big block each, the harbour took seconds to put up. */
+  private forest(parts: { name: string; m: THREE.Matrix4 }[], _keep = "") { void _keep;
+    const group = new THREE.Group(), kinds = new Map<string, THREE.Matrix4[]>(); for (const { name, m } of parts) { const l = kinds.get(name); if (l) l.push(m); else kinds.set(name, [m]); }
+    for (const [name, at] of kinds) {
+      if (!this.assets.has(name)) { this.incomplete = true; continue; } const from = this.assets.geometry(name, "without"), geo = new THREE.BufferGeometry(); geo.setIndex(from.index); for (const [k, a] of Object.entries(from.attributes)) geo.setAttribute(k, a);
+      const light = new Uint8Array(at.length * 4), v = new THREE.Vector3(); at.forEach((m, i) => { v.setFromMatrixPosition(m); const c = [0, 0, 0]; for (const l of this.lamps) { const d = Math.hypot(l.x - v.x, l.y - v.y - 2.6, l.z - v.z), f = d > l.range ? 0 : l.power * 0.5 * (1 - d / l.range) ** 2; c[0] += l.color.r * f; c[1] += l.color.g * f; c[2] += l.color.b * f; } for (let k = 0; k < 3; k++) light[i * 4 + k] = Math.min(255, c[k] * 128); light[i * 4 + 3] = 255; });
+      geo.setAttribute("aLamp", new THREE.InstancedBufferAttribute(light, 4, true)); const mesh = new THREE.InstancedMesh(geo, this.mat, at.length); at.forEach((m, i) => mesh.setMatrixAt(i, m)); mesh.receiveShadow = true; mesh.computeBoundingSphere(); this.geos.push(geo); this.woods.push(mesh); group.add(mesh);
+    }
+    this.groups.push({ group }); this.root.add(group); return group;
+  }
+  private woods: THREE.InstancedMesh[] = [];
   private stand(list: readonly Scene[]) {
-    for (const { far, near, parts, outside } of list) { const make = (tail: string) => this.chunk(parts.map((p) => ({ name: p.name + tail, m: at(p.x, p.y ?? 0, p.z, p.rot ?? 0, p.size ?? 1) }))), g = make(""), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, outside, ...(near ? { near, simple: make("_f") } : {}), x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); }
+    for (const { far, near, parts, outside } of list) { const make = (tail: string) => (near ? this.forest : this.chunk).call(this, parts.map((p) => ({ name: p.name + tail, m: at(p.x, p.y ?? 0, p.z, p.rot ?? 0, p.size ?? 1) })), keyOf(parts)), g = make(""), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, outside, ...(near ? { near, simple: make("_f") } : {}), x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); }
   }
   private hasLands = false;
   /** The castle, the beach, the farm and the lake. */
@@ -192,19 +208,19 @@ export class Ship {
   /** The sports ground, from a file of its own. */
   addSport() {
     if (this.kind !== "harbour" || this.hasSport || !this.assets.has("s_gate") || !this.assets.has("p_balloons")) return; this.hasSport = true;
-    SPORT_STILLS.forEach(({ far, parts }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, 0, p.z, p.rot ?? 0, p.size ?? 1) }))), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
+    SPORT_STILLS.forEach(({ far, parts }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, 0, p.z, p.rot ?? 0, p.size ?? 1) })), keyOf(parts)), b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
   }
   private hasRooms = false;
   /** The rooms of all the houses, from a file of their own. */
   addRooms() {
     if (this.kind !== "harbour" || this.hasRooms || !this.assets.has("i_shop")) return; this.hasRooms = true;
-    for (const h of [...HOUSES, ...CITY_HOUSES]) this.rooms.push({ group: this.chunk([{ name: `i_${h.id}`, m: at(0, 0, 0) }]), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2, close: this.rich ? 9 : 6 });
+    for (const h of [...HOUSES, ...CITY_HOUSES]) this.rooms.push({ group: this.chunk([{ name: `i_${h.id}`, m: at(0, 0, 0) }], `i_${h.id}`), x: (h.x0 + h.x1) / 2, z: h.z1, wide: (h.x1 - h.x0) / 2, close: this.rich ? 9 : 6 });
   }
   private hasPark = false; private grand: { group: THREE.Object3D; far: number; /** the country around the map: only from high up or far out */ outside?: boolean; /** the simple shapes, and from where on they are shown */ near?: number; simple?: THREE.Object3D; x0: number; x1: number; z0: number; z1: number }[] = [];
   /** What stands still of the fair and the park, as soon as its models are there. */
   addPark() {
     if (this.kind !== "harbour" || this.hasPark || !this.assets.has("p_gate")) return; this.hasPark = true;
-    STILLS.forEach(({ far, parts }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, 0, p.z, p.rot ?? 0, p.size ?? 1) }))); if (!far) return; const b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
+    STILLS.forEach(({ far, parts }) => { const g = this.chunk(parts.map((p) => ({ name: p.name, m: at(p.x, 0, p.z, p.rot ?? 0, p.size ?? 1) })), keyOf(parts)); if (!far) return; const b = new THREE.Box3().setFromObject(g); this.grand.push({ group: g, far, x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); });
   }
 
   private buildHalos(lamps: Lamp[]) {
@@ -242,7 +258,7 @@ export class Ship {
     return best;
   }
   dispose() {
-    for (const g of this.geos) g.dispose();
+    for (const g of this.geos) g.dispose(); for (const m of this.woods) m.dispose();
     for (const h of this.halls.values()) h.dispose(); for (const t of this.nears.values()) t.dispose();
     this.glass.dispose(); this.haloMat.dispose(); (this.pool?.material as THREE.Material | undefined)?.dispose(); this.pool?.dispose();
     this.halo?.geometry.dispose(); this.halo?.dispose();
