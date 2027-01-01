@@ -293,7 +293,7 @@ export class World extends WorldShows {
     this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);
     if (this.level.cave) this.level.cave.off = !!s?.explore?.open; if (this.wonders) { this.wonders.root.visible = this.kind === "harbour"; if (this.kind === "harbour") this.wonders.update(s?.explore, now, this.time, dt, this.camera.position, this.feetNow()); }
-    this.sports.update(this.kind === "harbour" ? s?.sports : undefined, now, dt, u.you, this.camera, (pid) => (pid === u.you ? this.self : this.remotes.get(pid)?.avatar ?? null));
+    this.sports.update(this.kind === "harbour" ? s?.sports ?? [] : undefined, now, dt, u.you, this.camera, (pid) => (pid === u.you ? this.self : this.remotes.get(pid)?.avatar ?? null));
     this.updateCamera(dt, passenger); this.updateWheels(s, dt);
     this.play.update(dt, playing && this.kind === "run" && walks(u) && u.overlay === "none" && !u.table && !u.watch && !u.job && !this.tumbling && !this.carried && !u.carrying);
     this.updateGulls(dt); this.updateSirens(dt); this.updateHarbour(s, dt);

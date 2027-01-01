@@ -20,7 +20,7 @@ export class Track {
     for (let i = 0; i < m; i++) { const s = i * ds; while (sum[j + 1] < s) j++; const u = (s - sum[j]) / (sum[j + 1] - sum[j] || 1); this.p.push([0, 1, 2].map((d) => raw[j][d] + (raw[j + 1][d] - raw[j][d]) * u)); }
     // where two arcs meet the bend would change all at once: round that off
     const even = (l: number[], w: number, times: number) => { for (let n = 0; n < times; n++) { const o = l.slice(); for (let i = 0; i < m; i++) { let q = 0; for (let j = -w; j <= w; j++) q += o[(i + j + m) % m]; l[i] = q / (2 * w + 1); } } return l; };
-    { const c = [0, 1, 2].map((q) => even(this.p.map((a) => a[q]), 2, 4)); this.p = this.p.map((_, i) => [c[0][i], c[1][i], c[2][i]]); }
+    { const c = [0, 1, 2].map((q) => even(this.p.map((a) => a[q]), 4, 6)); this.p = this.p.map((_, i) => [c[0][i], c[1][i], c[2][i]]); }
     this.way = this.p.map((_, i) => [0, 1, 2].map((q) => this.p[(i + 3) % m][q] - this.p[(i + m - 3) % m][q])); for (let n = 0; n < 3; n++) this.way = this.way.map((_, i) => [0, 1, 2].map((q) => { let w = 0; for (let j = -2; j <= 2; j++) w += this.way[(i + j + m) % m][q]; return w / 5; }));
     const side = Array.from({ length: m }, (_, i) => { const a = this.p[(i + m - 6) % m], b = this.p[i], c = this.p[(i + 6) % m], x1 = b[0] - a[0], z1 = b[2] - a[2], x2 = c[0] - b[0], z2 = c[2] - b[2]; return Math.atan2(x1 * z2 - z1 * x2, x1 * x2 + z1 * z2) / (6 * ds); });
     for (let i = 0; i < m; i++) { let k = 0; for (let j = -10; j <= 10; j++) k += side[(i + j + m) % m] / 21; this.lean.push(Math.max(-0.6, Math.min(0.6, k * 2.6)) * Math.max(0, Math.min(1, (this.p[i][1] - 0.6) / 1.6))); }

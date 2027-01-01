@@ -2,8 +2,8 @@
 import { locked, ridePose, RIDES, seatNear, seatSpot } from "../../shared/rides";
 import { BALLOONS, CATS, CAVE, CHESTS, DIGS, FRIENDS, MOUNT, RUNES, SCOPES, STARS, stoneAt, WOOD } from "../../shared/explore";
 import { HOOPS } from "../../shared/hoops";
-import { hoopOut } from "../sportin";
-import { COURTS, SPORTS, type SportId } from "../../shared/sport";
+import { hoopOut, sportArm, sportIn, sportOut } from "../sportin";
+import { rallyOf, COURTS, SPORTS, type SportId } from "../../shared/sport";
 import { aboard, DEALER, WHEEL_KINDS, WHEELS } from "../../shared/vehicles";
 import { cartAt, CARTS } from "../../shared/traffic";
 import { Gull } from "./birds";
@@ -38,9 +38,16 @@ export abstract class WorldHands extends WorldMotion {
     const send = (m: Parameters<Net["send"]>[0]) => this.net?.send(m);
     const hoop = this.hoops(); if (hoop && hoop.m.phase === "play" && u.overlay === "none" && a !== "menu" && a !== "chat" && a !== "talk" && a !== "talkEnd") { // on the court: one button for the shot and the steal, one for the pass
       const act = (what: "charge" | "shoot" | "pass" | "steal", x: object = {}) => send({ t: "sport", do: what, ...x });
-      if (a === "use") { if (hoopOut.has) { hoopOut.since = this.serverNow(); hoopOut.jump = performance.now() + 110; act("charge"); } else { act("steal"); this.self?.trigger("push"); } }
-      else if (a === "useEnd") { if (hoopOut.since) { act("shoot", { p: Math.max(0, Math.min(1, (this.serverNow() - hoopOut.since) / HOOPS.fill)) }); hoopOut.since = 0; } }
-      else if (a === "push" || a === "throw" || a === "emotes" || a === "useHand") { if (hoopOut.has) { hoopOut.since = 0; act("pass", { at: this.input.yaw }); } }
+      if (a === "use") { if (hoopOut.has) { hoopOut.since = this.serverNow(); hoopOut.jump = performance.now() + 110; act("charge"); } else { act("steal"); this.hands?.trigger("grab"); } }
+      else if (a === "useEnd") { if (hoopOut.since) { sportArm.swing = performance.now(); act("shoot", { yaw: this.input.yaw, p: Math.max(0, Math.min(1, (this.serverNow() - hoopOut.since) / HOOPS.fill)) }); hoopOut.since = 0; } }
+      else if (a === "push" || a === "throw" || a === "emotes" || a === "useHand") { if (hoopOut.has) { hoopOut.since = 0; sportArm.swing = performance.now(); act("pass", { at: this.input.yaw }); } }
+      return;
+    }
+    const court = this.court(); if (court && !hoop && court.m.phase !== "over" && u.overlay === "none" && a !== "menu" && a !== "chat" && a !== "talk" && a !== "talkEnd") { // rackets, balls and arrows: one looks where it should go and strikes or throws
+      const rally = rallyOf(court.m), look = { yaw: this.input.yaw, pitch: Math.max(-2, Math.min(2, this.input.pitch)) };
+      if (rally) { const alt = a !== "use" && a !== "useEnd"; if (a === "useEnd" || performance.now() - sportArm.swing < 380) return; if (alt && a !== "push" && a !== "throw" && a !== "emotes" && a !== "useHand") return; if (court.m.phase !== "serve") sportArm.swing = performance.now(); sportOut.strike = this.serverNow(); send({ t: "sport", do: "hit", alt, at: this.serverNow(), ...look }); }
+      else if (a === "use") { if (sportOut.throwNow && !sportIn.since) { sportIn.since = this.serverNow(); sportIn.yaw0 = this.input.yaw; } }
+      else if (a === "useEnd" && sportIn.since) { const held = this.serverNow() - sportIn.since, t = sportOut.throwNow?.(held); sportIn.since = 0; if (t && held > 0.12) { sportArm.swing = performance.now(); sportOut.from = [this.camera.position.x, this.camera.position.y, this.camera.position.z]; send({ t: "sport", do: "throw", ...t, yaw: court.m.sport === "bowling" ? sportIn.yaw0 : look.yaw }); } }
       return;
     }
     switch (a) {

@@ -1,6 +1,9 @@
-// What somebody at a sport does with mouse, finger, keys or controller; written by the window (ui/Sport.tsx), read by the picture (engine/sport.ts).
-export const sportIn = { /** where one points: -1 to 1, right and up */ x: 0, y: 0, /** the button is down since (time of the server), 0 = not */ since: 0, /** where one pointed when the button went down */ x0: 0, /** aimed with keys or stick instead of a pointer */ keys: false };
+// What somebody at a sport does, and what the picture knows: written by the world (engine/world-hands.ts, engine/sport.ts), read by the window (ui/Sport.tsx) and the hands.
+export const sportIn = { /** the button is down since (time of the server), 0 = not */ since: 0, /** a match is on */ on: false, /** own place in the world and where one looks */ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, /** where one looked when the button went down */ yaw0: 0, /** the mouse turns slower while one aims closely */ slow: 1 };
 /** What the picture knows and the window needs. */
-export const sportOut: { /** aim for the server, worked out from the camera */ throwNow: ((held: number) => { a: number; b: number; p: number } | null) | null } = { throwNow: null };
+export const sportOut: { /** aim for the server, worked out from the eyes */ throwNow: ((held: number) => { a: number; b: number; p: number } | null) | null; /** how well the ball could be struck right now: below 1 = in reach */ reach: number; /** the ball is for me */ mine: boolean; /** narrower view while aiming, 1 = normal */ zoom: number; /** the own stroke (time of the server), until the answer comes */ strike: number; /** eyes at the last own throw */ from: [number, number, number] | null; /** somebody throws for the hoop from the wrong place */ away: boolean } = { throwNow: null, reach: 9, mine: false, zoom: 1, strike: -9, from: null, away: false };
+export type ArmKind = "" | "racket" | "bat" | "volley" | "bow" | "can" | "basket" | "bowl";
+/** What the own arms do: which tool, how far drawn or swung back (0 to 1), when they last struck (own clock, ms), and whether the hands are up. */
+export const sportArm = { kind: "" as ArmKind, draw: 0, swing: -1e9, high: false, ball: false, gold: false };
 /** Basketball: what the picture knows (who has the ball, how wide the green field is) and since when the shot is held. */
 export const hoopOut = { has: false, ours: false, mate: false, three: false, half: 0.1, yaw: 0, ball: { x: 0, z: 0 }, /** the shot is held since (time of the server), 0 = not */ since: 0, /** the legs jump by themselves until (own clock) */ jump: 0 };

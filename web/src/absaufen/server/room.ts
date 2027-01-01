@@ -293,7 +293,7 @@ export class GameRoomCore extends RoomMates {
     const falling = p.body.vy < -1, vy = p.body.vy;
     const mods = this.mods(p); if (m.at !== undefined) mods.t = Math.max(this.now - 0.8, Math.min(this.now + 0.5, m.at)); // rafts stand where that browser saw them
     if (this.gliding(p)) mods.glide = true;
-    if (this.atHoops(p)) mods.keep = this.hoopKeep;
+    if (this.atHoops(p)) mods.keep = this.keepFor(p);
     stepBody(this.level, p.body, p.input, mods, DT);
     if (falling && p.body.grounded && this.st.phase === "harbour") this.updateSeesaw([p]);
     if (falling && p.body.grounded) this.landed(p, vy);

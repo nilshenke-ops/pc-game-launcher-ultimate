@@ -40,7 +40,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("checkout") }),
   z.object({ t: z.literal("reroll"), what: z.enum(["shop", "quest"]) }),
   z.object({ t: z.literal("quest"), take: z.boolean() }),
-  /** the sports ground: join, press at the server time `at`, throw with aim and strength */ z.object({ t: z.literal("sport"), do: z.enum(["join", "leave", "level", "start", "hit", "throw", "size", "side", "charge", "shoot", "pass", "steal"]), sport: z.enum(SPORTS).optional(), level: z.number().int().min(0).max(2).optional(), aim: num.min(-1).max(1).optional(), alt: z.boolean().optional(), at: num.optional(), a: num.min(-1).max(1).optional(), b: num.min(-1).max(1).optional(), p: num.min(0).max(1).optional() }),
+  /** the sports ground: join, press at the server time `at`, throw with aim and strength */ z.object({ t: z.literal("sport"), do: z.enum(["join", "leave", "level", "start", "hit", "throw", "size", "side", "charge", "shoot", "pass", "steal"]), sport: z.enum(SPORTS).optional(), level: z.number().int().min(0).max(2).optional(), aim: num.min(-1).max(1).optional(), yaw: num.optional(), pitch: num.min(-2).max(2).optional(), alt: z.boolean().optional(), at: num.optional(), a: num.min(-1).max(1).optional(), b: num.min(-1).max(1).optional(), p: num.min(0).max(1).optional() }),
   z.object({ t: z.literal("errand"), id: z.string().max(24) }),
   z.object({ t: z.literal("wardrobe"), kind: z.enum(CLOTH_KINDS as [ClothKind, ...ClothKind[]]), i: z.number().int().min(1).max(40) }),
   z.object({ t: z.literal("pawn"), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),

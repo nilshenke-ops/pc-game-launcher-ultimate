@@ -2,6 +2,7 @@
 // the server decides with exactly the picture the pages draw. Nothing here has to do with money: one plays for the fun of it, and for
 // a mark on the first victory of a day.
 import type { HoopMatch } from "./hoops";
+import type { Flight } from "./rally";
 export const SPORTS = ["tennis", "pingpong", "volley", "hoops", "basket", "bowling", "archery", "cans"] as const;
 export type SportId = (typeof SPORTS)[number];
 export type RallyId = "tennis" | "pingpong" | "volley";
@@ -26,39 +27,23 @@ export type SportLevel = (typeof LEVELS)[number];
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 // ───────────────────────── over the net ─────────────────────────
-/** half = half the width one aims at, base = how far from the net one stands, dur = seconds of an easy stroke, least = of the hardest, run = metres a second,
- *  bounce = where in the flight the ball touches the ground (0 = never), apex = how high it flies, hit = height at which it is struck. */
-export const RALLY: Record<RallyId, { half: number; base: number; net: number; dur: number; least: number; run: number; bounce: number; apex: number; hop: number; floor: number; hit: number; points: number; most: number }> = {
-  tennis: { half: 3.5, base: 7.8, net: 0.95, dur: 1.5, least: 0.86, run: 5.6, bounce: 0.7, apex: 2, hop: 0.45, floor: 0, hit: 0.95, points: 4, most: 99 },
-  pingpong: { half: 0.95, base: 2.3, net: 0.95, dur: 1.02, least: 0.6, run: 2.6, bounce: 0.6, apex: 0.45, hop: 0.16, floor: 0.8, hit: 1.05, points: 7, most: 11 },
-  volley: { half: 3.2, base: 4.4, net: 2.3, dur: 1.25, least: 0.78, run: 5, bounce: 0, apex: 2.6, hop: 0, floor: 0, hit: 0.9, points: 5, most: 8 },
-};
-/** Seconds around the right moment: perfect, good, just about. */
-export const TIMING_OK = { perfect: 0.065, good: 0.135, late: 0.25, /** presses this long before it do not count at all */ far: 0.42 } as const;
+/** Where one stands at the start of a point, and how many points a game has. */
+export const RALLY: Record<RallyId, { half: number; base: number; points: number; most: number }> = { tennis: { half: 3.5, base: 7.8, points: 4, most: 99 }, pingpong: { half: 0.95, base: 2.7, points: 7, most: 11 }, volley: { half: 3.2, base: 4.4, points: 5, most: 8 } };
 export type Stroke = "serve" | "drive" | "lob" | "bump" | "set" | "spike" | "block";
 export type Grade = 0 | 1 | 2; // just about, good, perfect
-export interface Flight { from: [number, number, number]; to: [number, number, number]; /** leaves and arrives */ t0: number; t1: number; /** who has to strike it next */ next: number; /** seat of whoever struck it */ by?: number; stroke: Stroke; grade: Grade; bounce: number; apex: number; hop: number }
 export interface Run { x0: number; x1: number; z0: number; z1: number; t0: number; t1: number }
 const smooth = (k: number) => { const c = clamp(k, 0, 1); return c * c * (3 - 2 * c); };
 export const runAt = (r: Run, t: number) => { const k = r.t1 > r.t0 ? smooth((t - r.t0) / (r.t1 - r.t0)) : 1; return { x: mix(r.x0, r.x1, k), z: mix(r.z0, r.z1, k), moving: t < r.t1 && Math.abs(r.x1 - r.x0) + Math.abs(r.z1 - r.z0) > 0.15 }; };
-/** Where the ball is; after `t1` it goes on for a moment, because somebody has missed it. Local to the court: x across, z along, side 0 at +z. */
-export function ballAt(f: Flight, t: number, floor: number): [number, number, number] {
-  const u = (t - f.t0) / (f.t1 - f.t0), x = f.from[0] + (f.to[0] - f.from[0]) * u, z = f.from[2] + (f.to[2] - f.from[2]) * u; let y: number;
-  if (f.bounce > 0 && u < f.bounce) { const s = Math.max(0, u / f.bounce); y = mix(f.from[1], floor, s) + 4 * f.apex * s * (1 - s); }
-  else if (f.bounce > 0) { const s = (u - f.bounce) / (1 - f.bounce); y = floor + (f.to[1] - floor) * s + 4 * f.hop * s * (1 - s); if (u > 1) y = Math.max(0.05, f.to[1] - (u - 1) * 1.6); }
-  else y = Math.max(0.12, mix(f.from[1], f.to[1], u) + 4 * f.apex * u * (1 - u));
-  return [x, y, z];
-}
 /** Seats of a match over the net: 0 and 1, with two a side also 2 and 3; even ones stand in the south. The points of a side are kept by 0 and 1. */
 export const sideOf = (seat: number) => (seat % 2) as 0 | 1;
 /** Most people in a match, and most on one side. */
 export const MOST = (s: SportId) => (s === "hoops" ? 6 : 4);
 export interface RallySeat { pid: string; team: 0 | 1; /** a computer player: number of its name and clothes */ bot?: number; score: number; /** tennis: games won */ games: number; /** how well it goes, 0 to 3: perfect strokes in a row */ heat: number; run: Run }
 export interface RallyMatch {
-  sport: RallyId; phase: "wait" | "serve" | "toss" | "play" | "point" | "over"; level: SportLevel; size: 1 | 2; seats: RallySeat[]; /** seat of whoever serves */ serve: number; ball?: Flight; /** strokes in this rally */ hits: number; /** volleyball: 1 bump, 2 set, 3 spike */ touch: number;
-  /** serves nobody struck: the second one costs the point */ fails?: number;
-  until: number; /** the last point */ last?: { side: 0 | 1; why: "miss" | "early" | "late" | "ace" | "block" | "far" | "serve" }; winner?: 0 | 1; /** one mark for the first victory of the day */ mark?: true;
-  /** what the last stroke was like, for the words above the heads */ note?: { side: 0 | 1; seat: number; grade: Grade | -1; at: number; off: number };
+  sport: RallyId; phase: "wait" | "serve" | "toss" | "play" | "point" | "over"; level: SportLevel; size: 1 | 2; seats: RallySeat[]; /** seat of whoever serves */ serve: number; ball?: Flight; /** strokes in this rally */ hits: number; /** volleyball: touches on this side so far */ touch: number;
+  /** serves that went wrong: the second one costs the point */ fails?: number;
+  until: number; /** the last point */ last?: { side: 0 | 1; why: "down" | "out" | "ace" | "block" | "serve" }; winner?: 0 | 1; /** one mark for the first victory of the day */ mark?: true;
+  /** what the last stroke was like, for the words above the heads; -1 = swung and missed, -2 = not twice in a row */ note?: { side: 0 | 1; seat: number; grade: Grade | -1 | -2; at: number };
 }
 /** The side of the court one stands on, in local coordinates: +1 for side 0 (south, looks north), -1 for side 1. */
 export const sgn = (side: 0 | 1) => (side ? -1 : 1);
@@ -68,20 +53,15 @@ export function tennisWords(a: number, b: number): [string, string] { const w = 
 /** Has this side won the game (tennis) or the match? */
 export function decided(sport: RallyId, a: number, b: number): 0 | 1 | -1 { const r = RALLY[sport], hi = Math.max(a, b); if (hi < r.points || (Math.abs(a - b) < 2 && hi < r.most)) return -1; return a > b ? 0 : 1; }
 export const GAMES = 2;
-/** How much harder a ball is to reach: 1 = just in time, more = only with luck, and from 1.5 on not at all. */
-export function stretch(sport: RallyId, run: { x: number }, to: number, seconds: number) { return Math.max(0, Math.abs(to - run.x) - (sport === "pingpong" ? 0.35 : 0.9)) / (RALLY[sport].run * Math.max(0.2, seconds)); }
-export const windowOf = (reach: number) => TIMING_OK.late * (reach <= 0.8 ? 1 : reach < 1.5 ? 1 - (reach - 0.8) * 0.9 : 0);
-export function gradeOf(off: number, reach: number): Grade | -1 { const w = windowOf(reach) / TIMING_OK.late, d = Math.abs(off); return w <= 0 || d > TIMING_OK.late * w ? -1 : d <= TIMING_OK.perfect * w ? 2 : d <= TIMING_OK.good * w ? 1 : 0; }
-
 // ───────────────────────── bowling ─────────────────────────
 export const LANE = { half: 0.53, long: 11, ball: 0.12, pin: 0.062, gap: 0.31, frames: 5 } as const;
 /** The ten pins: [x, distance from the line]. */
 export const PINS: readonly (readonly [number, number])[] = [0, 1, 2, 3].flatMap((row) => Array.from({ length: row + 1 }, (_, i) => [(i - row / 2) * LANE.gap, LANE.long + row * LANE.gap * 0.866] as const));
-export interface Throw { /** where / aim across, -1 to 1 */ a: number; /** aim up and down, or the curve of a bowling ball */ b: number; /** strength 0 to 1 */ p: number }
+export interface Throw { /** where / aim across, -1 to 1 */ a: number; /** aim up and down, or the curve of a bowling ball */ b: number; /** strength 0 to 1 */ p: number; /** bowling: how far the ball leaves to the side on every metre */ c?: number }
 export interface Rolled { /** the ball every 1/60 s: across, along */ ball: [number, number][]; /** each pin every 1/60 s, only while anything moves */ pins: [number, number][][]; /** moment a pin was hit, in 1/60 s, or -1 */ hit: number[]; /** pins still standing, bit by bit */ left: number; gutter: boolean }
 /** A ball rolls into the pins. The same throw always knocks over the same pins: no luck, only aim. */
 export function roll(t: Throw, standing: number): Rolled {
-  const H = 1 / 240, x0 = clamp(t.a, -1, 1) * (LANE.half - LANE.ball), v = 5.2 + 3.6 * clamp(t.p, 0, 1), wild = Math.max(0, t.p - 0.92) * 2.2; let x = x0, y = 0, vx = 0, vy = v, gutter = false;
+  const H = 1 / 240, x0 = clamp(t.a, -1, 1) * (LANE.half - LANE.ball), v = 5.2 + 3.6 * clamp(t.p, 0, 1), wild = Math.max(0, t.p - 0.92) * 2.2; let x = x0, y = 0, vx = clamp(t.c ?? 0, -0.14, 0.14) * v, vy = v, gutter = false;
   const p = PINS.map(([px, py], i) => ({ x: px, y: py, vx: 0, vy: 0, on: (standing >> i) & 1, ox: px, oy: py })), out: Rolled = { ball: [], pins: [], hit: PINS.map(() => -1), left: 0, gutter: false };
   for (let n = 0; n < 240 * 5; n++) {
     if (n % 4 === 0) { out.ball.push([x, y]); out.pins.push(p.map((q) => [q.x, q.y])); }
@@ -125,11 +105,12 @@ export function shoot(t: Throw, far: number, wind: number): { x: number; y: numb
 
 // ───────────────────────── basketball ─────────────────────────
 /** Five places around the hoop, three balls each; the last one of every place is golden and counts double. */
-export const BASKET = { spots: [-72, -38, 0, 38, 72] as const, r: [4.6, 5.2, 5.6, 5.2, 4.6] as const, balls: 3, hoop: 2.75, /** middle of the green field and its half width */ zone: [0.6, 0.66, 0.72, 0.66, 0.6] as const, half: 0.075, swish: 0.03, /** the bar fills up in so many seconds */ fill: 1.15 } as const;
+export const BASKET = { spots: [-72, -38, 0, 38, 72] as const, r: [4.6, 5.2, 5.6, 5.2, 4.6] as const, balls: 3, hoop: 2.75, /** middle of the green field and its half width */ zone: [0.6, 0.66, 0.72, 0.66, 0.6] as const, half: 0.075, swish: 0.03, /** so far beside the middle it still goes in */ wide: 0.24, /** the bar fills up in so many seconds */ fill: 1.15 } as const;
 export const basketSpot = (i: number) => { const a = (BASKET.spots[i] * Math.PI) / 180, r = BASKET.r[i]; return { x: Math.sin(a) * r, z: Math.cos(a) * r }; };
 /** Two in a row light the ball: the green field grows a little. */
 export const zoneHalf = (streak: number) => BASKET.half * (streak >= 2 ? 1.3 : 1);
-export function basket(p: number, spot: number, gold: boolean, streak: number): { in: boolean; swish: boolean; off: number; points: number } { const off = clamp(p, 0, 1) - BASKET.zone[spot], ok = Math.abs(off) <= zoneHalf(streak); return { in: ok, swish: Math.abs(off) <= BASKET.swish, off, points: ok ? (gold ? 4 : 2) + (Math.abs(off) <= BASKET.swish ? 1 : 0) : 0 }; }
+/** `side` = metres the throw goes past the middle of the hoop: one aims with the eyes, the bar only says how far. */
+export function basket(p: number, spot: number, gold: boolean, streak: number, side = 0): { in: boolean; swish: boolean; off: number; points: number } { const off = clamp(p, 0, 1) - BASKET.zone[spot], ok = Math.abs(off) <= zoneHalf(streak) && Math.abs(side) <= BASKET.wide, clean = ok && Math.abs(off) <= BASKET.swish && Math.abs(side) < BASKET.wide * 0.5; return { in: ok, swish: clean, off, points: ok ? (gold ? 4 : 2) + (clean ? 1 : 0) : 0 }; }
 
 // ───────────────────────── cans ─────────────────────────
 export const CANS_R = 0.13, CANS_H = 0.3, CANS_BALL = 0.1;
@@ -170,6 +151,10 @@ export function stageOf(sport: SoloId, s: Pick<SoloSeat, "tries" | "left" | "sho
 /** The place of somebody in the world: x, z and the way they look. */
 export function standOf(sport: SportId, seat: number, s?: Pick<SoloSeat, "tries" | "left" | "shot">): { x: number; z: number; yaw: number } {
   const c = COURTS[sport]; if (isRally(sport)) { const h = home(sport, seat as 0 | 1); return { x: c.x + h.x, z: c.z + h.z, yaw: seat ? Math.PI : 0 }; }
-  if (sport === "hoops") return { x: c.x + [0, -2.6, 2.6, 0][seat], z: c.z + [1.4, 3.7, 3.7, -1.4][seat], yaw: 0 };
-  if (sport === "basket") { const p = basketSpot(s ? stageOf("basket", s) : 2), x = p.x * (1 + seat * 0.16), z = p.z * (1 + seat * 0.16); return { x: c.x + x, z: c.z + z, yaw: Math.atan2(x, z) }; } return { x: c.x + (seat - 1.5) * c.lane, z: c.z + (sport === "bowling" ? 0.5 : 0.4), yaw: 0 };
+  if (sport === "bowling") return { x: c.x + (seat - 1.5) * c.lane, z: c.z + 1.5, yaw: 0 }; if (sport === "hoops") return { x: c.x + [0, -2.6, 2.6, 0][seat], z: c.z + [1.4, 3.7, 3.7, -1.4][seat], yaw: 0 };
+  if (sport === "basket") { const p = basketSpot(s ? stageOf("basket", s) : 2), x = p.x * (1 + seat * 0.16), z = p.z * (1 + seat * 0.16); return { x: c.x + x, z: c.z + z, yaw: Math.atan2(x, z) }; } return { x: c.x + (seat - 1.5) * c.lane, z: c.z + 0.55, yaw: 0 };
+}
+/** The field somebody may walk in while it is their turn, in the world. */
+export function boxOf(sport: SoloId, seat: number, s: Pick<SoloSeat, "tries" | "left" | "shot">): { x: number; z: number; hx: number; hz: number } {
+  const c = COURTS[sport], x = c.x + (seat - 1.5) * c.lane; if (sport === "bowling") return { x, z: c.z + 1.5, hx: LANE.half - LANE.ball, hz: 1.15 }; if (sport === "archery") return { x, z: c.z + 1, hx: 1.1, hz: 0.8 }; if (sport === "cans") return { x, z: c.z + 0.75, hx: 1.1, hz: 0.6 }; void s; return { x: c.x, z: c.z + 3.6, hx: 6.1, hz: 3.2 };
 }

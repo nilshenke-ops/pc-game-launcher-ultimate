@@ -89,7 +89,7 @@ describe("shipmates at the sports ground", () => {
     for (const sport of ["tennis", "volley", "bowling"] as const) {
       const g = setup(1); g.send(0, { t: "mates", on: true, n: 5 }); g.toHarbour(); const b = COURTS[sport].board; go(g, b.x, 0, b.z + 1.7); g.run(1);
       g.send(0, { t: "sport", do: "join", sport }); g.send(0, { t: "sport", do: "start" }); g.run(9); expect(g.room.state.sports!.find((m) => m.sport === sport)!.phase).not.toBe("wait");
-      const on = g.room.state.sports!.find((m) => m.sport === sport)!.seats.map((q) => q.pid), rest = [...inner(g).players].filter(([id, p]) => p.pub.bot && !on.includes(id)); expect(rest.length).toBe(4); // one of them plays along, the others watch
+      const on = g.room.state.sports!.find((m) => m.sport === sport)!.seats.map((q) => q.pid), rest = [...inner(g).players].filter(([id, p]) => p.pub.bot && !on.includes(id)); expect(rest.length).toBe(sport === "volley" ? 2 : 4); // one of them plays along (at volleyball three), the others watch
       for (const [, m] of rest) expect(Math.hypot(m.body.x - b.x, m.body.z - b.z), sport).toBeLessThan(4);
     }
   });

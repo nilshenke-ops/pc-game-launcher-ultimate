@@ -2,7 +2,7 @@
 import { JOBS } from "../../shared/balance";
 import { actOf, keyOf, padOf, type Act } from "../keys";
 import { settings } from "../settings";
-import { hoopOut } from "../sportin";
+import { hoopOut, sportIn } from "../sportin";
 import { inPanel, setUi, ui, walks } from "../store";
 
 export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "map" | "help" | "tools" | "talk" | "talkEnd" | "useEnd" | "stopWork";
@@ -53,7 +53,7 @@ export class InputManager {
       if (e.pointerType === "touch") return this.touchStart(e);
       if (document.pointerLockElement !== canvas) { if (this.playing()) this.lock(); return; }
       if (ui().job) { if (e.button === 0) this.work(4); else this.act("stopWork"); return; }
-      if (e.button === 0) { if (ui().hand.startsWith("i_")) this.act("useHand"); else this.startUse(); } else if (e.button === 2) this.act("throw"); else if (e.button === 1) { e.preventDefault(); this.act("emotes"); }
+      if (e.button === 0) { if (ui().hand.startsWith("i_") && !sportIn.on) this.act("useHand"); else this.startUse(); } else if (e.button === 2) this.act("throw"); else if (e.button === 1) { e.preventDefault(); this.act("emotes"); }
     });
     on(window, "pointerup", (e: PointerEvent) => { if (e.pointerType === "touch") this.touchEnd(e); else if (e.button === 0) this.endUse(); });
     on(window, "pointercancel", (e: PointerEvent) => { this.touches.delete(e.pointerId); });
@@ -72,7 +72,7 @@ export class InputManager {
   }
   unlock() { this.keys.clear(); this.wanted = false; if (document.pointerLockElement === this.canvas) { this.releasing = true; document.exitPointerLock(); } }
   private turn(dx: number, dy: number, k: number) {
-    this.yaw -= dx * k;
+    k *= sportIn.slow; this.yaw -= dx * k;
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch - dy * k * (settings().invert ? -1 : 1)));
   }
   startUse() { if (!this.useHeld) { this.useHeld = true; this.act("use"); } }

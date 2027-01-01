@@ -49,6 +49,7 @@ const SOUNDS: Record<string, Synth> = {
   sport_pingpong: (s, r, v) => { s.tone("sine", 1250 * r + v * 90, 1050 * r, 0, 0.045, 0.5, 0.001); s.noise("highpass", 2600, 2200, 1, 0, 0.02, 0.3, 0.001); },
   sport_volley: (s, r, v) => { s.noise("lowpass", 900 * r, 200, 1, 0, 0.09, 0.62, 0.001); s.tone("sine", 210 * r + v * 30, 110, 0, 0.13, 0.5); },
   sport_tick: (s, r) => { s.tone("sine", 1700 * r, 1500 * r, 0, 0.035, 0.36, 0.001); }, sport_bounce: (s, r) => { s.tone("sine", 190 * r, 95, 0, 0.09, 0.42); s.noise("lowpass", 800, 200, 1, 0, 0.05, 0.3, 0.001); },
+  sport_swing: (s, r) => { s.noise("bandpass", 420 * r, 1700, 1.1, 0, 0.15, 0.2, 0.03); },
   sport_toss: (s, r) => { s.noise("bandpass", 700 * r, 1500, 1.4, 0, 0.18, 0.14, 0.05); }, sport_block: (s) => { s.noise("lowpass", 1200, 180, 1, 0, 0.14, 0.7, 0.001); s.tone("sine", 160, 70, 0, 0.2, 0.55); s.bell(700, 0.05, 0.4, 0.14); },
   sport_bowling: (s, r) => { s.tone("sine", 95 * r, 60, 0, 0.14, 0.5); s.noise("lowpass", 260, 150, 1.2, 0.1, 1.7, 0.42, 0.25); s.noise("bandpass", 420, 300, 2, 0.1, 1.6, 0.12, 0.3); }, sport_gutter: (s) => { s.tone("triangle", 180, 70, 0, 0.3, 0.4); s.noise("lowpass", 500, 120, 1, 0, 0.5, 0.35); },
   sport_pins: (s, r) => { for (let i = 0; i < 9; i++) { const at = i * 0.035 + Math.random() * 0.05; s.tone("triangle", (620 + Math.random() * 520) * r, 380, at, 0.09, 0.26, 0.001); s.noise("bandpass", 1700 + Math.random() * 1200, 900, 3, at, 0.05, 0.34, 0.001); } },

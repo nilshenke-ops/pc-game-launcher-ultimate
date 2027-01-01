@@ -5,7 +5,7 @@ import { aimZ, flyAt, greenHalf, guardOf, HOOPS, type HoopMatch, type Team } fro
 import { INTERP_MS } from "../../shared/balance";
 import { FLAG, lookOf } from "../../shared/protocol";
 import type { Level as Quality } from "../graphics";
-import { hoopOut } from "../sportin";
+import { hoopOut, sportArm } from "../sportin";
 import type { Assets } from "./assets";
 import { Avatar } from "./avatar";
 import { BOTS } from "./sport";
@@ -39,11 +39,11 @@ export class BigCourt {
       seats.push({ x: (r?.position.x ?? HOOPS.x) - HOOPS.x, y: r?.position.y ?? 0, z: (r?.position.z ?? HOOPS.z) - HOOPS.z, yaw: (r?.rotation.y ?? 0) - Math.PI, speed, team: s.team, a });
     }
     this.feet.forEach((f, i) => { const s = seats[i]; f.visible = !!s && m.phase === "play"; if (!s) return; f.position.set(s.x, 0.05, s.z); const c = (f.material as THREE.MeshBasicMaterial).color; if (i === me) c.set("#FFE08A"); else c.set(TEAM[s.team]); f.scale.setScalar(i === me ? 1.15 : 1); });
-    const team = me >= 0 ? m.seats[me].team : 0; this.glow.visible = m.phase === "play" && me >= 0; this.glow.position.set(0, HOOPS.rim + 0.02, aimZ(team)); this.glow.scale.setScalar(1 + Math.sin(now * 4) * 0.06);
+    if (me >= 0 && m.phase === "play") { sportArm.kind = "basket"; sportArm.ball = false; sportArm.gold = false; sportArm.draw = 0; } const team = me >= 0 ? m.seats[me].team : 0; this.glow.visible = m.phase === "play" && me >= 0; this.glow.position.set(0, HOOPS.rim + 0.02, aimZ(team)); this.glow.scale.setScalar(1 + Math.sin(now * 4) * 0.06);
     // the ball
     this.ball.visible = this.dark.visible = !!b; this.arrow.visible = false; hoopOut.has = false; hoopOut.mate = false; if (b) {
       const p = this.ball.position; let by = -1;
-      if (b.k === "held") { const s = seats[b.by], h = m.seats[b.by]; by = b.by; if (s) { const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), up = !!h.charge || s.y > 0.12; if (up) p.set(s.x + fx * 0.22, s.y + 1.78, s.z + fz * 0.22); else { const w = now * 4.4, hop = Math.abs(Math.cos(w)), n = Math.floor(w / Math.PI + 0.5); p.set(s.x + fx * 0.42 - fz * 0.3, HOOPS.ball + hop * 0.72, s.z + fz * 0.42 + fx * 0.3); if (n !== this.was.hop) { this.was.hop = n; this.say("sport_bounce", HOOPS.x + p.x, 0.1, HOOPS.z + p.z, 0.5, 1.15); } } } }
+      if (b.k === "held") { const s = seats[b.by], h = m.seats[b.by]; by = b.by; if (s) { const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), up = !!h.charge || s.y > 0.12; if (b.by === me) { const run = s.speed > 0.5 && !up; sportArm.ball = !run; sportArm.draw = h.charge || hoopOut.since ? Math.max(0.15, Math.min(1, (now - (hoopOut.since || h.charge || now)) / HOOPS.fill)) : 0; this.ball.visible = run; if (run) { const w = now * 4.6, hop = Math.abs(Math.cos(w)), n = Math.floor(w / Math.PI + 0.5); p.set(s.x + fx * 0.95 - fz * 0.24, HOOPS.ball + hop * 0.95, s.z + fz * 0.95 + fx * 0.24); if (n !== this.was.hop) { this.was.hop = n; this.say("sport_bounce", HOOPS.x + p.x, 0.1, HOOPS.z + p.z, 0.5, 1.15); } } else p.set(s.x + fx * 0.3, s.y + 1.3, s.z + fz * 0.3); } else if (up) p.set(s.x + fx * 0.22, s.y + 1.78, s.z + fz * 0.22); else { const w = now * 4.4, hop = Math.abs(Math.cos(w)), n = Math.floor(w / Math.PI + 0.5); p.set(s.x + fx * 0.42 - fz * 0.3, HOOPS.ball + hop * 0.72, s.z + fz * 0.42 + fx * 0.3); if (n !== this.was.hop) { this.was.hop = n; this.say("sport_bounce", HOOPS.x + p.x, 0.1, HOOPS.z + p.z, 0.5, 1.15); } } } }
       else { const q = flyAt(b, now - 0.03); p.set(q[0], q[1], q[2]); this.ball.rotation.x -= dt * (b.rest ? 0 : 7); if (b.t0 !== this.was.t0) { this.was.t0 = b.t0; if (b.by !== undefined && now - b.t0 < 0.6) seats[b.by]?.a?.trigger("throw"); } }
       if (by !== this.was.by) { this.was.by = by; this.from.copy(this.last); this.mixAt = now; } const k = (now - this.mixAt) / 0.11; if (k >= 0 && k < 1) p.lerpVectors(this.from, p.clone(), k); this.last.copy(p); this.dark.position.set(p.x, 0.048, p.z); this.dark.scale.setScalar(0.17 + p.y * 0.045);
       if (me >= 0 && m.phase === "play") { const s = seats[me]; hoopOut.has = b.k === "held" && b.by === me; hoopOut.ours = m.own === team; const d = Math.hypot(s.x, aimZ(team) - s.z); hoopOut.half = greenHalf(d, guardOf(s.x, s.z, s.team, seats), s.speed > 4.4); hoopOut.three = d > HOOPS.arc;

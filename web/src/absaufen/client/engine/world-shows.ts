@@ -2,8 +2,8 @@
 import { carry } from "../../shared/rides";
 import { SCOPES } from "../../shared/explore";
 import { FLAG } from "../../shared/protocol";
-import { aimZ, HOOPS } from "../../shared/hoops";
-import { hoopOut } from "../sportin";
+import { hoopOut, sportIn, sportOut } from "../sportin";
+import { placeOf } from "./sport";
 import { WHEELS } from "../../shared/vehicles";
 import { beatOf, Gull } from "./birds";
 import { TOUCH } from "../../shared/errands";
@@ -316,13 +316,13 @@ export abstract class WorldShows extends WorldHands {
     if (fx === "ex_star" || fx === "ex_chest" || fx === "ex_song") this.fx.coins(at, fx === "ex_star" ? 14 : 30); else if (fx === "ex_dig" || fx === "ex_snow") this.fx.splash(at, 26); else if (fx === "ex_rune" || fx === "ex_fly" || fx === "ex_cat") this.fx.ring(at, fx === "ex_cat" ? "#FF9EB8" : "#8DF3E4");
   }
   private rideEye = { x: 0, y: 0, z: 0 }; private rideK = 0;
-  private courtShot = { from: new THREE.Vector3(), at: new THREE.Vector3() }; private courtAt = new THREE.Vector3(); private onCourt = ""; private gliding = false; private camYaw = 0; private lookedAt = -9;
+  private onCourt = ""; private gliding = false;
   protected updateCamera(dt: number, passenger: TableView["passenger"]) {
     const c = this.camera, s = ui().state, set = settings(), b = this.body, u = ui();
     if (this.scope >= 0 && (this.input.mx || this.input.mz || this.input.jump || this.kind !== "harbour" || Math.hypot(SCOPES[this.scope][0] - b.x, SCOPES[this.scope][1] - b.z) > 3.5)) { this.scope = -1; setUi({ scope: false }); }
     const fov = this.scope >= 0 ? 13 : u.screen === "game" && !this.isMenuView() ? set.fov : 52;
     const portrait = c.aspect < 1 ? Math.min(100, fov * 1.12) : fov;
-    if (Math.abs(c.fov - portrait) > 0.1 && !this.court()) { c.fov += (portrait - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); }
+    { const q = portrait * (this.court() ? sportOut.zoom : 1); if (Math.abs(c.fov - q) > 0.1) { c.fov += (q - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); } sportIn.slow = c.fov / portrait; if (this.hands) { const k = Math.tan((c.fov * Math.PI) / 360) / Math.tan((portrait * Math.PI) / 360); this.hands.root.scale.set(k, k, 1); } } // the own hands stay as they are while the view narrows
     if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
       const t = this.time * 0.05, hall = Math.floor(this.time / 14) % HALLS;
@@ -332,21 +332,14 @@ export abstract class WorldShows extends WorldHands {
     }
     const shot = this.stage.shot(s, this.serverNow(), this.time);
     if (shot) { if (c.position.distanceTo(shot.from) > 6) c.position.copy(shot.from); else c.position.lerp(shot.from, Math.min(1, dt * 4)); c.up.set(0, 1, 0); c.lookAt(shot.at); this.camY = -99; return; }
-    const hoop = this.hoops(); if (hoop) { // behind the own back; without a hand on the mouse it turns by itself to where the game is
-      const i = this.input, team = hoop.m.seats[hoop.seat].team, k = this.acc / DT, x = lerp(this.prevPos.x, b.x, k) + this.off.x, z = lerp(this.prevPos.z, b.z, k) + this.off.z, y = Math.max(0, b.y) * 0.35; if (this.hands) this.hands.root.visible = false;
-      if (this.onCourt !== "hoops") { this.onCourt = "hoops"; i.yaw = team ? Math.PI : 0; i.pitch = 0; this.camYaw = i.yaw; this.lookedAt = -9; } if (Math.abs(i.yaw - this.camYaw) > 0.002) this.lookedAt = this.time;
-      if (this.time - this.lookedAt > 0.9 && hoop.m.phase === "play") { const ours = hoopOut.ours, gx = ours ? HOOPS.x : hoopOut.ball.x, gz = ours ? HOOPS.z + aimZ(team) : hoopOut.ball.z, far = Math.hypot(gx - x, gz - z); if (far > 1.3) { const d = Math.atan2(Math.sin(Math.atan2(x - gx, z - gz) - i.yaw), Math.cos(Math.atan2(x - gx, z - gz) - i.yaw)); i.yaw += Math.sign(d) * Math.min(Math.abs(d), Math.max(0, Math.abs(d) - 0.06) * 3.2 * dt, 2.8 * dt); } } this.camYaw = i.yaw; hoopOut.yaw = i.yaw; i.pitch = Math.max(-0.5, Math.min(0.35, i.pitch));
-      const sn = Math.sin(i.yaw), cs = Math.cos(i.yaw), fov = c.aspect < 1.2 ? 78 : 56, back = 4.5; if (Math.abs(c.fov - fov) > 0.05) { c.fov = fov; c.updateProjectionMatrix(); } const wall = HOOPS.half + 0.2, want = z + cs * back - HOOPS.z, cz = Math.max(-wall, Math.min(wall, want)), lost = Math.abs(want - cz), up = Math.min(2.2, lost * 0.5); c.position.set(x + sn * back, 3.0 + up + y - i.pitch * 1.6, HOOPS.z + cz); c.up.set(0, 1, 0); c.lookAt(this.v.set(x - sn * 3.4, 1.35 + y + i.pitch * 3, z - cs * 3.4)); this.camY = -99; return;
-    }
+    const court = this.court(), on = court && court.m.phase !== "over" ? `${court.m.sport}${court.m.seats[court.seat].pid}` : ""; if (on !== this.onCourt) { // the match begins: stand in the own place and look at the game
+      this.onCourt = on; if (court && on) { const p = placeOf(court.m, court.seat, this.serverNow()); Object.assign(this.body, newBody(p.x, 0, p.z)); this.prevPos.set(p.x, 0, p.z); this.off.set(0, 0, 0); this.input.yaw = p.yaw; this.input.pitch = court.m.sport === "cans" ? -0.06 : court.m.sport === "bowling" ? -0.12 : court.m.sport === "basket" ? 0.12 : -0.05; } }
+    { const b = this.body, i = this.input; sportIn.on = !!on; sportIn.x = b.x; sportIn.z = b.z; sportIn.y = b.y; sportIn.yaw = i.yaw; sportIn.pitch = i.pitch; hoopOut.yaw = i.yaw; }
     if (this.myFlags & FLAG.glide && u.overlay === "none") { // under the glider one sees oneself and the whole country below
       const i = this.input, k = this.acc / DT, x = lerp(this.prevPos.x, b.x, k) + this.off.x, y = lerp(this.prevPos.y, b.y, k) + this.off.y, z = lerp(this.prevPos.z, b.z, k) + this.off.z, sn = Math.sin(i.yaw), cs = Math.cos(i.yaw), p = Math.max(-0.6, Math.min(0.3, i.pitch)); if (this.hands) this.hands.root.visible = false;
       c.position.lerp(this.v.set(x + sn * 6.6, y + 3.1 - p * 2, z + cs * 6.6), this.gliding ? Math.min(1, dt * 7) : 1); this.gliding = true; c.up.set(0, 1, 0); c.lookAt(this.v.set(x - sn * 6, y + 0.7 + p * 7, z - cs * 6)); this.camY = -99; return;
     } this.gliding = false;
     if (this.scope >= 0) { const [x, z, y] = SCOPES[this.scope]; c.position.set(x - Math.sin(this.input.yaw) * 0.6, y + 1.62, z - Math.cos(this.input.yaw) * 0.6); c.rotation.set(this.input.pitch, this.input.yaw, 0); this.camY = -99; if (this.hands) this.hands.root.visible = false; return; }
-    const court = this.court(); if (court) { // behind the own figure on the court
-      const f = this.sports.shot(court.m, court.seat, this.serverNow(), this.courtShot), jump = this.onCourt !== court.m.sport, k = jump ? 1 : Math.min(1, dt * 6); if (this.hands) this.hands.root.visible = false; this.onCourt = court.m.sport; const wide = c.aspect < 1.2 ? Math.min(95, f * 1.35) : f; if (Math.abs(c.fov - wide) > 0.05) { c.fov = jump ? wide : c.fov + (wide - c.fov) * k; c.updateProjectionMatrix(); }
-      if (jump) { c.position.copy(this.courtShot.from); this.courtAt.copy(this.courtShot.at); } else { c.position.lerp(this.courtShot.from, k); this.courtAt.lerp(this.courtShot.at, k); } c.up.set(0, 1, 0); c.lookAt(this.courtAt); this.camY = -99; return;
-    } this.onCourt = "";
     if (this.mirror()) { // seen from behind your back; the figure has turned round to face you
       const yaw = this.input.yaw, d = 3.3, side = c.aspect > 1.2 ? -d * Math.tan((c.fov * Math.PI) / 360) * c.aspect * (c.aspect > 2 ? 0.66 : 0.54) : 0, fx = Math.sin(yaw), fz = Math.cos(yaw), y = b.y + (this.stage.ride && inBoat(b.x, b.z) ? 0.2 : 0);
       c.position.lerp(this.v.set(b.x + fx * d + fz * side, y + 1.5, b.z + fz * d - fx * side), Math.min(1, dt * 7)); c.up.set(0, 1, 0); c.lookAt(this.v2.set(b.x + fz * side, y + 1.0, b.z - fx * side));

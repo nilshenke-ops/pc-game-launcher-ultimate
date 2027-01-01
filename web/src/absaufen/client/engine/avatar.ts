@@ -6,6 +6,7 @@ import type { Look, PlayerState } from "../../shared/protocol";
 import { FLAG } from "../../shared/protocol";
 import type { Level } from "../graphics";
 import { merge, primitive, at, type Assets, type Part } from "./assets";
+import { sportArm, type ArmKind } from "../sportin";
 import { PAL, TextSprite, VoiceSign, solid, type SolidMaterial } from "./materials";
 import { stolenHat } from "./guests";
 import { Ragdoll } from "./ragdoll";
@@ -82,7 +83,7 @@ export class Avatar {
   private key = "";
   private phase = Math.random() * 6;
   private t = Math.random() * 10;
-  private act = { push: 0, throw: 0, bonk: 0, reach: 0 }; private target = new THREE.Vector3();
+  private act = { push: 0, throw: 0, bonk: 0, reach: 0, swing: 0, smash: 0, lift: 0 }; /** ready for the ball: knees bent, hands in front */ ready = false; private target = new THREE.Vector3();
   /** Falling over: a spring, so the body swings into its place, and the time since it began. */
   private tumble = 0; private tumbleV = 0; private fallT = 9; private fallSide = 1; private lying = 0;
   private mood: Mood = "calm"; private moodUntil = 0; private blink = 2; private smile = 0; private sad = 0; private open = 0; private wide = 0; private eyesShut = 0;
@@ -211,7 +212,7 @@ export class Avatar {
   /** Holds on to something for as long as this is called. */
   grip(at: THREE.Vector3) { this.target.copy(at); this.act.reach = 0.5; }
   private lastEmote = ""; private emoteAt = 0;
-  trigger(a: "push" | "throw" | "bonk") { this.act[a] = 1; }
+  trigger(a: "push" | "throw" | "bonk" | "swing" | "smash" | "lift") { this.act[a] = 1; }
   /** The arm goes to a button that this person has just pressed. */
   reach(at: THREE.Vector3) { this.target.copy(at); this.act.reach = 1; }
 
@@ -278,6 +279,10 @@ export class Avatar {
     if (singing) { const q = t * 5.2; roll = Math.sin(q) * 0.16; armRx = -1.25; elbR = 1.35; armRz = 0.2; armLz = 1.6 + Math.sin(q) * 0.5; armLx = 0; headX = -0.25; hipsY += Math.abs(Math.sin(q)) * 0.06; }
     if (this.act.push > 0) { const k = Math.sin(this.act.push * Math.PI); armLx = armRx = -1.55 * k; elbL = elbR = 1.1 * (1 - k); lean += 0.3 * k; }
     if (this.act.reach > 0) { const k = Math.sin(this.act.reach * Math.PI) ** 0.6, dy = this.target.y - this.root.position.y - 1.15, dx = this.target.x - this.root.position.x, dz = this.target.z - this.root.position.z, d = Math.hypot(dx, dz), side = Math.atan2(dx, dz) - this.root.rotation.y, a = Math.atan2(Math.sin(side), Math.cos(side)); armRx += (-(Math.PI / 2) - Math.atan2(dy, d) - armRx) * k; armRz += (Math.max(-0.9, Math.min(0.9, a)) - armRz) * k; elbR *= 1 - k; lean += 0.12 * k; }
+    if (this.ready && !air && !p.emote) { hipsY -= 0.07; lean += 0.16; headX -= 0.14; armRx = -0.75 + armRx * 0.3; elbR = 1.05; armLx = -0.6 + armLx * 0.3; elbL = 1; }
+    if (this.act.swing > 0) { const q = 1 - this.act.swing, e = q < 0.3 ? -q / 0.3 : -1 + Math.min(1, (q - 0.3) / 0.35) * 2, back = q > 0.75 ? (1 - q) / 0.25 : 1; chestY += e * 0.75 * back; armRx = (-1.05 - Math.abs(e) * 0.2) * back; armRz = (-0.75 + (e + 1) * 0.65) * back; elbR = 0.35; lean += 0.1 * back; }
+    if (this.act.smash > 0) { const q = 1 - this.act.smash, e = q < 0.35 ? q / 0.35 : 1 - Math.min(1, (q - 0.35) / 0.3); armRx = -0.6 - 2.3 * e; elbR = 1.1 * (q < 0.35 ? 1 : 0.15); armLx = -2.2 * (q < 0.35 ? e : e * 0.3); lean += q < 0.35 ? -0.18 * e : 0.3 * (1 - e) * this.act.smash * 1.5; chestY += (q < 0.35 ? -0.4 : 0.35) * this.act.smash; }
+    if (this.act.lift > 0) { const k = Math.sin(this.act.lift * Math.PI); armLx = armRx = -0.95 - k * 1.1; armLz = -0.22; armRz = 0.22; elbL = elbR = 0.12 + 0.3 * (1 - k); hipsY += k * 0.05; }
     if (this.act.throw > 0) { const k = this.act.throw; armRx = -2.9 * k + 0.3; elbR = Math.sin(k * Math.PI) * 1.2; chestY += (k - 0.5) * 0.5; }
     if (this.act.bonk > 0) { headX += Math.sin(t * 40) * 0.2 * this.act.bonk; }
     switch (p.emote as EmoteId | "sleep" | "") {
@@ -377,6 +382,16 @@ export class Hands {
   private joy = 0; /** both gloves up after a win */ private goal = new THREE.Vector3(); private reaching = 0; private holding = false;
   /** Stretches the right hand out to a point, seen from the camera. With `hold` it stays there as long as this is called. */
   reach(at: THREE.Vector3, hold: boolean) { this.goal.copy(at); if (hold) { this.reaching = Math.min(0.5, Math.max(this.reaching, 0.2)); this.holding = true; } else this.reaching = 1; }
+  private tool: THREE.Mesh | null = null; private toolKind: ArmKind = ""; private ball: THREE.Mesh | null = null; private ballName = ""; private arrow: THREE.Mesh | null = null;
+  /** The thing one plays with lies in the glove. */
+  private equip() {
+    const k = sportArm.kind; if (k !== this.toolKind) {
+      this.tool?.removeFromParent(); this.arrow?.removeFromParent(); this.tool = this.arrow = null; this.toolKind = k; const name = k === "racket" ? "s_racket" : k === "bat" ? "s_bat" : k === "bow" ? "s_bow" : ""; if (name && this.assets.has(name)) {
+        const m = this.tool = new THREE.Mesh(this.assets.geometry(name), this.mat); m.frustumCulled = false; if (k === "bow") { m.position.set(0.1, -0.13, -0.5); m.rotation.set(0.1, 0, -0.42); m.scale.setScalar(0.62); this.root.add(m); const a = this.arrow = new THREE.Mesh(this.assets.geometry("s_arrow"), this.mat); a.frustumCulled = false; a.scale.setScalar(0.62); a.rotation.set(0, 0, 0); this.root.add(a); } else { m.position.set(0, -this.wrist - 0.06, 0.05); m.rotation.set(k === "bat" ? -2.0 : -2.05, 0.3, k === "bat" ? -0.25 : -0.45); m.scale.setScalar(k === "bat" ? 1.7 : 1.15); this.R.add(m); }
+      }
+    }
+    const b = sportArm.ball ? (k === "can" ? "s_ball_cans" : k === "basket" ? (sportArm.gold ? "s_ball_gold" : "s_ball_basket") : k === "bowl" ? "s_ball_bowling" : "") : ""; if (b !== this.ballName) { this.ball?.removeFromParent(); this.ball = null; this.ballName = b; if (b && this.assets.has(b)) { this.ball = new THREE.Mesh(this.assets.geometry(b), this.mat); this.ball.frustumCulled = false; this.root.add(this.ball); } }
+  }
   trigger(a: "grab" | "push" | "throw" | "cheer") { if (a === "cheer") this.joy = 1.6; else if (a === "grab") this.grab = 1; else if (a === "push") this.push = 1; else this.throwing = 1; }
   update(dt: number, p: { speed: number; swimming: boolean; carrying: boolean; emote: string; calm: boolean; busy: boolean; table: boolean; item?: boolean; sing?: boolean; hoist?: boolean; duet?: number }) {
     this.t += dt; this.phase += dt * (1.6 + p.speed * 2.0);
@@ -415,7 +430,16 @@ export class Hands {
       case "hug": { const c = p.duet === undefined ? 0 : Math.min(1, p.duet * 2.5); lp = rp = 1.62; ly2 = 0.5 - c * 0.95; ry2 = -ly2; lz = rz = -0.2; ly = ry = -0.17; break; }
       case "rps": { const d = p.duet, c = d === undefined ? Math.max(0, Math.sin(t * 5)) * 0.4 : d < 1.35 ? Math.abs(Math.sin((d / 1.35) * Math.PI * 3)) : 0; lp = 1.4; lx = -0.1; ly2 = -0.5; rp = 1.55 + c * 0.7; rx = 0.08; rz = -0.22; ry = -0.15; break; }
     }
-    let k = Math.min(1, dt * 16), stretch = 1;
+    this.equip(); const sk = sportArm.kind; if (sk) { // at a sport both arms have work to do
+      const since = (performance.now() - sportArm.swing) / 1000, d = sportArm.draw, ease = (q: number) => { const c = Math.max(0, Math.min(1, q)); return c * c * (3 - 2 * c); };
+      if (sk === "racket" || sk === "bat") { // ready in front of the body; the stroke goes from far back on the right through to the left
+        const long = sk === "racket" ? 0.34 : 0.24, on = since < long + 0.22, q = ease(since / long), back = on ? 1 - ease((since - long) / 0.22) : 0; rx = 0.36 + bobX; ry = -0.22 + bobY; rz = -0.24; rp = 1.62; ry2 = -0.05; rr = -0.35; lp = 1.25; lx = -0.34; if (on) { const w = -1.15 + q * 2.35; ry2 = -0.05 + (w + 0.05) * back; rp = 1.62 + (Math.sin(q * Math.PI) * 0.16 + (sportArm.high ? 0.75 * (1 - q) : 0)) * back; rz -= Math.sin(q * Math.PI) * 0.16; rx -= q * 0.14 * back; rr = -0.35 + q * 0.9 * back; }
+      } else if (sk === "volley") { const on = since < 0.42, q = Math.sin(Math.min(1, since / 0.42) * Math.PI); if (sportArm.high) { lp = rp = 2.3 + (on ? q * 0.3 : 0); lx = -0.2; rx = 0.2; ly2 = -0.25; ry2 = 0.25; ly = ry = -0.3 + (on ? q * 0.1 : 0); lz = rz = -0.22 - (on ? q * 0.1 : 0); } else { lp = rp = 1.28 + (on ? q * 0.55 : 0); lx = -0.12; rx = 0.12; ly2 = -0.2; ry2 = 0.2; ly = ry = -0.27 + (on ? q * 0.08 : 0); lz = rz = -0.16 - (on ? q * 0.06 : 0); } }
+      else if (sk === "bow") { const rest = since < 0.5 ? 1 - since / 0.5 : 0; lp = 1.8; lx = 0; ly = -0.29; lz = -0.24; ly2 = -0.32; lr = 0.05; rp = 1.6; rx = 0.17 + d * 0.06; ry = -0.13 + d * 0.02; rz = -0.3 + d * 0.27 + rest * 0.06; ry2 = 0.14; rr = -0.1; if (this.arrow) { this.arrow.visible = sportArm.ball; this.arrow.position.set(0.12, -0.1, -0.62 + d * 0.24); } if (this.tool) this.tool.scale.set(0.62, 0.62 + d * 0.12, 0.62 - d * 0.03); }
+      else if (sk === "bowl") { const on = since < 0.5, q = ease(since / 0.5); lp = 1.2; rx = 0.24; ry2 = 0; rr = -0.1; rp = on ? 0.35 + q * 1.6 : 1.5 - d * 1.15; ry = -0.22 - (on ? Math.sin(q * Math.PI) * 0.08 : d * 0.03); rz = on ? 0.02 - q * 0.34 : -0.24 + d * 0.26; if (this.ball) this.ball.position.set(rx - 0.03, ry - 0.02 - d * 0.1, rz - 0.3 + d * 0.28); }
+      else { const two = sk === "basket", on = since < 0.35, q = Math.sin(Math.min(1, since / 0.35) * Math.PI); if (two) { const up = on ? 1 : d > 0 ? 0.35 + d * 0.65 : 0; lp = rp = 1.38 + up * 0.2 + (on ? 0.75 : 0); lx = -0.17; rx = 0.17; ly2 = -0.24; ry2 = 0.24; ly = ry = -0.28 + up * 0.05; lz = rz = -0.2 - (on ? q * 0.1 : 0); if (this.ball) this.ball.position.set(0, -0.3 + up * 0.06, -0.46); } else { rp = on ? 2.75 - ease(since / 0.35) * 1.5 : 1.55 + d * 1.25; rx = 0.27; ry = -0.17; rz = on ? -0.1 - ease(since / 0.35) * 0.3 : -0.22 + d * 0.16; lp = 1.25; if (this.ball) this.ball.position.set(rx - 0.02, ry + 0.02 + Math.max(0, rp - 1.55) * 0.13, rz - 0.2 + d * 0.1); } if (this.ball) this.ball.scale.setScalar(two ? 0.78 : 0.62); }
+    }
+    let k = sk ? Math.min(1, dt * 34) : Math.min(1, dt * 16), stretch = 1;
     if (this.reaching > 0) { // the fingertip goes to the point on the line of sight, so that it meets the button in the picture
       if (this.holding) this.reaching = Math.min(0.5, this.reaching + dt * 3); else this.reaching = Math.max(0, this.reaching - dt * 3.6);
       const go = Math.sin(this.reaching * Math.PI) ** 0.7, l = this.goal.length() || 1, f = Math.min(1, 0.92 / l), tx = this.goal.x * f, ty = this.goal.y * f, tz = this.goal.z * f, sx = 0.24, sy = -0.3, sz = -0.06, dx = tx - sx, dy = ty - sy, dz = tz - sz, d = Math.hypot(dx, dy, dz) || 1;

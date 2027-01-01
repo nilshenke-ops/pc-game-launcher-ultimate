@@ -1,7 +1,5 @@
 // Walking and physics: the own body runs ahead of the server and is put right quietly; things fly, roll and rest.
-import { HOOPS } from "../../shared/hoops";
-import { hoopsOf } from "../../shared/sport";
-import { placeOf } from "./sport";
+import { fieldFor } from "../../shared/rally";
 import type { GameState } from "../../shared/protocol";
 import { aboard, parked, seatAt, WHEELS, type Vehicle } from "../../shared/vehicles";
 import { partAt } from "../../shared/wreck";
@@ -17,7 +15,6 @@ import { me as myself, setUi, ui } from "../store";
 import { DT, HIST, Sent, lerp, lerpAngle, PROP_Y } from "./world-base";
 import { WorldGuests } from "./world-guests";
 
-const HOOP_KEEP = { x: HOOPS.x, z: HOOPS.z, hx: HOOPS.bx, hz: HOOPS.bz };
 export abstract class WorldMotion extends WorldGuests {
 
   /** 0…1: how flat the rubber fish is after it was squeezed. */
@@ -63,7 +60,7 @@ export abstract class WorldMotion extends WorldGuests {
     const seq = q[8], b = this.body, h = this.hist[seq % HIST];
     if (h.seq === seq && Math.abs(h.x - q[1]) + Math.abs(h.y - q[2]) + Math.abs(h.z - q[3]) < 0.09 && Math.abs(h.vx - q[9]) + Math.abs(h.vz - q[11]) < 0.6) return;
     if (h.seq === seq) this.corrections++;
-    if ((this.mine()?.seat ?? 0) > 0 || (this.court() && this.hoops()?.m.phase !== "play")) return;
+    if ((this.mine()?.seat ?? 0) > 0 || this.court()?.m.phase === "over") return;
     const ox = b.x, oy = b.y, oz = b.z;
     b.x = q[1]; b.y = q[2]; b.z = q[3]; b.vx = q[9]; b.vy = q[10]; b.vz = q[11];
     b.grounded = (q[6] & FLAG.grounded) > 0; b.swimming = (q[6] & FLAG.swimming) > 0;
@@ -94,7 +91,7 @@ export abstract class WorldMotion extends WorldGuests {
   }
   /** A passenger is taken along by the driver: the place comes from what is drawn. */
   private takenAlong(): boolean {
-    const c = this.court(); if (c && hoopsOf(c.m)) return c.m.phase === "over"; if (c) { const p = placeOf(c.m, c.seat, this.serverNow()), b = this.body; b.x = p.x; b.y = 0; b.z = p.z; b.vx = b.vy = b.vz = 0; b.grounded = true; b.ride = -1; this.prevPos.set(b.x, b.y, b.z); this.off.set(0, 0, 0); this.input.yaw = p.yaw; this.input.pitch = 0; return true; }
+    if (this.court()?.m.phase === "over") { this.body.vx = this.body.vz = 0; return true; }
     const m = this.mine(), d = m && m.seat > 0 ? this.remotes.get(m.v.crew[0]) : undefined; if (!m || !d) { this.wheelYaw = null; return false; }
     const at = seatAt(m.v.kind, m.seat, d.x, d.z, d.yaw), b = this.body; b.x = at.x; b.y = d.y; b.z = at.z; b.vx = b.vy = b.vz = 0; b.grounded = true; b.ride = -1; this.prevPos.set(b.x, b.y, b.z); this.off.set(0, 0, 0);
     if (this.wheelYaw !== null) this.input.yaw += Math.atan2(Math.sin(d.yaw - this.wheelYaw), Math.cos(d.yaw - this.wheelYaw)); this.wheelYaw = d.yaw; return true;
@@ -103,7 +100,7 @@ export abstract class WorldMotion extends WorldGuests {
   protected simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
     this.acc += dt;
-    this.mods.water = this.waterForMe(); const seat = this.mine(), along = this.takenAlong(), at = ui().state; this.mods.keep = this.hoops()?.m.phase === "play" ? HOOP_KEEP : undefined; this.mods.wheels = seat?.seat === 0 ? seat.v.kind : undefined;
+    this.mods.water = this.waterForMe(); const seat = this.mine(), along = this.takenAlong(), at = ui().state; const play = this.court(); this.mods.keep = play && play.m.phase !== "over" ? fieldFor(play.m, play.seat) : undefined; this.mods.wheels = seat?.seat === 0 ? seat.v.kind : undefined;
     if (this.kind === "harbour") { const of = (at?.vehicles ?? []).map((v) => `${v.x},${v.z},${v.crew.length}`).join(); if (of !== this.parkedOf) { this.parkedOf = of; this.mods.parked = parked(at?.vehicles); } this.mods.parked ??= parked(at?.vehicles); } else this.mods.parked = undefined;
     if (seat?.seat === 0 && !still && i.mx) { const v = -this.body.vx * Math.sin(i.yaw) - this.body.vz * Math.cos(i.yaw); i.yaw -= i.mx * dt * WHEELS[seat.v.kind].turn * Math.max(-1, Math.min(1, v / 2.5)); }
     { // the seat turns and tilts, and the head with it: with every picture, not in steps

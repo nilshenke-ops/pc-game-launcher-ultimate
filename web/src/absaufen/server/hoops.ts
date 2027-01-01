@@ -42,15 +42,15 @@ export abstract class RoomHoops extends RoomHarbour {
   protected hoopAct(m: HoopMatch, i: number, what: string, p = 0, yaw?: number) {
     if (m.phase !== "play") return; const s = m.seats[i], has = m.ball?.k === "held" && m.ball.by === i;
     if (what === "charge") { if (has && !s.charge) { s.charge = this.now; this.dirty = true; } }
-    else if (what === "shoot") { if (has && s.charge) { const held = (this.now - s.charge) / HOOPS.fill; this.shoot(m, i, Math.abs(held - p) < 0.45 ? p : Math.min(1, held)); } } // the page times the shot, as far as the line allows it
+    else if (what === "shoot") { if (has && s.charge) { const held = (this.now - s.charge) / HOOPS.fill; this.shoot(m, i, Math.abs(held - p) < 0.45 ? p : Math.min(1, held), yaw); } } // the page times the shot, as far as the line allows it
     else if (what === "pass") { if (has) this.pass(m, i, yaw); }
     else if (what === "steal" && !has) this.steal(m, i);
   }
-  private shoot(m: HoopMatch, i: number, p: number) {
+  private shoot(m: HoopMatch, i: number, p: number, yaw?: number) {
     const s = m.seats[i], a = this.at(s), hz = aimZ(s.team), d = Math.hypot(a.x, hz - a.z), all = m.seats.map((x) => this.at(x)), half = greenHalf(d, guardOf(a.x, a.z, s.team, all), Math.hypot(a.vx, a.vz) > 4.4), off = Math.abs(p - HOOPS.zone), dunk = d < 1.6 && a.air && a.y > 0.25;
-    const grade = dunk || off <= half * 0.35 ? 2 : off <= half ? 1 : off <= half * 1.7 ? 0 : p < HOOPS.zone ? -1 : -2, goes = grade > 0 || (grade === 0 && this.rng.float() < 0.4), from = [a.x, a.y + (dunk ? 1.9 : 1.75), a.z], n = d > HOOPS.arc ? 3 : 2, t = dunk ? 0.24 : 0.62 + d * 0.06, w = this.rng.float() * Math.PI * 2, miss = goes ? 0 : 0.27;
+    const grade = dunk || off <= half * 0.35 ? 2 : off <= half ? 1 : off <= half * 1.7 ? 0 : p < HOOPS.zone ? -1 : -2, ux = -a.x / (d || 1), uz = (hz - a.z) / (d || 1), turned = yaw === undefined || dunk ? 0 : Math.atan2(Math.sin(yaw - Math.atan2(-ux, -uz)), Math.cos(yaw - Math.atan2(-ux, -uz))), beside = Math.max(-4, Math.min(4, -Math.tan(Math.max(-1.3, Math.min(1.3, turned))) * d)), /** people aim with their eyes */ wide = Math.abs(beside) > 0.3, goes = !wide && (grade > 0 || (grade === 0 && this.rng.float() < 0.4)), from = [a.x, a.y + (dunk ? 1.9 : 1.75), a.z], n = d > HOOPS.arc ? 3 : 2, t = dunk ? 0.24 : 0.62 + d * 0.06, long = goes ? 0 : wide && grade > 0 ? 0 : p < HOOPS.zone ? -0.3 : 0.3, side = goes ? 0 : beside, tx = ux * long - uz * side, tz = uz * long + ux * side;
     delete s.charge; this.noGrab.set(i, this.now + 0.55); m.note = { k: "miss", team: s.team, seat: i, at: this.now, grade };
-    this.fly(m, { k: "fly", p: from, v: toss(from, [Math.cos(w) * miss, HOOPS.rim + 0.06, hz + Math.sin(w) * miss], t), t0: this.now, by: i, shot: { team: s.team, in: goes, n, t1: this.now + t, ...(dunk ? { dunk: true as const } : {}) } }); this.sound("sport_basket", from, s.pid, Math.max(0, grade));
+    this.fly(m, { k: "fly", p: from, v: toss(from, [tx, HOOPS.rim + 0.06, hz + tz], t), t0: this.now, by: i, shot: { team: s.team, in: goes, n, t1: this.now + t, ...(dunk ? { dunk: true as const } : {}) } }); this.sound("sport_basket", from, s.pid, Math.max(0, grade));
   }
   private pass(m: HoopMatch, i: number, yaw?: number, to?: number) {
     const s = m.seats[i], a = this.at(s), look = yaw ?? a.yaw; let best = to ?? -1, score = -9;
