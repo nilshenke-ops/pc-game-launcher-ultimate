@@ -1,4 +1,6 @@
 // The own hands: what is in front of you, what a key does, items, jobs and singing.
+import { HOOPS } from "../../shared/hoops";
+import { hoopOut } from "../sportin";
 import { COURTS, SPORTS, type SportId } from "../../shared/sport";
 import { aboard, DEALER, WHEEL_KINDS, WHEELS } from "../../shared/vehicles";
 import { cartAt, CARTS } from "../../shared/traffic";
@@ -32,6 +34,13 @@ export abstract class WorldHands extends WorldMotion {
     const u = ui(), s = u.state;
     if (u.screen !== "game" || !s) return;
     const send = (m: Parameters<Net["send"]>[0]) => this.net?.send(m);
+    const hoop = this.hoops(); if (hoop && hoop.m.phase === "play" && u.overlay === "none" && a !== "menu" && a !== "chat" && a !== "talk" && a !== "talkEnd") { // on the court: one button for the shot and the steal, one for the pass
+      const act = (what: "charge" | "shoot" | "pass" | "steal", x: object = {}) => send({ t: "sport", do: what, ...x });
+      if (a === "use") { if (hoopOut.has) { hoopOut.since = this.serverNow(); hoopOut.jump = performance.now() + 110; act("charge"); } else { act("steal"); this.self?.trigger("push"); } }
+      else if (a === "useEnd") { if (hoopOut.since) { act("shoot", { p: Math.max(0, Math.min(1, (this.serverNow() - hoopOut.since) / HOOPS.fill)) }); hoopOut.since = 0; } }
+      else if (a === "push" || a === "throw" || a === "emotes" || a === "useHand") { if (hoopOut.has) { hoopOut.since = 0; act("pass", { at: this.input.yaw }); } }
+      return;
+    }
     switch (a) {
       case "menu":
         if (u.table) { this.closeTable(); return; }

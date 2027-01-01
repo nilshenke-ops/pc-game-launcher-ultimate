@@ -2,6 +2,7 @@
 import { JOBS } from "../../shared/balance";
 import { actOf, keyOf, padOf, type Act } from "../keys";
 import { settings } from "../settings";
+import { hoopOut } from "../sportin";
 import { inPanel, setUi, ui, walks } from "../store";
 
 export type Action = "use" | "throw" | "push" | "emotes" | "ping" | "chat" | "menu" | "item1" | "item2" | "hand1" | "hand2" | "useHand" | "stow" | "repeat" | "book" | "map" | "help" | "tools" | "talk" | "talkEnd" | "useEnd" | "stopWork";
@@ -208,6 +209,7 @@ export class InputManager {
       this.pad = b;
       break;
     }
+    if (performance.now() < hoopOut.jump) jump = true;
     if (blocked || ui().job) { x = z = 0; run = jump = crouch = false; }
     this.mx = Math.max(-1, Math.min(1, x)); this.mz = Math.max(-1, Math.min(1, z));
     this.run = run; this.jump = jump; this.crouch = crouch;

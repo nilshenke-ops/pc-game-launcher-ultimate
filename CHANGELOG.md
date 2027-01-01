@@ -4,6 +4,16 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.308.0 – 2027-01-01
+
+### Neu
+- ABSAUFEN!: Richtiges Basketball auf ganzem Feld mit zwei Körben, 1 gegen 1 bis 3 gegen 3, mit der Crew und Computer-Spielern gemischt.
+- ABSAUFEN!: Selbst laufen, dribbeln, passen, klauen, springen, blocken und dunken. Körbe von hinter dem Bogen zählen drei Punkte.
+- ABSAUFEN!: Spieluhr, 20 Sekunden bis zum Wurf und Verlängerung bei Gleichstand.
+
+### Verbessert
+- ABSAUFEN!: Das bisherige Basketball heißt jetzt „Korbwerfen“ und hat eine eigene Tafel am selben Platz.
+
 ## 3.307.2 – 2026-12-31
 
 ### Behoben

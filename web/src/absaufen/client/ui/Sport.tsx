@@ -1,11 +1,14 @@
 // The sports ground on the screen: the window at a court (who plays, against whom, how it works), and during a match the score, the
 // words for a stroke, the bar for the strength and everything one plays with: mouse, finger, keys or controller.
 import { useEffect, useRef, useState, type PointerEvent as Point } from "react";
-import { ARCHERY, BASKET, bowlScore, CANS, isRally, LEVELS, rallyOf, SEATS, stageOf, tennisWords, TRIES, zoneHalf, type Match, type RallyMatch, type SoloMatch, type SportId } from "../../shared/sport";
+import { HOOPS, other, type HoopMatch, type Team } from "../../shared/hoops";
+import { hoopsOf, soloOf, ARCHERY, BASKET, bowlScore, CANS, isRally, LEVELS, rallyOf, SEATS, stageOf, tennisWords, TRIES, zoneHalf, type Match, type RallyMatch, type SoloMatch, type SportId } from "../../shared/sport";
+import { TEAM } from "../engine/hoops";
 import { aimOf, bowlNow, BOTS } from "../engine/sport";
 import { game } from "../game";
 import { fmt, T } from "../i18n";
-import { sportIn, sportOut } from "../sportin";
+import { hoopOut, sportIn, sportOut } from "../sportin";
+import { cap } from "../keys";
 import { setUi, ui, useUi } from "../store";
 import { Icon } from "./icons";
 import { Btn, Dot, Plate } from "./parts";
@@ -18,24 +21,30 @@ const colorOf = (s: { pid: string; bot?: number }) => (s.bot !== undefined ? BOT
 export function SportWindow() {
   const list = useUi((u) => u.state?.sports), you = useUi((u) => u.you), overlay = useUi((u) => u.overlay), sport = useUi((u) => u.sport), m = list?.find((x) => x.seats.some((s) => s.pid === you)), open = overlay === "sport";
   const seated = useRef(false); useEffect(() => { if (m && open) seated.current = true; }, [m, open]);
-  useEffect(() => { if (m && !open && ui().overlay === "none") send({ do: "leave" }); }, [m, open]); // the window is gone: so is the place
+  // on the big court one walks about: the window makes room for the game and comes back with the result
+  const big = hoopsOf(m) ? m.phase : "", shown = useRef(false);
+  useEffect(() => { if (big === "play") { shown.current = false; hoopOut.since = 0; if (ui().overlay === "sport") { setUi({ overlay: "none" }); game.world?.input.lock(); } } else if (big === "over") { if (ui().overlay === "sport") shown.current = true; else if (!shown.current) { game.world?.input.unlock(); setUi({ overlay: "sport", sport: "hoops", table: null }); } else if (ui().overlay === "none") send({ do: "leave" }); } }, [big, overlay]);
+  useEffect(() => { if (m && !open && ui().overlay === "none" && (!hoopsOf(m) || m.phase === "wait")) send({ do: "leave" }); }, [m, open]); // the window is gone: so is the place
   useEffect(() => { if (open && !m && seated.current) { seated.current = false; setUi({ overlay: "none", sport: "" }); game.world?.input.lock(); } }, [m, open]); // the match is over for everybody
   useEffect(() => { if (!open) seated.current = false; }, [open]);
+  if (hoopsOf(m) && m.phase === "play") return <HoopHud m={m} you={you} />;
   if (!open || !sport) return null; if (m && (m.phase !== "wait" && m.phase !== "over")) return <Playing m={m} you={you} />; return <Lobby m={m} busy={!m && !!list?.some((x) => x.sport === sport)} sport={m?.sport ?? sport} you={you} />;
 }
 /** Before a match and after it: the people, the strength of the computer players, how it is played, and the result. */
 function Lobby({ m, busy, sport, you }: { m?: Match; busy: boolean; sport: SportId; you: string }) {
-  const t = T.sport, first = m?.seats.find((s) => s.bot === undefined)?.pid === you, over = m?.phase === "over", real = m?.seats.filter((s) => s.bot === undefined) ?? [], seats = isRally(sport) ? SEATS.rally : SEATS.solo, touch = useUi((u) => u.touch && !u.pad), pad = useUi((u) => !!u.pad);
+  const t = T.sport, first = m?.seats.find((s) => s.bot === undefined)?.pid === you, over = m?.phase === "over", real = m?.seats.filter((s) => s.bot === undefined) ?? [], big = hoopsOf(m) ? m : null, side: Team = big?.seats.find((s) => s.pid === you)?.team ?? 0, top2: Team = big && big.points[1] > big.points[0] ? 1 : 0, seats = isRally(sport) ? SEATS.rally : SEATS.solo, touch = useUi((u) => u.touch && !u.pad), pad = useUi((u) => !!u.pad);
   const top = m ? (rallyOf(m) ? m.winner : m.best) : undefined, order = m ? m.seats.map((s, i) => ({ s, i })).sort((a, b) => (over ? (rallyOf(m) ? (a.i === top ? -1 : 1) : b.s.score - a.s.score) : a.i - b.i)) : [];
   return (
     <div className="ab-shade ab-sport-lobby"><Plate className="ab-sport" label={t.names[sport]}>
-      <header><h2>{over && top !== undefined && m ? (m.seats[top]?.pid === you ? t.youWin : fmt(t.win, { name: nameOf(m.seats[top]) })) : t.names[sport]}</h2><Btn kind="quiet" className="ab-x" aria-label={t.leave} data-testid="sport-close" onClick={close}><Icon n="close" size={24} /></Btn></header>
+      <header><h2>{big ? (over ? fmt(t.win, { name: t.hoop.team[top2] }) : t.names.hoops) : over && top !== undefined && m ? (m.seats[top]?.pid === you ? t.youWin : fmt(t.win, { name: nameOf(m.seats[top]) })) : t.names[sport]}</h2><Btn kind="quiet" className="ab-x" aria-label={t.leave} data-testid="sport-close" onClick={close}><Icon n="close" size={24} /></Btn></header>
       {over && m?.mark ? <p className="ab-sport-mark"><Icon n="mark" size={22} />{t.mark}</p> : null}
       <div className="ab-sport-cols">
-        <section><h3>{over ? t.result : t.who}</h3><ul className="ab-sport-seats" data-testid="sport-seats">{order.map(({ s, i }) => <li key={s.pid} className={over && i === top ? "ab-on" : ""}><Dot color={colorOf(s)} size={22} /><b>{nameOf(s)}</b>{s.bot !== undefined && <small>{t.computer}</small>}{over && m ? <output>{rallyOf(m) && m.sport === "tennis" ? m.seats[i].games : s.score}</output> : null}</li>)}
-          {!over && Array.from({ length: Math.max(0, seats - order.length) }, (_, i) => <li key={i} className="ab-free"><span />{i === 0 && order.length < 2 ? t.free : t.open}</li>)}</ul>
+        <section><h3>{over ? t.result : t.who}</h3>{sport === "hoops" ? <Teams m={big} you={you} over={!!over} /> : <ul className="ab-sport-seats" data-testid="sport-seats">{order.map(({ s, i }) => <li key={s.pid} className={over && i === top ? "ab-on" : ""}><Dot color={colorOf(s)} size={22} /><b>{nameOf(s)}</b>{s.bot !== undefined && <small>{t.computer}</small>}{over && m ? <output>{rallyOf(m) && m.sport === "tennis" ? m.seats[i].games : s.score}</output> : null}</li>)}
+          {!over && Array.from({ length: Math.max(0, seats - order.length) }, (_, i) => <li key={i} className="ab-free"><span />{i === 0 && order.length < 2 ? t.free : t.open}</li>)}</ul>}
+          {big && !over && <div><div className="ab-seg ab-seg-3" role="radiogroup" aria-label={t.hoop.size}>{HOOPS.sizes.map((n) => <button key={n} type="button" role="radio" aria-checked={big.size === n} disabled={!first} data-testid={`hoop-size-${n}`} onClick={() => { game.sound?.play("click"); send({ do: "size", level: n - 1 }); }}>{fmt(t.hoop.sizes, { n })}</button>)}</div></div>}
+          {big && !over && <Btn data-testid="hoop-side" onClick={() => send({ do: "side" })}>{fmt(t.hoop.swap, { team: t.hoop.team[other(side)] })}</Btn>}
           {!over || first ? <><h3>{t.level}</h3><div className="ab-seg ab-seg-3" role="radiogroup" aria-label={t.level}>{LEVELS.map((l) => <button key={l} type="button" role="radio" aria-checked={(m?.level ?? 1) === l} disabled={!first || over} data-testid={`sport-level-${l}`} onClick={() => { game.sound?.play("click"); send({ do: "level", level: l }); }}>{t.levels[l]}</button>)}</div></> : null}</section>
-        <section className="ab-sport-how"><h3>{t.howTitle}</h3><ol>{t.how[sport].map((h, i) => <li key={i}>{h}</li>)}</ol><p className="ab-small">{touch ? t.keysTouch : pad ? t.keysPad : t.keysMouse}</p></section>
+        <section className="ab-sport-how"><h3>{t.howTitle}</h3><ol>{t.how[sport].map((h, i) => <li key={i}>{h}</li>)}</ol><p className="ab-small">{sport === "hoops" ? <Keyed text={t.hoop.keys} touch={touch} /> : touch ? t.keysTouch : pad ? t.keysPad : t.keysMouse}</p></section>
       </div>
       {busy ? <p role="status">{t.busy}</p> : !first && m ? <p role="status">{fmt(t.wait, { name: nameOf(real[0] ?? m.seats[0]) })}</p> : null}
       <div className="ab-row">{first && m ? <Btn kind="main" autoFocus data-testid="sport-start" onClick={() => send({ do: "start" })}>{over ? t.again : t.start}</Btn> : null}<Btn data-testid="sport-leave" onClick={close}>{t.leave}</Btn></div>
@@ -69,8 +78,8 @@ function Playing({ m, you }: { m: Match; you: string }) {
     <div className="ab-sport-play" data-testid="sport-play" data-phase={m.phase} data-sport={m.sport}>
       <div className="ab-sport-pad" ref={box} tabIndex={-1} onContextMenu={(e) => e.preventDefault()} onPointerMove={point} onPointerDown={(e) => { point(e); e.currentTarget.setPointerCapture(e.pointerId); if (e.button === 2) act().hit(true); else act().down(); }} onPointerUp={(e) => { point(e); act().up(); }} onPointerCancel={() => { sportIn.since = 0; }} />
       <Btn kind="quiet" className="ab-sport-out" aria-label={t.leave} data-testid="sport-out" onClick={close}><Icon n="close" size={22} /></Btn>
-      {rally ? <RallyHud m={m} seat={seat} /> : <SoloHud m={m} seat={seat} />}
-      {!rally && <div className={`ab-sport-bar ab-bar-${m.sport}`} aria-hidden="true">{m.sport === "basket" && <Zone m={m} seat={seat} />}<div ref={bar} /></div>}
+      {rally ? <RallyHud m={m} seat={seat} /> : soloOf(m) && <SoloHud m={m} seat={seat} />}
+      {!rally && <div className={`ab-sport-bar ab-bar-${m.sport}`} aria-hidden="true">{soloOf(m) && m.sport === "basket" && <Zone m={m} seat={seat} />}<div ref={bar} /></div>}
       {rally && m.sport !== "volley" && <Btn kind="brass" className="ab-sport-alt" data-testid="sport-alt" onPointerDown={() => act().hit(true)}>{t.lob}{!touch && <kbd>{useUi.getState().pad ? "X" : "⇧"}</kbd>}</Btn>}
     </div>
   );
@@ -108,3 +117,34 @@ function SoloHud({ m, seat }: { m: SoloMatch; seat: number }) {
   );
 }
 const countOf = (n: number) => { let c = 0; while (n) { c += n & 1; n >>= 1; } return c; }, bitsLeft = (s: { left: number }) => countOf(s.left), clearNow = (s: SoloMatch["seats"][number]) => s.tries[s.tries.length - 1] === 0 || countOf(s.shot!.was) === s.tries[s.tries.length - 1];
+
+// ───────────────────────── basketball ─────────────────────────
+const PRESS = { shoot: ["hand", "use"], pass: ["push", "push"], jump: ["jump", "jump"], run: ["jump", "run"] } as const;
+/** A line with the keys in it; on a touch screen the signs of the round buttons. Running needs no button there: one pushes the stick further. */
+function Keyed({ text, touch }: { text: string; touch: boolean }) { return <>{(touch ? text.replace(/[^.。]*\{run\}.*$/, "") : text).split(/\{(\w+)\}/).map((x, i) => (i % 2 ? (touch ? <span key={i} className="ab-key-sign"><Icon n={PRESS[x as keyof typeof PRESS][0]} size={18} /></span> : <kbd key={i}>{cap(PRESS[x as keyof typeof PRESS][1])}</kbd>) : x))}</>; }
+function Teams({ m, you, over }: { m: HoopMatch | null; you: string; over: boolean }) {
+  const t = T.sport; if (!m) return null;
+  return <div className="ab-hoop-teams" data-testid="sport-seats">{([0, 1] as const).map((k) => { const own = m.seats.filter((s) => s.team === k); return <div key={k} style={{ borderColor: TEAM[k] }}><h4>{t.hoop.team[k]}{over && <output>{m.points[k]}</output>}</h4><ul className="ab-sport-seats">{own.map((s) => <li key={s.pid} className={s.pid === you ? "ab-on" : ""}><Dot color={colorOf(s)} size={20} /><b>{nameOf(s)}</b>{over && <output>{s.score}</output>}</li>)}{!over && Array.from({ length: Math.max(0, m.size - own.length) }, (_, i) => <li key={i} className="ab-free">{t.computer}</li>)}</ul></div>; })}</div>;
+}
+/** Points, clock, the bar for the shot and a word for everything that happens. */
+function HoopHud({ m, you }: { m: HoopMatch; you: string }) {
+  const t = T.sport, h = t.hoop, seat = m.seats.findIndex((s) => s.pid === you), me = m.seats[seat], box = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), zone = useRef<HTMLElement>(null), [look, setLook] = useState({ left: 0, shot: 99, mode: 0 }), touch = useUi((u) => u.touch && !u.pad), overlay = useUi((u) => u.overlay), latest = useRef(m); useEffect(() => { latest.current = m; }, [m]);
+  useEffect(() => {
+    let id = 0; const step = () => { id = requestAnimationFrame(step); const q = latest.current, at = now(), held = hoopOut.since ? (at - hoopOut.since) / HOOPS.fill : 0; if (hoopOut.since && (!hoopOut.has && held > 0.35 || held > 1.6)) hoopOut.since = 0;
+      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, held)})`; if (zone.current) { zone.current.style.left = `${(HOOPS.zone - hoopOut.half) * 100}%`; zone.current.style.width = `${hoopOut.half * 200}%`; } if (box.current) box.current.style.visibility = hoopOut.has ? "visible" : "hidden";
+      const left = q.end ? Math.max(0, Math.ceil(q.end - at)) : -1, shot = q.clockAt ? Math.max(0, Math.ceil(q.clockAt - at)) : 99, mode = hoopOut.has ? (hoopOut.mate ? 1 : 2) : hoopOut.ours ? 3 : q.ball?.k === "held" ? 4 : 5; setLook((o) => (o.left === left && o.shot === shot && o.mode === mode ? o : { left, shot, mode })); };
+    id = requestAnimationFrame(step); return () => cancelAnimationFrame(id);
+  }, []);
+  const n = m.note, mine = n?.seat === seat, ours = n?.team === me?.team, who = n?.seat !== undefined ? nameOf(m.seats[n.seat]) : "", grade = n && mine && n.grade !== undefined && n.k === "miss" ? (n.grade === -1 ? t.early : n.grade === -2 ? t.late : t.grades[n.grade]) : "";
+  const big = n ? (n.k === "goal" ? t.inside : n.k === "three" ? h.three : n.k === "dunk" ? h.dunk : n.k === "steal" ? h.steal : n.k === "block" ? t.block : n.k === "clock" ? h.clock : n.k === "extra" ? h.extra : grade) : "", small = n && n.k !== "miss" && n.k !== "extra" && who ? (mine ? "" : who) : "";
+  useEffect(() => { if (n && mine && (n.grade ?? 0) > 0 && n.k === "miss") game.sound?.play(n.grade === 2 ? "sport_perfect" : "sport_good", null, { gain: 0.6 }); }, [n?.at]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="ab-hoop" data-testid="hoop-play" data-phase={m.phase} data-has={look.mode === 1 || look.mode === 2} hidden={overlay !== "none"}>
+      <Btn kind="quiet" className="ab-sport-out" aria-label={t.leave} data-testid="sport-out" onClick={close}><Icon n="close" size={22} /></Btn>
+      <div className="ab-sport-score ab-hoop-score" data-testid="sport-score"><div style={{ background: me?.team === 1 ? "#8E2F25" : "#1F5C9E" }}><b>{h.own}</b><output>{m.points[me?.team ?? 0]}</output></div><div className="ab-hoop-clock"><output>{look.left < 0 ? h.extra : `${Math.floor(look.left / 60)}:${String(look.left % 60).padStart(2, "0")}`}</output>{look.shot <= 8 && <em>{look.shot}</em>}</div><div style={{ background: me?.team === 1 ? "#1F5C9E" : "#8E2F25" }}><output>{m.points[me?.team ? 0 : 1]}</output><b>{h.foe}</b></div></div>
+      <Flash at={`${n?.k}${n?.at}`} text={big ? (small ? `${small}: ${big}` : big) : ""} tone={!n ? "just" : n.k === "miss" ? (n.grade === 2 ? "best" : n.grade === 1 ? "good" : n.grade === 0 ? "just" : "bad") : n.k === "extra" ? "just" : (n.k === "clock" ? !ours : ours) ? "best" : "bad"} />
+      <div className="ab-sport-bar ab-bar-basket" ref={box} aria-hidden="true"><i ref={zone} /><div ref={bar} /></div>
+      <p className="ab-sport-tip"><Keyed text={[h.start, h.attack, h.alone, h.free, h.defend, h.loose][look.mode]} touch={touch} /></p>
+    </div>
+  );
+}

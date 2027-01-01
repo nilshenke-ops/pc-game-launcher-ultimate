@@ -17,6 +17,7 @@ export interface Input {
   yaw: number; run: boolean; jump: boolean; crouch: boolean;
 }
 export interface MoveMods {
+  /** may not leave this field */ keep?: { x: number; z: number; hx: number; hz: number };
   /** time of the server at this step, for everything that moves by the clock */ t?: number;
   water: number; boots: boolean; frozen: boolean; float: boolean;
   /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the boat is under way: nobody leaves it */ boat?: boolean; /** the band plays faster */ fast?: boolean; /** at the wheel of this */ wheels?: WheelKind; /** parked vehicles: [x, z, radius] */ parked?: readonly (readonly [number, number, number])[];
@@ -87,6 +88,10 @@ function collide(level: Level, b: Body, height: number, r: number = PLAYER.radiu
 
 const WAS: Pose = { x: 0, y: 0, z: 0, on: true }, IS: Pose = { x: 0, y: 0, z: 0, on: true };
 export function stepBody(level: Level, b: Body, inp: Input, mods: MoveMods, dt: number): void {
+  walk(level, b, inp, mods, dt); const k = mods.keep; if (!k) return;
+  if (Math.abs(b.x - k.x) > k.hx) { b.x = k.x + Math.sign(b.x - k.x) * k.hx; b.vx = 0; } if (Math.abs(b.z - k.z) > k.hz) { b.z = k.z + Math.sign(b.z - k.z) * k.hz; b.vz = 0; }
+}
+function walk(level: Level, b: Body, inp: Input, mods: MoveMods, dt: number): void {
   const height = inp.crouch ? PLAYER.crouchHeight : PLAYER.height;
   const depth = mods.water - b.y;
   b.swimming = depth > PLAYER.height * 0.68;

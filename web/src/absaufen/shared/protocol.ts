@@ -39,7 +39,7 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("checkout") }),
   z.object({ t: z.literal("reroll"), what: z.enum(["shop", "quest"]) }),
   z.object({ t: z.literal("quest"), take: z.boolean() }),
-  /** the sports ground: join, press at the server time `at`, throw with aim and strength */ z.object({ t: z.literal("sport"), do: z.enum(["join", "leave", "level", "start", "hit", "throw"]), sport: z.enum(SPORTS).optional(), level: z.number().int().min(0).max(2).optional(), aim: num.min(-1).max(1).optional(), alt: z.boolean().optional(), at: num.optional(), a: num.min(-1).max(1).optional(), b: num.min(-1).max(1).optional(), p: num.min(0).max(1).optional() }),
+  /** the sports ground: join, press at the server time `at`, throw with aim and strength */ z.object({ t: z.literal("sport"), do: z.enum(["join", "leave", "level", "start", "hit", "throw", "size", "side", "charge", "shoot", "pass", "steal"]), sport: z.enum(SPORTS).optional(), level: z.number().int().min(0).max(2).optional(), aim: num.min(-1).max(1).optional(), alt: z.boolean().optional(), at: num.optional(), a: num.min(-1).max(1).optional(), b: num.min(-1).max(1).optional(), p: num.min(0).max(1).optional() }),
   z.object({ t: z.literal("errand"), id: z.string().max(24) }),
   z.object({ t: z.literal("wardrobe"), kind: z.enum(CLOTH_KINDS as [ClothKind, ...ClothKind[]]), i: z.number().int().min(1).max(40) }),
   z.object({ t: z.literal("pawn"), part: z.enum(PART_IDS as [PartId, ...PartId[]]) }),
@@ -156,7 +156,7 @@ export type PropRow = [string, string, number, number, number, string];
 export type ServerMessage =
   | { t: "welcome"; you: string; token: string; code: string }
   | { t: "state"; s: GameState }
-  | { t: "pos"; now: number; water: number; p: PosRow[]; o: PropRow[]; /** now and then the list is complete, in between only what moves */ all?: boolean }
+  | { t: "pos"; now: number; water: number; p: PosRow[]; o: PropRow[]; /** the computer players on the basketball court: seat, x, y, z, yaw, vx, vz */ h?: number[][]; /** now and then the list is complete, in between only what moves */ all?: boolean }
   | { t: "note"; n: Note; kind?: "good" | "bad" | "info" }
   | { t: "chat"; from: string; text: string }
   | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }

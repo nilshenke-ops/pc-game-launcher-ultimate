@@ -1,23 +1,24 @@
 // The sports ground behind the ride park: where every court stands, the rules, and the flight of every ball. Pure arithmetic, so that
 // the server decides with exactly the picture the pages draw. Nothing here has to do with money: one plays for the fun of it, and for
 // a mark on the first victory of a day.
-export const SPORTS = ["tennis", "pingpong", "volley", "basket", "bowling", "archery", "cans"] as const;
+import type { HoopMatch } from "./hoops";
+export const SPORTS = ["tennis", "pingpong", "volley", "hoops", "basket", "bowling", "archery", "cans"] as const;
 export type SportId = (typeof SPORTS)[number];
 export type RallyId = "tennis" | "pingpong" | "volley";
-export type SoloId = Exclude<SportId, RallyId>;
+export type SoloId = Exclude<SportId, RallyId | "hoops">;
 export const isRally = (s: SportId): s is RallyId => s === "tennis" || s === "pingpong" || s === "volley";
 /** The whole ground, and the way in from the ride park. */
 export const GROUND = { x0: -42, x1: 42, z0: -221, z1: -153, gate: { x: 11.8, z: -152.4, half: 3.6 } } as const;
 /** Middle of the court (rally) or middle of the line one plays from (alone); lanes stand `lane` metres apart. `board` = where one joins. */
 export const COURTS: Record<SportId, { x: number; z: number; lane: number; board: { x: number; z: number } }> = {
-  tennis: { x: -28, z: -179, lane: 0, board: { x: -22, z: -167.4 } }, volley: { x: -9.5, z: -179, lane: 0, board: { x: -4.6, z: -167.4 } }, pingpong: { x: 7.5, z: -177.4, lane: 0, board: { x: 11.4, z: -170.4 } }, basket: { x: 27, z: -187.2, lane: 0, board: { x: 19.6, z: -169.6 } },
+  tennis: { x: -28, z: -179, lane: 0, board: { x: -22, z: -167.4 } }, volley: { x: -9.5, z: -179, lane: 0, board: { x: -4.6, z: -167.4 } }, pingpong: { x: 7.5, z: -177.4, lane: 0, board: { x: 11.4, z: -170.4 } }, basket: { x: 27, z: -187.2, lane: 0, board: { x: 18.5, z: -182.2 } }, hoops: { x: 27, z: -178.4, lane: 0, board: { x: 18.5, z: -170 } },
   bowling: { x: -28, z: -201, lane: 2.3, board: { x: -20.2, z: -196.8 } }, archery: { x: 1, z: -198.6, lane: 3, board: { x: 9.8, z: -196.8 } }, cans: { x: 28, z: -200, lane: 3.4, board: { x: 18.8, z: -197 } },
 };
 /** What stands around the courts: [x, z, turn] of the stands, the big cup, trees [x, z, size], lamps and benches. */
 export const SPORT_SPOTS = {
-  stands: [[-1.7, -179, -Math.PI / 2], [36.4, -181.5, -Math.PI / 2]], cup: [0, -159.6],
-  trees: [[-38.6, -157, 1], [-20.4, -156.6, 0.9], [20.6, -156.8, 0.95], [37.6, -157.4, 1.1], [-39.4, -170, 0.9], [-39.2, -188.6, 1], [17.6, -186.4, 0.8], [39.4, -193.6, 0.9], [-16, -205, 1], [-12.4, -214, 1.1], [13.8, -206, 0.95], [15.6, -215.6, 1.1], [39, -206, 1], [39.4, -217, 1.05], [-38.8, -206, 1], [-38.6, -217, 1.1]],
-  lamps: [[4, -160.8], [-10, -160.8], [22, -160.8], [-26, -160.8], [36, -160.8], [-20.4, -172], [-20.4, -186], [17.2, -174], [-12, -196.8], [13.6, -196.8], [37.6, -196.4]], benches: [[-6, -160.9, 0], [6.4, -160.9, 0], [17.4, -160.9, 0], [-14.8, -196.6, 0], [12.2, -191, 0]],
+  stands: [[-1.7, -179, -Math.PI / 2], [36.4, -178.4, -Math.PI / 2]], cup: [0, -159.6],
+  trees: [[-38.6, -157, 1], [-20.4, -156.6, 0.9], [20.6, -156.8, 0.95], [37.6, -157.4, 1.1], [-39.4, -170, 0.9], [-39.2, -188.6, 1], [17.4, -188.6, 0.8], [39.4, -193.6, 0.9], [-16, -205, 1], [-12.4, -214, 1.1], [13.8, -206, 0.95], [15.6, -215.6, 1.1], [39, -206, 1], [39.4, -217, 1.05], [-38.8, -206, 1], [-38.6, -217, 1.1]],
+  lamps: [[4, -160.8], [-10, -160.8], [22, -160.8], [-26, -160.8], [36, -160.8], [-20.4, -172], [-20.4, -186], [18.2, -176], [-12, -196.8], [13.6, -196.8], [37.6, -196.4]], benches: [[-6, -160.9, 0], [6.4, -160.9, 0], [17.4, -160.9, 0], [-14.8, -196.6, 0], [12.2, -191, 0]],
 } as const;
 export const SEATS = { rally: 2, solo: 4 } as const;
 export const LEVELS = [0, 1, 2] as const;
@@ -146,7 +147,11 @@ export const stackFull = (n: number) => (1 << STACKS[n].length) - 1;
 // ───────────────────────── everybody for himself ─────────────────────────
 export interface SoloSeat { pid: string; bot?: number; score: number; /** bowling: pins of every ball; otherwise points of every try */ tries: number[]; /** pins or cans still standing */ left: number; done: boolean; /** the last try, for the picture */ shot?: { n: number; at: number; t: Throw; /** what stood before, and which stage it was */ was: number; stage: number }; /** hits in a row */ streak: number; /** not before */ next: number }
 export interface SoloMatch { sport: SoloId; phase: "wait" | "play" | "over"; level: SportLevel; seats: SoloSeat[]; until: number; /** archery: wind per distance */ wind: number[]; best?: number; mark?: true }
-export type Match = RallyMatch | SoloMatch;
+export type Match = RallyMatch | SoloMatch | HoopMatch;
+export const soloOf = (m: Match | undefined): m is SoloMatch => !!m && !isRally(m.sport) && m.sport !== "hoops";
+export const hoopsOf = (m: Match | undefined): m is HoopMatch => m?.sport === "hoops";
+/** Both are played on the same ground. */
+export const TWIN: Partial<Record<SportId, SportId>> = { hoops: "basket", basket: "hoops" };
 export const rallyOf = (m: Match | undefined): m is RallyMatch => !!m && isRally(m.sport);
 export const TRIES = { basket: BASKET.spots.length * BASKET.balls, archery: ARCHERY.far.length * ARCHERY.arrows, cans: STACKS.length * CANS.balls } as const;
 /** Seconds a picture of a try takes until the next one may begin. */
@@ -158,5 +163,6 @@ export function stageOf(sport: SoloId, s: Pick<SoloSeat, "tries" | "left" | "sho
 /** The place of somebody in the world: x, z and the way they look. */
 export function standOf(sport: SportId, seat: number, s?: Pick<SoloSeat, "tries" | "left" | "shot">): { x: number; z: number; yaw: number } {
   const c = COURTS[sport]; if (isRally(sport)) { const h = home(sport, seat as 0 | 1); return { x: c.x + h.x, z: c.z + h.z, yaw: seat ? Math.PI : 0 }; }
+  if (sport === "hoops") return { x: c.x + [0, -2.6, 2.6, 0][seat], z: c.z + [1.4, 3.7, 3.7, -1.4][seat], yaw: 0 };
   if (sport === "basket") { const p = basketSpot(s ? stageOf("basket", s) : 2), x = p.x * (1 + seat * 0.16), z = p.z * (1 + seat * 0.16); return { x: c.x + x, z: c.z + z, yaw: Math.atan2(x, z) }; } return { x: c.x + (seat - 1.5) * c.lane, z: c.z + (sport === "bowling" ? 0.5 : 0.4), yaw: 0 };
 }

@@ -286,12 +286,13 @@ export class GameRoomCore extends RoomMates {
     p.yaw = m.yaw; p.pitch = m.pitch; p.lastInputAt = this.now;
     if (m.mx || m.mz || m.jump) p.emote = "";
     if (p.carriedBy.length) { if (m.jump && !p.jumped && ++p.wriggles >= (this.weak(p) ? 1 : PLAYER.wriggle)) { this.release(p); p.body.vy = 3; p.safeUntil = this.now + PLAYER.safe; this.note("note.free", { name: p.pub.name }, "info"); } p.jumped = m.jump; return; }
-    if (this.atSport(p)) { p.jumped = m.jump; return; } // on the court the match moves everybody
+    if (this.atSport(p) && !this.atHoops(p)) { p.jumped = m.jump; return; } // on the court the match moves everybody
     if (this.st.phase === "harbour" && (aboard(this.st.vehicles, p.id)?.crew.indexOf(p.id) ?? 0) > 0) { p.jumped = m.jump; return; } // a passenger looks around, the driver drives
     if (p.pub.pulledBy && m.jump && !p.jumped && ++p.wriggles >= 2) this.letGo(p);
     p.jumped = m.jump;
     const falling = p.body.vy < -1, vy = p.body.vy;
     const mods = this.mods(p); if (m.at !== undefined) mods.t = Math.max(this.now - 0.8, Math.min(this.now + 0.5, m.at)); // rafts stand where that browser saw them
+    if (this.atHoops(p)) mods.keep = this.hoopKeep;
     stepBody(this.level, p.body, p.input, mods, DT);
     if (falling && p.body.grounded && this.st.phase === "harbour") this.updateSeesaw([p]);
     if (falling && p.body.grounded) this.landed(p, vy);
@@ -697,8 +698,8 @@ export class GameRoomCore extends RoomMates {
         on(p.carriedBy.length > 0, FLAG.carried) | on(this.slowed(p), FLAG.slow) | on(this.st.auras.some((a) => a.pid === p.id && a.kind === "mic"), FLAG.singing) | on(this.st.auras.some((a) => a.pid === p.id && a.kind === "figure"), FLAG.shield) | on(st.event?.id === "band", FLAG.fast);
       rows.push([p.id, r(b.x), r(b.y), r(b.z), r(p.yaw), r(p.pitch), flags, p.emote, p.input.seq, r(b.vx), r(b.vy), r(b.vz)]);
     }
-    const props = this.propRows(), stow = this.stowRow(); if (stow) props.o.push(stow);
-    this.broadcast({ t: "pos", now: Math.round(this.now * 1000) / 1000, water: r(this.water()), p: rows, ...props });
+    const hoop = this.hoopRows(), props = this.propRows(), stow = this.stowRow(); if (stow) props.o.push(stow);
+    this.broadcast({ t: "pos", now: Math.round(this.now * 1000) / 1000, water: r(this.water()), p: rows, ...props, ...(hoop ? { h: hoop } : {}) });
   }
 }
 
