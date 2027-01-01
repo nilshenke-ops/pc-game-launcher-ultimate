@@ -1,5 +1,32 @@
 [
   {
+    "version": "3.310.0",
+    "date": "2027-01-01",
+    "channel": "stable",
+    "fileName": "PCGameLauncherCompanion.exe",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.310.0/PCGameLauncherCompanion.exe",
+    "size": 287809250,
+    "sha256": "beab4bcc094b48b14fbd92ccc9510a259f21ffad4feb26405cfd3b96c5935f02",
+    "zip": {
+      "fileName": "PCGameLauncherCompanion-3.310.0-win-x64.zip",
+      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.310.0/PCGameLauncherCompanion-3.310.0-win-x64.zip",
+      "size": 246218426,
+      "sha256": "4caeb01d1e6123b3c7a1a5a68554df7c23a58940c0d07bd047aeb17a2b183ece"
+    },
+    "notes": "Android-App 1.7.0: In Chess.com auf „Teilen“ tippen, „Nexus“ wählen, und die Analyse öffnet sich von selbst. Andere geteilte Texte und Links landen bei „An PC senden“. · Nach der Analyse steht alles auf einen Blick unter dem Brett. Ein Tipp auf „Brillant“ oder „Patzer“ springt zum nächsten solchen Zug. · Fairere Urteile: Ist die Stellung nach einem Zug noch klar gewonnen, gilt er nicht mehr als Patzer.",
+    "changes": {
+      "neu": [
+        "Android-App 1.7.0: In Chess.com auf „Teilen“ tippen, „Nexus“ wählen, und die Analyse öffnet sich von selbst. Andere geteilte Texte und Links landen bei „An PC senden“."
+      ],
+      "verbessert": [
+        "Nach der Analyse steht alles auf einen Blick unter dem Brett. Ein Tipp auf „Brillant“ oder „Patzer“ springt zum nächsten solchen Zug.",
+        "Fairere Urteile: Ist die Stellung nach einem Zug noch klar gewonnen, gilt er nicht mehr als Patzer."
+      ],
+      "behoben": []
+    },
+    "signature": "SIFvpFNpiU8sMh83Cezd1J4EaS9f8PJVqS0wyJRSrrCozz+GlxQ9U4ksiskjBHQSdZj+S0Vm2De4DfLfm8ROCA=="
+  },
+  {
     "version": "3.309.0",
     "date": "2027-01-01",
     "channel": "stable",
@@ -1406,30 +1433,5 @@
       "behoben": []
     },
     "signature": "lvUDqYpMnh6hkW+udBdpNmO8SbM8WBnd3u1EcmK3qhfwqgv+cOL2z8xQaGfrfQGZ0O06qGB2duJvb9Feztv1lw=="
-  },
-  {
-    "version": "3.265.3",
-    "date": "2026-12-26",
-    "channel": "stable",
-    "fileName": "PCGameLauncherCompanion.exe",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion.exe",
-    "size": 175890658,
-    "sha256": "56eb961620244eb74a9438f917d286378c12e57c8bdd56d169c170b2ebe62aab",
-    "zip": {
-      "fileName": "PCGameLauncherCompanion-3.265.3-win-x64.zip",
-      "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.265.3/PCGameLauncherCompanion-3.265.3-win-x64.zip",
-      "size": 152557587,
-      "sha256": "d55ad22c95f331d432ae8790083d1e603a9d5d7674fef0c3bc8612356a004479"
-    },
-    "notes": "",
-    "changes": {
-      "neu": [],
-      "verbessert": [],
-      "behoben": [
-        "ABSAUFEN! am Handy: Das Startmenü passt ganz auf den Bildschirm, auch das Feld für den Raumcode.",
-        "ABSAUFEN! am Handy: „Regeln dieser Fahrt“ zeigt wieder die Überschrift, und „Fertig“ bleibt immer erreichbar."
-      ]
-    },
-    "signature": "m6FAbHOgKpoXOv53/QW8nXgxnePGOOMpW5R/e7ZLoocByUIFUnUmRE9vVtn35BNsOZFOLrqH5gur13G0JWp8MQ=="
   }
 ]
