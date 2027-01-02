@@ -1,24 +1,31 @@
 {
-  "version": "3.315.0",
-  "date": "2027-01-01",
+  "version": "3.316.0",
+  "date": "2027-01-02",
   "channel": "stable",
   "fileName": "PCGameLauncherCompanion.exe",
-  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.315.0/PCGameLauncherCompanion.exe",
-  "size": 300233442,
-  "sha256": "1f12b08ec1564052b8854987f5647b887058045dbb4c31e14ebc5840e685de1a",
+  "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.316.0/PCGameLauncherCompanion.exe",
+  "size": 300267746,
+  "sha256": "d84237425d3121c2e9705e887083221d36a287f7453f2b06341e9e0bf1ab1e2d",
   "zip": {
-    "fileName": "PCGameLauncherCompanion-3.315.0-win-x64.zip",
-    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.315.0/PCGameLauncherCompanion-3.315.0-win-x64.zip",
-    "size": 257651302,
-    "sha256": "8a96af873bf1895d50a7f72a84526dcea3d6dc3d6f47c12af07e42923b1ab2e3"
+    "fileName": "PCGameLauncherCompanion-3.316.0-win-x64.zip",
+    "url": "https://github.com/nilshenke-ops/pc-game-launcher-ultimate/releases/download/v3.316.0/PCGameLauncherCompanion-3.316.0-win-x64.zip",
+    "size": 257659647,
+    "sha256": "7a3d7ae07190e5cfdc538a9d3b1380da06eba882b4d06c1541b757f2ed51b7c9"
   },
-  "notes": "Android-App 1.9.0: Das Handy meldet sich auf Wunsch, wenn dein PC zu Hause angeht und wenn ein Spiel deiner Wunschliste den Zielpreis erreicht. Einschalten unter Benachrichtigungen; es braucht dafür weder PC noch Cloud.",
+  "notes": "Klingeln, wenn Nexus zu ist: Freunde erreichen dich auch bei geschlossener Website oder App, mit Anruf, Nachricht und Einladung in den Sprachkanal. Einschalten unter Freunde. Im Browser kommt eine Benachrichtigung, das Android-Handy klingelt selbst mit „Annehmen“ und „Ablehnen“. · Android-App 1.10.0: Du kannst im Anruf und im Sprachkanal den Handy-Bildschirm teilen, ab Android 10 mit dem Ton von Spielen und Videos. · Android-App: Meldungen vom PC kommen aufs Handy, auch bei geschlossener App. Einschalten unter Benachrichtigungen.",
   "changes": {
     "neu": [
-      "Android-App 1.9.0: Das Handy meldet sich auf Wunsch, wenn dein PC zu Hause angeht und wenn ein Spiel deiner Wunschliste den Zielpreis erreicht. Einschalten unter Benachrichtigungen; es braucht dafür weder PC noch Cloud."
+      "Klingeln, wenn Nexus zu ist: Freunde erreichen dich auch bei geschlossener Website oder App, mit Anruf, Nachricht und Einladung in den Sprachkanal. Einschalten unter Freunde. Im Browser kommt eine Benachrichtigung, das Android-Handy klingelt selbst mit „Annehmen“ und „Ablehnen“.",
+      "Android-App 1.10.0: Du kannst im Anruf und im Sprachkanal den Handy-Bildschirm teilen, ab Android 10 mit dem Ton von Spielen und Videos.",
+      "Android-App: Meldungen vom PC kommen aufs Handy, auch bei geschlossener App. Einschalten unter Benachrichtigungen.",
+      "„Download fertig“ gibt es jetzt auch für Steam-Spiele und als eigene Auswahl bei den Benachrichtigungen, auf Website und App."
     ],
-    "verbessert": [],
-    "behoben": []
+    "verbessert": [
+      "Nachrichten an Freunde, die Nexus geschlossen haben, kommen sofort an, wenn sie das Klingeln eingeschaltet haben."
+    ],
+    "behoben": [
+      "Schalter standen bei reduzierten Animationen (oft auch im Energiesparmodus) immer links, auch wenn sie an waren."
+    ]
   },
-  "signature": "yB+Ww9qmVPjF3YOSuO+CgiWxpHphS2rR6cR3ZLkb0fqyEyqSbwnelyjSNpN27xpX+MedHeEecpUTSvGz1hHZPQ=="
+  "signature": "5etQOLWlzcYDw00tsFdGR9wM8+AxRPXDQnazPxOGr82ws0EZoJzCUgjOWAJCC2xpM3qDYTHRIE/RiBlpiJpt5A=="
 }
