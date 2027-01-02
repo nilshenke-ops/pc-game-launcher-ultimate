@@ -7,6 +7,18 @@ public class DownloadsNowTests
 {
     static string Manifest(string id, string name, int flags, long total, long done) => $"\"AppState\"\n{{\n\"appid\" \"{id}\"\n\"name\" \"{name}\"\n\"StateFlags\" \"{flags}\"\n\"BytesToDownload\" \"{total}\"\n\"BytesDownloaded\" \"{done}\"\n}}";
     [Fact]
+    public void Ein_fertiges_Steam_Spiel_wird_einmal_gemeldet_ein_abgebrochenes_nie()
+    {
+        using var dir = new TempDir(); var apps = Path.Combine(dir.Path, "steamapps"); Directory.CreateDirectory(apps); var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        string F(string id) => Path.Combine(apps, $"appmanifest_{id}.acf");
+        File.WriteAllText(F("10"), Manifest("10", "Testspiel", 1048576 | 1024, 1000, 100)); File.WriteAllText(F("11"), Manifest("11", "Abgebrochen", 1048576 | 1024, 1000, 100));
+        var d = new DownloadsNow(() => new[] { dir.Path }, () => null, () => null, () => null, () => now);
+        Assert.Empty(d.Finished());
+        now = now.AddSeconds(20); File.WriteAllText(F("10"), Manifest("10", "Testspiel", 4, 1000, 1000)); File.Delete(F("11"));
+        Assert.Equal(new[] { "Testspiel" }, d.Finished()); now = now.AddSeconds(20); Assert.Empty(d.Finished());
+    }
+
+    [Fact]
     public void Steam_Epic_und_Browser_mit_Tempo_und_Restzeit_nur_aus_echten_Werten()
     {
         using var dir = new TempDir(); var apps = Path.Combine(dir.Path, "steam", "steamapps"); Directory.CreateDirectory(apps); var epic = Path.Combine(dir.Path, "epic"); Directory.CreateDirectory(Path.Combine(epic, "Pending")); var dl = Path.Combine(dir.Path, "dl"); Directory.CreateDirectory(dl);

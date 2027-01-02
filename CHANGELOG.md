@@ -4,6 +4,20 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.316.0 – 2027-01-02
+
+### Neu
+- Klingeln, wenn Nexus zu ist: Freunde erreichen dich auch bei geschlossener Website oder App, mit Anruf, Nachricht und Einladung in den Sprachkanal. Einschalten unter Freunde. Im Browser kommt eine Benachrichtigung, das Android-Handy klingelt selbst mit „Annehmen“ und „Ablehnen“.
+- Android-App 1.10.0: Du kannst im Anruf und im Sprachkanal den Handy-Bildschirm teilen, ab Android 10 mit dem Ton von Spielen und Videos.
+- Android-App: Meldungen vom PC kommen aufs Handy, auch bei geschlossener App. Einschalten unter Benachrichtigungen.
+- „Download fertig“ gibt es jetzt auch für Steam-Spiele und als eigene Auswahl bei den Benachrichtigungen, auf Website und App.
+
+### Verbessert
+- Nachrichten an Freunde, die Nexus geschlossen haben, kommen sofort an, wenn sie das Klingeln eingeschaltet haben.
+
+### Behoben
+- Schalter standen bei reduzierten Animationen (oft auch im Energiesparmodus) immer links, auch wenn sie an waren.
+
 ## 3.315.0 – 2027-01-01
 
 ### Neu

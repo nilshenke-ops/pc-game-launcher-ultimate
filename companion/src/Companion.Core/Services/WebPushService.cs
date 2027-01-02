@@ -42,7 +42,7 @@ public sealed class WebPushService
     public const int MaxPerDevice = 5;
     static readonly string[] AllowedHosts = { "fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com" };
     static readonly string[] AllowedSuffixes = { ".push.services.mozilla.com", ".notify.windows.com", ".push.apple.com" };
-    public static readonly string[] Categories = { "calendar", "launch", "recording", "update", "automation", "quest", "deal", "plugin", "gamemode", "system" };
+    public static readonly string[] Categories = { "download", "calendar", "launch", "recording", "update", "automation", "quest", "deal", "plugin", "gamemode", "system" };
 
     readonly JsonStore<WebPushFile> _store;
     readonly ISecretProtector _secrets;
@@ -110,6 +110,48 @@ public sealed class WebPushService
         });
     }
 
+    /// <summary>
+    /// The Nexus app for Android has no push service: it stays in a room of the cloud that only passes messages on. Every message is sealed with the
+    /// key this phone made for it, so the room sees nothing but random bytes.
+    /// </summary>
+    public void SubscribeApp(string deviceId, string room, string key, IEnumerable<string>? categories)
+    {
+        if (!System.Text.RegularExpressions.Regex.IsMatch(room, "^[A-HJ-NP-Z2-9]{6}\\z") || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[0-9a-f]{64}\\z")) throw new RpcException("invalid-params", "Ungültige Schlüssel.");
+        var cats = (categories ?? Array.Empty<string>()).Where(c => Categories.Contains(c)).Distinct().ToList();
+        _store.Update(f =>
+        {
+            f.Subscriptions.RemoveAll(x => x.DeviceId == deviceId && x.Endpoint.StartsWith(AppPrefix, StringComparison.Ordinal));
+            f.Subscriptions.Add(new PushSubscription { DeviceId = deviceId, Endpoint = AppPrefix + room, Auth = _secrets.Protect(key), Categories = cats, CreatedAt = DateTime.UtcNow });
+        });
+    }
+    public const string AppPrefix = "app:";
+    /// <summary>Delivers a sealed message into a room; null = the phone was there, else what went wrong. Replaced in tests.</summary>
+    public Func<string, string, Task<string?>> ToRoom { get; init; } = AppRoom.DeliverAsync;
+    /// <summary>A phone without network for a moment: tried again after these pauses.</summary>
+    public TimeSpan[] AppRetry { get; init; } = { TimeSpan.FromSeconds(20), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(10) };
+
+    public static string SealApp(string keyHex, string payload, byte[]? iv = null)
+    {
+        iv ??= RandomNumberGenerator.GetBytes(12);
+        var plain = Encoding.UTF8.GetBytes(payload); var cipher = new byte[plain.Length]; var tag = new byte[16];
+        using (var gcm = new AesGcm(Convert.FromHexString(keyHex), 16)) gcm.Encrypt(iv, plain, cipher, tag);
+        return Convert.ToBase64String(iv.Concat(cipher).Concat(tag).ToArray());
+    }
+    async Task<string?> SendAppAsync(PushSubscription sub, string payload, bool again)
+    {
+        if (_secrets.Unprotect(sub.Auth) is not { } key) return "Der Schlüssel dieses Handys ist nicht lesbar – auf dem Handy neu einschalten.";
+        var node = System.Text.Json.Nodes.JsonNode.Parse(payload)!.AsObject(); node["id"] = Guid.NewGuid().ToString("N"); node["at"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var text = SealApp(key, node.ToJsonString()); string? error = null;
+        for (var i = 0; ; i++)
+        {
+            error = await ToRoom(sub.Endpoint[AppPrefix.Length..], text);
+            if (error == null || !again || i >= AppRetry.Length || !_store.Snapshot().Subscriptions.Any(x => x.Endpoint == sub.Endpoint)) break;
+            await Task.Delay(AppRetry[i]);
+        }
+        _store.Update(f => { var s = f.Subscriptions.FirstOrDefault(x => x.Endpoint == sub.Endpoint); if (s != null) { if (error == null) s.LastSentAt = DateTime.UtcNow; s.LastError = error; } });
+        return error;
+    }
+
     public void Unsubscribe(string deviceId, string? endpoint) =>
         _store.Update(f => f.Subscriptions.RemoveAll(x => x.DeviceId == deviceId && (endpoint == null || x.Endpoint == endpoint)));
 
@@ -123,12 +165,13 @@ public sealed class WebPushService
         var subs = _store.Snapshot().Subscriptions.Where(s => s.Categories.Count == 0 ? n.Severity >= Severity.Warning : s.Categories.Contains(n.Category)).ToList();
         if (subs.Count == 0) return;
         var payload = JsonSerializer.Serialize(new { title = n.Title, body = n.Message ?? "", link = n.Link ?? "/notifications", tag = n.Key });
-        foreach (var s in subs) _ = SendAsync(s, payload);
+        foreach (var s in subs) _ = SendAsync(s, payload, true);
     }
 
-    public async Task<string?> SendAsync(PushSubscription sub, string payload)
+    public async Task<string?> SendAsync(PushSubscription sub, string payload, bool again = false)
     {
         if (!_deviceExists(sub.DeviceId)) { Unsubscribe(sub.DeviceId, null); return "Gerät nicht mehr gekoppelt."; } // revoked device: no more messages
+        if (sub.Endpoint.StartsWith(AppPrefix, StringComparison.Ordinal)) { try { return await SendAppAsync(sub, payload, again); } catch (Exception ex) { Log.Warn("push", ex.Message); return "Das Handy ist gerade nicht erreichbar."; } }
         await _send.WaitAsync();
         try
         {

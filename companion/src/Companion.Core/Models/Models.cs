@@ -534,7 +534,7 @@ public sealed class Notification
     public string? Link { get; set; }
     /// <summary>Seen by the user (opened the list or marked as read).</summary>
     public bool Read { get; set; }
-    /// <summary>update, launch, automation, plugin, quest, deal, recording, assistant, system</summary>
+    /// <summary>update, launch, automation, plugin, quest, deal, recording, assistant, download, system</summary>
     public string Category { get; set; } = "system";
 }
 

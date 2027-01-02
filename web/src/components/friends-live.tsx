@@ -9,12 +9,13 @@ import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { onlineAvailable, playerName, setPlayerName } from "../lib/play-online";
 import {
-  addFriend, blockCode, callFriend, chatHistory, dismissInvite, friendLink, friendName, friends, inviteToGame, myCode, onChatMessage, onInviteDeclined,
+  addFriend, blockCode, callFriend, canRing, chatHistory, dismissInvite, friendLink, friendName, friends, inviteToGame, myCode, onChatMessage, onInviteDeclined,
   removeFriend, renameFriend, requestChessJoin, requestGameJoin, sendChat, setChatOpen, setVisible, startFriendsLive, strangers, unreadOf, useFriendsLive, visible,
 } from "../lib/friends-live";
 import { INVITE_GAMES, gameLabel } from "../lib/friend-games";
 import { enterVoice, VoiceCard, VoicePanel } from "./voice-channel";
 import { leaveVoice, parseChannel, useVoice } from "../lib/voice-room";
+import { ReachSwitch } from "./reach-switch";
 import { CallStage, CallTools } from "./call-stage";
 import { acceptCall, callSupported, declineCall, fmtDuration, hangUp, onCallNotice, playSound, toggleDeaf, toggleMute, useCall } from "../lib/friend-call";
 import { acceptAnswer, answerInvite, decodeToken, directSupported, makeInvite } from "../lib/friend-direct";
@@ -120,7 +121,7 @@ function FriendChat({ code, name, online, onClose }: { code: string; name: strin
           </div>
         ))}
       </div>
-      {!online && <p className="muted tiny">{t("{n} ist gerade offline – deine Nachricht wartet auf diesem Gerät und geht raus, sobald {n} online ist (die Seite muss dann offen sein).").replace(/\{n\}/g, name)}</p>}
+      {!online && (canRing(code) ? <p className="muted tiny">{t("{n} hat Nexus zu, bekommt deine Nachricht aber als Benachrichtigung.").replace("{n}", name)}</p> : <p className="muted tiny">{t("{n} ist gerade offline – deine Nachricht wartet auf diesem Gerät und geht raus, sobald {n} online ist (die Seite muss dann offen sein).").replace(/\{n\}/g, name)}</p>)}
       <div className="fl-add">
         <input className="input" value={text} maxLength={500} onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) sendTyping(code); }} placeholder={t("Nachricht schreiben …")} aria-label={t("Nachricht schreiben …")} onKeyDown={(e) => e.key === "Enter" && send()} />
         <Button size="sm" variant="primary" icon={<Send size={15} />} disabled={!text.trim()} onClick={send}>{t("Senden")}</Button>
@@ -242,6 +243,7 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
         {!compact && !siteSignedIn() && <label className="fl-name"><span>{t("Dein Name")}</span><input className="input" value={name} maxLength={24} placeholder={t("z. B. Nils")} onChange={(e) => setName(e.target.value)} onBlur={() => { setPlayerName(name); startFriendsLive(); }} /></label>}
         {!compact && <label className="fl-vis"><input type="checkbox" checked={visible()} onChange={(e) => setVisible(e.target.checked)} /> {t("Online sichtbar")}</label>}
       </div>
+      {!compact && <ReachSwitch />}
       {!compact && <VoicePanel />}
       {!compact && <FriendAsks />}
       <div className="fl-add">
@@ -264,11 +266,11 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
                   <span className="fl-avatar" aria-hidden>{nm.slice(0, 1).toUpperCase()}<i className="fl-dot" /></span>
                   <div className="grow">
                     {naming === f.code ? <input className="input" autoFocus defaultValue={f.nick ?? ""} maxLength={24} placeholder={theirs} aria-label={t("Eigener Name für {n}", { n: theirs })} onBlur={(e) => { renameFriend(f.code, e.target.value); setNaming(null); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} /> : <b>{nm}{f.nick && <span className="fl-real"> {theirs}</span>}</b>}
-                    <small className="muted">{!on ? t("Offline") : act ? (act.players >= 2 ? t("Spielt Schach: {w} – {b} · Zug {n}").replace("{w}", act.white ?? "?").replace("{b}", act.black ?? "?").replace("{n}", String(Math.ceil((act.moves ?? 0) / 2))) : t("Wartet in einem Schachraum")) : st?.direct ? t("Direkt verbunden") : t("Online")}</small>
+                    <small className="muted">{!on ? canRing(f.code) ? t("Offline, du kannst klingeln") : t("Offline") : st?.away ? t("Nexus ist zu, es klingelt trotzdem") : act ? (act.players >= 2 ? t("Spielt Schach: {w} – {b} · Zug {n}").replace("{w}", act.white ?? "?").replace("{b}", act.black ?? "?").replace("{n}", String(Math.ceil((act.moves ?? 0) / 2))) : t("Wartet in einem Schachraum")) : st?.direct ? t("Direkt verbunden") : t("Online")}</small>
                   </div>
                   {act && act.players >= 2 && <Button size="sm" variant="primary" icon={<Eye size={15} />} onClick={() => requestChessJoin(act.room, nav)}>{t("Zuschauen")}</Button>}
-                  {on && !act && <Button size="sm" icon={<Gamepad2 size={15} />} aria-expanded={pick === f.code} onClick={() => setPick(pick === f.code ? null : f.code)}>{t("Spiel einladen")}</Button>}
-                  {on && callSupported() && <Button size="sm" variant="ghost" icon={<Phone size={15} />} aria-label={t("{n} anrufen").replace("{n}", nm)} title={t("Sprachanruf")} disabled={call.phase !== "idle"} onClick={() => { leaveVoice(); if (!callFriend(f.code)) toast(t("{n} ist gerade nicht online.").replace("{n}", nm), "warning"); }} />}
+                  {on && !act && !st?.away && <Button size="sm" icon={<Gamepad2 size={15} />} aria-expanded={pick === f.code} onClick={() => setPick(pick === f.code ? null : f.code)}>{t("Spiel einladen")}</Button>}
+                  {(on || canRing(f.code)) && callSupported() && <Button size="sm" variant="ghost" icon={<Phone size={15} />} aria-label={t("{n} anrufen").replace("{n}", nm)} title={t("Sprachanruf")} disabled={call.phase !== "idle"} onClick={() => { leaveVoice(); if (!callFriend(f.code)) toast(t("{n} ist gerade nicht online.").replace("{n}", nm), "warning"); }} />}
                   <Button size="sm" variant="ghost" icon={<MessageCircle size={15} />} aria-label={t("Chat mit {n}").replace("{n}", nm)} aria-expanded={chatWith === f.code} onClick={() => setChatWith(chatWith === f.code ? null : f.code)}>{t("Chat")}{unreadOf(f.code) > 0 && <span className="fl-badge">{unreadOf(f.code)}</span>}</Button>
                   {!compact && f.li && lichessCanFollow() && siteSignedIn() && <Button size="sm" variant="ghost" onClick={() => lichess.follow(f.li!).then(() => toast(t("Auf Lichess hinzugefügt"), "success"), (e) => toast(e instanceof Error ? e.message : t("Das hat nicht geklappt."), "error"))}>{t("Auf Lichess folgen")}</Button>}
                   {!compact && <Button size="sm" variant="ghost" icon={<Pencil size={15} />} aria-label={t("Eigener Name für {n}", { n: theirs })} title={t("Nur du siehst diesen Namen")} onClick={() => setNaming(f.code)} />}

@@ -245,6 +245,7 @@
     "mods.remove": "manage",
     "mods.restore": "manage",
     "push.subscribe": "view",
+    "push.subscribeApp": "view",
     "push.unsubscribe": "view",
     "push.test": "view",
 

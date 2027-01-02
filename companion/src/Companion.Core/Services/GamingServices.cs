@@ -533,6 +533,7 @@ public sealed class NotificationCenter
     {
         "update" or "updates" => "update",
         "launch" => "launch",
+        "download" => "download",
         "automation" => "automation",
         "plugin" => "plugin",
         "quest" => "quest",

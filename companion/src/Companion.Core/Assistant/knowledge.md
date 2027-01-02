@@ -941,6 +941,21 @@ Stichworte: helfer, werkzeuge, prozentrechner, bmi, trinkgeld, mehrwertsteuer, s
 Seite: /friends
 Freunde & Gruppe → Freunde online → Hörer-Symbol. Sobald ihr sprecht, gibt es unter dem Anruf: „Bildschirm“ (nur am PC im Browser oder Programm), „Kamera“, „Sounds“ (deine Soundboard-Sounds und sechs eingebaute) und „Reaktion“. Die Lautstärke des Freundes stellst du unter „Sounds“ ein. Ein Handy kann zusehen und die Kamera senden, aber seinen Bildschirm nicht teilen.
 
+## Anrufe bekommen, wenn Nexus zu ist
+
+Seite: /friends
+Freunde & Gruppe → „Klingeln, wenn Nexus zu ist“ einschalten. Dann kommen Anrufe, Nachrichten und Einladungen in den Sprachkanal auch bei geschlossener Seite oder App an. Am PC muss der Browser laufen. Auf dem iPhone muss die Website auf dem Home-Bildschirm liegen. In der Android-App zeigt Android dafür dauerhaft einen kleinen Hinweis.
+
+## Handy-Bildschirm teilen
+
+Seite: /friends
+Im Anruf oder Sprachkanal auf „Bildschirm“ tippen. Am Handy geht das nur in der Nexus-App für Android, Handy-Browser und iPhones erlauben es nicht.
+
+## Meldung „Download fertig“ aufs Handy
+
+Seite: /notifications
+Benachrichtigungen → „Push auf diesem Gerät“ → Downloads auswählen und einschalten. Dafür muss der PC einmal verbunden sein. Gemeldet werden Dateien im Downloads-Ordner und Steam-Spiele.
+
 ## Sprachkanal für mehrere Freunde
 
 Seite: /friends

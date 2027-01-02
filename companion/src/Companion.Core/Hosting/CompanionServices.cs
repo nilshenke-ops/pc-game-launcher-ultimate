@@ -104,6 +104,8 @@ public sealed class CompanionServices : IAsyncDisposable
     public Assistant.JarvisAgent Agent { get; }
     public DownloadWatchService Downloads { get; }
     public NetSpeedService NetSpeed { get; } = new();
+    Timer? _downloadsDone; int _downloadsBusy;
+    bool DownloadsTurn() => Interlocked.Exchange(ref _downloadsBusy, 1) == 0;
     public DownloadsNow DownloadsNow { get; private set; } = null!;
     public RelayClient Relay { get; }
     /// <summary>Outbound connection to the cloud account's link: the account's devices reach this PC through it from anywhere (no open port).</summary>
@@ -184,6 +186,12 @@ public sealed class CompanionServices : IAsyncDisposable
         Monitor.Fps = () => Fps.Live();
         Monitor.Net = () => NetSpeed.Sample();
         DownloadsNow = new DownloadsNow(SteamDetector.DefaultRoots, EpicDetector.DefaultManifestDir, DownloadWatchService.DefaultFolder, () => NetSpeed.Sample()?.DownBps) { Extra = platform.ActiveDownloads };
+        _downloadsDone = new Timer(_ =>
+        {
+            if (!Settings.Get().DownloadNotices || !DownloadsTurn()) return;
+            try { foreach (var name in DownloadsNow.Finished()) Notifications.Push("download-steam-" + name, Severity.Info, "Download fertig: " + name, "Das Spiel ist in Steam bereit.", "/library"); }
+            catch (Exception ex) { Log.Warn("downloads", ex.Message); } finally { Interlocked.Exchange(ref _downloadsBusy, 0); }
+        }, null, TimeSpan.FromSeconds(40), TimeSpan.FromSeconds(20));
         Monitor.Disks = () => platform.DiskActivity.Supported ? platform.DiskActivity.Read() : null;
         Storage = new StorageService(paths, Library, platform, Rpc);
         Transfer = new TransferService(paths, platform, Rpc, Notifications, Settings.Get);
@@ -942,7 +950,7 @@ public sealed class CompanionServices : IAsyncDisposable
         Playtime.Dispose();
         try { Platform.Hotkeys.UnregisterAll(); } catch { }
         try { Platform.Audio.StopAll(); Platform.Audio.SetMicPassthrough(false, null, null, 0); } catch { }
-        Downloads.Dispose();
+        Downloads.Dispose(); _downloadsDone?.Dispose();
         await Relay.DisposeAsync();
         await Lan.DisposeAsync();
         await CloudLink.DisposeAsync();

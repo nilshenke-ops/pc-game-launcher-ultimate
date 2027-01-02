@@ -117,11 +117,27 @@ public class MainActivity extends Activity {
                 return pick(cb, types, many);
             }
         });
+        window = new java.lang.ref.WeakReference<>(this);
+        accepted = "take".equals(getIntent().getStringExtra("call"));
+        Reach.begin(getApplicationContext());
         web.loadUrl(start(getIntent()));
         ui.postDelayed(autoCheck, 2500);
     }
 
     // ------------------------------------------------------------------ choosing a file (gallery, files, camera)
+
+    private static java.lang.ref.WeakReference<MainActivity> window = new java.lang.ref.WeakReference<>(null);
+    /** An answer given on the notification while the page is open. */
+    static void call(String what) { MainActivity a = window.get(); if (a != null && a.web != null) a.ui.post(() -> { if (a.web != null) a.web.evaluateJavascript("window.dispatchEvent(new CustomEvent('pgl-app-call',{detail:" + JSONObject.quote(what) + "}))", null); }); }
+    private boolean accepted;       // "Annehmen" on the notification opened the app
+    private static final int SCREEN = 66;
+    private java.util.function.Consumer<String> screenAsk;
+    private JavaScriptReplyProxy screenTo;
+    /** Bytes for the page: as they are where the WebView can, else as text. */
+    private void bytes(byte[] b) {
+        if (web == null || screenTo == null) return;
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)) screenTo.postMessage(b); else screenTo.postMessage("B" + android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP));
+    }
 
     private static final int PICK = 62;
     private android.webkit.ValueCallback<Uri[]> picking;
@@ -152,6 +168,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == SCREEN && screenAsk != null) {
+            java.util.function.Consumer<String> a = screenAsk; screenAsk = null;
+            if (result != RESULT_OK || data == null) { a.accept("no"); return; }
+            try { Screen.start(getApplicationContext(), result, data, b -> ui.post(() -> bytes(b))); a.accept(null); } catch (Exception e) { a.accept("send"); }
+            return;
+        }
         if (code != PICK || picking == null) return;
         android.webkit.ValueCallback<Uri[]> cb = picking;
         picking = null;
@@ -227,7 +249,7 @@ public class MainActivity extends Activity {
         return android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
     }
     private static String start(Intent i) { String s = shared(i); return s != null ? s : go(i) != null ? BuildConfig.SITE_URL + go(i) : i != null && i.getBooleanExtra("wake", false) ? BuildConfig.SITE_URL + "#/wake" : BuildConfig.SITE_URL; }
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String s = shared(i); if (s != null) setIntent(i); if (go(i) != null && web != null) { web.evaluateJavascript("location.hash=" + JSONObject.quote(go(i)), null); return; } if (s != null && web != null) web.loadUrl(s); else if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if ("take".equals(i.getStringExtra("call"))) { Reach.ringOff(getApplicationContext()); call("take"); } String s = shared(i); if (s != null) setIntent(i); if (go(i) != null && web != null) { web.evaluateJavascript("location.hash=" + JSONObject.quote(go(i)), null); return; } if (s != null && web != null) web.loadUrl(s); else if (i.getBooleanExtra("wake", false) && web != null) web.evaluateJavascript("location.hash='#/wake'", null); }
 
     private View buildUi() {
         LinearLayout root = new LinearLayout(this);
@@ -257,7 +279,8 @@ public class MainActivity extends Activity {
         later.setOnClickListener(v -> bar.setVisibility(View.GONE));
         bar.addView(later);
 
-        web = new WebView(this);
+        // While the screen is shared the page goes on working although another app is in front.
+        web = new WebView(this) { @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(Screen.on ? View.VISIBLE : v); } };
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -352,7 +375,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         File apk = ready;
-        if (apk == null || picking != null || CallService.on || isChangingConfigurations()) return;
+        if (apk == null || picking != null || CallService.on || Screen.on || isChangingConfigurations()) return;
         android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
         if (am != null && (am.isMusicActive() || am.getMode() != android.media.AudioManager.MODE_NORMAL)) return;
         ready = null;
@@ -453,6 +476,7 @@ public class MainActivity extends Activity {
         final JSONObject q;
         try { q = new JSONObject(text); } catch (Exception e) { return; }
         if (q.optString("do").startsWith("lan.")) { direct(q, reply); return; }
+        if (q.optString("do").startsWith("screen.")) { screen(q, reply); return; }
         lanPool.execute(() -> {
             JSONObject a = new JSONObject();
             try {
@@ -476,6 +500,13 @@ public class MainActivity extends Activity {
                         if (!may && q.optBoolean("ask")) ui.post(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 65));
                         a.put("ok", true).put("may", may).put("ms", Notices.set(getApplicationContext(), q.optJSONArray("list"))); break;
                     }
+                    case "reach": {
+                        boolean may = Build.VERSION.SDK_INT < 33 || has("android.permission.POST_NOTIFICATIONS");
+                        if (!may && q.optBoolean("ask")) ui.post(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 65));
+                        Reach.set(getApplicationContext(), q); a.put("ok", true).put("may", may); break;
+                    }
+                    case "reach.take": { boolean t = accepted; accepted = false; a.put("ok", true).put("data", Reach.take(getApplicationContext(), t)); break; }
+                    case "ring": { if (q.optBoolean("on")) Reach.ring(getApplicationContext(), Post.cut(q.optString("name", "Nexus"), 40)); else if (q.has("on")) Reach.ringOff(getApplicationContext()); a.put("ok", true); break; }
                     case "watch": Watch.set(getApplicationContext(), q.optBoolean("pc"), q.optJSONArray("deals"), q.optString("cc")); a.put("ok", true); break;
                     case "notice": Notices.show(getApplicationContext(), "test", q.optString("title", "Nexus"), q.optString("body"), "#/"); a.put("ok", true); break;
                     default: a.put("ok", false).put("error", "unknown");
@@ -483,6 +514,22 @@ public class MainActivity extends Activity {
             } catch (Exception e) { try { a.put("ok", false).put("error", "send"); } catch (Exception ignored) { } }
             ui.post(() -> { if (web != null) reply.postMessage(a.toString()); });
         });
+    }
+
+    private void screen(JSONObject q, JavaScriptReplyProxy reply) {
+        switch (q.optString("do")) {
+            case "screen.start": {
+                int id = q.optInt("id");
+                if (screenAsk != null) screenAsk.accept("no");
+                screenTo = reply;
+                screenAsk = e -> { try { reply.postMessage(new JSONObject().put("id", id).put("ok", e == null).put("error", e).toString()); } catch (Exception ignored) { } };
+                try { startActivityForResult(getSystemService(android.media.projection.MediaProjectionManager.class).createScreenCaptureIntent(), SCREEN); } catch (Exception e) { screenAsk.accept("send"); screenAsk = null; }
+                break;
+            }
+            case "screen.next": Screen.next(); break;
+            case "screen.stop": Screen.stop(getApplicationContext()); break;
+            default: break;
+        }
     }
 
     // ------------------------------------------------------------------ the direct way to the PC of the same account (see LanLink.java)
@@ -608,6 +655,7 @@ public class MainActivity extends Activity {
         ui.removeCallbacks(autoCheck);
         lanPool.shutdownNow();
         stopLink();
+        if (window.get() == this) { Screen.stop(getApplicationContext()); Reach.pageGone(); }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

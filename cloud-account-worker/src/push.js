@@ -21,6 +21,9 @@ const SUBJECT = "https://pc-game-launcher-ultimate.nilshenke.workers.dev";
 const OLDB = "https://api.openligadb.de";
 const PUSH_HOSTS = /(^|\.)(googleapis\.com|push\.apple\.com|mozilla\.com|windows\.com|notify\.windows\.com|push\.services\.mozilla\.com)$/;
 
+/** Is this the https address of a browser maker's push service? */
+export function pushHost(endpoint) { try { const u = new URL(endpoint); return u.protocol === "https:" && !u.port && PUSH_HOSTS.test(u.hostname); } catch { return false; } }
+
 const enc = new TextEncoder();
 const b64u = (buf) => { let s = ""; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const fromB64u = (s) => { const t = String(s).replace(/-/g, "+").replace(/_/g, "/"); const bin = atob(t + "=".repeat((4 - (t.length % 4)) % 4)); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };

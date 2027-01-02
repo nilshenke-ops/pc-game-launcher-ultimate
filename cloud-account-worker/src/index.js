@@ -23,6 +23,7 @@ import { handTake } from "./handover.js";
 import { deleteSyncData, handleSync } from "./sync.js";
 import { deleteWakeData, moveWakeData } from "./wake.js";
 import { handleLink, PcLink } from "./link.js";
+import { handleRing } from "./ring.js";
 import { GameRoom, handlePlay } from "./play.js";
 import { handleKahoot, handleKahootDisconnect, handleKahootQuiz, handleKahootSocket } from "./kahoot.js";
 import { runScheduled } from "./push.js";
@@ -62,6 +63,7 @@ export default {
     const url = new URL(request.url);
     // WebSockets of the cloud link go straight to the account's object (no CORS: browsers do not apply it to WebSockets; the token is the key).
     if (url.pathname.startsWith("/api/link/")) return handleLink(request, env, url);
+    if (url.pathname === "/api/play/ring" || url.pathname === "/api/play/ringkey") return handleRing(request, env, url);
     if (url.pathname.startsWith("/api/play/")) return handlePlay(request, env, url);
     if (url.pathname.startsWith("/api/hoehenrausch/")) return handleHoehenrausch(request, env, url);
     if (url.pathname.startsWith("/api/absaufen/")) return handleAbsaufen(request, env, url);

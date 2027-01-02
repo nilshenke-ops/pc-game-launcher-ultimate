@@ -49,6 +49,7 @@ export function Tools({ mine, share: shareIt, flip, play, stop, react, volume }:
   return (
     <>
       <div className="fl-call-btns tools">
+        {!screen && <button type="button" className="fl-cb" aria-label={t("Bildschirm teilen")} onClick={() => toast(t(/iPhone|iPad/.test(navigator.userAgent) ? "Apple erlaubt Webseiten nicht, den Bildschirm zu teilen. Die Kamera geht." : "Handy-Browser dürfen den Bildschirm nicht teilen. In der Nexus-App für Android geht es."), "info")}><MonitorUp size={19} /><small>{t("Bildschirm")}</small></button>}
         {screen && <button type="button" className={`fl-cb ${mine.screen ? "act" : ""}`} aria-pressed={!!mine.screen} aria-label={mine.screen ? t("Übertragung beenden") : t("Bildschirm teilen")} onClick={() => void share("screen")}>{mine.screen ? <MonitorX size={19} /> : <MonitorUp size={19} />}<small>{mine.screen ? t("Beenden") : t("Bildschirm")}</small></button>}
         <button type="button" className={`fl-cb ${mine.cam ? "act" : ""}`} aria-pressed={!!mine.cam} aria-label={mine.cam ? t("Kamera aus") : t("Kamera an")} onClick={() => void share("cam")}>{mine.cam ? <CameraOff size={19} /> : <Camera size={19} />}<small>{t("Kamera")}</small></button>
         {mine.cam && /Android|iPhone|iPad/.test(navigator.userAgent) && <button type="button" className="fl-cb" aria-label={t("Kamera wechseln")} onClick={flip}><SwitchCamera size={19} /><small>{t("Wechseln")}</small></button>}

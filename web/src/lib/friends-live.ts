@@ -11,17 +11,22 @@ import { readJson, writeJson } from "./rpc";
 import { type ChatBox, type ChatMsg, cleanText, markSent, newMsgId, pendingFor, pushMsg, validMsgId } from "./friend-chat";
 import { isInviteGame, joinPath, selectOnline } from "./friend-games";
 import { acceptFrom, answerFrom, closeDirect, configureDirect, directSupported, directUp, offerTo, openDirectRoom, sendDirect } from "./friend-direct";
-import { type CallMsg, SDP_MAX, incomingCall, onCallSignal, setCallIdentity, startCall, validCallMsg } from "./friend-call";
+import { acceptCall, type CallMsg, declineCall, SDP_MAX, incomingCall, onCallSignal, setCallIdentity, startCall, validCallMsg } from "./friend-call";
+
+import { keepRing, myRing, type Ring, ringFrom, ringOf, sendRing, takeRing, tellRing, validRing } from "./ring";
+import { appReach, hideReach, takeReach, tellReach } from "./reach";
 
 /** Lichess friends only work for people signed in to this site (the account here is the one that is linked to Lichess). */
 export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAccount")?.cloud;
 
 export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string; /** user name of the account, when added through the search */ user?: string; /** the name only you see */ nick?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
-export interface FriendStatus { online: boolean; name?: string; act?: Activity | null; /** connected without the cloud */ direct?: boolean }
+export interface FriendStatus { online: boolean; name?: string; act?: Activity | null; /** connected without the cloud */ direct?: boolean; /** Nexus is closed there, but the phone rings */ away?: boolean }
 export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number; /** voice channel: code and owner */ voice?: string; owner?: string }
 export type Msg =
-  | { a: "st"; n: string; act: Activity | null; c?: string; li?: string }
+  | { a: "st"; n: string; act: Activity | null; c?: string; li?: string; aw?: number }
+  /** the address to ring this friend with the page closed (null = switched off) */
+  | { a: "ra"; c: string; r: Ring | null }
   | { a: "inv"; n: string; c: string; room: string; g: string }
   | { a: "dec"; n: string; room: string }
   | { a: "chat"; n: string; c: string; id: string; x: string }
@@ -81,6 +86,7 @@ export function validMsg(d: unknown): d is Msg {
   }
   if (m.a === "inv") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.room === "string" && ROOM_RX.test(m.room) && isInviteGame(m.g);
   if (m.a === "vc") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.v === "string" && /^[A-HJ-NP-Z2-9]{16}$/.test(m.v) && typeof m.o === "string";
+  if (m.a === "ra") return typeof m.c === "string" && ROOM_RX.test(m.c) && (m.r === null || validRing(m.r));
   if (m.a === "call") return validCallMsg(m);
   if (m.a === "ty") return typeof m.c === "string" && ROOM_RX.test(m.c);
   if (m.a === "dl") return typeof m.c === "string" && ROOM_RX.test(m.c) && validMsgId(m.id) && (m.k === "q" || ((m.k === "o" || m.k === "a") && typeof m.sdp === "string" && m.sdp.startsWith("v=0") && m.sdp.length <= SDP_MAX));
@@ -185,6 +191,7 @@ function fromFriend(d: Msg, reply: (m: Msg) => boolean) {
   else if (d.a === "chat") { setTyping(d.c, false); receiveChat(d); }
   else if (d.a === "ty") { if (isFriend(d.c) && !blocked().includes(d.c)) setTyping(d.c, true); }
   else if (d.a === "dl") void onDirectSetup(d);
+  else if (d.a === "ra") { if (isFriend(d.c) && !blocked().includes(d.c)) { keepRing(d.c, d.r); set({}); } }
   else if (d.a === "call") {
     // only friends can ring us; everything else of a call comes from the person we are talking to
     if (d.k !== "offer") void onCallSignal(d);
@@ -239,6 +246,9 @@ async function onDirectSetup(d: Extract<Msg, { a: "dl" }>) {
 }
 
 /** Sends to a friend: over the direct link when there is one, else through the cloud. False when they cannot be reached. */
+export const reachable = (code: string) => directUp(code) || (visits.get(code)?.owner ?? -1) >= 0;
+/** A friend with Nexus closed can still be rung. */
+export const canRing = (code: string) => !reachable(code) && !!ringOf(code);
 function sendTo(code: string, m: Msg): boolean {
   if (directUp(code) && sendDirect(code, m)) return true;
   const conn = visits.get(code);
@@ -275,7 +285,8 @@ function visit(f: Friend) {
   open(f.code, conn, (d, from) => {
     if (d.a === "st") {
       const was = conn.owner;
-      conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null, direct: directUp(f.code) });
+      conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null, direct: directUp(f.code), away: d.aw === 1 });
+      if (was !== from && d.aw !== 1 && myRing()) toRoom(f.code, { a: "ra", c: myCode(), r: myRing() });
       if (was !== from) { flushChat(f.code); asked.delete(f.code); linkAll(); }
       if (d.li && f.li !== d.li) writeJson(LIST_KEY, friends().map((x) => (x.code === f.code ? { ...x, li: d.li } : x)));
     }
@@ -299,7 +310,28 @@ export function startFriendsLive() {
   const list = friends(), codes = new Set(list.map((f) => f.code));
   for (const [code, conn] of visits) if (!codes.has(code)) { close(conn); visits.delete(code); const { [code]: _gone, ...rest } = snap.status; set({ status: rest }); }
   for (const f of list) visit(f);
+  const known = list.filter((f) => !blocked().includes(f.code)).map((f) => ({ c: f.code, n: f.nick || f.name || f.code }));
+  void tellRing(known); void fromRing();
+  hideReach(!visible());
+  if (appReach()) void fromApp().then(() => tellReach({ code: myCode(), name: myName(), friends: known }));
 }
+/** What rang while the page was closed. */
+async function fromRing() { for (const x of await takeRing()) { const d = ringFrom(x); if (d && isFriend(d.c)) fromFriend(d, () => false); } }
+/** The same from the Android app, which was reachable in our place: messages, and a call that rings right now. */
+let took = false;
+async function fromApp() {
+  if (took) return; took = true;
+  const got = await takeReach(); if (!got) return;
+  for (const d of got.box) if (validMsg(d) && d.a !== "call" && d.a !== "st") fromFriend(d, (m) => sendOn(own, m));
+  const c = got.call; if (!c || !validMsg(c.m) || c.m.a !== "call" || c.m.k !== "offer" || !isFriend(c.m.c)) return;
+  const msg = { ...c.m, n: friendName(c.m.c) };
+  for (let i = 0; i < 100 && own.ws?.readyState !== WebSocket.OPEN; i++) await new Promise((r) => window.setTimeout(r, 100));
+  incomingCall(msg, (m) => sendOn(own, m, c.from)); if (c.take) void acceptCall();
+}
+/** Tells the friends that are here a new (or no) address. */
+export function shareRing() { for (const f of friends()) if (reachable(f.code)) toRoom(f.code, { a: "ra", c: myCode(), r: myRing() }); startFriendsLive(); set({}); }
+if (typeof navigator !== "undefined" && navigator.serviceWorker?.addEventListener) navigator.serviceWorker.addEventListener("message", (e: MessageEvent<{ ring?: number; go?: string }>) => { if (e.data?.ring !== 1) return; void fromRing(); if (typeof e.data.go === "string" && e.data.go.startsWith("/friends?")) location.hash = "#" + e.data.go; });
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("pgl-app-call", (e) => { const d = (e as CustomEvent<string>).detail; if (d === "take") void acceptCall(); else if (d === "drop") declineCall(); });
 export function stopFriendsLive() { started = false; window.clearInterval(linkTimer); close(own); close(ownLi); for (const c of visits.values()) close(c); visits.clear(); set({ mine: "off", status: {} }); }
 
 export function addFriend(input: string, name = ""): string | null {
@@ -335,7 +367,10 @@ export function inviteToGame(code: string, game: string): string | null {
   openDirectRoom(code, room, true); return room;
 }
 /** Brings a friend into the voice channel we are in. */
-export const inviteToVoice = (code: string, c: { room: string; key: string; name: string }): boolean => !!sendTo(code, { a: "vc", n: myName(), c: myCode(), v: c.room + c.key, o: c.name });
+export const inviteToVoice = (code: string, c: { room: string; key: string; name: string }): boolean => {
+  if (sendTo(code, { a: "vc", n: myName(), c: myCode(), v: c.room + c.key, o: c.name })) return true;
+  if (!ringOf(code)) return false; void sendRing(code, { k: "voice", n: myName(), c: myCode(), v: c.room + c.key, o: c.name }); return true;
+};
 export const inviteToChess = (code: string) => inviteToGame(code, "chess");
 export function dismissInvite(id: number, decline = false) {
   const inv = snap.invites.find((x) => x.id === id);
@@ -379,8 +414,9 @@ export function requestGameJoin(game: string, room: string, navigate: (to: strin
 setCallIdentity(() => ({ n: myName(), c: myCode() }));
 /** Rings a friend (only while their device is online). Returns false when they cannot be reached. */
 export function callFriend(code: string): boolean {
-  if (!directUp(code) && (visits.get(code)?.owner ?? -1) < 0) return false;
-  void startCall(code, friendName(code), (m) => sendTo(code, m));
+  const shut = canRing(code); if (!reachable(code) && !shut) return false;
+  const who = () => ({ n: myName(), c: myCode() });
+  void startCall(code, friendName(code), (m) => sendTo(code, m), shut ? { call: () => void sendRing(code, { k: "call", ...who() }), gone: () => void sendRing(code, { k: "miss", ...who() }) } : undefined);
   return true;
 }
 
@@ -435,6 +471,8 @@ export function sendChat(code: string, text: string): "sent" | "queued" | "empty
   let box = pushMsg(chatBox(), code, friendName(code), m);
   saveBox(box);
   if (deliver(code, m)) { box = markSent(chatBox(), code, m.id); saveBox(box); return "sent"; }
+  // Rung as well: the message itself goes along, encrypted for the friend's browser. It stays in the queue, a repeat is recognised there.
+  if (canRing(code)) void sendRing(code, { k: "chat", n: myName(), c: myCode(), id: m.id, x });
   return "queued";
 }
 export function clearChat(code: string) { const { [code]: _gone, ...rest } = chatBox(); saveBox(rest); }

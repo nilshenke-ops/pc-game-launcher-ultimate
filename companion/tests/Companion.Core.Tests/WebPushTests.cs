@@ -57,6 +57,48 @@ public class WebPushTests
         else Assert.Equal("invalid-params", Assert.Throws<RpcException>(() => WebPushService.CheckEndpoint(endpoint)).Code);
     }
 
+    [Fact]
+    public void A_message_for_the_Android_app_is_sealed_the_way_the_app_opens_it()
+    {
+        // the same example is opened in android/…/ReachTest.java
+        Assert.Equal("AAECAwQFBgcICQoLPCCicrGJpzm3Y9PkxocUAuKyp1KVCSsVX13FRplLLJBgZIzGnvEiqESUT5C1CaWdGzZOhwCryZAIRcQ6",
+            WebPushService.SealApp("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "{\"title\":\"Download fertig: Ä\",\"at\":1000000}", Enumerable.Range(0, 12).Select(i => (byte)i).ToArray()));
+    }
+
+    [Fact]
+    public async Task The_Android_app_gets_finished_downloads_and_a_phone_without_network_is_tried_again()
+    {
+        using var dir = new TempDir(); var sent = new List<(string room, string text)>(); var fail = 1; var done = new TaskCompletionSource();
+        var push = new WebPushService(new AppPaths(dir.Path), new GenericPlatform().Secrets, _ => true)
+        { AppRetry = new[] { TimeSpan.FromMilliseconds(5) }, ToRoom = (room, text) => { lock (sent) sent.Add((room, text)); if (fail-- > 0) return Task.FromResult<string?>("weg"); done.TrySetResult(); return Task.FromResult<string?>(null); } };
+        Assert.Throws<RpcException>(() => push.SubscribeApp("d1", "abc", new string('a', 64), null)); Assert.Throws<RpcException>(() => push.SubscribeApp("d1", "ABCDEF", "kurz", null));
+        push.SubscribeApp("d1", "ABCDEF", new string('a', 64), new[] { "download" });
+        push.OnNotification(new Notification { Key = "update-1", Category = "update", Title = "Nicht gewünscht" });
+        push.OnNotification(new Notification { Key = "download-x", Category = NotificationCenter.CategoryOf("download-x"), Title = "Download fertig: x" });
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(2, sent.Count); Assert.All(sent, x => Assert.Equal("ABCDEF", x.room)); Assert.DoesNotContain("Download", sent[0].text);
+    }
+
+    [Fact]
+    public async Task Against_the_real_room_server_when_one_is_given()
+    {
+        if (Environment.GetEnvironmentVariable("PGL_ROOM_TEST") is not { Length: > 0 } api) return;   // e.g. http://127.0.0.1:8799 (wrangler dev)
+        Assert.NotNull(await AppRoom.DeliverAsync(api, "PCPUS2", "nobody there"));
+        using var phone = new System.Net.WebSockets.ClientWebSocket(); await phone.ConnectAsync(new Uri(AppRoom.Address(api, "PCPUS2").ToString().Replace("name=PC", "name=Handy")), default);
+        var heard = Task.Run(async () =>
+        {
+            var b = new byte[9000];
+            while (true)
+            {
+                var r = await phone.ReceiveAsync(new ArraySegment<byte>(b), default); var f = JsonDocument.Parse(b.AsMemory(0, r.Count)).RootElement;
+                if (f.GetProperty("t").GetString() != "msg") continue;
+                await phone.SendAsync(Encoding.UTF8.GetBytes($"{{\"t\":\"msg\",\"d\":{{\"ok\":1}},\"to\":{f.GetProperty("from").GetInt32()}}}"), System.Net.WebSockets.WebSocketMessageType.Text, true, default);
+                return f.GetProperty("d").GetProperty("e").GetString();
+            }
+        });
+        Assert.Null(await AppRoom.DeliverAsync(api, "PCPUS2", "hallo")); Assert.Equal("hallo", await heard);
+    }
+
     sealed class FakePushService(HttpStatusCode code) : HttpMessageHandler
     {
         public List<(HttpRequestMessage req, byte[] body)> Got = new();

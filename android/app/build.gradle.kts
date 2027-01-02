@@ -15,6 +15,7 @@ android {
         versionCode = versionFile.getProperty("versionCode").toInt()
         versionName = versionFile.getProperty("versionName")
         buildConfigField("String", "SITE_URL", "\"https://nilshenke-ops.github.io/pc-game-launcher-ultimate/\"")
+        buildConfigField("String", "ROOMS_URL", "\"https://pc-game-launcher-ultimate.nilshenke.workers.dev/api/play/ws\"")
         buildConfigField("String", "UPDATE_URL", "\"https://nilshenke-ops.github.io/pc-game-launcher-ultimate/android/latest.json\"")
     }
 
@@ -41,6 +42,8 @@ android {
 dependencies {
     implementation("androidx.core:core:1.13.1")
     implementation("androidx.webkit:webkit:1.11.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

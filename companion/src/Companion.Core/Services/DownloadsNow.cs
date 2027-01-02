@@ -58,6 +58,20 @@ public sealed class DownloadsNow
         }
     }
 
+    readonly HashSet<string> _running = new();
+    /// <summary>Games whose download was running at an earlier look and that the launcher now lists as complete. Cancelled ones do not count.</summary>
+    public List<string> Finished()
+    {
+        var now = Read().Where(x => x.Source == "Steam").Select(x => x.Id).ToHashSet(); var done = new List<string>();
+        foreach (var id in _running.Where(x => !now.Contains(x)).ToList())
+        {
+            _running.Remove(id);
+            foreach (var file in SteamLibraries(_steam()).Select(l => Path.Combine(l, $"appmanifest_{id[6..]}.acf")).Where(File.Exists))
+                try { var text = File.ReadAllText(file); if (SteamAppState.Parse(text) is { } st && st.Status is not ("updating" or "paused" or "update")) { done.Add(Vdf.Parse(text).Child("AppState")?.Str("name") ?? "Ein Spiel"); break; } } catch { /* Steam is writing it: the next look would not see it any more, so it is simply not reported */ }
+        }
+        _running.UnionWith(now); return done;
+    }
+
     void Steam(List<(string, string, string, string, long?, long?, long?)> to)
     {
         foreach (var lib in SteamLibraries(_steam()))

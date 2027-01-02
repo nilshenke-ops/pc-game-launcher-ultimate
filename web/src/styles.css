@@ -2892,7 +2892,8 @@ select.input option, select.input optgroup { background-color: var(--surface-2);
 /* ---- stand down: reduced motion, light mode (the older rules for data-motion="reduce" and data-lite already zero every duration) */
 @media (prefers-reduced-motion: reduce) {
   .isl2-wrap, .isl2-wrap *, .modal, .modal-backdrop, .toast, .toasts > *, .banner, .m-in, .nav-link.active::before { animation: none !important; }
-  .btn, .chip, .card, .nav-link, .nav-link svg, .switch .track::after, .segmented button, .isl2-card, .isl2-tab { transition: none !important; transform: none !important; }
+  .btn, .chip, .card, .nav-link, .nav-link svg, .segmented button, .isl2-card, .isl2-tab { transition: none !important; transform: none !important; }
+  .switch .track::after { transition: none !important; } /* its place shows on or off, so it keeps the transform */
 }
 :root[data-motion="reduce"] .isl2-wrap, :root[data-motion="reduce"] .isl2-wrap *, :root[data-motion="reduce"] .modal, :root[data-motion="reduce"] .modal-backdrop,
 :root[data-motion="reduce"] .toast, :root[data-motion="reduce"] .banner, :root[data-motion="reduce"] .m-in { animation: none !important; }

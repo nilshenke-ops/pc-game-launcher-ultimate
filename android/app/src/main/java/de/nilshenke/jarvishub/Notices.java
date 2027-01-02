@@ -113,6 +113,6 @@ public final class Notices {
     }
     /** Alarms are lost when the phone restarts or the app is updated. */
     public static final class Again extends BroadcastReceiver {
-        @Override public void onReceive(Context c, Intent i) { next(c.getApplicationContext()); }
+        @Override public void onReceive(Context c, Intent i) { next(c.getApplicationContext()); Reach.begin(c.getApplicationContext()); }
     }
 }

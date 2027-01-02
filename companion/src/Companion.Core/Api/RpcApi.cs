@@ -622,6 +622,12 @@ public static class RpcApi
                 ctx.Params.TryGetProperty("categories", out var c) && c.ValueKind == JsonValueKind.Array ? c.EnumerateArray().Select(x => x.GetString() ?? "").Take(20).ToList() : null);
             return true;
         });
+        rpc.Register("push.subscribeApp", ctx =>
+        {
+            s.Push.SubscribeApp(PushDevice(ctx), ctx.Str("room", 6), ctx.Str("key", 64),
+                ctx.Params.TryGetProperty("categories", out var c) && c.ValueKind == JsonValueKind.Array ? c.EnumerateArray().Select(x => x.GetString() ?? "").Take(20).ToList() : null);
+            return true;
+        });
         rpc.Register("push.unsubscribe", ctx => { s.Push.Unsubscribe(PushDevice(ctx), ctx.OptStr("endpoint", 1000)); return true; });
         rpc.Register("push.test", async ctx =>
         {

@@ -8,12 +8,13 @@ import { dateTime, relTime } from "../lib/format";
 import type { Notification, Settings } from "../lib/types";
 import { Banner, Button, Card, confirmDialog, Empty, Loadable, PageHead, Segmented } from "../components/ui";
 import { RemindersCard } from "../components/reminders-card";
+import { appReach, pcPush, pcPushOff, pcPushOn } from "../lib/reach";
 import { currentSubscription, disablePush, enablePush, pushSupport, type PushSupport } from "../lib/push";
 
 const CATEGORIES = ["calendar", "update", "launch", "automation", "gamemode", "plugin", "quest", "deal", "recording", "assistant", "system"] as const;
 const categoryLabel = (c: string) => ({
   calendar: t("Kalender"), update: t("Updates"), launch: t("Starts"), automation: t("Automatisierungen"), gamemode: t("Spielmodus"), plugin: t("Plugins"), quest: t("GameQuest"),
-  deal: t("Deal Radar"), recording: t("Aufnahme"), assistant: t("Assistent"), system: t("System"),
+  deal: t("Deal Radar"), recording: t("Aufnahme"), assistant: t("Assistent"), system: t("System"), download: t("Downloads"),
 } as Record<string, string>)[c] ?? c;
 
 export default function Notifications() {
@@ -95,12 +96,12 @@ function PushCard() {
   const conn = useConn();
   const online = conn.phase === "online" && conn.auth === "ok";
   const isDevice = !conn.me?.isLocal;
-  const [support] = useState<PushSupport>(() => pushSupport());
+  const app = appReach(), [support] = useState<PushSupport>(() => (app ? "ok" : pushSupport()));
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
-  const [cats, setCats] = useState<string[]>(["calendar", "launch", "recording", "update"]);
+  const [cats, setCats] = useState<string[]>(["download", "calendar", "launch", "recording", "update"]);
   const info = useRpc<{ subscriptions: { endpoint: string; categories: string[]; lastSentAt?: string | null; lastError?: string | null }[] }>("push.info", {}, []);
-  useEffect(() => { void currentSubscription().then((s) => setOn(!!s && !!info.data?.subscriptions.some((x) => x.endpoint === s.endpoint))); }, [info.data]);
+  useEffect(() => { if (app) { setOn(!!info.data?.subscriptions.some((x) => x.endpoint === "app:" + pcPush()?.room)); return; } void currentSubscription().then((s) => setOn(!!s && !!info.data?.subscriptions.some((x) => x.endpoint === s.endpoint))); }, [info.data]);
   useEffect(() => { const mine = info.data?.subscriptions[0]; if (mine?.categories.length) setCats(mine.categories); }, [info.data]);
   if (!isDevice) return null;
   const hint: Record<Exclude<PushSupport, "ok">, string> = {
@@ -113,7 +114,7 @@ function PushCard() {
   const toggle = (c: string) => setCats((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]));
   const enable = async () => {
     setBusy(true);
-    try { await enablePush(cats); setOn(true); toast(t("Push ist auf diesem Gerät an"), "success"); info.reload(); }
+    try { if (app) { if (!(await pcPushOn(cats))) toast(t("Erlaube Nexus in Android noch Benachrichtigungen."), "warning"); } else await enablePush(cats); setOn(true); toast(t("Push ist auf diesem Gerät an"), "success"); info.reload(); }
     catch (e) { toast((e as Error).message === "denied" ? t("Benachrichtigungen wurden nicht erlaubt.") : (e as Error).message, "error"); }
     finally { setBusy(false); }
   };
@@ -132,7 +133,7 @@ function PushCard() {
           <div className="row" style={{ gap: 8 }}>
             <Button variant={on ? undefined : "primary"} busy={busy} disabled={!online} onClick={() => void enable()}>{on ? t("Auswahl speichern") : t("Push einschalten")}</Button>
             {on && <Button disabled={!online} onClick={test}>{t("Test senden")}</Button>}
-            {on && <Button variant="ghost" disabled={!online} onClick={() => void disablePush().then(() => { setOn(false); info.reload(); })}>{t("Ausschalten")}</Button>}
+            {on && <Button variant="ghost" disabled={!online} onClick={() => void (app ? pcPushOff() : disablePush()).then(() => { setOn(false); info.reload(); })}>{t("Ausschalten")}</Button>}
           </div>
           {!online && <p className="tiny muted">{t("Einschalten braucht einmal die Verbindung zum PC – danach kommen Meldungen auch ohne offene App.")}</p>}
           {mine?.lastError && <Banner kind="warn">{mine.lastError}</Banner>}

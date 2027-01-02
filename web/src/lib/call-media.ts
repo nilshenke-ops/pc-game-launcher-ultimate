@@ -1,6 +1,7 @@
 // Pictures in a friend call (screen, camera): added to and taken from the running connection. What both devices have to agree on for that
 // goes over the connection itself (the call's data channel), never through the cloud. Older versions of the page do not announce
 // themselves ("v") – then nothing is offered to them.
+import { appSharesScreen, pickAppScreen } from "./app-screen";
 export type Share = "screen" | "cam";
 export interface MediaState { /** the friend's page understands pictures */ can: boolean; mine: Partial<Record<Share, MediaStream>>; theirs: Partial<Record<Share, MediaStream>> }
 export const NO_MEDIA: MediaState = { can: false, mine: {}, theirs: {} };
@@ -86,9 +87,10 @@ export class CallMedia {
   close() { for (const k of ["screen", "cam"] as const) this.state.mine[k]?.getTracks().forEach((t) => { t.onended = null; t.stop(); }); this.closed = true; this.state = NO_MEDIA; }
 }
 
-export const canShareScreen = () => typeof navigator !== "undefined" && typeof navigator.mediaDevices?.getDisplayMedia === "function" && !/Android|iPhone|iPad/.test(navigator.userAgent);
+export const canShareScreen = () => appSharesScreen() || typeof navigator !== "undefined" && typeof navigator.mediaDevices?.getDisplayMedia === "function" && !/Android|iPhone|iPad/.test(navigator.userAgent);
 /** Asks for a screen, window or tab – with its sound where the browser can keep the friend's own voice out of it. */
 export function pickScreen(): Promise<MediaStream> {
+  if (appSharesScreen()) return pickAppScreen();
   const own = !!(navigator.mediaDevices.getSupportedConstraints() as Record<string, boolean>).restrictOwnAudio;
   return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, width: { max: 1920 }, height: { max: 1080 } },
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(own ? { restrictOwnAudio: true } : {}) }, systemAudio: own ? "include" : "exclude", selfBrowserSurface: "exclude" } as DisplayMediaStreamOptions);

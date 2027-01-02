@@ -9,7 +9,7 @@ import { newMsgId, validMsgId } from "./friend-chat";
 import { gathered } from "./friend-direct";
 import { CallMedia, NO_MEDIA, pickCamera, pickScreen, type MediaState, type Share } from "./call-media";
 import { SoundMix, type CallSound } from "./call-sounds";
-import { appCall } from "./nexus-app";
+import { appCall, appRing } from "./nexus-app";
 
 export type CallPhase = "idle" | "calling" | "ringing" | "connecting" | "live";
 export type CallKind = "offer" | "answer" | "end" | "decline" | "busy";
@@ -23,6 +23,7 @@ type Route = (m: CallMsg) => boolean;
 
 export const ICE_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.cloudflare.com:3478" }];
 export const RING_MS = 45_000;
+export const WAKE_MS = 60_000;
 export const SDP_MAX = 6000;
 
 /** Only well-formed call messages are used. */
@@ -63,6 +64,7 @@ let route: Route | null = null, pending: CallMsg | null = null, caller = false;
 let ringTimer: number | undefined, giveUp: number | undefined, repairTimer: number | undefined, meter: number | undefined, ringTone: number | undefined, ctx: AudioContext | null = null;
 
 function ring(on: boolean) {
+  if (!on || snap.phase === "ringing") appRing(on, snap.name);
   window.clearInterval(ringTone); ringTone = undefined;
   if (!on) return;
   const beep = () => {
@@ -175,7 +177,8 @@ const micError = (e: unknown) => ((e as DOMException)?.name === "NotAllowedError
 const connecting = () => { window.clearTimeout(ringTimer); ring(false); set({ phase: "connecting" }); giveUp = window.setTimeout(() => finish(NO_WAY), CONNECT_MS); };
 
 /** Rings a friend. `via` delivers a message to that friend's device. */
-export async function startCall(code: string, name: string, via: Route): Promise<void> {
+/** `wake` rings a friend whose page is closed: it is called now and then until the friend's device is there; `gone` when nobody came. */
+export async function startCall(code: string, name: string, via: Route, wake?: { call: () => void; gone: () => void }): Promise<void> {
   if (snap.phase !== "idle") return;
   if (!callSupported()) { notice?.("Dieser Browser kann keine Anrufe.", name); return; }
   const id = newMsgId();
@@ -185,8 +188,13 @@ export async function startCall(code: string, name: string, via: Route): Promise
     await p.setLocalDescription(await p.createOffer());
     await gathered(p);
     if (snap.id !== id) return;                                   // cancelled meanwhile
-    if (!send("offer", p.localDescription?.sdp ?? "")) { finish("Der Freund ist gerade nicht erreichbar.", false); return; }
-    ring(true);
+    const offer = () => send("offer", p.localDescription?.sdp ?? "");
+    if (!offer()) {
+      if (!wake) { finish("Der Freund ist gerade nicht erreichbar.", false); return; }
+      ring(true); const t0 = Date.now(); let rang = 0;
+      // The friend opens the page from the notification: from then on it is an ordinary call.
+      for (;;) { if (Date.now() - rang > 14_000) { rang = Date.now(); wake.call(); } await new Promise((r) => window.setTimeout(r, 700)); if (snap.id !== id) { wake.gone(); return; } if (offer()) break; if (Date.now() - t0 > WAKE_MS) { wake.gone(); finish("Keine Antwort.", false); return; } }
+    } else ring(true);
     ringTimer = window.setTimeout(() => finish("Keine Antwort."), RING_MS);
   } catch (e) { if (snap.id === id) finish(micError(e), false); }
 }
