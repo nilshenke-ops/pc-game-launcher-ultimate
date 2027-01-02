@@ -18,6 +18,8 @@ import { captureAdminToken, captureHandoff, client, demoRequested } from "./lib/
 import { startCloudSync } from "./lib/cloud-sync";
 import { startDeviceReports } from "./lib/account-devices";
 import { startTapTracking } from "./lib/last-tap";
+import { startReport } from "./lib/report";
+import { firstStart } from "./lib/setup";
 import { startTapFx } from "./lib/tap-fx";
 import { startAccountToPc } from "./lib/account-to-pc";
 import { startLocalAiIfKeys } from "./lib/local-ai";
@@ -40,6 +42,7 @@ try {
 declare const __BUILD_ID__: string;
 
 trackVisibleHeight();
+firstStart();
 watchFilePicks(() => toast(t("Zum Auswählen von Bildern braucht die Nexus-App das neue Update – tippe oben auf „Installieren“."), "error"));
 captureAdminToken();
 captureHandoff();
@@ -63,6 +66,7 @@ void import("./lib/free-ai").then((m) => m.warmUpFreeAi());
 const w = window as unknown as { __PGL_ISLAND__?: boolean; __PGL_OVERLAY__?: boolean; __PGL_DESKTOP_WIDGET__?: boolean };
 if (!w.__PGL_ISLAND__ && !w.__PGL_OVERLAY__ && !w.__PGL_DESKTOP_WIDGET__) { startDeviceReports(); startCloudSync(); startAccountToPc(); }
 startTapTracking();
+startReport();
 void import("./lib/reminders").then((m) => m.refreshAppNotices());
 startTapFx();
 startLocalAiIfKeys();

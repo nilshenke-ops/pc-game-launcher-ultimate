@@ -109,7 +109,7 @@ export function calc(expr: string): number | null {
 const fmt = (n: number) => (Math.abs(n) >= 1e15 ? n.toExponential(4) : n.toLocaleString("de-DE", { maximumFractionDigits: 6 }));
 
 export function calcAnswer(q: string): AssistantReply | null {
-  const s = q.toLowerCase().trim().replace(/[?=]+$/, "").replace(/^(?:was ist|wie viel ist|wieviel ist|wie viel sind|rechne|berechne|was sind|was ergibt)\s+/, "").trim();
+  const s = q.toLowerCase().trim().replace(/[?=.!]+$/, "").replace(/^jarvis,?\s+/, "").replace(/^(?:was ist|wie viel ist|wieviel ist|wie viel sind|rechne|berechne|was sind|was ergibt)\s+/, "").replace(/(?<=\d\s*)\s(mal|plus|minus|geteilt durch|durch|hoch)\s(?=\s*\d)/g, (_, w: string) => ({ mal: "*", plus: "+", minus: "-", "geteilt durch": "/", durch: "/", hoch: "^" })[w]!).trim();
   const src = [t("Rechner in der App")];
   const pct = s.match(/^(\d+(?:[.,]\d+)?)\s*(?:%|prozent)\s*(?:von|aus)\s*(\d+(?:[.,]\d+)?)$/);
   if (pct) { const a = Number(pct[1].replace(",", ".")), b = Number(pct[2].replace(",", ".")); return reply(t("{p} % von {b} sind {r}.", { p: fmt(a), b: fmt(b), r: fmt((a * b) / 100) }), src); }

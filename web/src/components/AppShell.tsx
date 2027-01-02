@@ -1,3 +1,4 @@
+import { visited } from "../lib/visits";
 import { DownloadsLine } from "./downloads-now";
 import { PrivacyButton } from "./privacy";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, lazy } from "react";
@@ -148,6 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setOrigin(tap && !tap.side ? { x: tap.x, y: tap.y - (document.querySelector(".content")?.getBoundingClientRect().top ?? 0) } : null);
   }, [loc.pathname]);
   useEffect(() => { setEntering(true); const id = window.setTimeout(() => setEntering(false), 900); return () => window.clearTimeout(id); }, [loc.pathname]);
+  useEffect(() => { visited(loc.pathname); }, [loc.pathname]);
   const conn = useConn();
   const { state } = useAppState();
   const prefs = usePrefs();

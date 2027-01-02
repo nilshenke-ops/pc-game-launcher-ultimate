@@ -11,11 +11,11 @@ export const DEFAULT_BOTTOM = ["/", "/deck", "/games", "/soundboard"];
 
 /** The big groups: each is one page with tiles; what is inside stays out of the menu and is still found by the search. */
 export const HUBS: Record<string, string[]> = {
-  "/rund-ums-spielen": ["/play", "/backlog", "/calendar", "/friends", "/journal", "/media", "/captures", "/studio", "/deals", "/infos", "/wiki", "/worlds", "/builds", "/mods", "/vault", "/gamestate", "/history", "/insights"],
+  "/rund-ums-spielen": ["/play", "/backlog", "/calendar", "/friends", "/gruppen", "/journal", "/media", "/captures", "/studio", "/deals", "/infos", "/wiki", "/worlds", "/builds", "/mods", "/vault", "/gamestate", "/history", "/insights"],
   "/pc": ["/control", "/wake", "/remote", "/monitor", "/programs", "/quick", "/profiles", "/automations", "/hotkeys", "/input", "/layouts", "/overlay-settings", "/widgets", "/peripherals", "/storage", "/move", "/network", "/start-times", "/inventory", "/crashes"],
   "/ton": ["/soundboard", "/audio", "/voice-changer", "/streaming", "/radio"],
   "/verbindungen": ["/connect", "/devices", "/pair", "/files", "/inbox"],
-  "/mehr": ["/profile", "/notifications", "/updates", "/plugins", "/diagnostics", "/help"],
+  "/mehr": ["/profile", "/notifications", "/updates", "/plugins", "/diagnostics", "/help", "/einrichtung"],
 };
 /** Tools that open from the "Werkzeuge" page, and the small games that lie in "Meine Spiele". */
 export const NAV_SUB = new Set(["/notizen", "/aufgaben", "/timer", "/rechner", "/helfer", "/kuerzel", "/wuerfel", "/wetter", "/fussball", "/weltuhr", "/skizze", "/mail", "/memory", "/minispiele", "/kahoot", "/aim", ...Object.values(HUBS).flat()]);
@@ -61,6 +61,8 @@ export function navItems(): NavItem[] {
     { path: "/wuerfel", label: t("Würfel & Teams"), icon: Dices, group: g.dash, keywords: "würfel münze teams auslosen passwort generator zufall" },
     { path: "/radio", label: t("Radio"), icon: Radio, group: g.dash, keywords: "radio stream internetradio musik sender" },
     { path: "/mail", label: t("E-Mail"), icon: MailNavIcon, group: g.dash, keywords: "mail email e-mail posteingang postfach gmx web.de gmail outlook imap nachrichten" },
+    { path: "/gruppen", label: t("Gruppen"), icon: Users, group: g.play, keywords: "gruppe chat discord server freunde bilder clips sprachkanal" },
+    { path: "/einrichtung", label: t("Einrichtung"), icon: Wrench, group: g.admin, keywords: "einrichten start erste schritte anmelden verbinden klingeln" },
     { path: "/fussball", label: t("Fußball"), icon: Trophy, group: g.dash, keywords: "fussball bundesliga verein tabelle spielstand ergebnis bayern bvb champions league" },
     { path: "/wetter", label: t("Wetter"), icon: CloudSun, group: g.dash, keywords: "wetter vorhersage temperatur regen wind sonne schnee ort stadt" },
     { path: "/aim", label: t("Aim-Trainer"), icon: Crosshair, group: g.play, keywords: "aim trainer zielen reaktion reaktionstest training fps shooter ziele klicken" },

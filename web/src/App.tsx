@@ -19,6 +19,7 @@ import { client } from "./lib/rpc";
 import { t, useLanguageVersion } from "./lib/i18n";
 
 const FriendInvites = later(() => import("./components/friends-live").then((m) => ({ default: m.FriendInvites })));
+const SetupChip = later(() => import("./components/setup-chip"));
 const LaunchCinema = later(() => import("./components/launch-cinema").then((m) => ({ default: m.LaunchCinema })));
 const Dashboard = lazyRetry(() => import("./pages/Dashboard"));
 const Library = lazyRetry(() => import("./pages/Library"));
@@ -85,6 +86,8 @@ const Wishlist = lazyRetry(() => import("./pages/Wishlist"));
 const Tools = lazyRetry(() => import("./pages/Tools"));
 const Mail = lazyRetry(() => import("./pages/Mail"));
 const Apps = lazyRetry(() => import("./pages/Apps"));
+const Groups = lazyRetry(() => import("./pages/Groups"));
+const Setup = lazyRetry(() => import("./pages/Setup"));
 const Football = lazyRetry(() => import("./pages/Football"));
 const Minigames = lazyRetry(() => import("./pages/minigames/Minigames"));
 const Absaufen = lazyRetry(() => import("./absaufen/client"));
@@ -217,6 +220,8 @@ function Gate() {
           <Route path="/radio" element={<Tools only="radio" />} />
           <Route path="/streaming" element={<Tools only="media" />} />
           <Route path="/mail" element={<Mail />} />
+          <Route path="/gruppen" element={<Groups />} />
+          <Route path="/einrichtung" element={<Setup />} />
           <Route path="/fussball" element={<Football />} />
           <Route path="/wetter" element={<Apps app="weather" />} />
           <Route path="/aim" element={<Apps app="aim" />} />
@@ -318,7 +323,7 @@ export default function App() {
   return (
     <Router>
       <div className="app-bg" aria-hidden><div className="img" /><div className="grid" /><AnimatedBackground /></div>
-      <AccessGate><Gate /><FriendInvites /></AccessGate>
+      <AccessGate><Gate /><FriendInvites /><SetupChip /></AccessGate>
       <Toasts />
       <DesignPreviewBar />
       <LaunchCinema />

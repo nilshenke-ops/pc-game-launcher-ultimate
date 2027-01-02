@@ -941,6 +941,36 @@ Stichworte: helfer, werkzeuge, prozentrechner, bmi, trinkgeld, mehrwertsteuer, s
 Seite: /friends
 Freunde & Gruppe → Freunde online → Hörer-Symbol. Sobald ihr sprecht, gibt es unter dem Anruf: „Bildschirm“ (nur am PC im Browser oder Programm), „Kamera“, „Sounds“ (deine Soundboard-Sounds und sechs eingebaute) und „Reaktion“. Die Lautstärke des Freundes stellst du unter „Sounds“ ein. Ein Handy kann zusehen und die Kamera senden, aber seinen Bildschirm nicht teilen.
 
+## Gruppen mit Chat und Sprachkanal
+
+Seite: /gruppen
+Gruppen → Namen eingeben → „Erstellen“, dann über das Symbol mit dem Plus Freunde einladen oder den Link teilen. In der Gruppe gibt es Chat, Bilder, Clips, „Wer hat Zeit?“ und einen eigenen Sprachkanal. Wer etwas verpasst hat, bekommt es, sobald jemand aus der Gruppe da ist.
+
+## Freunde fragen, wer Zeit hat
+
+Seite: /friends
+Freunde & Gruppe → „Wer hat Zeit?“ → „Freunde fragen“, Spiel und Zeit wählen. Alle antworten mit Ja, Später oder Nein.
+
+## Zusammen ein Video schauen, JARVIS im Sprachkanal
+
+Seite: /friends
+Im Sprachkanal auf „Zusammen schauen“ tippen und einen YouTube-Link einfügen. Start und Stopp gelten für alle. „JARVIS fragen“ liest die Antwort bei allen vor.
+
+## Clip vom Spiel aufs Handy oder in die Gruppe
+
+Seite: /captures
+Aufnahmen → „Clip“ → „Die letzten Sekunden speichern“. Am PC muss der Mitschnitt laufen (OBS, NVIDIA, Xbox Game Bar). Der Clip lässt sich ansehen, teilen, speichern oder in eine Gruppe schicken.
+
+## Nexus Schritt für Schritt einrichten
+
+Seite: /einrichtung
+Die Einrichtung führt durch Konto, PC, Klingeln und den ersten Freund und zeigt am Ende, was klappt. Bei Problemen hilft „Bericht erstellen“: ein Text ohne Passwörter, den du jemandem schicken kannst.
+
+## Menü aufräumen
+
+Seite: /mehr
+Auf jeder Sammelseite gibt es „Aufräumen“. Angehakte Seiten verschwinden aus dem Menü, die Suche findet sie weiter.
+
 ## Anrufe bekommen, wenn Nexus zu ist
 
 Seite: /friends

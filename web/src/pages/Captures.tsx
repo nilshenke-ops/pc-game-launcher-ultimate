@@ -7,6 +7,7 @@ import { bytes, dateTime } from "../lib/format";
 import { Banner, Button, Card, confirmDialog, Empty, Field, Loadable, Meter, Modal, PageHead } from "../components/ui";
 import { filterCaptures, groupCaptures, readCapture, useThumbs, type Capture, type CaptureList, type GroupBy } from "../lib/captures";
 import { saveToDevice } from "../lib/transfer";
+import { ClipButton } from "../components/clip-button";
 import { useLaunch } from "../components/launch-tiles";
 import type { LibraryItem } from "../lib/types";
 
@@ -35,7 +36,7 @@ export default function CapturesPage() {
     <>
       <PageHead eyebrow={t("System")} title={t("Aufnahmen")}
         text={t("Screenshots und Clips vom PC – nach Spiel, Tag oder Ordner. Bereits angesehene Vorschaubilder bleiben auf dem Gerät, Favoriten und Schlagwörter gehen auch ohne PC.")}
-        actions={online && <Button icon={<RefreshCw size={16} />} busy={d?.scanning} onClick={() => client.call("captures.scan").catch((e: Error) => toast(e.message, "error"))}>{t("Neu einlesen")}</Button>} />
+        actions={online && <><ClipButton /><Button icon={<RefreshCw size={16} />} busy={d?.scanning} onClick={() => client.call("captures.scan").catch((e: Error) => toast(e.message, "error"))}>{t("Neu einlesen")}</Button></>} />
       <Loadable loading={q.loading} error={q.error} onRetry={q.reload}>
         {d && (
           <div className="stack">

@@ -31,6 +31,11 @@ public class ReachTest {
         assertNotNull(o); assertEquals("Download fertig: Ä", o.getString("title"));
         assertNull("too old", Post.open(key, text, 9_000_000L)); assertNull("another key", Post.open(key.replace("00", "01"), text, 1_000_000L)); assertNull(Post.open(key, "AAAA", 1_000_000L));
     }
+    @Test public void groupsAndQuestionsGoToTheRightPage() throws Exception {
+        JSONObject g = new JSONObject().put("a", "gm").put("c", "ABCDEF").put("r", "ZZZZZZ").put("e", "x"), q = new JSONObject().put("a", "ask").put("g", "Minecraft").put("w", "Jetzt").put("c", "ABCDEF");
+        assertTrue(Post.keeps(g)); assertTrue(Post.keeps(q)); assertEquals("#/gruppen?g=ZZZZZZ", Post.go(g)); assertEquals("#/friends?tab=live", Post.go(new JSONObject(g.toString()).put("r", "../x")));
+        assertEquals("Ben: Hast du Zeit?", Post.title(q, "Ben")); assertEquals("Minecraft · Jetzt", Post.body(q)); assertEquals("Ben: Ja, ich bin dabei", Post.title(new JSONObject().put("a", "ans").put("v", "yes"), "Ben"));
+    }
     @Test public void sizesForTheCall() {
         assertArrayEquals(new int[]{720, 1600}, Screen.size(1080, 2400)); assertArrayEquals(new int[]{1600, 720}, Screen.size(2400, 1080)); assertArrayEquals(new int[]{480, 800}, Screen.size(480, 800));
     }

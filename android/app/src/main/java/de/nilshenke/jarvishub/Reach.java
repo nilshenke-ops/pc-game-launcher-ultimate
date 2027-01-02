@@ -145,7 +145,7 @@ public class Reach extends Service {
             } else if (Post.keeps(d)) {
                 JSONArray l = new JSONArray(box(this).getString("box", "[]"));
                 if (l.length() < Post.MAX) box(this).edit().putString("box", l.put(d).toString()).commit();
-                if (!"ra".equals(d.optString("a"))) Notices.show(this, d.optString("a") + d.optString("c"), Post.title(d, name), "chat".equals(d.optString("a")) ? Post.cut(d.optString("x"), 300) : "Tippen zum Öffnen.", "#/friends?tab=live" + ("chat".equals(d.optString("a")) ? "&chat=" + d.optString("c") : ""));
+                if (!"ra".equals(d.optString("a"))) Notices.show(this, d.optString("a") + d.optString("c"), Post.title(d, name), Post.body(d), Post.go(d));
             }
         } catch (Exception ignored) { /* not a message of ours */ }
     }

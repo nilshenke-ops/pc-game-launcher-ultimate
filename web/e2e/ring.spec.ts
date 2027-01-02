@@ -120,6 +120,14 @@ test("4 – Ben geht nicht ran: Anna legt auf, Ben sieht den verpassten Anruf", 
   await expect.poll(() => pushed.at(-1)?.k).toBe("miss"); expect((await deliver(pushed.at(-1))).join()).toContain("Verpasster Anruf von Anna");
 });
 
+test("4b – Gruppe: Ben hat zu, bekommt Annas Nachricht als Benachrichtigung und findet sie nachher im Chat; „Wer hat Zeit?“ ebenso", async () => {
+  await ben.goto(`${HOSTED_SITE}/#/gruppen?join=GGGGG2KKKKKKKKKKKKKKK3&n=Trupp`); await ben.getByRole("button", { name: "Gruppe beitreten" }).click(); await anna.goto(`${HOSTED_SITE}/#/gruppen?join=GGGGG2KKKKKKKKKKKKKKK3&n=Trupp`); await anna.getByRole("button", { name: "Gruppe beitreten" }).click(); await expect(anna.getByText("Da: Ben")).toBeVisible({ timeout: 15_000 });
+  await ben.goto("about:blank"); await expect(anna.getByText("Gerade ist sonst niemand da")).toBeVisible({ timeout: 15_000 }); pushed.length = 0;
+  await anna.getByRole("textbox", { name: "Nachricht an die Gruppe" }).fill("Server läuft"); await anna.keyboard.press("Enter"); await expect.poll(() => pushed.length).toBe(1); expect((await deliver(pushed[0])).join()).toContain("Trupp|Anna: Server läuft");
+  await anna.goto(`${HOSTED_SITE}/#/friends?tab=live`); await expect(row(anna, "Ben")).toContainText("du kannst klingeln", { timeout: 15_000 }); await anna.getByRole("button", { name: "Freunde fragen" }).click(); await anna.getByRole("textbox", { name: "Welches Spiel?" }).fill("Fortnite"); await anna.getByRole("button", { name: "Fragen", exact: true }).click(); await expect.poll(() => pushed.length).toBe(2); expect((await deliver(pushed[1])).join()).toContain("Anna: Hast du Zeit?|Fortnite · Jetzt");
+  await ben.goto(`${HOSTED_SITE}/#/gruppen?g=GGGGG2`); await expect(ben.getByRole("log")).toContainText("Server läuft", { timeout: 15_000 }); await expect(ben.getByRole("alertdialog", { name: "Wer hat Zeit?" })).toContainText("Fortnite"); await ben.goto("about:blank"); await anna.goto(`${HOSTED_SITE}/#/friends?tab=live`);
+});
+
 // ---- the Android app, played by the test
 /** The phone in the room in place of the closed page (android/…/Door.java + Reach.java): greets, keeps the call, hands it to the page. */
 function phone(code: string) {

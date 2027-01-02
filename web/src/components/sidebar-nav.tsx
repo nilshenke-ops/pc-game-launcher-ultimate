@@ -9,6 +9,7 @@ import { t } from "../lib/i18n";
 import { arrangeNav, hiddenNav, HUBS, navItems, NAV_FIXED, navColor, type NavItem } from "../lib/nav";
 import { setPrefs, usePrefs } from "../lib/prefs";
 import { TIDY_HIDDEN, type NavPrefs } from "../lib/prefs-core";
+import { topPages, useVisits } from "../lib/visits";
 import { readJson, writeJson } from "../lib/rpc";
 
 const FOLDER_KEY = "pgl.nav.folderOpen";
@@ -35,6 +36,7 @@ export function SidebarNav({ items, notifCount }: { items: NavItem[]; notifCount
   const openFolder = (v: boolean) => { setFolderOpen(v); try { writeJson(FOLDER_KEY, v); } catch { /* storage blocked */ } };
   const shown = arrangeNav(items, e.nav);
   const extra = hiddenNav(items, e.nav);
+  const visits = useVisits(), often = topPages(navItems().filter((i) => i.path !== "/" && !(i.path in HUBS) && !shown.slice(0, 4).some((s) => s.path === i.path)).map((i) => i.path), visits).map((p) => navItems().find((i) => i.path === p)!);
   const groups = [...new Map(shown.map((i) => [i.gid ?? i.group, i.group])).entries()];
 
   return (
@@ -48,6 +50,7 @@ export function SidebarNav({ items, notifCount }: { items: NavItem[]; notifCount
       </div>
       {edit && <p className="tiny muted side-hint">{t("Mit − kommt ein Bereich in „Weitere Funktionen“, mit + wieder zurück. Gelöscht wird nichts.")}</p>}
 
+      {!edit && often.length > 0 && <nav className="nav-group" aria-label={t("Oft benutzt")}><div className="nav-group-head"><span>{t("Oft benutzt")}</span></div>{often.map((i) => <div key={i.path} className="nav-row"><NavLink to={i.path} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} style={ic(i.path, e.nav.colors)}><i.icon size={18} /><span className="nl">{i.label}</span></NavLink></div>)}</nav>}
       {groups.map(([gid, label]) => {
         const list = shown.filter((i) => (i.gid ?? i.group) === gid);
         const folded = !edit && e.nav.collapsed.includes(gid) && !list.some((i) => i.path !== "/" && loc.pathname.startsWith(i.path));

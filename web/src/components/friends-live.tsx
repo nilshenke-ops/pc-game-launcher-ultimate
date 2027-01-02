@@ -9,12 +9,16 @@ import { t } from "../lib/i18n";
 import { toast } from "../lib/hooks";
 import { onlineAvailable, playerName, setPlayerName } from "../lib/play-online";
 import {
-  addFriend, blockCode, callFriend, canRing, chatHistory, dismissInvite, friendLink, friendName, friends, inviteToGame, myCode, onChatMessage, onInviteDeclined,
+  addFriend, blockCode, callFriend, canRing, chatHistory, dismissInvite, friendLink, friendName, friends, inviteToGame, myCode, onAskNews, onChatMessage, onInviteDeclined,
   removeFriend, renameFriend, requestChessJoin, requestGameJoin, sendChat, setChatOpen, setVisible, startFriendsLive, strangers, unreadOf, useFriendsLive, visible,
 } from "../lib/friends-live";
 import { INVITE_GAMES, gameLabel } from "../lib/friend-games";
 import { enterVoice, VoiceCard, VoicePanel } from "./voice-channel";
 import { leaveVoice, parseChannel, useVoice } from "../lib/voice-room";
+import { AskPanel, AskPopups, voteLabel } from "./ask-cards";
+import { useAsks } from "../lib/asks";
+import { groupUnread, joinGroup, onGroupNews, startGroups, useGroups } from "../lib/groups";
+import { parseGroup } from "../lib/group-core";
 import { ReachSwitch } from "./reach-switch";
 import { CallStage, CallTools } from "./call-stage";
 import { acceptCall, callSupported, declineCall, fmtDuration, hangUp, onCallNotice, playSound, toggleDeaf, toggleMute, useCall } from "../lib/friend-call";
@@ -243,6 +247,8 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
         {!compact && !siteSignedIn() && <label className="fl-name"><span>{t("Dein Name")}</span><input className="input" value={name} maxLength={24} placeholder={t("z. B. Nils")} onChange={(e) => setName(e.target.value)} onBlur={() => { setPlayerName(name); startFriendsLive(); }} /></label>}
         {!compact && <label className="fl-vis"><input type="checkbox" checked={visible()} onChange={(e) => setVisible(e.target.checked)} /> {t("Online sichtbar")}</label>}
       </div>
+      {!compact && <GroupsLink />}
+      {!compact && <AskPanel />}
       {!compact && <ReachSwitch />}
       {!compact && <VoicePanel />}
       {!compact && <FriendAsks />}
@@ -290,6 +296,8 @@ export function FriendsLivePanel({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function GroupsLink() { const g = useGroups(), nav = useNavigate(), n = groupUnread(); return <button type="button" className="gr-link" onClick={() => nav("/gruppen")}><Users size={18} aria-hidden /><span className="grow"><b>{t("Gruppen")}</b><small className="muted">{g.length ? g.map((x) => x.g.name).join(", ") : t("Chat, Bilder und Sprachkanal für euch")}</small></span>{n > 0 && <span className="fl-badge">{n}</span>}</button>; }
+
 /** The call card: ringing (answer / decline), calling, and the running call with mute, speaker, chat and hang up. */
 function CallCard() {
   const call = useCall();
@@ -331,18 +339,23 @@ export function FriendInvites() {
   const nav = useNavigate();
   const [notes, setNotes] = useState<{ code: string; name: string; text: string }[]>([]);
   useEffect(() => {
-    startFriendsLive();
+    startFriendsLive(); startGroups();
+    onGroupNews((g, e) => setNotes((l) => [...l.filter((x) => x.code !== "g:" + g.room), { code: "g:" + g.room, name: g.name, text: `${e.n}: ${e.k === "p" ? t("Wer hat Zeit? {x}", { x: e.x ?? "" }) : e.k === "c" ? t("Clip") : e.x || t("Bild")}` }].slice(-3)));
+    onAskNews((a, m) => { if (m.a === "ans") toast(`${Object.values(a.a).at(-1)?.n ?? ""}: ${voteLabel(m.v)} (${a.g})`, "info"); });
     onInviteDeclined((n) => toast(t("{n} hat die Einladung abgelehnt.").replace("{n}", n), "info"));
     onCallNotice((text, name) => toast(t(text).replace("{n}", name), "info"));
     // a new chat message: one card per sender, the newest text wins
     onChatMessage((code, name, text) => setNotes((l) => [...l.filter((x) => x.code !== code), { code, name, text }].slice(-3)));
   }, []);
   const calling = useCall().phase !== "idle", voice = useVoice();
-  if (!live.invites.length && !notes.length && !calling && voice.phase === "off" && !voice.error) return null;
+  const asked = useAsks().some((a) => !a.mine && !a.my);
+  if (!asked && !live.invites.length && !notes.length && !calling && voice.phase === "off" && !voice.error) return null;
   return (
     <div className="fl-invites" aria-live="assertive">
       <CallCard />
       <VoiceCard />
+      <AskPopups />
+      {live.invites.filter((x) => x.group).map((inv) => <div key={inv.id} className="fl-invite" role="alertdialog" aria-label={t("Einladung")}><Users size={20} /><div className="grow"><b>{t("{n} lädt dich in eine Gruppe ein", { n: inv.from })}</b><small className="muted">{inv.owner}</small></div><Button size="sm" variant="primary" icon={<Check size={15} />} onClick={() => { dismissInvite(inv.id); const g = parseGroup(inv.group!, inv.owner || t("Gruppe")); if (!g) return; const err = joinGroup(g); if (err) toast(t(err), "error"); else nav("/gruppen?g=" + g.room); }}>{t("Beitreten")}</Button><Button size="sm" variant="ghost" icon={<X size={15} />} onClick={() => dismissInvite(inv.id)}>{t("Ablehnen")}</Button></div>)}
       {live.invites.filter((x) => x.voice).map((inv) => (
         <div key={inv.id} className="fl-invite" role="alertdialog" aria-label={t("Einladung")}>
           <Phone size={20} />
@@ -351,7 +364,7 @@ export function FriendInvites() {
           <Button size="sm" variant="ghost" icon={<X size={15} />} onClick={() => dismissInvite(inv.id)}>{t("Ablehnen")}</Button>
         </div>
       ))}
-      {live.invites.filter((x) => !x.voice).map((inv) => (
+      {live.invites.filter((x) => !x.voice && !x.group).map((inv) => (
         <div key={inv.id} className="fl-invite" role="alertdialog" aria-label={t("Einladung")}>
           <Gamepad2 size={20} />
           <div className="grow"><b>{t("{n} lädt dich zu {g} ein").replace("{n}", inv.from).replace("{g}", t(gameLabel(inv.game)))}</b><small className="muted">{t("Raum {c}").replace("{c}", inv.room)}</small></div>
@@ -363,7 +376,7 @@ export function FriendInvites() {
         <div key={n.code} className="fl-invite" role="status">
           <MessageCircle size={20} />
           <div className="grow"><b>{n.name}</b><small className="muted">{n.text.length > 80 ? n.text.slice(0, 80) + "…" : n.text}</small></div>
-          <Button size="sm" variant="primary" onClick={() => { setNotes((l) => l.filter((x) => x.code !== n.code)); nav(`/friends?tab=live&chat=${n.code}`); }}>{t("Antworten")}</Button>
+          <Button size="sm" variant="primary" onClick={() => { setNotes((l) => l.filter((x) => x.code !== n.code)); nav(n.code.startsWith("g:") ? `/gruppen?g=${n.code.slice(2)}` : `/friends?tab=live&chat=${n.code}`); }}>{t("Antworten")}</Button>
           <Button size="sm" variant="ghost" icon={<X size={15} />} aria-label={t("Schließen")} onClick={() => setNotes((l) => l.filter((x) => x.code !== n.code))} />
         </div>
       ))}

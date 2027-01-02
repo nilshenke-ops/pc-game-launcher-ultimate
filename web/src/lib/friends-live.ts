@@ -13,6 +13,8 @@ import { isInviteGame, joinPath, selectOnline } from "./friend-games";
 import { acceptFrom, answerFrom, closeDirect, configureDirect, directSupported, directUp, offerTo, openDirectRoom, sendDirect } from "./friend-direct";
 import { acceptCall, type CallMsg, declineCall, SDP_MAX, incomingCall, onCallSignal, setCallIdentity, startCall, validCallMsg } from "./friend-call";
 
+import { type Ask, type AskMsg, asks, newAsk, setAsk, takeAsk, validAsk } from "./asks";
+import type { Vote } from "./group-core";
 import { keepRing, myRing, type Ring, ringFrom, ringOf, sendRing, takeRing, tellRing, validRing } from "./ring";
 import { appReach, hideReach, takeReach, tellReach } from "./reach";
 
@@ -22,7 +24,7 @@ export const siteSignedIn = () => !!readJson<{ cloud?: boolean }>("pgl.designAcc
 export interface Friend { code: string; name: string; added: number; /** Lichess name, when known (shared by the friend's own site) */ li?: string; /** user name of the account, when added through the search */ user?: string; /** the name only you see */ nick?: string }
 export interface Activity { game: "chess"; room: string; players: number; white?: string; black?: string; moves?: number }
 export interface FriendStatus { online: boolean; name?: string; act?: Activity | null; /** connected without the cloud */ direct?: boolean; /** Nexus is closed there, but the phone rings */ away?: boolean }
-export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number; /** voice channel: code and owner */ voice?: string; owner?: string }
+export interface Invite { id: number; from: string; code: string; room: string; game: string; at: number; /** voice channel or group: its code, and the owner or name */ voice?: string; group?: string; owner?: string }
 export type Msg =
   | { a: "st"; n: string; act: Activity | null; c?: string; li?: string; aw?: number }
   /** the address to ring this friend with the page closed (null = switched off) */
@@ -34,6 +36,9 @@ export type Msg =
   | { a: "ty"; c: string }
   /** sets up a direct link through the cloud: question, offer, answer */
   | { a: "vc"; n: string; c: string; /** room and secret */ v: string; /** whose channel */ o: string }
+  /** invitation into a group (code, name) · an entry of a group for somebody who is not in its room (sealed) */
+  | { a: "gi"; n: string; c: string; v: string; o: string } | { a: "gm"; n: string; c: string; r: string; e: string }
+  | AskMsg
   | { a: "dl"; k: "q" | "o" | "a"; c: string; id: string; sdp?: string }
   | CallMsg;
 
@@ -86,6 +91,9 @@ export function validMsg(d: unknown): d is Msg {
   }
   if (m.a === "inv") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.room === "string" && ROOM_RX.test(m.room) && isInviteGame(m.g);
   if (m.a === "vc") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.v === "string" && /^[A-HJ-NP-Z2-9]{16}$/.test(m.v) && typeof m.o === "string";
+  if (m.a === "ask" || m.a === "ans") return validAsk(m);
+  if (m.a === "gi") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.v === "string" && /^[A-HJ-NP-Z2-9]{22}$/.test(m.v) && typeof m.o === "string";
+  if (m.a === "gm") return typeof m.n === "string" && typeof m.c === "string" && ROOM_RX.test(m.c) && typeof m.r === "string" && ROOM_RX.test(m.r) && typeof m.e === "string" && m.e.length < 6000;
   if (m.a === "ra") return typeof m.c === "string" && ROOM_RX.test(m.c) && (m.r === null || validRing(m.r));
   if (m.a === "call") return validCallMsg(m);
   if (m.a === "ty") return typeof m.c === "string" && ROOM_RX.test(m.c);
@@ -191,6 +199,9 @@ function fromFriend(d: Msg, reply: (m: Msg) => boolean) {
   else if (d.a === "chat") { setTyping(d.c, false); receiveChat(d); }
   else if (d.a === "ty") { if (isFriend(d.c) && !blocked().includes(d.c)) setTyping(d.c, true); }
   else if (d.a === "dl") void onDirectSetup(d);
+  else if (d.a === "gi") { if (isFriend(d.c) && !blocked().includes(d.c)) { const inv: Invite = { id: inviteId++, from: friendName(d.c), code: d.c, room: d.v.slice(0, 6), game: "group", group: d.v, owner: cleanName(d.o), at: Date.now() }; set({ invites: [...snap.invites.filter((x) => x.code !== inv.code), inv].slice(-5) }); } }
+  else if (d.a === "gm") { if (isFriend(d.c)) void import("./groups").then((g) => g.takeMail(d)); }
+  else if (d.a === "ask" || d.a === "ans") { if (isFriend(d.c) && !blocked().includes(d.c)) { const a = takeAsk(d, friendName(d.c)); if (a) onAsk?.(a, d); } }
   else if (d.a === "ra") { if (isFriend(d.c) && !blocked().includes(d.c)) { keepRing(d.c, d.r); set({}); } }
   else if (d.a === "call") {
     // only friends can ring us; everything else of a call comes from the person we are talking to
@@ -287,7 +298,7 @@ function visit(f: Friend) {
       const was = conn.owner;
       conn.owner = from; put({ online: true, name: cleanName(d.n), act: d.act ?? null, direct: directUp(f.code), away: d.aw === 1 });
       if (was !== from && d.aw !== 1 && myRing()) toRoom(f.code, { a: "ra", c: myCode(), r: myRing() });
-      if (was !== from) { flushChat(f.code); asked.delete(f.code); linkAll(); }
+      if (was !== from) { flushChat(f.code); flushAsks(f.code); asked.delete(f.code); linkAll(); }
       if (d.li && f.li !== d.li) writeJson(LIST_KEY, friends().map((x) => (x.code === f.code ? { ...x, li: d.li } : x)));
     }
     else if (d.a === "dec") onDecline?.(cleanName(d.n) || f.name, d.room);
@@ -315,8 +326,21 @@ export function startFriendsLive() {
   hideReach(!visible());
   if (appReach()) void fromApp().then(() => tellReach({ code: myCode(), name: myName(), friends: known }));
 }
+/** A friend whose app is closed but keeps reachable: entries of groups go there too. */
+export const friendAway = (code: string) => reachable(code) && !!snap.status[code]?.away;
+export const mailTo = (code: string, m: Msg) => sendTo(code, m);
+export const inviteToGroup = (code: string, g: { room: string; key: string; name: string }): boolean => { const x = { n: myName(), c: myCode(), v: g.room + g.key, o: g.name }; if (sendTo(code, { a: "gi", ...x })) return true; if (!ringOf(code)) return false; void sendRing(code, { k: "ginv", ...x }); return true; };
+let onAsk: ((a: Ask, m: AskMsg) => void) | null = null; export const onAskNews = (f: typeof onAsk) => { onAsk = f; };
+/** "Wer hat Zeit?": to every friend who can be reached now; the others get it when they come within six hours. Returns how many have it. */
+export function askFriends(g: string, w: string): number { const a = newAsk(myCode(), myName(), g, w); let n = 0; for (const f of friends()) if (!blocked().includes(f.code) && giveAsk(a, f.code)) n++; return n; }
+function giveAsk(a: Ask, code: string): boolean {
+  const cur = asks().find((x) => x.id === a.id); if (!cur || cur.to?.includes(code)) return false; const x = { n: myName(), c: myCode(), id: a.id, g: a.g, w: a.w };
+  if (!sendTo(code, { a: "ask", ...x })) { if (!ringOf(code)) return false; void sendRing(code, { k: "ask", ...x }); } setAsk(a.id, { to: [...(cur.to ?? []), code] }); return true;
+}
+const flushAsks = (code: string) => { for (const a of asks()) if (a.mine && Date.now() - a.at < 6 * 3_600_000) giveAsk(a, code); for (const a of asks()) if (!a.mine && a.my && a.c === code && !a.to?.length) answerAskTo(a, a.my); };
+export function answerAskTo(a: Ask, v: Vote) { const x = { n: myName(), c: myCode(), id: a.id, v }; const ok = sendTo(a.c, { a: "ans", ...x }); if (!ok && ringOf(a.c)) void sendRing(a.c, { k: "ans", ...x }); setAsk(a.id, { my: v, to: ok || ringOf(a.c) ? [a.c] : [] }); }
 /** What rang while the page was closed. */
-async function fromRing() { for (const x of await takeRing()) { const d = ringFrom(x); if (d && isFriend(d.c)) fromFriend(d, () => false); } }
+async function fromRing() { for (const x of await takeRing()) { const d = ringFrom(x); if (d?.a === "gm") void import("./groups").then((g) => g.takeMail(d)); else if (d && isFriend(d.c)) fromFriend(d, () => false); } }
 /** The same from the Android app, which was reachable in our place: messages, and a call that rings right now. */
 let took = false;
 async function fromApp() {
@@ -330,7 +354,7 @@ async function fromApp() {
 }
 /** Tells the friends that are here a new (or no) address. */
 export function shareRing() { for (const f of friends()) if (reachable(f.code)) toRoom(f.code, { a: "ra", c: myCode(), r: myRing() }); startFriendsLive(); set({}); }
-if (typeof navigator !== "undefined" && navigator.serviceWorker?.addEventListener) navigator.serviceWorker.addEventListener("message", (e: MessageEvent<{ ring?: number; go?: string }>) => { if (e.data?.ring !== 1) return; void fromRing(); if (typeof e.data.go === "string" && e.data.go.startsWith("/friends?")) location.hash = "#" + e.data.go; });
+if (typeof navigator !== "undefined" && navigator.serviceWorker?.addEventListener) navigator.serviceWorker.addEventListener("message", (e: MessageEvent<{ ring?: number; go?: string }>) => { if (e.data?.ring !== 1) return; void fromRing(); if (typeof e.data.go === "string" && /^\/(friends|gruppen)\?/.test(e.data.go)) location.hash = "#" + e.data.go; });
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("pgl-app-call", (e) => { const d = (e as CustomEvent<string>).detail; if (d === "take") void acceptCall(); else if (d === "drop") declineCall(); });
 export function stopFriendsLive() { started = false; window.clearInterval(linkTimer); close(own); close(ownLi); for (const c of visits.values()) close(c); visits.clear(); set({ mine: "off", status: {} }); }
 

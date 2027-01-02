@@ -7,6 +7,7 @@ import { toast } from "../lib/hooks";
 import { callSupported, useCall } from "../lib/friend-call";
 import { friends, inviteToVoice, myName, useFriendsLive } from "../lib/friends-live";
 import { channelLink, forgetChannel, joinVoice, leaveVoice, myChannel, parseChannel, renewChannel, savedChannels, useVoice, voiceDeaf, voiceFlip, voiceMute, voiceReact, voiceShare, voiceSound, voiceStopSounds, type Channel } from "../lib/voice-room";
+import { VoiceExtras } from "./voice-extras";
 import { myPics, picsOf, Stage, Tools } from "./call-stage";
 import { Button, confirmDialog } from "./ui";
 
@@ -18,11 +19,11 @@ export function VoiceCard() {
   if (v.phase === "off" || !v.channel) return null;
   const pics = [...v.people.flatMap((p) => picsOf(String(p.seat), p.name, p.media.theirs)), ...myPics(v.mine)];
   return (
-    <div className={`fl-invite fl-call live ${pics.length ? "pics" : ""}`} role="group" aria-label={t("Sprachkanal")}>
+    <div className={`fl-invite fl-call live ${pics.length || v.watch?.id ? "pics" : ""}`} role="group" aria-label={t("Sprachkanal")}>
       <Stage all={pics} deaf={v.deaf} vol={100} />
       {v.react && <span key={v.react.id} className={`fl-react ${v.react.who ? "" : "mine"}`} role="status">{v.react.e}{v.react.who && <small>{v.react.who}</small>}</span>}
       <Headphones size={20} aria-hidden />
-      <div className="grow"><b>{t("Kanal von {n}", { n: v.channel.name })}</b><small className="muted">{v.phase === "joining" ? t("Verbinde …") : v.people.length ? t("{n} im Kanal", { n: v.people.length + 1 }) : t("Noch niemand da. Hol Freunde dazu oder teile den Link.")}</small></div>
+      <div className="grow"><b>{v.channel.group ? v.channel.name : t("Kanal von {n}", { n: v.channel.name })}</b><small className="muted">{v.phase === "joining" ? t("Verbinde …") : v.people.length ? t("{n} im Kanal", { n: v.people.length + 1 }) : t("Noch niemand da. Hol Freunde dazu oder teile den Link.")}</small></div>
       {v.people.length > 0 && <ul className="vc-people">{[{ seat: -1, name: t("Du"), up: true, talks: v.talks, muted: v.muted }, ...v.people].map((p) => <li key={p.seat} className={`${p.talks ? "talks" : ""} ${p.up ? "" : "wait"}`}><span className="fl-avatar" aria-hidden>{p.name.slice(0, 1).toUpperCase()}</span>{p.name}{p.muted && <MicOff size={13} aria-label={t("stumm")} />}{!p.up && <small>{t("verbindet …")}</small>}</li>)}</ul>}
       <div className="fl-call-btns">
         <button type="button" className={`fl-cb ${v.muted ? "off" : ""} ${v.talks ? "talks" : ""}`} aria-pressed={v.muted} aria-label={t("Stummschalten")} onClick={voiceMute}>{v.muted ? <MicOff size={19} /> : <Mic size={19} />}<small>{v.muted ? t("Du bist stumm") : t("Mikrofon an")}</small></button>
@@ -30,6 +31,7 @@ export function VoiceCard() {
         <button type="button" className="fl-cb end" aria-label={t("Kanal verlassen")} onClick={leaveVoice}><PhoneOff size={19} /><small>{t("Verlassen")}</small></button>
       </div>
       {v.phase === "in" && <Tools mine={v.mine} share={voiceShare} flip={() => void voiceFlip()} play={voiceSound} stop={voiceStopSounds} react={voiceReact} />}
+      {v.phase === "in" && <VoiceExtras />}
     </div>
   );
 }

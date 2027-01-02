@@ -4,6 +4,19 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.317.0 – 2027-01-02
+
+### Neu
+- Gruppen: Chat mit Bildern und Clips, „Wer hat Zeit?“ und ein eigener Sprachkanal für euch. Verschlüsselt, der Verlauf liegt nur auf euren Geräten. Wer etwas verpasst hat, bekommt es von den anderen nachgereicht.
+- „Wer hat Zeit?“: Mit einem Tipp fragst du alle Freunde, sie antworten mit Ja, Später oder Nein.
+- Zusammen schauen: Im Sprachkanal läuft ein YouTube-Video bei allen gleichzeitig, Start und Stopp gelten für alle.
+- JARVIS im Sprachkanal: Eine Frage, und alle hören die Antwort.
+- Clip: Ein Tipp am Handy speichert die letzten Sekunden deines Spiels am PC und schickt sie in die Gruppe. Am PC muss der Mitschnitt laufen, zum Beispiel mit OBS.
+- Einrichtung in vier Schritten: Konto, PC, Klingeln, erster Freund. Am Ende siehst du, was klappt.
+- „Bericht erstellen“ bei Verbindungsproblemen: Ein Text ohne Passwörter, den du verschicken kannst.
+- Aufräumen: Seiten, die du nie öffnest, verschwinden aus dem Menü. Was du oft benutzt, steht oben.
+- Android-App 1.11.0: Meldungen aus Gruppen und „Wer hat Zeit?“ auch bei geschlossener App.
+
 ## 3.316.0 – 2027-01-02
 
 ### Neu

@@ -12,9 +12,10 @@ import { readJson, writeJson } from "./rpc";
 import { hmacSha256, toHex, utf8 } from "./sha256";
 
 const KEY_RX = /^[A-HJ-NP-Z2-9]{10}$/;
-export interface Channel { room: string; key: string; name: string }
+import { newer, placeNow, validWatch, type Watch } from "./watch-sync";
+export interface Channel { room: string; key: string; name: string; /** the channel of a group: not kept in the list */ group?: boolean }
 export interface Person { seat: number; name: string; up: boolean; talks: boolean; muted: boolean; media: MediaState }
-export interface VoiceSnap { phase: "off" | "joining" | "in"; channel: Channel | null; muted: boolean; deaf: boolean; talks: boolean; people: Person[]; mine: Partial<Record<Share, MediaStream>>; react: { id: number; e: string; who: string } | null; error: string }
+export interface VoiceSnap { phase: "off" | "joining" | "in"; channel: Channel | null; muted: boolean; deaf: boolean; talks: boolean; people: Person[]; mine: Partial<Record<Share, MediaStream>>; react: { id: number; e: string; who: string } | null; error: string; /** watched together */ watch: Watch | null; /** JARVIS in the channel: the last question and answer */ jarvis: { id: number; who: string; q: string; a: string } | null }
 
 // ---- channels of this device
 const MINE = "pgl.voice.mine", SAVED = "pgl.voice.saved";
@@ -35,7 +36,7 @@ export function parseChannel(text: string, name = ""): Channel | null {
 export const channelLink = (c: Channel) => `${typeof location !== "undefined" ? location.href.split("#")[0] : ""}#/friends?tab=live&voice=${channelCode(c)}&n=${encodeURIComponent(c.name)}`;
 
 // ---- state
-const OFF: VoiceSnap = { phase: "off", channel: null, muted: false, deaf: false, talks: false, people: [], mine: {}, react: null, error: "" };
+const OFF: VoiceSnap = { phase: "off", channel: null, muted: false, deaf: false, talks: false, people: [], mine: {}, react: null, error: "", watch: null, jarvis: null };
 let snap = OFF; const listeners = new Set<() => void>();
 const set = (p: Partial<VoiceSnap>) => { snap = { ...snap, ...p }; listeners.forEach((l) => l()); };
 export const useVoice = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => snap);
@@ -54,6 +55,17 @@ const lines = new Map<number, Line>();
 const patch = (s: number, p: Partial<Person>) => set({ people: snap.people.map((x) => (x.seat === s ? { ...x, ...p } : x)) });
 const toSeat = (d: Sig, to: number) => { try { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: "msg", d, to })); } catch { /* closing */ } };
 
+const out = (w: Watch) => ({ id: w.id, p: w.p, t: Math.round(placeNow(w) * 10) / 10, n: w.n });
+/** Starts, stops or moves the common video for everybody in the channel. id "" ends it. */
+export function voiceWatch(x: { id?: string; p?: boolean; t?: number }) {
+  if (snap.phase !== "in") return; const w = snap.watch, n: Watch = { id: x.id ?? w?.id ?? "", p: x.p ?? w?.p ?? true, t: x.t ?? (x.id !== undefined && x.id !== w?.id ? 0 : w ? placeNow(w) : 0), n: (w?.n ?? 0) + 1, at: Date.now() }; set({ watch: n }); for (const l of lines.values()) l.tell({ w: out(n) });
+}
+let jno = 0; let onJarvis: ((a: string) => void) | null = null; export const onVoiceJarvis = (f: typeof onJarvis) => { onJarvis = f; };
+function heardJarvis(who: string, q: string, a: string) { set({ jarvis: { id: ++jno, who, q, a } }); if (!snap.deaf) onJarvis?.(a); }
+/** An answer of JARVIS for everybody: each device reads it out itself. */
+export function voiceJarvis(q: string, a: string) { if (snap.phase !== "in") return; const j = { q: q.slice(0, 200), a: a.slice(0, 1200) }; for (const l of lines.values()) l.tell({ j }); heardJarvis("", j.q, j.a); }
+export const voiceJarvisOff = () => set({ jarvis: null });
+
 /** The line to one other device. The smaller seat makes the offer. */
 class Line {
   pc = new RTCPeerConnection({ iceServers: ICE_SERVERS }); ctl: RTCDataChannel; media: CallMedia; audio = document.createElement("audio"); sender: RTCRtpSender; remote: MediaStream | null = null; id = ""; dead = false; private again: number | undefined;
@@ -61,8 +73,10 @@ class Line {
     const track = mix?.track ?? mic!.getAudioTracks()[0]; this.sender = this.pc.addTrack(track, mic!);
     this.ctl = this.pc.createDataChannel("ctl", { negotiated: true, id: 1 });
     this.media = new CallMedia(this.pc, seat > other, (o) => this.tell(o), (m) => { if (this.dead) return; const was = snap.people.find((x) => x.seat === other)?.media.can; patch(other, { media: m }); if (m.can && !was) this.offerShares(); });
-    this.ctl.onopen = () => { this.tell({ m: snap.muted }); this.media.hello(); };
-    this.ctl.onmessage = (e) => { let o: Record<string, unknown>; try { o = JSON.parse(String(e.data)) as Record<string, unknown>; } catch { return; } if (!o || this.media.handle(o)) return; if (typeof o.m === "boolean") patch(other, { muted: o.m }); else if (typeof o.r === "string" && (REACTIONS as readonly string[]).includes(o.r)) react(o.r, snap.people.find((x) => x.seat === other)?.name ?? ""); };
+    this.ctl.onopen = () => { this.tell({ m: snap.muted }); this.media.hello(); if (snap.watch?.id) this.tell({ w: out(snap.watch) }); };
+    this.ctl.onmessage = (e) => { let o: Record<string, unknown>; try { o = JSON.parse(String(e.data)) as Record<string, unknown>; } catch { return; } if (!o || this.media.handle(o)) return; if (o.w) { if (validWatch(o.w) && newer(snap.watch, o.w)) set({ watch: { id: o.w.id, p: o.w.p, t: o.w.t, n: o.w.n, at: Date.now() } }); return; }
+      if (o.j) { const j = o.j as { q?: unknown; a?: unknown }; if (typeof j.q === "string" && typeof j.a === "string") heardJarvis(snap.people.find((x) => x.seat === other)?.name ?? "", j.q.slice(0, 200), j.a.slice(0, 1200)); return; }
+      if (typeof o.m === "boolean") patch(other, { muted: o.m }); else if (typeof o.r === "string" && (REACTIONS as readonly string[]).includes(o.r)) react(o.r, snap.people.find((x) => x.seat === other)?.name ?? ""); };
     this.audio.autoplay = true; this.audio.style.display = "none"; this.audio.muted = snap.deaf; document.body.appendChild(this.audio);
     this.pc.ontrack = (e) => { if (this.media.track(e, this.remote)) return; this.remote = e.streams[0] ?? null; this.audio.srcObject = this.remote ?? new MediaStream([e.track]); void this.audio.play().catch(() => undefined); };
     this.pc.onconnectionstatechange = () => {
@@ -118,7 +132,7 @@ export async function joinVoice(c: Channel, name: string): Promise<string | null
   set({ ...OFF, phase: "joining", channel: c }); myName = name; roomKey = c.key; reKey = secret() + secret(); seat = -1; tries = 0;
   try { const m = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); if (snap.channel !== c) { m.getTracks().forEach((t) => t.stop()); return null; } mic = m; }
   catch (e) { set(OFF); return (e as DOMException)?.name === "NotAllowedError" ? "Das Mikrofon ist nicht erlaubt – erlaube es in den Browser-Einstellungen." : "Kein Mikrofon gefunden."; }
-  const mineRoom = readJson<Channel>(MINE)?.room; if (c.room !== mineRoom) writeJson(SAVED, [c, ...savedChannels().filter((x) => x.room !== c.room)].slice(0, 12));
+  const mineRoom = readJson<Channel>(MINE)?.room; if (c.room !== mineRoom && !c.group) writeJson(SAVED, [c, ...savedChannels().filter((x) => x.room !== c.room)].slice(0, 12));
   appCall(true, c.name); connect();
   const wl = (navigator as unknown as { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock; void wl?.request("screen").then((l) => { if (snap.channel === c) wake = l; else void l.release(); }, () => undefined);
   meter = window.setInterval(() => { for (const l of lines.values()) void l.pc.getStats().then((st) => { let mine = 0, theirs = 0; const rid = l.remote?.getAudioTracks()[0]?.id; st.forEach((r) => { if (r.type === "media-source" && r.kind === "audio" && r.trackIdentifier === l.sender.track?.id) mine = r.audioLevel ?? 0; else if (r.type === "inbound-rtp" && r.kind === "audio" && (!rid || r.trackIdentifier === rid)) theirs = r.audioLevel ?? 0; });

@@ -35,6 +35,8 @@ async function vaultActive(): Promise<boolean> {
 
 export async function jarvisAsk(question: string, ctx: JarvisCtx): Promise<JarvisTurn> {
   const reply = (text: string, actions: AssistantAction[] = [], sources: string[] = ["JARVIS"]): AssistantReply => ({ text, actions, sources, suggestions: [], mode: ctx.online ? "local" : "device" });
+  // A plain sum needs no search and no AI: answered on the spot.
+  { const { calcAnswer } = await import("./quick-answers"), sum = calcAnswer(question); if (sum) return { reply: sum, steps: [] }; }
   if (codeRequest(question)) return { reply: reply(CODE()), steps: [] };
   // "Sei lockerer" / "Sprich wieder sachlich": JARVIS' tone, right away.
   const tone = /^(?:jarvis,?\s*)?(?:sei|sprich|rede|antworte)\b.{0,25}\b(locker(?:er)?|lustig(?:er)?|frech(?:er)?|mit sprüchen)\b/i.test(question) ? "locker"

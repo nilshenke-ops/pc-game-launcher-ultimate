@@ -5,10 +5,14 @@ import { cloudApi } from "./cloud-account";
 import { b64, fromB64, pushSupport } from "./push";
 import { ROOM_RX } from "./play-online";
 import { validMsgId } from "./friend-chat";
+import { type AskMsg, validAsk } from "./asks";
 import { readJson, writeJson } from "./rpc";
 
 export interface Ring { /** address, public key, secret */ e: string; p: string; a: string }
-export type RingMsg = { k: "call" | "miss"; n: string; c: string } | { k: "chat"; n: string; c: string; id: string; x: string } | { k: "voice"; n: string; c: string; v: string; o: string };
+export type RingMsg = { k: "call" | "miss"; n: string; c: string } | { k: "chat"; n: string; c: string; id: string; x: string } | { k: "voice"; n: string; c: string; v: string; o: string }
+  /** a group (groups.ts): r = its room, e = the sealed entry, x = what is shown */
+  | { k: "group"; n: string; c: string; r: string; e: string; x: string } | { k: "ginv"; n: string; c: string; v: string; o: string }
+  | { k: "ask"; n: string; c: string; id: string; g: string; w: string } | { k: "ans"; n: string; c: string; id: string; v: string };
 const MINE = "pgl.ring.mine", OF = "pgl.ring.of";
 const HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const B = /^[A-Za-z0-9_-]+$/;
@@ -34,11 +38,12 @@ export async function sealPush(r: Ring, text: string, test: { eph?: CryptoKeyPai
   return cat(salt, new Uint8Array([0, 0, 0x10, 0]), new Uint8Array([own.length]), own, body);
 }
 /** Rings the closed page of a friend. False: no address, or it does not work any more. */
-export async function sendRing(code: string, m: RingMsg): Promise<boolean> {
-  const r = ringOf(code), base = cloudApi(); if (!r || !base) return false;
+export async function sendRing(code: string, m: RingMsg): Promise<boolean> { const r = ringOf(code); return !!r && sendRingTo(r, m, () => keepRing(code, null)); }
+export async function sendRingTo(r: Ring, m: RingMsg, gone?: () => void): Promise<boolean> {
+  const base = cloudApi(); if (!base) return false;
   try {
     const body = await sealPush(r, JSON.stringify(m)), res = await fetch(`${base}/api/play/ring`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify({ e: r.e, b: b64(body.buffer as ArrayBuffer), ttl: m.k === "call" ? 45 : 86_400 }), signal: AbortSignal.timeout(10_000) });
-    if (res.status === 410) keepRing(code, null); return res.ok;
+    if (res.status === 410) gone?.(); return res.ok;
   } catch { return false; }
 }
 
@@ -59,14 +64,17 @@ export async function ringOff() { writeJson(MINE, null); try { const g = await n
 
 const db = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open("pgl-ring", 1); r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("box", { autoIncrement: true }); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const done = (t: IDBTransaction) => new Promise<void>((ok, no) => { t.oncomplete = () => ok(); t.onerror = () => no(t.error); });
-/** The worker names only these people. */
-export async function tellRing(friends: { c: string; n: string }[]) { if (!myRing()) return; try { const d = await db(), t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(friends, "friends"); await done(t); d.close(); } catch { /* private window */ } }
+/** The worker names only these people and groups. */
+export async function tellRing(friends: { c: string; n: string }[] | null, groups?: { r: string; n: string }[]) { if (!myRing()) return; try { const d = await db(), t = d.transaction("kv", "readwrite"); if (friends) t.objectStore("kv").put(friends, "friends"); if (groups) t.objectStore("kv").put(groups, "groups"); await done(t); d.close(); } catch { /* private window */ } }
 /** What arrived while the page was closed (and empties the box). */
 export async function takeRing(): Promise<unknown[]> { if (!myRing()) return []; try { const d = await db(), t = d.transaction("box", "readwrite"), s = t.objectStore("box"), r = s.getAll(); s.clear(); await done(t); d.close(); return r.result as unknown[]; } catch { return []; } }
 /** A kept message as the message it would have been live. */
-export function ringFrom(m: unknown): { a: "chat"; n: string; c: string; id: string; x: string } | { a: "vc"; n: string; c: string; v: string; o: string } | null {
+export function ringFrom(m: unknown): { a: "chat"; n: string; c: string; id: string; x: string } | { a: "vc" | "gi"; n: string; c: string; v: string; o: string } | { a: "gm"; n: string; c: string; r: string; e: string } | AskMsg | null {
   const x = m as Record<string, unknown>; if (!x || typeof x.n !== "string" || typeof x.c !== "string" || !ROOM_RX.test(x.c)) return null;
   if (x.k === "chat" && validMsgId(x.id) && typeof x.x === "string" && x.x && x.x.length <= 600) return { a: "chat", n: x.n, c: x.c, id: x.id, x: x.x };
   if (x.k === "voice" && typeof x.v === "string" && /^[A-HJ-NP-Z2-9]{16}$/.test(x.v) && typeof x.o === "string") return { a: "vc", n: x.n, c: x.c, v: x.v, o: x.o };
+  if (x.k === "ginv" && typeof x.v === "string" && /^[A-HJ-NP-Z2-9]{22}$/.test(x.v) && typeof x.o === "string") return { a: "gi", n: x.n, c: x.c, v: x.v, o: x.o };
+  if (x.k === "group" && typeof x.r === "string" && ROOM_RX.test(x.r) && typeof x.e === "string") return { a: "gm", n: x.n, c: x.c, r: x.r, e: x.e };
+  const a = { ...x, a: x.k } as unknown; if (validAsk(a)) return a;
   return null;
 }

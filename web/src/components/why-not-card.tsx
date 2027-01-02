@@ -11,6 +11,7 @@ import { session } from "../lib/design-account";
 import { useLanState } from "../lib/lan-link";
 import { whyNot } from "../lib/why-not";
 import { Button, Card } from "./ui";
+import { ReportButton } from "./report-button";
 
 export default function WhyNotCard() {
   const conn = useConn(), lan = useLanState(), nav = useNavigate(), acct = session(), { list, error } = useAccountDevices();
@@ -29,6 +30,7 @@ export default function WhyNotCard() {
       <p className="why-head" role="status">{done ? t("Alles in Ordnung, der PC ist verbunden.") : bad ? bad.text : t("Kein Fehler gefunden. Die Verbindung wird gerade aufgebaut.")}</p>
       {bad?.fix && <Button variant="primary" onClick={FIX[bad.fix][1]}>{FIX[bad.fix][0]}</Button>}
       <ul className="why">{steps.map((x) => <li key={x.id} className={x.state}><span aria-hidden>{x.state === "ok" ? <Check size={15} /> : x.state === "bad" ? <X size={15} /> : <Loader2 size={15} />}</span><b>{x.label}</b>{x !== bad && <small>{x.text}</small>}</li>)}</ul>
+      <ReportButton steps={steps} />
     </Card>
   );
 }

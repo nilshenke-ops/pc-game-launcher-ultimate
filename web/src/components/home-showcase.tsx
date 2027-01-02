@@ -1,5 +1,6 @@
 // The home screen of the designs: greeting, PC status, "Deine Spiele", "Zuletzt verwendet", performance – everything from the
 // real data of the PC (library, history, live load). Each design has its own composition (see data-home / homeVariant).
+import { SetupOffer } from "./setup-offer";
 import { TeamHome } from "./team-card";
 import { usePhones } from "../lib/phones";
 import { lazy, Suspense, useState, useSyncExternalStore } from "react";
@@ -155,7 +156,7 @@ export function HomeShowcase({ onEdit }: { onEdit: () => void }) {
     </section>
   );
 
-  const club = <TeamHome />;
+  const club = <><SetupOffer /><TeamHome /></>;
   const strip = variant === "chrome" || variant === "chromelight" ? { title: t("Schnellzugriff"), icon: <Zap size={18} />, list: quick.length ? quick : recent } : { title: t("Zuletzt verwendet"), icon: <Clock size={20} />, list: recent };
   const row = (
     <section className="hs-section hs-row" aria-label={strip.title}>
