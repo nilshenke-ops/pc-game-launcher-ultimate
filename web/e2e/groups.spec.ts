@@ -82,6 +82,7 @@ test("3 – Anna ist weg, Cem kommt neu: Ben reicht Verlauf und Bild nach; neu g
   await anna.goto(`${HOSTED_SITE}/#/gruppen`); await expect(anna.locator(".gr-list")).toContainText("Cem: Bin neu", { timeout: 15_000 }); await expect(anna.locator(".gr-list .fl-badge")).toBeVisible(); await anna.getByRole("button", { name: /Die Jungs/ }).click(); await expect(log(anna)).toContainText("Bin neu");
 });
 test("4 – Clip: am PC gespeichert, geholt, in die Gruppe geschickt und bei Ben direkt geladen, Byte für Byte", async ({ browser }) => {
+  test.skip(!(await fetch(`${COMPANION}/healthz`).then((r) => r.ok, () => false)), "Ein Test davor hat den Test-PC ausgeschaltet");
   const dir = join(state().workDir, "obs-clips"), src = join(ROOT, "web/src/pages/absaufen-clip.mp4"); mkdirSync(dir, { recursive: true }); await adminRpc("captures.addFolder", { path: dir, label: "OBS" });
   await adminRpc("obs.configure", { url: OBS_URL, password: OBS_PASSWORD }); const obs = async () => (await (await fetch(`http://127.0.0.1:${OBS_PORT}/state`)).json()) as { savedReplays: number; replayBuffer: boolean }; if (!(await obs()).replayBuffer) await adminRpc("capture.replayToggle");
   const pc = await person(browser, "DDDDE5", "Dora", null); await pc.goto(`${COMPANION}/#admin=${state().adminToken}`); await expect(pc.getByRole("heading", { name: "Gaming-Zentrale", exact: true })).toBeVisible({ timeout: 20_000 });

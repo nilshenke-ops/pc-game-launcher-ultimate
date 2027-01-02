@@ -2267,6 +2267,8 @@ test("Designs: fünf Designs (Lavendel-Glas ist Standard), jedes mit eigener Sta
   expect(await html.evaluate((e) => getComputedStyle(e).getPropertyValue("--glass-blur").trim())).toBe("26px");
   // Tilt: switched on, the card under the mouse leans (this test browser has a mouse); switched off it stays still.
   await p.setViewportSize({ width: 860, height: 1000 }); // cards wider than 900 px stay still on purpose
+  // Another test may have left it on (the presets in settings.spec do, and the PC keeps it): start from "off".
+  if (await html.getAttribute("data-tilt") === "1") { await p.getByText("Karten neigen sich zur Maus (3D)").click(); await expect(html).toHaveAttribute("data-tilt", "0"); }
   await p.getByText("Karten neigen sich zur Maus (3D)").click();
   await expect(html).toHaveAttribute("data-tilt", "1");
   const card = p.locator(".card").nth(1);
