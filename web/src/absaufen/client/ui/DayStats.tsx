@@ -42,6 +42,7 @@ export function Keys({ on }: { on: () => void }) {
   }, []);
   return null;
 }
+import { Revealed } from "./Spice";
 export function DayStats({ onNext }: { onNext: () => void }) {
   const s = useUi((u) => u.state)!, you = useUi((u) => u.you), t = T.dayStats, log: DayEntry[] = s.day?.log ?? [];
   const sum = (list: DayEntry[]) => list.reduce((a, e) => a + e[2], 0);
@@ -64,6 +65,7 @@ export function DayStats({ onNext }: { onNext: () => void }) {
       <ol className="ab-figures-people">{people.map(({ p, net }) => <li key={p.id} data-testid="day-person" data-net={net} className={`${tone(net)} ${p.id === you ? "ab-me" : ""}`}><Dot color={p.color} size={14} /><span>{p.name}</span><b>{signed(net)}</b></li>)}</ol>
       {big.length ? <ul className="ab-figures-moments">{big.map((e, i) => <li key={i} className={tone(e[2])}><b>{signed(e[2])}</b><span><Dot color={name(e[1])?.color ?? 0} size={10} />{name(e[1])?.name ?? "?"}, {what(e)}</span><time>{clockOf(e[0])}</time></li>)}</ul> : <p className="ab-figures-none">{t.none}</p>}
       <dl>{([[t.total, tables + jobs], [t.tables, tables], [t.jobs, jobs]] as [string, number][]).map(([label, n]) => <div key={label} className={tone(n)}><dt>{label}</dt><dd>{signed(n)}</dd></div>)}</dl>
+      <Revealed />
       <p className="ab-figures-jobs">{t.jobsWhat}</p>
       <Btn kind="brass" data-testid="day-next" onClick={onNext}>{t.next}</Btn>
       <CloseHint />

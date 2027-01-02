@@ -184,9 +184,12 @@ export abstract class RoomBase {
   private flow = new Map<string, number>();
   protected sendFlow() { if (!this.flow.size) return; for (const [pid, n] of this.flow) if (n) this.fx("cash", { pid, n }); this.flow.clear(); }
   protected get amp() { return ampOf(this.st.upgrades.amp); }
+  /** sits at the table of the duel, see spice.ts */ protected fighting(_pid: string) { return false; }
+  /** secret tasks listen here, see spice.ts */ protected spyItem(_p: Player) { /* nobody listens */ } protected spyJob(_pid: string) { /* nobody listens */ }
+  /** what the crazy rule of the round does, see spice.ts */ protected crazyLimit() { return 1; } protected crazyPay(_p: Player | undefined, _game: GameId): { crazy?: number; back?: number } { return {}; }
   protected limitOf(t: Table) {
     if (this.st.rules.noLimit) return 0;
-    return Math.round(nice(riskOf(this.st.rules).limit * HALL_STAKES[t.s.hall ?? 0].limit * (t.s.vip ? VIP.limit : 1) * wayLimit(t.s.game, t.s.way ?? t.s.desk?.way ?? firstWay(t.s.game, t.s.hall ?? 0)) * tableLimit(plainBill(this.st.bill, this.st.rules), t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0)))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
+    return Math.round(nice(this.crazyLimit() * riskOf(this.st.rules).limit * HALL_STAKES[t.s.hall ?? 0].limit * (t.s.vip ? VIP.limit : 1) * wayLimit(t.s.game, t.s.way ?? t.s.desk?.way ?? firstWay(t.s.game, t.s.hall ?? 0)) * tableLimit(plainBill(this.st.bill, this.st.rules), t.s.game, this.st.rules.difficulty, this.crew, Math.max(0, this.level.halls - 1 - (this.level.tables.find((x) => x.id === t.s.id)?.deck ?? 0)))) * (1 + ITEMS.eelBonus * this.amp * t.s.boosts));
   }
   protected newTables(): Table[] {
     return this.level.tables.map((t) => {

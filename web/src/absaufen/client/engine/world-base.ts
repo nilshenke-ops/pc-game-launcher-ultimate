@@ -48,7 +48,7 @@ export const PROP_Y: Record<string, number> = { ball: -0.3, crate: -0.37, bottle
 
 export const RED = new THREE.Color("#FF3B24");
 export const WATCH = ["sharp", "shadows", "particles", "bright"] as const;
-export const HARBOUR_CLOSE: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan", "book"];
+export const HARBOUR_CLOSE: Overlay[] = ["office", "shop", "wardrobe", "press", "board", "plan", "book", "cards", "bets", "duel"];
 export function playingWater(s: GameState | null, left: number, hall: number, halls: number) { return s?.phase === "round" ? waterLevel(left, s.roundSeconds, hall, halls) : hallY(hall) - 1; }
 export abstract class WorldBase {
   protected abstract environment(): THREE.Texture;

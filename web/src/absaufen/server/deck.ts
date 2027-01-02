@@ -159,7 +159,7 @@ export abstract class RoomDeck extends RoomThings {
     const st = this.st, event = c.id.startsWith("event_");
     this.stopWork(c, true);
     const amount = this.pay(p, c.id === "event_leak" ? 2 : c.id === "event_safe" ? EVENTS.safePay : 0, "chore");
-    st.stats.chores += 1; this.dayOf(p.id).chores++;
+    st.stats.chores += 1; this.dayOf(p.id).chores++; this.spyJob(p.id);
     this.note(c.id === "event_safe" ? "note.safe" : "note.chore", { name: p.pub.name, amount, chore: c.kind }, "good");
     if (event) { this.dropEventChore(c.id); if (c.id === `event_${st.event?.id}`) delete st.event; }
     else c.readyAt = this.now + CHORE_COOLDOWN;

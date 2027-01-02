@@ -62,7 +62,7 @@ describe("shared cash box", () => {
   });
 
   it("uses the lifebuoy once, then the ship sinks", () => {
-    const g = setup(1); g.startRound(); g.run(303);
+    const g = setup(1); g.startRound({}); /* without the last chance, which has tests of its own */ g.run(303);
     expect(g.room.state.phase).toBe("payday");
     g.run(31);
     expect(g.room.state.phase).toBe("harbour"); expect(g.room.state.lastBill).toMatchObject({ paid: false, buoy: true }); expect(g.room.state.money).toBe(0);

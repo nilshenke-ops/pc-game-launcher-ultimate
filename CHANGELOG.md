@@ -4,6 +4,17 @@ Format: `## MAJOR.MINOR.PATCH – Datum`, darunter `### Neu`, `### Verbessert`, 
 Die Version selbst steht nur in der Datei `VERSION`. `scripts/release-manifest.mjs` liest diesen Eintrag
 für die Update-Zentrale (Webseite und Begleiter) und für die Release-Notizen.
 
+## 3.317.0 – 2027-01-02
+
+### Neu
+- ABSAUFEN!: Verrückte Regeln: Vor jeder Runde liegen drei Karten bereit, die Crew stimmt ab. Zehn Regeln, von „Turboflut“ bis „Mondkrabben“. Beim Start einstellbar: aus, ihr wählt, Zufall.
+- ABSAUFEN!: Die letzte Chance: einmal pro Fahrt ein Dreh am Glücksrad, bevor das Schiff sinkt. Die echte Chance steht dran. Beim Start abschaltbar.
+- ABSAUFEN!: Geheimaufträge: Jeder bekommt pro Runde eine kleine Aufgabe, die nur er sieht. Abends wird aufgedeckt. Beim Start abschaltbar.
+- ABSAUFEN!: Wettbüro in der Stadt: heimlich auf Freunde wetten, zum Beispiel, wer heute das meiste Plus macht.
+- ABSAUFEN!: Duell-Stube in der Stadt: Blitzlampe, Armdrücken und Würfelbecher gegen Freunde oder gegen Wirt Kuno.
+- ABSAUFEN!: Perlen: Jeder hat einen eigenen Beutel für Wetten und Duelle. Fünf Perlen werden eine Marke für alle.
+- ABSAUFEN!: Siegerehrung: Am Ende der Fahrt bekommt jeder einen Pokal, und die Figuren tragen ihn auf dem Kopf.
+
 ## 3.316.0 – 2027-01-02
 
 ### Neu

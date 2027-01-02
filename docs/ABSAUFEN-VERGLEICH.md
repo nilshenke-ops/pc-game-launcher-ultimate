@@ -36,6 +36,12 @@ Stand 30.12.2026, verglichen mit Version 1.0.30 des Vorbilds (Juli 2026, die let
 | Quietschendes Spielzeug | Gummi-Kugelfisch am Hafen, in der Promenade und im Ballsaal |
 | Verstärker wirkt auf Gratis-Einsatz, Limit und Verdreifachen | gleich, vorher fehlten Auster, Zahn und Handschuh |
 
+## Eigene Ideen gegen die Wiederholung (3.317.0)
+- **Verrückte Regeln** je Runde (Karten, Abstimmung), mit 260 gespielten Fahrten je Karte gegen Ausreißer geprüft (`tests/spice.test.ts`).
+- **Letzte Chance:** ein Dreh mit gezeigter Chance, einmal je Fahrt. Sie hängt davon ab, wie viel in der Kasse ist.
+- **Geheimaufträge, Wettbüro, Duell-Stube:** laufen über eigene Perlen je Person, nie über das Geld der Crew. Alle Zahlen stehen in `shared/spice.ts`.
+- **Pokale** nur am Ende der Fahrt.
+
 ## Was Spielende am Vorbild bemängeln und wie es hier ist
 - **Doppelte Karten beim Poker:** Hier wird aus einem echten Blatt mit 52 Karten gezogen, eine Karte kann nicht zweimal kommen.
 - **Zurückspulen bricht den Ablauf:** Das Stundenglas geht nur in der laufenden Runde und einmal je Runde. Kasse, Uhr und Tische springen gemeinsam zurück (Test vorhanden).

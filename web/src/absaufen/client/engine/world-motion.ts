@@ -16,6 +16,8 @@ import { me as myself, setUi, ui } from "../store";
 import { DT, HIST, Sent, lerp, lerpAngle, PROP_Y } from "./world-base";
 import { WorldGuests } from "./world-guests";
 
+import { crazyOf, DUEL_AT } from "../../shared/spice";
+
 export abstract class WorldMotion extends WorldGuests {
 
   /** 0…1: how flat the rubber fish is after it was squeezed. */
@@ -53,7 +55,7 @@ export abstract class WorldMotion extends WorldGuests {
   }
 
   protected reconcile(q: PosRow, water: number) {
-    this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0; this.mods.boat = this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
+    this.mods.boots = (q[6] & FLAG.boots) > 0; this.mods.frozen = (q[6] & (FLAG.ragdoll | FLAG.carried)) > 0 || this.dueling(); this.mods.boat = this.riding(); this.mods.float = (q[6] & FLAG.float) > 0;
     this.myFlags = q[6]; this.mods.fizz = (q[6] & FLAG.fizz) > 0; this.mods.glide = (q[6] & FLAG.glide) > 0; this.mods.slow = (q[6] & FLAG.slow) > 0; this.mods.fast = (q[6] & FLAG.fast) > 0; const mine = myself(ui()); this.mods.roll = mine?.off.includes("legs") ? (mine.mild ? 2 : 1) : 0;
     const down = (q[6] & FLAG.ragdoll) > 0; if (down !== this.tumbling) { this.tumbling = down; setUi({ down }); if (down) this.fallAt = this.time; } this.carried = (q[6] & FLAG.carried) > 0;
     // a rebuilt picture starts counting at zero, the server does not: continue from its number, or it ignores every step
@@ -101,7 +103,7 @@ export abstract class WorldMotion extends WorldGuests {
   protected simulate(dt: number, still: boolean) {
     const i = this.input, b = this.body;
     this.acc += dt;
-    this.mods.water = this.waterForMe(); const seat = this.mine(), along = this.takenAlong(), at = ui().state; const play = this.court(); this.mods.keep = play && play.m.phase !== "over" ? fieldFor(play.m, play.seat) : undefined; this.mods.wheels = seat?.seat === 0 ? seat.v.kind : undefined;
+    if (this.dueling()) this.mods.frozen = true; { const s = ui().state; this.mods.moon = !!s && s.phase !== "harbour" && s.phase !== "lobby" && !!crazyOf(s).moon; } this.mods.water = this.waterForMe(); const seat = this.mine(), along = this.takenAlong(), at = ui().state; const play = this.court(); this.mods.keep = play && play.m.phase !== "over" ? fieldFor(play.m, play.seat) : undefined; this.mods.wheels = seat?.seat === 0 ? seat.v.kind : undefined;
     if (this.kind === "harbour") { const of = (at?.vehicles ?? []).map((v) => `${v.x},${v.z},${v.crew.length}`).join(); if (of !== this.parkedOf) { this.parkedOf = of; this.mods.parked = parked(at?.vehicles); } this.mods.parked ??= parked(at?.vehicles); } else this.mods.parked = undefined;
     if (seat?.seat === 0 && !still && i.mx) { const v = -this.body.vx * Math.sin(i.yaw) - this.body.vz * Math.cos(i.yaw); i.yaw -= i.mx * dt * WHEELS[seat.v.kind].turn * Math.max(-1, Math.min(1, v / 2.5)); }
     { // the seat turns and tilts, and the head with it: with every picture, not in steps
@@ -131,6 +133,13 @@ export abstract class WorldMotion extends WorldGuests {
     if (this.outbox.length && this.time - this.lookSent > 0.05) this.flush();
     this.off.multiplyScalar(Math.exp(-dt * 11));
   }
+  /** Both hands are on the table of the duel: nobody walks away. */
+  protected dueling() { const d = ui().state?.duel; return !!d?.b && d.phase !== "over" && d.phase !== "wait" && (d.a.pid === ui().you || d.b.pid === ui().you); }
+  private duelWas = false;
+  /** A duel begins: one looks at the table and the lamp. */
+  protected faceDuel(s: GameState | null) { const on = this.dueling(); if (on && !this.duelWas) { const left = s!.duel!.a.pid === ui().you; this.input.yaw = left ? -Math.PI / 2 : Math.PI / 2; this.input.pitch = s!.duel!.kind === "quick" ? 0.1 : -0.18; } this.duelWas = on; }
+  /** Close enough to look on. */
+  nearDuel() { return this.kind === "harbour" && Math.hypot(this.body.x - DUEL_AT.x, this.body.z - DUEL_AT.z) < 5; }
   protected flush() { while (this.outbox.length) this.net?.send({ t: "q", q: this.outbox.splice(0, 4) }); }
   protected waterForMe() { const s = ui().state; return s?.phase === "round" ? waterLevel(this.timeLeft(), s.roundSeconds, hallOf(this.body.y), this.level.halls) : -1; }
 

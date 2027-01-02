@@ -328,7 +328,7 @@ describe("feats", () => {
     expect(got(g)).toEqual(["chips1"]); expect(got(g, 1)).toEqual([]);
   });
   it("knows the secrets", () => {
-    const dry = setup(1); dry.startRound(); dry.room.state.lifebuoy = false; dry.setMoney(0); dry.payday(); dry.run(12); expect(got(dry)).toEqual(["sunk", "dry"]);
+    const dry = setup(1); dry.startRound({}); /* without the last chance */ dry.room.state.lifebuoy = false; dry.setMoney(0); dry.payday(); dry.run(12); expect(got(dry)).toEqual(["sunk", "dry"]);
     const zero = setup(1); zero.startRound(); zero.setMoney(zero.room.state.bill); zero.payday(); expect(got(zero)).toEqual(["zero"]);
     const pawn = setup(2); pawn.toHarbour(); for (const part of ["eye", "mouth", "legs"]) pawn.each({ t: "pawn", part }); expect(got(pawn)).toEqual(["pawnCrew"]);
     const dance = setup(6); dance.startRound(); for (let i = 0; i < 5; i++) dance.send(i, { t: "emote", emote: "dance" }); expect(got(dance)).toEqual([]); dance.send(5, { t: "emote", emote: "dance" }); expect(got(dance)).toEqual(["dance6"]);

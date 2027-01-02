@@ -35,6 +35,8 @@ export abstract class WorldFigures extends WorldBase {
   protected court(): { m: Match; seat: number } | null { const s = ui().state, m = this.kind === "harbour" && s?.phase === "harbour" ? s.sports?.find((x) => playing(x) && x.seats.some((q) => q.pid === ui().you)) : undefined; return m ? { m, seat: m.seats.findIndex((q) => q.pid === ui().you) } : null; }
   /** On the big court one walks with the own legs. */
   protected hoops(): { m: HoopMatch; seat: number } | null { const c = this.court(); return c && hoopsOf(c.m) ? { m: c.m, seat: c.seat } : null; }
+  /** At the very end a cup for everybody, before that the ring for whoever won the last duel. */
+  private crownOf(pid: string): string { const s = ui().state, cup = s?.phase === "result" ? s.prizes?.find((x) => x.pid === pid) : undefined; return cup ? `d_t_${cup.id}` : s?.champ === pid && s.phase !== "result" && s.phase !== "lobby" ? "d_champ" : ""; }
   protected syncPlayers(list: PlayerState[]) {
     const you = ui().you;
     for (const p of list) {
@@ -45,7 +47,7 @@ export abstract class WorldFigures extends WorldBase {
           const l = settings().look; if (l) this.net?.send({ t: "look", ...lookOf(l) });
           if (settings().mild) this.net?.send({ t: "mild", on: true });
         }
-        const d = this.trying ? { ...p, ...this.trying } : p; this.self.rebuild(d); this.self.hatOn = p.hat; this.hands!.look(d);
+        const d = { ...p, ...this.trying, crown: this.crownOf(p.id) }; this.self.rebuild(d); this.self.hatOn = p.hat; this.hands!.look(d);
         continue;
       }
       let r = this.remotes.get(p.id);
@@ -54,7 +56,7 @@ export abstract class WorldFigures extends WorldBase {
         r.avatar.root.visible = false;
         this.remotes.set(p.id, r); this.scene.add(r.avatar.root);
       }
-      r.avatar.rebuild(p); r.avatar.hatOn = p.hat; r.avatar.label.set(p.asleep ? `${p.name} (${T.hud.asleep})` : p.name, p.asleep ? "#9FB8B8" : PAL.cream);
+      r.avatar.rebuild({ ...p, crown: this.crownOf(p.id) }); r.avatar.hatOn = p.hat; r.avatar.label.set(p.asleep ? `${p.name} (${T.hud.asleep})` : p.name, p.asleep ? "#9FB8B8" : PAL.cream);
     }
     for (const [id, r] of this.remotes) if (!list.some((p) => p.id === id)) { r.avatar.dispose(); this.remotes.delete(id); }
   }

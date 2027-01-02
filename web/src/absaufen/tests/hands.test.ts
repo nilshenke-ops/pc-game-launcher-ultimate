@@ -27,6 +27,7 @@ describe("every table with nothing but the hands", () => {
       if (game !== "allin") { tap(g, id, "dmin"); tap(g, id, "d5"); tap(g, id, "d0"); expect(g.st(id).desk!.n).toBe(50); }
       // the thing on the device itself starts the game just like the big button
       tap(g, id, seed % 2 ? "a1" : spots(g, id).find((s) => s.do.k === "start")!.id);
+      if (game === "blackjack" && g.st(id).state === "show") { const b = g.st(id).bets[0]; expect(b.amount).toBe(50); expect(b.paid).toBeGreaterThan(100); g.run(6); expect(g.st(id).state).toBe("idle"); square(g); continue; } // twenty-one with the first two cards is paid at once
       expect(["running", "betting"], g.notes(0).join()).toContain(g.st(id).state); if (game !== "allin") expect(g.st(id).state).toBe("running");
       for (let i = 0; i < 700 && g.st(id).state !== "show"; i++) {
         g.run(0.1); if (i % 5) continue;

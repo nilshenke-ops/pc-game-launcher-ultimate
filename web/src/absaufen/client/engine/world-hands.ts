@@ -5,10 +5,12 @@ import { HOOPS } from "../../shared/hoops";
 import { fairOut, hoopOut, sportArm, sportIn, sportOut } from "../sportin";
 import { rallyOf, COURTS, SPORTS, type SportId } from "../../shared/sport";
 import { aboard, DEALER, WHEEL_KINDS, WHEELS } from "../../shared/vehicles";
+import { CARD_AT, DUEL_AT, pearlsOf } from "../../shared/spice";
+import { hitDuel } from "../duel";
 import { cartAt, CARTS } from "../../shared/traffic";
 import { Gull } from "./birds";
 import { placesOn } from "../../shared/guests";
-import { BED, BEDS, bedStands, boardOf, CITY_HOUSES, counterOf, GOODS, type ShopId } from "../../shared/city";
+import { BED, BEDS, bedStands, boardOf, CITY_HOUSES, cityHouse, counterOf, GOODS, type ShopId } from "../../shared/city";
 import { bellOf, running } from "../../shared/errands";
 import { HEALS, isSnack, snackFrom } from "../../shared/things";
 import * as THREE from "three";
@@ -43,6 +45,7 @@ export abstract class WorldHands extends WorldMotion {
       else if (a === "push" || a === "throw" || a === "emotes" || a === "useHand") { if (hoopOut.has) { hoopOut.since = 0; sportArm.swing = performance.now(); act("pass", { at: this.input.yaw }); } }
       return;
     }
+    if (this.dueling() && a !== "menu" && a !== "chat" && a !== "talk" && a !== "talkEnd" && a !== "emotes") { if (a === "use") hitDuel(); return; }
     if (fairOut.lukas) { // the hammer is up: the next press lets it fall
       if (a === "use") { const n = blow((performance.now() - fairOut.lukas) / 1000); fairOut.lukas = 0; sportArm.swing = performance.now(); window.setTimeout(() => this.net?.send({ t: "interact", target: `ex:lukas:${n}` }), 130); return; } if (a !== "menu" && a !== "chat" && a !== "talk" && a !== "talkEnd") return; fairOut.lukas = 0;
     }
@@ -120,6 +123,7 @@ export abstract class WorldHands extends WorldMotion {
           case "talk": { const i = Number(f.id), lines = T.quarter.lines[i]; const n = (this.talked[i] = (this.talked[i] ?? -1) + 1); pushNote(`${T.quarter.names[i]}: ${lines[n % lines.length]}`, "info"); return; }
           case "ex": if (f.id === "lukas:0") { fairOut.lukas = performance.now(); return; } this.onFindKey(f.id); return;
           case "sport": this.input.unlock(); send({ t: "sport", do: "join", sport: f.id as SportId }); setUi({ overlay: "sport", sport: f.id as SportId, table: null }); return;
+          case "spice": this.openWindow(f.id as Overlay); return;
           case "window": this.openWindow(f.id as Overlay); return;
           case "boat": send({ t: "boat", on: f.id === "in" }); return;
           case "chore": if (!f.blocked) { this.holding = f.id; this.focusAt = this.time; const easy = settings().easyJobs; send({ t: "interact", target: `chore:${f.id}${easy ? ":hold" : ""}` }); if (easy) setUi({ choreHold: true }); }
@@ -175,6 +179,7 @@ export abstract class WorldHands extends WorldMotion {
       const q = seatNear(i, clock, this.body.x, this.body.z, (k) => { const s = seatSpot(i, k, clock); return [...this.remotes.values()].some((o) => Math.hypot(o.x - s.x, o.z - s.z) < 0.25); }); if (q.k < 0) return; const s = seatSpot(i, q.k, clock), x = s.x, y = s.y, z = s.z; test(x, y, z, 2, 0.25, 0.25, 1.25, () => ({ kind: "ride", id: String(i), label: T.fair.sit, hint: T.fair.sitHint }));
     });
     const now = this.serverNow(); if ((this.body.ride ?? -1) < 0) for (const i of CARTS) { const c = cartAt(i, now); if (!c.go) test(c.x, 0, c.z, 2.4, 0.7, 0.7, 1.1, () => ({ kind: "cart", id: String(i), label: W.cart })); }
+    if (!s.rules.play && !ui().tour) { const S = T.spice, D = s.duel, at = (id: "bets" | "duel") => counterOf(cityHouse(id)); if (s.crazy && s.rules.crazy === 1) test(CARD_AT.x, 0, CARD_AT.z, 2.5, 1.5, 0.4, 1.25, () => ({ kind: "spice", id: "cards", label: S.cards })); for (const id of ["bets", "duel"] as const) { const c = at(id); test(c.x, 0, c.z, 1.9, 1.5, 0.3, 1.2, () => ({ kind: "spice", id, label: T.city.places[id], hint: fmt(S.purse, { n: pearlsOf(s, ui().you) }) })); } if (!D?.b || D.phase === "over") test(DUEL_AT.x, 0, DUEL_AT.z, 2, 0.5, 0.5, 1.15, () => ({ kind: "spice", id: "duel", label: D?.phase === "wait" && D.a.pid !== ui().you ? fmt(S.duelJoin, { name: this.nameOf(D.a.pid), n: D.stake }) : T.city.places.duel })); }
     const e = s.errand, job = running(e), bells = e?.state === "run" && (job?.work === "tour" || job?.work === "recall"), crew = s.players.length;
     for (const h of CITY_HOUSES) {
       if (Math.abs(this.body.x - (h.x0 + h.x1) / 2) > 13 || Math.abs(this.body.z - (h.z0 + h.z1) / 2) > 9) continue;

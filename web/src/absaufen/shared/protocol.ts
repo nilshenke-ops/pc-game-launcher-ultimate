@@ -2,6 +2,7 @@
 // message is validated on the server with these schemas.
 import { SPORTS, type Match } from "./sport";
 import type { Vehicle } from "./vehicles";
+import { DUELS, SPICE_DO, type CrazyState, type Duel, type LastState, type Mine, type Prize, type Reveal, type TipState, type TripRow } from "./spice";
 import type { Explore } from "./explore";
 import type { WreckState } from "./wreck";
 import type { ErrandState } from "./errands";
@@ -26,7 +27,8 @@ export const clientMessage = z.discriminatedUnion("t", [
   z.object({ t: z.literal("ready"), ready: z.boolean() }),
   z.object({ t: z.literal("look"), color: cloth("color"), helmet: cloth("helmet"), back: cloth("back"), pattern: cloth("pattern"), top: cloth("top"), face: cloth("face"), wear: cloth("wear"), gear: cloth("gear"), trinket: cloth("trinket") }),
   z.object({ t: z.literal("name"), name: z.string().max(64) }),
-  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional(), risk: z.number().int().min(0).max(2).optional() }),
+  z.object({ t: z.literal("rules"), minutes: num.min(0).max(20), difficulty: num.min(0.5).max(2), money: num.min(0).max(2), noLimit: z.boolean(), endless: z.boolean(), marks: z.number().int().min(0).max(50), harbour: num.min(0).max(600), own: z.boolean().optional(), grab: z.boolean().optional(), play: z.boolean().optional(), risk: z.number().int().min(0).max(2).optional(), crazy: z.number().int().min(0).max(2).optional(), last: z.boolean().optional(), spy: z.boolean().optional() }),
+  /** the cards on the quay, the shop for bets and the shop for duels */ z.object({ t: z.literal("spice"), do: z.enum(SPICE_DO), n: z.number().int().min(0).max(9).optional(), who: z.string().max(24).optional(), kind: z.enum(DUELS).optional(), at: num.optional(), ms: num.min(0).max(9999).optional() }),
   /** computer players for people who sail alone, and how many */ z.object({ t: z.literal("mates"), on: z.boolean(), n: z.number().int().min(0).max(5).optional() }),
   /** the toolbox of the playground */ z.object({ t: z.literal("tool"), do: z.enum(["item", "money", "hall", "go", "clock", "event", "heal", "marks", "harbour"]), id: z.string().max(24).optional(), n: z.number().int().min(0).max(1e9).optional() }),
   z.object({ t: z.literal("start") }),
@@ -134,13 +136,14 @@ export interface GameState {
   offers: Offer[]; rerolls: number; line: number;
   quest?: QuestState & { reward: number; taken: boolean }; questRerolls: number; /** the work the shops have today */ errand?: ErrandState; /** harbour: the wreck course */ wreck?: WreckState; /** harbour: everybody lies in bed, the new day begins then */ nightUntil?: number; /** harbour: the night is over */ slept?: true; /** harbour: what lies in the windows of the florist, the tailor and the workshop today */ wares?: Ware[];
   /** harbour: what is being played on the sports ground */ sports?: Match[]; /** what has been found in town, park, wood and on the mountain */ explore?: Explore; /** what the crew has bought to drive in the town */ vehicles?: Vehicle[];
+  /** cards and rule of the round */ crazy?: CrazyState; /** the purse of every person */ pearls?: Record<string, number>; /** harbour: the question of the day in the shop for bets */ tip?: TipState; /** harbour: the table in the shop for duels */ duel?: Duel; /** who won the last duel */ champ?: string; /** payday: the wheel, once on a trip */ last?: LastState; lastUsed?: true; /** what was secret yesterday */ reveal?: Reveal; /** figures of the whole trip */ trip?: Record<string, TripRow>; /** the very end: a cup for everybody */ prizes?: Prize[];
   orders: ItemId[]; upgrades: Partial<Record<UpgradeId, number>>; luckyMarks: number;
   levers: string[]; /** payday: the bill is settled and the grotto celebrates */ paidAt?: number; /** harbour: the boat casts off */ departAt?: number; votes: Record<string, boolean>; coin?: { at: number; result?: boolean };
   event?: { id: EventId; until: number; from: number; /** table of the visitor */ table?: string; deck?: number };
   lift?: LiftState; /** the hidden room: who found it, and what the chest held */ secret?: { by?: string; took?: string; what?: "chips" | "mark" | "item"; n?: number }; ending?: Ending;
   /** board jobs finished in this round: each one makes the next a little cheaper */ jobs: number;
   advance: number; pumpUsed: boolean; rewound: boolean; auras: { pid: string; kind: "mic" | "figure"; until: number; /** where the figure was put down */ at?: { x: number; y: number; z: number } }[];
-  lastBill?: { paid: boolean; buoy: boolean; amount: number; surplus: number; marks: { base: number; surplus: number; tasks: number; quest: number; lucky: number; press: number } };
+  lastBill?: { paid: boolean; buoy: boolean; amount: number; surplus: number; marks: { base: number; surplus: number; tasks: number; quest: number; lucky: number; press: number; /** from the crazy rule */ crazy?: number } };
   ask?: { to: string; from: string; part: PartId; until: number };
   /** ids of the tables the crew has found this round */ found: string[];
   hoops: number; bestHoops: number; book: BookRow[]; sums: Record<string, number>;
@@ -163,6 +166,7 @@ export type ServerMessage =
   | { t: "fx"; fx: string; x?: number; y?: number; z?: number; pid?: string; n?: number; table?: string; to?: string; pair?: number[] }
   | { t: "job"; id: string; step: JobStep | null; ok?: boolean }
   | { t: "feat"; id: FeatId }
+  /** the own secrets; nobody else gets them */ | { t: "mine"; m: Mine }
   | { t: "unlock"; kind: ClothKind; i: number; /** into the chest only, not onto the body */ keep?: true }
   | { t: "rtc"; from: string; data: string }
   /** The trip as the captain who founded it may keep it; an empty file = the trip is over. */

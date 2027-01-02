@@ -1,6 +1,7 @@
 // Page "/spiele/absaufen". Everything of the game (3D engine included) is loaded only here and is
 // removed completely when the page is left.
 import { SportWindow } from "./ui/Sport";
+import { DuelHud, SpiceLine, SpiceWindow } from "./ui/Spice";
 import { FairHud } from "./ui/Fair";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -183,10 +184,10 @@ export default function Absaufen() {
           {phase === "briefing" && overlay === "none" && <Briefing />}
           {phase === "payday" && <Payday />}
           {(phase === "coin" || phase === "sinking") && <Scene />}
-          {phase === "harbour" && <><HarbourBar /><HarbourWindow /><SportWindow /><FairHud />{scope && <div className="ab-scope" aria-hidden="true" />}</>}
+          {phase === "harbour" && <><HarbourBar /><HarbourWindow /><SportWindow /><SpiceWindow /><DuelHud /><FairHud />{scope && <div className="ab-scope" aria-hidden="true" />}</>}
           {phase === "finale" && <Finale />}
           {phase === "result" && <Result />}
-          <TablePanel />
+          <TablePanel /><SpiceLine />
           {touch && (phase === "round" || phase === "briefing" || phase === "harbour" || (phase === "lobby" && explore)) && <Touch />}
           {overlay === "emotes" && <EmoteWheel />}
           {overlay === "chat" && <Chat />}

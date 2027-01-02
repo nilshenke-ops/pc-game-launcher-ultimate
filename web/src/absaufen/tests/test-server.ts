@@ -39,6 +39,9 @@ createServer((req, res) => {
       case "/pawn": for (const p of who) p.pub.off = (q.get("parts") ?? "").split(",").filter(Boolean) as PartId[]; break;
       case "/fx": r.fx(q.get("fx")!, { pid: who[0]?.id, ...(q.get("table") ? { table: q.get("table")! } : {}), n: Number(q.get("n") ?? 0) }); break;
       case "/end": r.endRound(); break;
+      case "/result": (r as unknown as { end(e: string): void }).end(q.get("e")!); break;
+      case "/trip": room.state.trip = JSON.parse(q.get("json")!); break;
+      case "/buoy": room.state.lifebuoy = false; break;
       case "/finale": r.startFinale(); break;
     }
     r.dirty = true;

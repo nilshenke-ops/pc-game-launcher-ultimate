@@ -13,6 +13,7 @@ import { Icon } from "./icons";
 import { Btn, Dot, Plate, useLeft } from "./parts";
 import { QuestLine, sectionText } from "./Hud";
 import { Album } from "./Album";
+import { LastChance, Prizes } from "./Spice";
 
 export function Briefing() {
   const s = useUi((u) => u.state)!, left = useLeft();
@@ -84,7 +85,7 @@ export function Payday() {
   const more = [...MARKS.surplus].reverse().find(([f]) => cash < s.bill * f), last = s.round >= ROUNDS && !s.rules.endless;
   const next = nextBill(s.bill, Math.max(0, rest), s.round + 1, s.rules.difficulty), plain = nextBill(s.bill, 0, s.round + 1, s.rules.difficulty);
   return (
-    s.paidAt ? <DayOver /> : <><Replay /><Plate className="ab-pay">
+    s.last && !s.paidAt ? <LastChance /> : s.paidAt ? <DayOver /> : <><Replay /><Plate className="ab-pay">
       <h1>{T.phases.paydayTitle}</h1>
       <p className="ab-small ab-risk" data-testid="pay-risk">{fmt(T.rules.riskLine, { level: T.rules.risks[s.rules.risk ?? 0] })}</p>
       <div className="ab-tube" role="img" aria-label={`${T.hud.box} ${money(cash)}, ${T.hud.bill} ${money(s.bill)}`}>
@@ -106,7 +107,7 @@ export function Payday() {
 export function MarksFrom({ onClose }: { onClose?: () => void }) {
   const s = useUi((u) => u.state)!, b = s.lastBill;
   if (!b) return null;
-  const m = b.marks, rows = [["base", m.base], ["surplus", m.surplus], ["quest", m.quest], ["tasks", m.tasks], ["lucky", m.lucky], ["press", m.press]] as [keyof typeof T.marksFrom, number][], sum = rows.reduce((n, [, v]) => n + v, 0);
+  const m = b.marks, rows = [["base", m.base], ["surplus", m.surplus], ["quest", m.quest], ["tasks", m.tasks], ["lucky", m.lucky], ["press", m.press], ["crazy", m.crazy ?? 0]] as [keyof typeof T.marksFrom, number][], sum = rows.reduce((n, [, v]) => n + v, 0);
   return (
     <div className="ab-from" data-testid="marks-from">
       <p>{b.buoy ? T.marksFrom.buoy : T.marksFrom.title}</p>
@@ -194,6 +195,7 @@ export function Result() {
       <h1 data-testid="ending" data-ending={e}>{T.endings[e][0]}</h1>
       <p className="ab-big">{T.endings[e][1]}</p>
       <p className="ab-quote">{T.creditorEnd[e]}</p>
+      <Prizes />
       <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {s.rules.endless && endless.length > 0 && <><h3>{T.result.list}</h3><ol className="ab-toplist">{endless.map((x) => <li key={x.at}>{fmt(T.result.listRow, { n: x.round, money: x.money })}</li>)}</ol></>}
       <h3>{T.result.credits}</h3>

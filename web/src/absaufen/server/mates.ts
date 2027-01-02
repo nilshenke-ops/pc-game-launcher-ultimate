@@ -2,6 +2,7 @@
 // round they go from table to table and play by themselves; called with the "over here" key they come, stake, carry and fetch.
 import { MIN_BET, PLAYER, type EmoteId, type GameId } from "../shared/balance";
 import { COURTS } from "../shared/sport";
+import { DUEL_AT } from "../shared/spice";
 import { hallOf, inBoat } from "../shared/level";
 import { leastOf } from "../shared/spots";
 import { carriedAlong, newBody, stepBody, type Input } from "../shared/movement";
@@ -70,6 +71,8 @@ export abstract class RoomMates extends RoomExplore {
       const p = this.players.get(id)!, b = p.body, n = i++;
       p.lastMsgAt = this.now; p.lastInputAt = this.now;
       if (this.atSport(p)) { m.near = this.now; m.stuck = 0; m.want = { k: "follow" }; continue; } // plays along: the match moves them
+      if (this.fighting(id)) { m.near = this.now; m.stuck = 0; p.emote = ""; continue; } // both claws on the table
+      if (lead && this.fighting(lead.id)) { if (Math.hypot(b.x - DUEL_AT.x, b.z - DUEL_AT.z) < 2.1) this.put(p, DUEL_AT.x + 2.3 + n * 0.45, 0.06, DUEL_AT.z + 0.9 - n * 0.9); p.yaw = Math.PI / 2; m.near = this.now; continue; } // the others look on from a little way off
       if (p.pub.out || (this.st.nightUntil && p.emote === "sleep")) continue;
       if (this.st.phase === "lobby") { p.yaw = 0; continue; } // they stand in line and look into the picture
       if (p.carriedBy.length) { if (this.now - p.carriedSince > 3.2) { this.release(p); b.vy = 3; } continue; }

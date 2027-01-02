@@ -120,6 +120,10 @@ export abstract class WorldShows extends WorldHands {
       case "fizz": if (at) for (let i = 0; i < 12; i++) this.fx.bubble(at.clone()); break;
       case "mine_boom": case "tentacle": case "crossing_hit": if (at && at.distanceTo(this.camera.position) < 7) this.shake = Math.max(this.shake, 0.6); break;
       case "coin_lost": case "sink": this.shake = 1.2; break;
+      case "duel_push": if (you) this.shake = Math.max(this.shake, (m.n ?? 0) / 260); break;
+      case "duel_won": if (you) this.hands?.trigger("cheer"); break;
+      case "last_won": for (let i = 0; i < 4; i++) this.fx.coins(new THREE.Vector3((i - 1.5) * 1.1, this.body.y + 4.3, 0.2), 24); this.shake = 0.5; break;
+      case "last_lost": this.shake = 1; break;
       case "quest": this.fx.coins(this.v.set(this.body.x, this.body.y + 2.4, this.body.z).clone(), 16); break;
       case "sing": if (at && m.n) this.fx.burst(at.setY(at.y + 0.9), 2, "#FFD98A", 1.4); break;
       case "secret": if (at) this.fx.burst(at.setY(at.y + 1.2), 16, PAL.cream, 1.8); break;
@@ -246,6 +250,7 @@ export abstract class WorldShows extends WorldHands {
       } else c.mesh.rotation.z = 0;
     }
     if (this.finaleLever) {
+      this.finaleLever.visible = !(s?.last && !s.paidAt && s.phase === "payday"); // not in front of the wheel
       const arm = this.finaleLever.getObjectByName("arm")!, n = Object.keys(s.votes).length, pulled = s.phase === "finale" && n ? n / Math.max(1, crewOf(s.players).filter((p) => !p.asleep).length) : 0;
       arm.rotation.x += ((pulled ? 0.5 + pulled * 0.6 : -0.45) - arm.rotation.x) * Math.min(1, dt * 6);
     }
@@ -342,14 +347,14 @@ export abstract class WorldShows extends WorldHands {
     const portrait = c.aspect < 1 ? Math.min(100, fov * 1.12) : fov;
     this.feelRides(dt); { const q = portrait * (this.court() ? sportOut.zoom : 1) + (fairOut.riding && !set.lessShake ? Math.min(15, Math.max(0, this.rideV - 5) * 1.5) : 0); // fast rides pull the view wide
        if (Math.abs(c.fov - q) > 0.1) { c.fov += (q - c.fov) * Math.min(1, dt * 8); c.updateProjectionMatrix(); } sportIn.slow = c.fov / portrait; if (this.hands) { const k = Math.tan((c.fov * Math.PI) / 360) / Math.tan((portrait * Math.PI) / 360); this.hands.root.scale.set(k, k, 1); } } // the own hands stay as they are while the view narrows
-    if (this.hands) this.hands.root.visible = u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
+    if (this.hands) this.hands.root.visible = !(s?.phase === "payday" && s.last && !s.paidAt) && u.screen === "game" && !this.isMenuView() && !u.watch && passenger?.pid !== u.you && !this.mine();
     if (u.screen !== "game" || !s) { // title picture: slow drift past the tables
       const t = this.time * 0.05, hall = Math.floor(this.time / 14) % HALLS;
       c.position.set(Math.sin(t) * 3, hallY(hall) + 2.6 + Math.sin(this.time * 0.6) * 0.05, 11.2);
       c.rotation.set(0.02, Math.sin(t * 1.3) * 0.22, Math.sin(this.time * 0.6) * 0.012);
       return;
     }
-    const shot = this.stage.shot(s, this.serverNow(), this.time);
+    const shot = this.stage.shot(s, this.serverNow(), this.time, c.aspect);
     if (shot) { if (c.position.distanceTo(shot.from) > 6) c.position.copy(shot.from); else c.position.lerp(shot.from, Math.min(1, dt * 4)); c.up.set(0, 1, 0); c.lookAt(shot.at); this.camY = -99; return; }
     const court = this.court(), on = court && court.m.phase !== "over" ? `${court.m.sport}${court.m.seats[court.seat].pid}` : ""; if (on !== this.onCourt) { // the match begins: stand in the own place and look at the game
       this.onCourt = on; if (court && on) { const p = placeOf(court.m, court.seat, this.serverNow()); Object.assign(this.body, newBody(p.x, 0, p.z)); this.prevPos.set(p.x, 0, p.z); this.off.set(0, 0, 0); this.input.yaw = p.yaw; this.input.pitch = court.m.sport === "cans" ? -0.06 : court.m.sport === "bowling" ? -0.12 : court.m.sport === "basket" ? 0.12 : -0.05; } }

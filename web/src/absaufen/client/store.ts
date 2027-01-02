@@ -2,14 +2,15 @@
 import type { SportId } from "../shared/sport";
 import { create } from "zustand";
 import { crewOf, type ChoreId } from "../shared/balance";
+import type { Mine } from "../shared/spice";
 import type { GameState, JobStep } from "../shared/protocol";
 import type { Clip } from "./engine/moments";
 import type { VoiceLink } from "./engine/voice";
 
 export type Screen = "menu" | "connecting" | "game";
 /** The last five are the windows of the harbour: the same things as in the 3D place, for touch, controller and accessibility. */
-export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools" | "sport";
-export type FocusKind = "ex" | "sport" | "wheels" | "cart" | "ride" | "errand" | "buy" | "bed" | "touch" | "sit" | "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest" | "talk" | "fish";
+export type Overlay = "none" | "menu" | "emotes" | "chat" | "look" | "book" | "medals" | "office" | "shop" | "wardrobe" | "press" | "popcorn" | "board" | "plan" | "tools" | "sport" | "cards" | "bets" | "duel";
+export type FocusKind = "spice" | "ex" | "sport" | "wheels" | "cart" | "ride" | "errand" | "buy" | "bed" | "touch" | "sit" | "popcorn" | "press" | "table" | "chore" | "prop" | "horn" | "player" | "give" | "drop" | "bell" | "shelf" | "till" | "window" | "boat" | "eel" | "lift" | "secret" | "guest" | "talk" | "fish";
 export interface Focus { kind: FocusKind; id: string; label: string; hint?: string; /** hold the key */ hold?: boolean; blocked?: boolean }
 export interface NoteItem { id: number; text: string; kind: "good" | "bad" | "info" | "chat"; at: number }
 
@@ -24,6 +25,7 @@ export interface Ui {
   pad: "" | "xbox" | "ps"; solo: boolean; /** the practice trip is running */ tour: boolean; tourSkip: boolean;
   /** looks through a telescope */ scope: boolean; /** when water came over the boat (own clock) */ wetAt: number; /** the balloon one stands at, while choosing where to fly; -1 = none */ flyFrom: number;
   /** the sport whose window is open */ sport: SportId | "";
+  /** secrets only this person knows */ mine: Mine;
   /** open page of the ship's folder */ folder: "map" | "book" | "stats" | "help" | "report"; /** the settings wait for a new key */ catching: boolean;
   /** Written words for sounds */ captions: { id: number; text: string; side: number; at: number }[];
   /** Feats that still have to be shown */ feats: string[];
@@ -41,7 +43,7 @@ export interface Ui {
 const initial: Ui = {
   film: null, figuresRead: "", paperRead: "", savedAt: 0, screen: "menu", code: "", you: "", state: null, notes: [], overlay: "none", table: null, near: false, focus: null, locked: false, explore: false, tucked: true,
   net: "ok", tries: 0, error: "", loaded: 0, ready3d: false, talking: false, muted: [], voice: "off", links: {}, hand: "", carrying: false, choreHold: false, job: null, underwater: false, fps: 0, flash: 0,
-  touch: false, pad: "", solo: false, tour: false, tourSkip: false, scope: false, wetAt: 0, flyFrom: -1, sport: "", folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
+  touch: false, pad: "", solo: false, tour: false, tourSkip: false, scope: false, wetAt: 0, flyFrom: -1, sport: "", mine: {}, folder: "map", catching: false, captions: [], feats: [], down: false, watch: "", micLevel: 0, mics: [], volumes: {}, seated: false, picture: null, cash: [], clips: [],
 };
 export const useUi = create<Ui>()(() => ({ ...initial }));
 export const ui = () => useUi.getState();

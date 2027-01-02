@@ -21,7 +21,7 @@ export interface MoveMods {
   /** may not leave this field */ keep?: { x: number; z: number; hx: number; hz: number };
   /** time of the server at this step, for everything that moves by the clock */ t?: number;
   water: number; boots: boolean; frozen: boolean; float: boolean;
-  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the boat is under way: nobody leaves it */ boat?: boolean; /** the band plays faster */ fast?: boolean; /** at the wheel of this */ wheels?: WheelKind; /** parked vehicles: [x, z, radius] */ parked?: readonly (readonly [number, number, number])[];
+  /** no legs: rolling on the diving weights */ roll?: 0 | 1 | 2; /** fizz: walks in curves */ fizz?: boolean; /** carrying somebody alone */ slow?: boolean; /** the boat is under way: nobody leaves it */ boat?: boolean; /** the band plays faster */ fast?: boolean; /** the crazy rule: high and slow jumps */ moon?: boolean; /** at the wheel of this */ wheels?: WheelKind; /** parked vehicles: [x, z, radius] */ parked?: readonly (readonly [number, number, number])[];
 }
 
 export const newBody = (x: number, y: number, z: number): Body =>
@@ -154,7 +154,7 @@ function walk(level: Level, b: Body, inp: Input, mods: MoveMods, dt: number): vo
     b.grounded = false;
   } else {
     if (b.jumpBuffer > 0 && b.coyote > 0) { b.vy = PLAYER.jumpSpeed * (mods.roll === 1 ? 0.6 : 1); b.coyote = 0; b.jumpBuffer = 0; b.grounded = false; }
-    b.vy -= PLAYER.gravity * dt;
+    b.vy -= PLAYER.gravity * (mods.moon ? 0.42 : 1) * dt;
     // walking into a trunk or a statue takes you up; letting go or jumping ends it
     if (!mods.frozen && !mods.roll && mz > 0.3 && !inp.jump && level.climb) for (const c of level.climb) {
       if (b.x < c.x0 - 0.3 || b.x > c.x1 + 0.3 || b.z < c.z0 - 0.3 || b.z > c.z1 + 0.3 || b.y < c.y0 - 0.2 || b.y > c.y1) continue;

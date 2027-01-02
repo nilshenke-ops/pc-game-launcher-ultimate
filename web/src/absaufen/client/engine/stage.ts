@@ -1,5 +1,6 @@
 // Moving scenery outside of the tables: the floating harbour (boat, seesaw, goods on the shelf, evening sky),
 // the last coin, Frau Muräne in her boat when the ship goes down, and the pictures of the four endings.
+import { Spice } from "./spice";
 import { Garage } from "./wheels";
 import { Fair } from "./fair";
 import { Flock } from "./birds";
@@ -45,7 +46,7 @@ export class Stage {
     return m;
   }
   setLevel(kind: StageKind, rich = true) {
-    this.clear(); this.kind = kind;
+    this.clear(); this.kind = kind; this.spice = new Spice(this.assets, this.mat, this.root, this.fx, kind);
     if (kind !== "harbour") return;
     const b = HARBOUR.boat, w = HARBOUR.seesaw;
     this.boat = this.mesh("boat", (b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2);
@@ -56,6 +57,7 @@ export class Stage {
     under.rotation.x = -Math.PI / 2; under.position.set(0, -0.09, (HARBOUR.half.z + HARBOUR.north) / 2); this.root.add(under); this.own.push(under.geometry, under.material);
     this.sky(); this.buildSteamer(); this.buildToys(); const make = (name: string) => { const m = new THREE.Mesh(proc(name, 0), this.mat); m.castShadow = true; this.root.add(m); return m; }; this.town = new Town(make, this.root, rich); this.wrecks = new Wrecks(make, this.root); this.rich = rich; this.addPark();
   }
+  /** the shops for friends, the cards, the wheel */ spice: Spice | null = null;
   private rich = true; private flock: Flock | null = null; garage: Garage | null = null;
   /** The rides and the gulls have a file of their own that may arrive later than everything else. */
   strike(n: number, now: number) { this.fair?.strike(n, now); }
@@ -172,7 +174,8 @@ export class Stage {
     }
   }
   /** Where the camera looks during the special scenes, or null. */
-  shot(s: GameState | null, now: number, time: number): { at: THREE.Vector3; from: THREE.Vector3 } | null {
+  shot(s: GameState | null, now: number, time: number, aspect = 1.6): { at: THREE.Vector3; from: THREE.Vector3 } | null {
+    const wheel = this.spice?.shot(s, now, aspect); if (wheel) return wheel;
     if (s?.phase === "coin" && this.coin) { const k = clamp01((now - (s.coin?.at ?? now)) / TIMING.coin), y = this.coin.position.y; return { at: new THREE.Vector3(COIN.x, y, COIN.z), from: new THREE.Vector3(COIN.x + Math.sin(time * 0.2) * 1.4, COIN.y + 1.1 + k * 1.5 + (s.coin?.result !== undefined ? 1.2 : 0), COIN.z + 5.6 - k * 1.7) }; }
     if (s?.phase === "sinking" && this.office) { const w = Stage.flood(s, now)!; return { at: new THREE.Vector3(0, w - 0.8, 0.8), from: new THREE.Vector3(Math.sin(time * 0.3) * 0.6, w + 2.8, 7.6) }; } // the crew in the water, the trapdoor, and behind them the desk
     return null;
@@ -228,7 +231,7 @@ export class Stage {
     const on = s && (s.phase === "payday" || s.phase === "finale" || s.phase === "coin" || s.phase === "result" || s.phase === "sinking");
     if (!on) { if (this.scales) this.scales.group.visible = false; return; }
     const g = (this.scales ??= this.buildScales());
-    g.group.visible = true;
+    g.group.visible = !(s.last && !s.paidAt && s.phase === "payday"); // the wheel stands in front of it
     const money = s.phase === "payday" && s.paidAt && s.lastBill ? s.lastBill.surplus + (s.lastBill.paid ? s.lastBill.amount : 0) : s.money;
     const bill = s.phase === "payday" && s.paidAt && s.lastBill ? s.lastBill.amount : s.bill;
     // the pans settle as the hands go to the lever: at first they only tremble
@@ -304,7 +307,7 @@ export class Stage {
   }
 
   private clear() { this.town?.dispose(); this.town = null; this.wrecks?.dispose(); this.wrecks = null; this.fair?.dispose(); this.fair = null; this.flock?.dispose(); this.flock = null; this.garage?.dispose(); this.garage = null; for (const t of this.tags) t.dispose(); this.tags = [];
-    this.cheered = 0; this.scales = null;
+    this.spice?.dispose(); this.spice = null; this.cheered = 0; this.scales = null;
     for (const o of this.own) o.dispose(); this.own = [];
     for (const m of this.auras.values()) m.removeFromParent(); this.auras.clear();
     this.root.clear(); this.goods = []; this.boat = this.plank = this.steamer = this.coin = null; this.office = this.ending = null; this.endingKey = ""; this.ride = this.bob = 0; this.handle = this.stamp = null; this.fish = [];

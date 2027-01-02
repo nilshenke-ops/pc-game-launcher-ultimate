@@ -18,6 +18,7 @@ import { QuestLine, sectionText } from "./Hud";
 import { Album } from "./Album";
 import { Wardrobe } from "./Looks";
 import { Book } from "./Overlays";
+import { CardsButton } from "./Spice";
 
 const close = () => { setUi({ overlay: "none" }); game.world?.input.lock(); };
 export const creditorLine = (s: GameState): string => {
@@ -96,6 +97,7 @@ function Boat({ s, p }: { s: GameState; p: PlayerState }) {
       <p className="ab-big">{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</p><p>{T.harbour.boatHint}</p>
       <div className="ab-crewline">{awake.map((x) => <span key={x.id} className={s.levers.includes(x.id) ? "ab-on" : ""}><Dot color={x.color} />{x.name}</span>)}</div>
       {away.length > 0 && <p>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</p>}
+      {s.crazy && s.rules.crazy === 1 && <Btn kind="brass" data-testid="boat-cards" onClick={() => setUi({ overlay: "cards" })}><Icon n="star" size={20} />{s.crazy.votes[p.id] === undefined ? T.spice.cards : T.spice.rules[s.crazy.cards[s.crazy.votes[p.id]]][0]}</Btn>}
       <Btn kind="main" className="ab-wide" data-testid="boat" onClick={() => aboard(s, p.id)}>{on ? T.harbour.out : T.harbour.in}</Btn>
     </div>
   );
@@ -147,6 +149,7 @@ export function HarbourBar() {
       {show && figures === day ? <Keys on={putPaperAway} /> : null}
       {show && figures === day ? <Plate className="ab-fromplate ab-paper" label={T.day.title}><Btn kind="quiet" className="ab-x" aria-label={T.harbour.close} data-testid="paper-x" onClick={putPaperAway}><Icon n="close" size={24} /></Btn><DayReport onClose={putPaperAway} /><CloseHint /></Plate> : null}
       {!s.departAt && !(show && figures !== day) && !(show && figures === day) && !useUi.getState().tour ? <><WreckCard /><ErrandCard /></> : null}
+      {!s.departAt && !(show && figures !== day) && !(show && figures === day) ? <CardsButton /> : null}
       <div className="ab-boatline"><b className="ab-next">{fmt(T.harbour.next, { n: s.round, section: sectionText(s.round)[0] })}</b>
         {s.departAt ? <span role="status">{fmt(T.harbour.casting, { n: Math.max(1, Math.ceil(s.departAt - TIMING.ride - now)) })}</span> : s.levers.length > 0 && away.length > 0 ? <span>{fmt(T.harbour.missing, { names: away.map((x) => x.name).join(", ") })}</span> : null}
         <ol className="ab-waysteps">{STEPS.map((o, i) => <li key={o}><button type="button" className={ready[i] ? "ab-done" : i === ready.indexOf(false) ? "ab-now" : ""} data-testid={`step-${o}`} onClick={() => { game.world?.input.unlock(); setUi({ overlay: o }); }}><b className={`ab-step ${ready[i] ? "ab-done" : ""}`}>{ready[i] ? <Icon n="check" size={16} /> : i + 1}</b>{T.harbour.steps3[i]}</button></li>)}</ol>

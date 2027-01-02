@@ -8,6 +8,7 @@ import { FLAG } from "../../shared/protocol";
 // and draws the ship. Called once per frame by React Three Fiber; never causes React renders itself.
 import { Wonders } from "./explore";
 import { placeName } from "../places";
+import type { CrazyId } from "../../shared/spice";
 import type { SportId } from "../../shared/sport";
 import { rideGround } from "../../shared/rides";
 import { groundAt as groundBelow } from "../../shared/movement";
@@ -52,6 +53,7 @@ export class World extends WorldShows {
     void this.assets.extra(import.meta.env.BASE_URL, "wood").then(() => { if (!this.disposed) this.addWonders(); }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "lands").then(() => { if (!this.disposed) { this.ship?.addLands(); this.wonders?.lands(); } }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "sport").then(() => { if (!this.disposed) this.ship?.addSport(); }, () => undefined);
+    void this.assets.extra(import.meta.env.BASE_URL, "arcade").then(() => { if (!this.disposed) this.redress(); }, () => undefined);
     void this.assets.extra(import.meta.env.BASE_URL, "inside").then(() => { if (!this.disposed) this.ship?.addRooms(); }, () => undefined);
     this.assets.extra(import.meta.env.BASE_URL, "rooms2").then(() => {
       if (this.disposed || !this.ship?.incomplete || !this.level) return;
@@ -160,6 +162,7 @@ export class World extends WorldShows {
         for (const p of ui().state?.players ?? []) if (p.name === m.from) { const r = this.remotes.get(p.id); if (r) { r.avatar.bubble.set(m.text.length > 34 ? m.text.slice(0, 33) + "…" : m.text); r.avatar.bubble.visible = true; r.bubbleUntil = this.time + 6; } if (!p.voice) this.blubber(p.id, m.text, p.id === ui().you ? null : r ?? null); }
         break;
       }
+      case "mine": setUi({ mine: m.m }); break;
       case "fx": this.onFx(m); break;
       case "feat": this.gotFeat(m.id); break;
       case "job": this.onJob(m); break;
@@ -245,6 +248,7 @@ export class World extends WorldShows {
     if (p.deck) q.hall = T.decks[Number(p.deck) - 1] ?? "";
     if (p.place) q.place = placeName(String(p.place));
     if (p.sport) q.sport = T.sport.names[p.sport as SportId] ?? "";
+    if (p.crazy) q.crazy = T.spice.rules[p.crazy as CrazyId]?.[0] ?? "";
     if (p.item) q.item = thing(String(p.item))[0];
     if (p.chore) q.chore = T.chores[p.chore as ChoreId] ?? "";
     if (p.task) { const t = ui().state?.tasks.find((x) => x.id === p.task); q.task = taskText(t ?? { id: p.task as never }); }
@@ -290,7 +294,7 @@ export class World extends WorldShows {
     this.sortSigns();
     for (const v of this.views.values()) if (v.root.visible) for (const x of [v.who, v.big]) this.keepInView(x);
     this.updateGuests(s, now, dt);
-    this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid), this.level.wreck?.tempo); this.updateFeet(now);
+    this.stage.update(s, now, dt, this.time, this.people(), (pid) => this.posOf(pid) && this.feetOf(pid), this.level.wreck?.tempo); this.updateFeet(now); this.stage.spice?.update(s, now, dt, this.time, this.kind === "harbour" ? this.camera.position : null); this.faceDuel(s);
     this.updateChores(s, now, dt);
     this.extras?.update(s, now, dt, this.time, deckOf(this.camera.position.y - 1.2), s?.phase === "round" && this.timeLeft() < 45 && this.timeLeft() > 0 ? s.bill - s.money : 0, this.camera.position, this.body.swimming ? this.waterNow - 1.1 : this.body.y);
     this.updateMood(s, now, dt); this.updateParty(dt);

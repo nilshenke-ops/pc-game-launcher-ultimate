@@ -232,6 +232,7 @@ function shelves(k: Kit, h: CityHouse, side: "left" | "right" | "back", rows: nu
 }
 const pot = (k: Kit, x: number, y: number, z: number, i: number, s = 1) => { k.cyl(0.12 * s, 0.09 * s, 0.2 * s, x, y + 0.1 * s, z, ["#C9704E", SEA, W][i % 3], "matte", 12); for (let j = 0; j < 6; j++) { const a = j * 1.05 + i; k.ball(0.075 * s, x + Math.cos(a) * 0.1 * s, y + (0.32 + (j % 3) * 0.07) * s, z + Math.sin(a) * 0.09 * s, j % 2 ? BLOOM[(i + j) % 5] : LEAF[j % 3], "matte", 1, 1, 1, 7); } };
 const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
+  duel() { /* everything from Blender (inside.py, arcade.py) */ }, bets() { /* as well */ },
   cinema(k, h) { // red rows in front of a bright screen, popcorn at the counter
     counter(k, h, "#B23A48"); const c = counterOf(h); for (let i = 0; i < 5; i++) { k.box(0.2, 0.28, 0.2, c.x - 0.55 + i * 0.25, 1.15, c.z, i % 2 ? W : CORAL); for (let j = 0; j < 5; j++) k.ball(0.06, c.x - 0.6 + i * 0.25 + (j % 3) * 0.05, 1.31 + (j % 2) * 0.05, c.z - 0.05 + (j % 2) * 0.09, "#FFF3C4", "matte", 1, 1, 1, 6); }
     onWall(k, h, "left", (len) => { k.box(len - 0.6, 2.2, 0.06, 0, 1.75, 0.04, INK).box(len - 0.9, 1.9, 0.04, 0, 1.75, 0.08, "#CFE8F5", "glow").box(1.6, 0.5, 0.03, -0.4, 1.35, 0.11, "#2E7F95").ball(0.34, 0.9, 2.1, 0.1, GOLD, "glow", 1, 1, 0.2); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.cyl(0.09, 0.11, 2.6, s * (len / 2 - 0.18 - i * 0.05), 1.4, 0.16 + i * 0.05, i % 2 ? "#8E2A36" : "#B23A48", "matte", 8); });
@@ -323,7 +324,7 @@ const INSIDE: Record<CityHouse["id"], (k: Kit, h: CityHouse) => void> = {
 /** What every room has: a panelled wall, a ceiling with beams, and the mark of the house behind the counter. */
 /** The mark of the shop behind the counter; walls, ceiling, floor and carpet come from Blender (inside.py). */
 function room(k: Kit, h: CityHouse) {
-  if (h.id !== "ice" && h.id !== "hotel" && h.id !== "home") { k.to(h.cx, 0, h.z0 + 0.3); k.cyl(0.92, 0.92, 0.06, 0, 2.15, 0.03, GOLD, "brass", 30, Math.PI / 2).cyl(0.84, 0.84, 0.05, 0, 2.15, 0.06, tone(h.roof, 0.95), "matte", 30, Math.PI / 2); k.to(h.cx, 1.68, h.z0 + 0.46, 0, 0, 0, 0.66); SIGNS[h.id](k); k.to(); for (const s of [-1.5, 1.5]) k.box(0.7, 0.05, 0.3, h.cx + s, 1.75, h.z0 + 0.46, WOOD).ball(0.12, h.cx + s - 0.16, 1.9, h.z0 + 0.46, [CORAL, SEA][s > 0 ? 1 : 0]).cyl(0.08, 0.1, 0.3, h.cx + s + 0.14, 1.93, h.z0 + 0.46, GOLD, "brass", 12); }
+  if (h.id !== "ice" && h.id !== "hotel" && h.id !== "home" && h.id !== "bets" && h.id !== "duel") { k.to(h.cx, 0, h.z0 + 0.3); k.cyl(0.92, 0.92, 0.06, 0, 2.15, 0.03, GOLD, "brass", 30, Math.PI / 2).cyl(0.84, 0.84, 0.05, 0, 2.15, 0.06, tone(h.roof, 0.95), "matte", 30, Math.PI / 2); k.to(h.cx, 1.68, h.z0 + 0.46, 0, 0, 0, 0.66); SIGNS[h.id](k); k.to(); for (const s of [-1.5, 1.5]) k.box(0.7, 0.05, 0.3, h.cx + s, 1.75, h.z0 + 0.46, WOOD).ball(0.12, h.cx + s - 0.16, 1.9, h.z0 + 0.46, [CORAL, SEA][s > 0 ? 1 : 0]).cyl(0.08, 0.1, 0.3, h.cx + s + 0.14, 1.93, h.z0 + 0.46, GOLD, "brass", 12); }
 }
 const SIGNS: Record<CityHouse["id"], (k: Kit) => void> = {
   cinema: (k) => { k.box(1.3, 0.8, 0.14, 0, 0.5, 0, INK).box(1.36, 0.22, 0.16, 0, 1.05, 0, W, "matte", 0, 0, 0.18); for (let i = 0; i < 4; i++) k.box(0.18, 0.24, 0.17, -0.48 + i * 0.33, 0.99 + i * 0.06, 0, INK, "matte", 0, 0, 0.18 - 0.5); k.cyl(0, 0.2, 0.3, 0.02, 0.48, 0.09, GOLD, "matte", 3, 0, 0, -Math.PI / 2); },
@@ -337,6 +338,8 @@ const SIGNS: Record<CityHouse["id"], (k: Kit) => void> = {
   tailor: (k) => { k.cyl(0.32, 0.32, 0.12, 0, 0.18, 0, WOOD, "matte", 20).cyl(0.32, 0.32, 0.12, 0, 1.0, 0, WOOD, "matte", 20).cyl(0.25, 0.25, 0.7, 0, 0.6, 0, CORAL, "matte", 20); for (let i = 0; i < 6; i++) k.ring(0.255, 0.014, 0, 0.32 + i * 0.11, 0, "#C94A3A"); k.cyl(0.02, 0.02, 1.3, 0.5, 0.65, 0, STEEL, "brass", 8, 0, 0, 0.3); },
   hotel: (k) => { k.soft(1.5, 0.3, 0.2, 0, 0.32, 0, "#3D6FB5", 0.06).soft(0.42, 0.2, 0.22, -0.48, 0.55, 0, W, 0.06).box(0.1, 0.8, 0.22, -0.78, 0.45, 0, GOLD, "brass").box(0.1, 0.55, 0.22, 0.78, 0.33, 0, GOLD, "brass"); k.ring(0.3, 0.09, 0.3, 1.15, 0, LIGHT, "glow", 0, 0, 0.9, Math.PI * 1.2); },
   noodles: (k) => { k.cyl(0.62, 0.3, 0.5, 0, 0.42, 0, CORAL, "matte", 22).cyl(0.56, 0.56, 0.04, 0, 0.68, 0, "#F2D08A", "matte", 22); for (let i = 0; i < 5; i++) k.ring(0.12, 0.03, -0.3 + i * 0.15, 0.72, 0.1, "#FFE9BE", "matte", 0.6); for (const s of [0, 0.1]) k.cyl(0.02, 0.025, 1.1, 0.35 + s, 1.05, 0, DARK, "matte", 6, 0, 0, -0.5); },
+  duel: (k) => { for (const s of [-1, 1]) k.cyl(0.1, 0.13, 0.7, s * 0.3, 0.32, 0, s < 0 ? CORAL : "#3D6FB5", "matte", 12, 0, 0, s * 0.6).ball(0.24, s * 0.06, 0.74, s * 0.06, s < 0 ? CORAL : "#3D6FB5", "matte", 1, 1.1, 0.7).ring(0.13, 0.04, s * 0.2, 0.46, 0, GOLD, "brass", 0.6, 0, 0.9); },
+  bets: (k) => { for (let i = -3; i <= 3; i++) k.cyl(0.13, 0.04, 0.8, Math.sin(i * 0.32) * 0.4, 0.1 + Math.cos(i * 0.32) * 0.4, 0, i % 2 ? "#FF9EB0" : "#FFD0D8", "matte", 10, 0, 0, -i * 0.32); k.ball(0.22, 0, 0.3, 0.16, W, "brass"); },
   home: (k) => { k.box(0.9, 0.62, 0.14, 0, 0.44, 0, W).cyl(0.75, 0.75, 0.16, 0, 0.94, 0, CORAL, "matte", 3, Math.PI / 2, Math.PI).box(0.22, 0.36, 0.05, 0, 0.32, 0.09, SEA); },
   gym: (k) => { k.cyl(0.05, 0.05, 1.5, 0, 0.6, 0, STEEL, "brass", 10, 0, 0, Math.PI / 2); for (const s of [-1, 1]) k.ball(0.32, s * 0.68, 0.6, 0, "#F59E3A", "matte", 0.8, 1, 1).cyl(0.04, 0.05, 0.14, s * 0.68, 0.96, 0, LEAF[0]); },
   music: (k) => { for (const s of [-0.3, 0.35]) k.ball(0.22, s, 0.36, 0, INK, "matte", 1.2, 0.85, 0.6).box(0.07, 0.95, 0.07, s + 0.2, 0.82, 0, INK); k.box(0.74, 0.18, 0.08, 0.22, 1.24, 0, INK, "matte", 0, 0, 0.12); },
@@ -354,7 +357,7 @@ function noticeboard(k: Kit, h: CityHouse) {
 export const CITY_PROCS: Record<string, (k: Kit) => void> = {
   ...LANDMARK_PROCS, ...WRECK_PROCS, sails, c_streets: streets, c_garlands: garlands, ...Object.fromEntries(LIVED.map((i) => [`c_life${i}`, (k: Kit) => streetlife(k, i)])), c_park: park, c_grove: grove, c_clock: clockTower, ...Object.fromEntries(EDGE_PARTS.map((q, i) => [`c_edge${i}`, flank(q)])), ...Object.fromEntries(FLATS.map((_, i) => [`c_flats${i}`, (k: Kit) => flats(k, i)])), ...FAIR_PROCS,
   ...Object.fromEntries(CITY_HOUSES.map((h) => [`c_${h.id}`, (k: Kit) => {
-    k.least = 0.33; house(k, h, (x, y, z) => { k.to(x, y, z + 0.12); SIGNS[h.id](k); k.to(); }, () => {}, true); k.to(); storeys(k, h); if (h.id !== "home") noticeboard(k, h);
+    k.least = 0.33; house(k, h, (x, y, z) => { k.to(x, y, z + 0.12); SIGNS[h.id](k); k.to(); }, () => {}, true); k.to(); storeys(k, h); if (h.id !== "home" && h.id !== "duel" && h.id !== "bets") noticeboard(k, h);
   }])),
   // the rooms are drawn only while somebody is near
   ...Object.fromEntries(CITY_HOUSES.map((h) => [`ci_${h.id}`, (k: Kit) => { room(k, h); INSIDE[h.id](k, h); }])),

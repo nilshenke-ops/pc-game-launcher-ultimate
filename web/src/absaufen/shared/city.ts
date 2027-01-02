@@ -7,7 +7,7 @@ export const CITY = { x: 44, north: -222, south: 20 } as const;
 export const SHOP_IDS = ["bakery", "florist", "ice", "grill", "post", "tailor", "hotel", "noodles", "gym", "music", "toys", "workshop", "cinema", "candy", "books"] as const;
 export type ShopId = (typeof SHOP_IDS)[number];
 /** A house one can walk into; its door is in the south. `top` = height of the roof, above the shop there are flats. */
-export interface CityHouse { id: ShopId | "home"; x0: number; x1: number; z0: number; z1: number; h: number; top: number; door: number; wall: string; roof: string; /** middle of the counter along x */ cx: number; /** the way it is built, see storeys() and upperHouse() */ style: 0 | 1 | 2 | 3 | 4 | 5 | 6 }
+export interface CityHouse { id: ShopId | "home" | "bets" | "duel"; x0: number; x1: number; z0: number; z1: number; h: number; top: number; door: number; wall: string; roof: string; /** middle of the counter along x */ cx: number; /** the way it is built, see storeys() and upperHouse() */ style: 0 | 1 | 2 | 3 | 4 | 5 | 6 }
 const house = (id: CityHouse["id"], x0: number, x1: number, z1: number, depth: number, top: number, wall: string, roof: string, style: CityHouse["style"], more: Partial<CityHouse> = {}): CityHouse =>
   ({ id, x0, x1, z0: z1 - depth, z1, h: 3.2, top, door: 2.8, wall, roof, cx: (x0 + x1) / 2, style, ...more });
 export const CITY_HOUSES: readonly CityHouse[] = [
@@ -16,7 +16,7 @@ export const CITY_HOUSES: readonly CityHouse[] = [
   house("ice", 23.6, 31.2, -6.4, 5.6, 5.9, "#E79BB4", "#4F8F9A", 2), house("grill", 33.2, 41, -6.4, 5.6, 6.6, "#3E7FA3", "#B23A48", 6),
   // the middle street
   house("post", -41, -33, -26.5, 6, 7.2, "#D9A441", "#39506E", 3), house("tailor", -30.8, -23.6, -26.5, 6, 6.2, "#8A5AA8", "#4A2F62", 0),
-  house("hotel", -9.4, 9.4, -26.5, 8.6, 10.4, "#C9574A", "#2F4A66", 3, { door: 3.6, cx: -5.2 }), house("noodles", 13, 20.6, -26.5, 6, 6.6, "#B23A48", "#3B3350", 5), house("home", 24.4, 33.6, -26.5, 6, 6.2, "#4F9A8C", "#8A4A35", 6),
+  house("hotel", -9.4, 9.4, -26.5, 8.6, 10.4, "#C9574A", "#2F4A66", 3, { door: 3.6, cx: -5.2 }), house("duel", -21, -12.6, -26.5, 6.5, 7.4, "#A8433A", "#3A2A4E", 3, { cx: -15.2 }), house("bets", 35.4, 42.6, -26.5, 6, 6.6, "#2F7F79", "#8A5232", 1), house("noodles", 13, 20.6, -26.5, 6, 6.6, "#B23A48", "#3B3350", 5), house("home", 24.4, 33.6, -26.5, 6, 6.2, "#4F9A8C", "#8A4A35", 6),
   // the north street
   house("gym", -40, -30.4, -42.5, 6.4, 6.6, "#5B6F9E", "#2C3E55", 2), house("music", -26.6, -18.8, -42.5, 6.4, 7.2, "#7B3F6B", "#C58A50", 4),
   house("toys", 14.4, 22, -42.5, 6.4, 6.2, "#F0B84C", "#B23A48", 2), house("workshop", 27.4, 37, -42.5, 6.4, 6.6, "#8E7A6B", "#3F6B7A", 5),
@@ -36,7 +36,7 @@ export const shopAt = (x: number, z: number): CityHouse | undefined => CITY_HOUS
 export const STREET: readonly (readonly ["tub" | "post" | "bin" | "bike" | "cart" | "crates" | "hydrant" | "stand", number, number, number])[] = [
   ["tub", -34.5, -13.9, 0], ["tub", -27.4, -13.9, 0], ["tub", 27.4, -13.9, 0], ["tub", 34.5, -13.9, 0], ["tub", -4.4, -24.8, 0], ["tub", 4.4, -24.8, 0], ["tub", -16, -35.6, 0], ["tub", 16, -35.6, 0], ["tub", -34, -35.4, 0], ["tub", 31, -35.4, 0], ["tub", -5.6, -44.6, 0], ["tub", 5.6, -44.6, 0],
   ["post", -42.2, -24.8, 0.4], ["post", 19.9, -24.6, 0], ["post", -28.4, -41.4, 0], ["bin", -20.6, -24.4, 0], ["bin", 10.2, -24.6, 0], ["bin", 23.4, -41.6, 0], ["bin", -22.6, -5.7, 0], ["bin", 31.6, -4.9, 0], ["hydrant", -32, -15.2, 0], ["hydrant", 32, -15.2, 0], ["hydrant", -10, -42, 0],
-  ["bike", -33.6, -25.4, 0.2], ["bike", 18.65, -25.4, 0], ["bike", -17.6, -42, 0.1], ["bike", 39.8, -41.6, 0.4], ["bike", 32, -5.2, 0.2], ["cart", 38.6, -25, 0.5], ["cart", 24.6, -41.6, -0.3], ["cart", -42.6, -5, 1.2],
+  ["bike", -33.6, -25.4, 0.2], ["bike", 18.65, -25.4, 0], ["bike", -17.6, -42, 0.1], ["bike", 39.8, -41.6, 0.4], ["bike", 32, -5.2, 0.2], ["cart", 34.6, -24.6, 0.5], ["cart", 24.6, -41.6, -0.3], ["cart", -42.6, -5, 1.2],
   ["crates", -39.6, -12.9, 0], ["crates", 29.8, -12.9, 0], ["crates", -39.4, -33.9, 0], ["crates", 30.6, -33.4, 0], ["crates", -6.6, -36, 0], ["stand", 12, -25.4, 0], ["stand", -31, -41.4, 0],
   ["stand", -9.4, -54.6, 0], ["stand", 9.4, -54.6, 0], ["tub", -6.6, -70.4, 0], ["tub", 6.6, -70.4, 0], ["cart", 12.6, -58.4, 0.4], ["bin", -11, -73.4, 0], ["bin", 11, -73.4, 0], ["crates", 34.6, -58, 0], ["post", 34.6, -74.6, 0], ["tub", -33.6, -72.4, 0],
 ];
@@ -44,7 +44,7 @@ const STREET_SIZE = { tub: [0.85, 0.35, 0.85], post: [0.28, 0.28, 1.3], bin: [0.
 /** The masts of the rides and the cable car. */
 export const MASTS: readonly (readonly [number, number, number, number, number])[] = [[TOWER.x - 0.35, TOWER.x + 0.35, TOWER.z - 0.35, TOWER.z + 0.35, 18], [CAROUSEL.x - 0.8, CAROUSEL.x + 0.8, CAROUSEL.z - 0.8, CAROUSEL.z + 0.8, 5], ...[-1, 1].flatMap((s) => [-1, 1].map((q) => [WHEEL.x + s * 3.6 - 0.2, WHEEL.x + s * 3.6 + 0.2, WHEEL.z + q * 1.5 - 0.2, WHEEL.z + q * 1.5 + 0.2, 3] as const)), ...[-6.2, 6.2].map((x) => [x - 0.35, x + 0.35, -52.35, -51.65, 5] as const), ...[-6.6, -34].map((z) => [CABLE.x - 0.2, CABLE.x + 0.2, z - 0.2, z + 0.2, 14] as const)];
 /** Solid things in the open: [x0, x1, z0, z1, height]. The first ones are blocks of flats that nobody enters. */
-export const FLATS = [[-21.4, -12.4, -33, -27, 7.4], [35.4, 42.6, -32.5, -26.5, 6.6], [-42.6, -31, -84, -77.4, 8.4], [31, 42.6, -84, -77.4, 7.6], [-43, -36.4, -72, -58, 6.8], [37, 43, -73, -59, 8]] as const;
+export const FLATS = [[-42.6, -31, -84, -77.4, 8.4], [31, 42.6, -84, -77.4, 7.6], [-43, -36.4, -72, -58, 6.8], [37, 43, -73, -59, 8]] as const;
 /** Houses that exist only once; nobody lives there who opens, but one can walk around them. `turn` = where the door looks. */
 export interface Landmark { id: "observatory" | "windmill" | "boathouse" | "smokehouse" | "shell" | "greenhouse" | "lookout"; x: number; z: number; w: number; d: number; h: number; turn: number }
 export const LANDMARKS: readonly Landmark[] = [
@@ -54,7 +54,7 @@ export const LANDMARKS: readonly Landmark[] = [
 ];
 export const CLOCK = { x: 0, z: -45.5 } as const, POND = { x: -34.5, z: 5.5, r: 2.6 } as const, GAZEBO = { x: -26, z: 9.4 } as const;
 export const STALLS = [[25.5, 2.2], [30.5, 2.2], [35.5, 2.2]] as const;
-export const TREES = [[-40.6, 0.4], [-29.4, 1.2], [-40.8, 10.6], [-30, 12.6], [-23.4, 2.6], [22.8, 9.6], [41.2, 0.6], [41, 11.4], [-19.2, -24.3], [13.4, -23.6], [-13.4, -23.6], [25.6, -23.4], [-9, -44.6], [9.4, -44.6], [-18, -42.9], [-34, -55.4], [-13, -56], [12.6, -66], [-12.6, -68], [34, -55.4], [-29, -75.4], [29.6, -73]] as const;
+export const TREES = [[-40.6, 0.4], [-29.4, 1.2], [-40.8, 10.6], [-30, 12.6], [-23.4, 2.6], [22.8, 9.6], [41.2, 0.6], [41, 11.4], [-19.9, -24.3], [13.4, -23.6], [-11.4, -23.6], [25.6, -23.4], [-9, -44.6], [9.4, -44.6], [-18, -42.9], [-34, -55.4], [-13, -56], [12.6, -66], [-12.6, -68], [34, -55.4], [-29, -75.4], [29.6, -73]] as const;
 export const SOLIDS: readonly (readonly [number, number, number, number, number])[] = [
   ...FLATS, ...MASTS, ...LANDMARKS.map((l) => [l.x - l.w / 2, l.x + l.w / 2, l.z - l.d / 2, l.z + l.d / 2, l.h] as const), ...STREET.map(([k, x, z]) => { const [a, b, h] = STREET_SIZE[k]; return [x - a, x + a, z - b, z + b, h] as const; }), [CLOCK.x - 1.3, CLOCK.x + 1.3, CLOCK.z - 1.3, CLOCK.z + 1.3, 11], [POND.x - 2.3, POND.x + 2.3, POND.z - 2.3, POND.z + 2.3, 0.5],
   ...STALLS.map(([x, z]) => [x - 1.5, x + 1.5, z - 0.6, z + 0.6, 1] as const), ...TREES.map(([x, z]) => [x - 0.3, x + 0.3, z - 0.3, z + 0.3, 3] as const),
@@ -62,7 +62,7 @@ export const SOLIDS: readonly (readonly [number, number, number, number, number]
 ];
 /** Benches, chairs and lamps: [model, x, z, turn]. */
 export const CITY_DECOR: readonly (readonly [string, number, number, number])[] = [
-  ["bench", -37, 1.4, 0], ["bench", -32, 1.4, 0], ["bench", -38.4, 5.5, Math.PI / 2], ["bench", -34.5, 9.4, Math.PI], ["bench", -4.6, -41.4, Math.PI], ["bench", 4.6, -41.4, Math.PI], ["bench", -16.9, -25.6, 0],
+  ["bench", -37, 1.4, 0], ["bench", -32, 1.4, 0], ["bench", -38.4, 5.5, Math.PI / 2], ["bench", -34.5, 9.4, Math.PI], ["bench", -4.6, -41.4, Math.PI], ["bench", 4.6, -41.4, Math.PI], ["bench", -20.4, -25.4, 0],
   // the open-air tables of the food places
   ...([[26, 6.6], [30, 6.6], [34, 6.6], [38, 6.6]] as const).flatMap(([x, z]) => [["side_table", x, z, 0], ["x_cork", x - 1.05, z, Math.PI / 2], ["x_cork", x + 1.05, z, -Math.PI / 2]] as const), ["parasol", 28, 6.6, 0], ["parasol", 36, 6.6, 0],
   ["armchair", 0.4, -27.9, Math.PI], ["armchair", -1.9, -27.9, Math.PI], ["trampoline", -37.6, -45.2, 0], ["bench", -5.6, -73, 0], ["bench", 5.6, -73, 0], ["bench", -20, -56.6, Math.PI], ["bench", 24.6, -58.4, Math.PI / 2],

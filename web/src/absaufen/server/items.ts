@@ -103,7 +103,7 @@ export abstract class RoomItems extends RoomDeck {
   private consume(p: Player, slot: number, item: ItemId) {
     if (slot === 2) { const o = this.heldItem(p); if (o?.item === item) { this.props.splice(this.props.indexOf(o), 1); p.carrying = ""; } }
     else p.pub.items.splice(slot, 1);
-    if (this.st.phase === "round" || this.st.phase === "briefing") { this.itemsUsed += 1; this.task("items", this.itemsUsed, true); }
+    if (this.st.phase === "round" || this.st.phase === "briefing") { this.itemsUsed += 1; this.spyItem(p); this.task("items", this.itemsUsed, true); }
     this.note("note.used", { name: p.pub.name, item }, "info");
     this.showUse(p, item);
     this.dirty = true;

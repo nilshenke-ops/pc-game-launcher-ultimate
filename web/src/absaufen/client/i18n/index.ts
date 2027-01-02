@@ -53,8 +53,10 @@ export async function useTexts(l: Language): Promise<void> {
 }
 
 /** Fills {placeholders}. Values are plain text and rendered by React, so nothing can inject markup. */
+/** "1 Perlen" reads badly: the languages that only differ in the ending get the single form. */
+const PEARL: Record<string, string> = { Perlen: "Perle", pearls: "pearl", perlas: "perla", perles: "perle", perle: "perla", "pérolas": "pérola" };
 export function fmt(text: string, p: Record<string, string | number> = {}): string {
-  return text.replace(/ %/g, `${gap}%`).replace(/\{(\w+)\}(\.?)/g, (_, k: string, dot: string) => {
+  return (p.n === 1 ? text.replace(/(\{n\} )([a-zé]+)/gi, (all, n: string, word: string) => (PEARL[word] ? n + PEARL[word] : all)) : text).replace(/ %/g, `${gap}%`).replace(/\{(\w+)\}(\.?)/g, (_, k: string, dot: string) => {
     const v = p[k] === undefined ? "" : typeof p[k] === "number" ? money(p[k] as number) : String(p[k]);
     return dot && v.endsWith(".") ? v : v + dot; // "5 Mio." closes the sentence on its own
   });

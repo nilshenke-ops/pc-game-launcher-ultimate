@@ -27,7 +27,7 @@ export type Mood = "calm" | "happy" | "sad" | "scared";
 /** A guest's hat as a hat of your own: the right way round and as big as a helmet needs it. */
 const guestHats = new Map<number, THREE.BufferGeometry>();
 function guestHat(n: number) { let g = guestHats.get(n); if (!g) { g = stolenHat(n).clone().rotateY(Math.PI).scale(1.35, 1.35, 1.35).translate(0, 0.36, 0); guestHats.set(n, g); } return g; }
-export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets" | "topper" | "bare">>;
+export type Dress = Look & Partial<Pick<PlayerState, "off" | "pets" | "topper" | "bare">> & { /** a model on top of everything: the cup of the last evening, the ring of the duel champion */ crown?: string };
 /** Stands for "nothing": without normals three would build a flat-shaded variant that our shader does not support. */
 const EMPTY = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Array(9).fill(0), 3)).setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
 const ALL_BONES: string[] = [...BONES, ...Object.keys(FACE)];
@@ -87,7 +87,7 @@ export class Avatar {
   /** Falling over: a spring, so the body swings into its place, and the time since it began. */
   private tumble = 0; private tumbleV = 0; private fallT = 9; private fallSide = 1; private lying = 0;
   private mood: Mood = "calm"; private moodUntil = 0; private blink = 2; private smile = 0; private sad = 0; private open = 0; private wide = 0; private eyesShut = 0;
-  private stolen: THREE.Mesh | null = null; private topper = 0;
+  private stolen: THREE.Mesh | null = null; private topper = 0; private crown: THREE.Mesh | null = null; private crownIs = "";
   private hipsZ = 0; private doll: Ragdoll; private riseT = 0;
   hatOn = true; private hatLift = 0;
   private hatFly = 0;
@@ -134,6 +134,8 @@ export class Avatar {
     // a hat taken from a guest sits on top of whatever is worn
     const topper = look.topper ?? 0; if (topper !== this.topper || !this.stolen) { this.topper = topper; if (!this.stolen) { this.stolen = new THREE.Mesh(EMPTY, this.mat); this.stolen.castShadow = true; this.bones.head.add(this.stolen); } this.stolen.geometry = topper ? stolenHat(topper) : EMPTY; this.stolen.scale.setScalar(1.35); }
     this.stolen.position.set(0, dome.boundingBox!.max.y - neck.y + (top ? 0.2 : 0.02), 0); this.stolen.visible = topper > 0; this.stolen.rotation.set(0, Math.PI, 0.08);
+    const crown = look.crown ?? "", lift = topper ? 0.5 : top ? 0.24 : 0.02; if (crown !== this.crownIs && (!crown || A.has(crown))) { this.crownIs = crown; if (!this.crown) { this.crown = new THREE.Mesh(EMPTY, this.mat); this.crown.castShadow = true; this.bones.head.add(this.crown); } this.crown.geometry = crown ? A.geometry(crown) : EMPTY; this.crown.scale.setScalar(crown === "d_champ" ? 1.25 : 1.15); }
+    if (this.crown) { this.crown.visible = !!crown; this.crown.position.set(0, dome.boundingBox!.max.y - neck.y + lift - (crown === "d_champ" ? 0.1 : 0.03), 0); }
     this.keepPets(look.pets ?? []);
     this.mat.own.uTint.value.set(COLORS[look.color] ?? COLORS[0]);
     this.mat.own.uPattern.value = look.pattern;

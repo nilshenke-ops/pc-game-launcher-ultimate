@@ -110,6 +110,8 @@ test("alle vier Enden", async ({ browser }) => {
     await ctl("deal", code, { n: 12 }); await ctl("money", code, { to: money === "rich" ? Math.ceil((await ctl("state", code)).state.bill * RICH_RATIO) + 5000 : money }); await ctl("finale", code);
     await Promise.all(all.map((p) => phase(p, "finale")));
   };
+  // without the last chance, which leaves the end to a wheel; friends.spec.ts turns it
+  await mia.getByTestId("rules-edit").click(); await mia.getByTestId("rule-last").uncheck({ force: true }); await expect.poll(async () => (await state(mia)).rules.last).toBe(false); await mia.getByTestId("rules-done").click();
   await start(all, code);
   // sunk: the lifebuoy helps once, the second missed bill sinks the ship
   for (const last of [false, true]) {

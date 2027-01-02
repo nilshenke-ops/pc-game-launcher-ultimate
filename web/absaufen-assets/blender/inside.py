@@ -22,6 +22,7 @@ STYLE = dict(
     office=("#4F6B5A", "#48634F", "#5A3522", "#E9DCC0", "#7E2F3E", "#D9A441", "leaf"), shop=("#DCE7DF", "#CBDDD6", "#2C6E73", "#F2E8D2", "#2E6F8F", "#F2E8D2", "wave"), wardrobe=("#F6E6D3", "#F0D6C4", "#7B3F52", "#FBF3E2", "#A8384E", "#F1C155", "rose"), press=("#C9BBA6", "#BFAF98", "#3B4A5C", "#E4D8C4", "#4A5F78", "#D9A441", "gear"),
     bakery=("#F7E8CB", "#F1DDB6", "#A8683C", "#FFF6E4", "#C9804A", "#F7E8CB", "leaf"), florist=("#E6F0DC", "#D8E8CC", "#4F7F56", "#F8FBEF", "#6FA067", "#F7D6E0", "rose"), ice=("#FBE4EC", "#F6D3E0", "#5FA9A6", "#FFF8FB", "#8FD0CB", "#FFFFFF", "dot"), grill=("#DDEAF0", "#CCDFE9", "#2F5F7F", "#F5F9FB", "#2F6F8F", "#F2D24B", "wave"),
     post=("#F4E2B8", "#ECD49C", "#39506E", "#FBF4E0", "#39506E", "#D9A441", "dot"), tailor=("#EADFF2", "#DDCCEA", "#5B3E78", "#FAF6FD", "#6B4287", "#F1C155", "rose"), hotel=("#F1DCC9", "#E8CBB2", "#6A2A33", "#FBF1E4", "#A82F3E", "#F1C155", "leaf"), noodles=("#F6DDC4", "#EFCBA6", "#7F2631", "#FBEFE0", "#B23A48", "#F1C155", "wave"),
+    duel=("#F2D3C4", "#EABFAC", "#5A2430", "#F8E9DC", "#8E2F35", "#F1C155", "dot"), bets=("#DDF0EA", "#C8E5DC", "#2C6E73", "#F6FBF6", "#2F7F79", "#FFD0D8", "wave"),
     home=("#DCEBE4", "#CBE0D6", "#8A5A36", "#F8F5E8", "#D97A5A", "#F6E7C8", "dot"), gym=("#E1E6EF", "#D0D8E6", "#4A5C86", "#F5F7FB", "#F59E3A", "#FFFFFF", "dot"), music=("#EBD9E8", "#DEC4DA", "#6A3560", "#FAF2F8", "#7B3F6B", "#F1C155", "wave"), toys=("#FFF0C4", "#FFE4A0", "#C9483A", "#FFFBEA", "#3D6FB5", "#FFD36B", "dot"),
     workshop=("#E2DBD0", "#D3CABB", "#4F6B7A", "#F3EEE4", "#7C6A5A", "#D9A441", "gear"), cinema=("#3E4F7E", "#364570", "#8E2F35", "#2C365A", "#A82F3E", "#F1C155", "dot"), candy=("#FFE3EC", "#FFD0DF", "#8C5BB5", "#FFF7FA", "#E79BB4", "#FFFFFF", "dot"), books=("#5E4636", "#553F30", "#3A2A1E", "#D8C4A0", "#2F5A5E", "#D9A441", "leaf"))
 def motif(kind, u, z, c):
@@ -68,7 +69,7 @@ def shell(h):
     for p in fl.data.polygons:
         for li in p.loop_indices: c[li].color = (*cs[p.index], 1)
     o += [fl, raw([(x0, -z0, 0.05), (x1, -z0, 0.05), (x1, -z1, 0.05), (x0, -z1, 0.05)], [(3, 2, 1, 0)], "#6A4326" if False else hex_rgb("#6A4326"), smooth_normals=False)]
-    if h["id"] not in ("hotel", "cinema", "home", "gym"): # carpet with a border and fringes, in front of the counter
+    if h["id"] not in ("hotel", "cinema", "home", "gym", "duel"): # carpet with a border and fringes, in front of the counter
         cw, cd, cx, cz = min(X - 2.2, 3.4), min(Z - 2.8, 1.9), mx, z1 - 0.5 - min(Z - 2.8, 1.9) / 2
         for g, c, t in ((0, hex_rgb(rim), 0.058), (0.1, hex_rgb(rug), 0.062), (0.26, hex_rgb(rim), 0.064), (0.3, shade_of(rug, 0.86), 0.066)): o.append(raw([(cx - cw / 2 + g, -(cz + cd / 2 - g), t), (cx + cw / 2 - g, -(cz + cd / 2 - g), t), (cx + cw / 2 - g, -(cz - cd / 2 + g), t), (cx - cw / 2 + g, -(cz - cd / 2 + g), t)], [(0, 1, 2, 3)], c, smooth_normals=False))
         o += [raw([(cx + dx - 0.16, -cz, 0.068), (cx + dx, -cz - 0.2, 0.068), (cx + dx + 0.16, -cz, 0.068), (cx + dx, -cz + 0.2, 0.068)], [(0, 1, 2, 3)], hex_rgb(rim), smooth_normals=False) for dx in (-cw * 0.27, 0, cw * 0.27)]
@@ -294,7 +295,50 @@ def home(h): # the living room of the crew: sofa, table, kitchen corner, treasur
     o += [q for s in (-0.7, -0.52, 0.66) for q in (cyl(0.04, 0.16 + (s > 0) * 0.06, (X - 0.35, -(fz + s), 1.43 + (s > 0) * 0.03), "w", sides=12), ball(0.022, (X - 0.35, -(fz + s), 1.54 + (s > 0) * 0.06), "glow", "glow", sub=1))] + put(frame(0.62, 0.46, "#BFE0E6"), (X - 0.3, -fz, 1.85), -P2) + [ball(0.07, (X - 0.4, -(fz + k * 0.15 - 0.15), 1.82), c, scale=(0.3, 1, 1)) for k, c in enumerate(("coral2", "sun", "teal"))]
     return o
 def quad_floor(x0, x1, z0, z1, y, c): q = raw([(x0, -z0, y), (x1, -z0, y), (x1, -z1, y), (x0, -z1, y)], [(0, 1, 2, 3)], col(c), smooth_normals=False); return q if q.data.polygons[0].normal.z > 0 else (q.data.flip_normals() or q)
-FURNISH["hotel"] = hotel; FURNISH["home"] = home
+def counter(h, c, c2, top="plank"):
+    """The counter of a shop, 3 m wide: panels, a brass rail for the feet, a thick top."""
+    x, z = h["cx"], h["z0"] + 2.0; o = [box((2.9, 0.5, 0.9), (x, -z, 0.5), c, bevel=0.03), box((3.08, 0.68, 0.08), (x, -z, 0.98), top, bevel=0.03), pipe([(x - 1.4, -z - 0.36, 0.2), (x + 1.4, -z - 0.36, 0.2)], 0.03, "sun", "brass", sides=8)]
+    return o + [box((0.62, 0.04, 0.62), (x - 1.05 + i * 0.7, -z - 0.255, 0.55), c2, bevel=0.02) for i in range(4)] + [pipe([(x + g, -z - 0.25, 0.2), (x + g, -z - 0.36, 0.2)], 0.022, "sun", "brass", sides=6) for g in (-1.2, 0, 1.2)]
+def picture(c, c2, wide=0.62, high=0.8): # a champion on a poster: round head, two claws up, a belt
+    return [box((wide, 0.03, high), (0, -0.04, 0), "plank2", bevel=0.015), box((wide - 0.08, 0.02, high - 0.08), (0, -0.055, 0), "w", bevel=0), ball(0.13, (0, -0.08, -0.02), c, scale=(1.2, 0.3, 0.9), sub=2), box((0.3, 0.012, 0.05), (0, -0.1, -0.1), "sun", bevel=0), box((wide - 0.2, 0.01, 0.05), (0, -0.07, -0.27), c2, bevel=0), box((wide - 0.3, 0.01, 0.03), (0, -0.07, -0.33), "inky", bevel=0)] + [q for g in (-1, 1) for q in (pipe([(g * 0.12, -0.08, 0.0), (g * 0.2, -0.08, 0.1), (g * 0.16, -0.08, 0.2)], 0.028, c, sides=6), ball(0.05, (g * 0.16, -0.08, 0.24), c, scale=(1, 0.5, 1.2), sub=2), ball(0.028, (g * 0.05, -0.12, 0.07), "w", sub=1))]
+def duel(h): # the parlour of the champions: a round mat with ropes around it, posters, a gong, cups behind the counter
+    PAL.update({c: hex_rgb(c) for c in ("#7E2F3E", "#8E2F35", "#2F6F5E", "#F3E3C4", "#C9362B", "#2C6FB0", "#5A2430")}); top = h["h"] - 0.21; tx, tz = -18.9, -28.7; o = counter(h, "#5A2430", "#8E2F35")
+    for r_, c, t in ((1.75, "#F1C155", 0.056), (1.66, "#8E2F35", 0.06), (1.2, "#F3E3C4", 0.064), (1.12, "#2C6FB0", 0.068)):
+        q = raw([(tx, -tz, t)] + [(tx + math.cos(TAU * i / 40) * r_, -tz + math.sin(TAU * i / 40) * r_, t) for i in range(40)], [(0, i + 1, (i + 1) % 40 + 1) for i in range(40)], hex_rgb(c) if c[0] == "#" else c, smooth_normals=False); q.data.polygons[0].normal.z < 0 and q.data.flip_normals(); o.append(q)
+    half = raw([(tx, -tz, 0.071)] + [(tx + math.cos(P2 + math.pi * i / 20) * 1.12, -tz + math.sin(P2 + math.pi * i / 20) * 1.12, 0.071) for i in range(21)], [(0, i + 1, i + 2) for i in range(20)], "#C9362B", smooth_normals=False); half.data.polygons[0].normal.z < 0 and half.data.flip_normals(); o.append(half)
+    m, l = wall(h, "left"); L = l / 2; q = [pipe([(-L + 0.3, -0.12, z), (0, -0.16, z - 0.05), (L - 0.3, -0.12, z)], 0.035, c, sides=8) for z, c in ((1.16, "#C9362B"), (1.4, "w"), (1.64, "#2C6FB0"))] + [x for u in (-L + 0.3, L - 0.3) for x in (pipe([(u, -0.14, 0.05), (u, -0.14, 1.8)], 0.06, "plank2", sides=10), ball(0.085, (u, -0.14, 1.84), "sun", "brass", sub=2))]
+    for i, (c, c2) in enumerate((("#C9362B", "teal"), ("#2C6FB0", "coral2"), ("leaf2", "lila"))): q += put(picture(c, c2), (-1.25 + i * 1.25, 0, 2.3))
+    o += hang(m, q); m, l = wall(h, "back"); L = l / 2; q = put(shelf(0, 1.9, (0.55, 1.05, 1.55), 0.34, top=2.0, c="#5A2430", c2="plank"), (-2.6, 0, 0))
+    for k, z in enumerate((0.575, 1.075, 1.575)):
+        for i in range(4): s = 0.75 + 0.12 * ((i + k) % 3); q += put([lathe([(0.1, 0), (0.1, 0.04), (0.03, 0.07), (0.03, 0.13), (0.09, 0.19), (0.11, 0.32), (0.1, 0.32), (0.06, 0.2)], color=("sun", "steelb", "rust")[(i + k) % 3], mat="brass", sides=16)] + [torus(0.05, 0.012, (g * 0.12, 0, 0.25), ("sun", "steelb", "rust")[(i + k) % 3], "brass", seg=12, sides=5, rot=(P2, 0, 0)) for g in (-1, 1)], (-3.25 + i * 0.44, -0.22, z)) if s else []
+    # the gong beside the counter
+    o += hang(m, q) + put([pipe([(g * 0.42, 0, 0.0), (g * 0.42, 0, 1.55)], 0.045, "plank2", sides=8) for g in (-1, 1)] + [pipe([(-0.52, 0, 1.55), (0.52, 0, 1.55)], 0.05, "plank2", sides=8), cyl(0.33, 0.05, (0, 0, 1.0), "sun", "brass", sides=30, rot=(P2, 0, 0)), torus(0.33, 0.03, (0, 0, 1.0), "sun", "brass", seg=30, sides=7, rot=(P2, 0, 0)), ball(0.09, (0, -0.04, 1.0), "sun", "brass", scale=(1, 0.5, 1), sub=2)] + [pipe([(g * 0.2, 0, 1.27), (g * 0.24, 0, 1.53)], 0.01, "inky", sides=4) for g in (-1, 1)], w(-13.15 - 0.15, 0.05, -28.2), -P2)
+    x = h["cx"]; z = h["z0"] + 2.0; o += put([cyl(0.13, 0.03, (0, 0, 0.015), "plank2", sides=18), ball(0.11, (0, 0, 0.03), "sun", "brass", scale=(1, 1, 0.8), sub=3), ball(0.022, (0, 0, 0.13), "steelb", "brass", sub=1)], w(x + 1.05, 1.02, z + 0.05)) + [q_ for i in range(3) for q_ in [lathe([(0.075, 0), (0.08, 0.17), (0.07, 0.17), (0.065, 0.02)], w(x - 1.1 + i * 0.22, 1.02, z + 0.05), ("coral2", "teal", "sun")[i], sides=14)]]
+    for lx, c in ((tx - 0.75, "#C9362B"), (tx + 0.75, "#2C6FB0")): o += [pipe([w(lx, top, tz), w(lx, top - 0.42, tz)], 0.012, "inky", sides=5), lathe([(0.3, 0), (0.22, 0.15), (0.05, 0.2)], w(lx, top - 0.62, tz), c, sides=20), ball(0.1, w(lx, top - 0.58, tz), "glow", "glow", sub=2)]
+    return o
+def bets(h): # Perla's parlour: slates full of chalk, jars of pearls, a wheel of names, two stools
+    PAL.update({c: hex_rgb(c) for c in ("#24404A", "#2C6E73", "#3E8F8A", "#F6F0FA", "#FF9EB0", "#FFD0D8", "#A9DDB3")}); o = counter(h, "#2C6E73", "#3E8F8A"); x = h["cx"]; z = h["z0"] + 2.0; r = random.Random(4); top = h["h"] - 0.21
+    def slate(wide, high, rows):
+        q = [box((wide, 0.05, high), (0, -0.045, 0), "plank2", bevel=0.02), box((wide - 0.12, 0.03, high - 0.12), (0, -0.065, 0), "#24404A", bevel=0)]
+        for k in range(rows):
+            y = high / 2 - 0.2 - k * (high - 0.3) / rows; a = r.uniform(0.3, 0.5) * wide; q += [ball(0.045, (-wide / 2 + 0.17, -0.09, y), ("coral2", "sun", "teal", "lila", "leaf3", "blue")[k % 6], sub=2), box((a, 0.01, 0.035), (-wide / 2 + 0.28 + a / 2, -0.085, y), "w", bevel=0)] + [ball(0.03, (wide / 2 - 0.15 - j * 0.085, -0.09, y), "#F6F0FA", "brass", sub=1) for j in range(1 + (k * 5) % 3)]
+        return q
+    m, l = wall(h, "left"); o += hang(m, put(slate(1.7, 1.35, 6), (-0.55, 0, 1.95)) + put(slate(1.0, 1.0, 4), (1.1, 0, 2.0)) + [pipe([(-1.9, -0.18, 0.05), (-1.9, -0.18, 1.0)], 0.035, "plank2", sides=8)])
+    m, l = wall(h, "right"); q = shelf(0, 2.6, (0.5, 1.02, 1.54), 0.36, top=2.05, c="#2C6E73", c2="plank")
+    jar = lambda n, c: [lathe([(0.1, 0), (0.13, 0.03), (0.13, 0.2), (0.09, 0.25), (0.09, 0.27), (0.0, 0.27)], color="glass", mat="glass", sides=16), cyl(0.1, 0.04, (0, 0, 0.285), c, sides=16)] + [ball(0.036, (math.cos(a) * d, math.sin(a) * d, 0.045 + 0.055 * (i // 6)), "#F6F0FA", "brass", sub=1) for i, (a, d) in enumerate((r.random() * TAU, r.uniform(0.02, 0.085)) for _ in range(n))]
+    for k, hz in enumerate((0.525, 1.045, 1.565)):
+        for i in range(5): q += put(jar(8 + (i * 3 + k) % 9, ("coral2", "teal", "sun", "lila", "blue")[(i + k) % 5]), (-0.98 + i * 0.49, -0.23, hz))
+    o += hang(m, q); m, l = wall(h, "back"); wheel = [cyl(0.55, 0.05, (0, -0.06, 0), "plank2", sides=36, rot=(P2, 0, 0)), torus(0.55, 0.035, (0, -0.07, 0), "sun", "brass", seg=36, sides=7, rot=(P2, 0, 0))]
+    for i in range(12):
+        a0, a1 = TAU * i / 12, TAU * (i + 1) / 12; wheel.append(raw([(0, -0.092, 0), (math.cos(a0) * 0.52, -0.092, math.sin(a0) * 0.52), (math.cos(a1) * 0.52, -0.092, math.sin(a1) * 0.52)], [(0, 1, 2)], ("coral2", "w", "teal", "sun")[i % 4], smooth_normals=False))
+        if wheel[-1].data.polygons[0].normal.y > 0: wheel[-1].data.flip_normals()
+    o += hang(m, put(wheel + [ball(0.08, (0, -0.11, 0), "sun", "brass", sub=2)], (l / 2 - 1.0, 0, 1.95)))
+    # on the counter: a till with a crank, a bowl of pearls, slips and a pencil
+    o += put([box((0.5, 0.36, 0.3), (0, 0, 0.15), "#FF9EB0", bevel=0.05), box((0.44, 0.24, 0.16), (0, 0.05, 0.36), "#FFD0D8", bevel=0.04), pipe([(0.26, 0, 0.2), (0.34, 0, 0.2), (0.34, -0.1, 0.32)], 0.018, "sun", "brass", sides=7), ball(0.035, (0.34, -0.11, 0.34), "coral2", sub=2)] + [cyl(0.028, 0.03, (-0.15 + i * 0.1, -0.19, 0.2 - j * 0.09), ("w", "sun")[j], sides=10, rot=(P2, 0, 0)) for i in range(4) for j in range(2)], w(x - 0.95, 1.02, z))
+    o += put([lathe([(0.08, 0), (0.1, 0.02), (0.2, 0.13), (0.19, 0.14), (0.08, 0.04)], color="sun", mat="brass", sides=22)] + [ball(0.042, (math.cos(i * 2.4) * 0.032 * math.sqrt(i) * 1.3, math.sin(i * 2.4) * 0.032 * math.sqrt(i) * 1.3, 0.13 - i * 0.002 + (0.04 if i < 4 else 0)), "#F6F0FA", "brass", sub=2) for i in range(14)], w(x + 0.95, 1.02, z)) + [box((0.16, 0.22, 0.005), w(x + 0.35 + i * 0.05, 1.025 + i * 0.004, z + 0.1), ("w", "#FFD0D8", "#A9DDB3")[i], bevel=0, rot=(0, 0, 0.2 - i * 0.25)) for i in range(3)]
+    for s in (-1, 1): o += put([lathe([(0.2, 0), (0.17, 0.03), (0.035, 0.07), (0.035, 0.6), (0.19, 0.64), (0.2, 0.7), (0.0, 0.72)], color="coral2", sides=18), torus(0.16, 0.014, (0, 0, 0.26), "sun", "brass", seg=18, sides=5)], w(x + s * 2.35, 0.05, z + 2.9))
+    return o + [pipe([w(x, top, z + 1.6), w(x, top - 0.35, z + 1.6)], 0.012, "sun", "brass", sides=5)] + put([ball(0.055, (math.sin(a) * 0.3, math.cos(a) * 0.3, 0.0), "glow", "glow", sub=2) for a in (TAU * i / 8 for i in range(8))] + [torus(0.3, 0.025, (0, 0, -0.05), "sun", "brass", seg=28, sides=6), ball(0.12, (0, 0, -0.08), "#F6F0FA", "brass", sub=3)], w(x, top - 0.42, z + 1.6))
+FURNISH["duel"] = duel; FURNISH["bets"] = bets; FURNISH["hotel"] = hotel; FURNISH["home"] = home
 for i, h in ALL.items():
     if only and i not in only.split(","): continue
     parts = shell(h) + (FURNISH[i](h) if i in FURNISH else []); used = set(id(p) for p in flat(parts))

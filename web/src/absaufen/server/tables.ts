@@ -71,7 +71,7 @@ export abstract class RoomTables extends RoomBase {
     const camera = p && [...this.players.values()].find((c) => c.cameraUntil > this.now && inTime(c, "camera") && (this.opts.noRange || this.dist(c, p) <= ITEMS.cameraRange));
     const r = payout(bet.amount, factor, {
       hook: p?.hook && inTime(p, "hook"), fizz: !!p && p.fizzUntil > this.now && inTime(p, "fizz"), camera: !!camera, hubris: up.hubris, amp: up.amp, mic: p ? this.song(p) : 0,
-      happy: st.happyGame === t.id && st.happyUntil > this.now, figure: !!p && this.shielded(p), police: p?.police && inTime(p, "police"), insure: up.insure, free: bet.free,
+      happy: st.happyGame === t.id && st.happyUntil > this.now, figure: !!p && this.shielded(p), police: p?.police && inTime(p, "police"), insure: up.insure, free: bet.free, ...this.crazyPay(p, t.game),
     });
     bet.paid = r.paid;
     if (r.paid > 0) this.book(bet.pid, t.game, r.paid, `pay:${t.id}:${bet.pid}:${bet.pick}:${t.startedAt}:${this.ledger.nextId("p")}`);

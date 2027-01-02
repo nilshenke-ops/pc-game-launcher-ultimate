@@ -6,6 +6,7 @@ import { TOWN_SOLID } from "./solid-town";
 import { PARK_FLOORS, PARK_SOLID } from "./park";
 import { CAROUSEL } from "./rides";
 import { WRECK } from "./wreck";
+import { CARD_AT, DUEL_AT } from "./spice";
 import { BED, BEDS, bedStands, CITY_BOUNCE, CITY_DECOR, CITY_HOUSES, ROOM_WALLS, SOLIDS } from "./city";
 import { GAME_INFO, QUIET, SECTION_GAMES, TWICE, type ChoreId, type GameClass, type GameId } from "./balance";
 
@@ -266,6 +267,7 @@ export function harbourLevel(section = 0): Level {
     wall(-18.1, -15.5, 9.65, 10.75, 0.95), // the fish stall
     wall(f.x - 0.22, f.x + 0.22, f.z - 0.22, f.z + 0.22, 3.6), // the mast of the net: one walks against it and climbs
   ];
+  walls.push(wall(DUEL_AT.x - DUEL_AT.half, DUEL_AT.x + DUEL_AT.half, DUEL_AT.z - DUEL_AT.half, DUEL_AT.z + DUEL_AT.half, 0.97), wall(CARD_AT.x - 1.75, CARD_AT.x + 1.75, CARD_AT.z - 0.55, CARD_AT.z + 0.4, 2.3));
   const platforms: Platform[] = [];
   for (const h of [...HOUSES, ...CITY_HOUSES]) {
     const mid = (h.x0 + h.x1) / 2, a = mid - h.door / 2, c = mid + h.door / 2, top = "top" in h ? h.top : h.h;
